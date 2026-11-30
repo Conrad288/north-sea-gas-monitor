@@ -1,0 +1,19 @@
+# Raw API cache: never committed. The .gitkeep keeps the empty folder in the repo.
+data/raw/*
+!data/raw/.gitkeep
+
+# Secrets
+.env
+
+# Node / frontend
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/

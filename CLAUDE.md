@@ -1,0 +1,35 @@
+# North Sea Gas Monitor
+
+Live interactive model of Norwegian gas supply to Europe: 3D network map, outage feed,
+EU storage tracker, event study of TTF reactions to unplanned outages, shock simulator.
+Portfolio project for commodity-trading interviews: correctness and clarity beat features.
+
+## Current phase
+Phase 0: setup and data check (see docs/plan.md)
+
+## Architecture
+- pipeline/ (Python 3.12): sources/ fetch + cache -> transform/ -> analysis/ -> writes data/public/*.json
+- web/ (React + Vite + TypeScript + deck.gl + MapLibre + ECharts): reads ONLY data/public/*.json
+- .github/workflows/: hourly.yml (outages), daily.yml (flows, storage), deploy.yml
+
+## Commands
+- Run pipeline: python -m pipeline.run --job hourly|daily
+- Tests: pytest pipeline/tests
+- Frontend dev: cd web && npm run dev
+- Frontend build: cd web && npm run build
+
+## Rules
+- Never hardcode or commit API keys. Read them from env vars: GIE_API_KEY, AISSTREAM_API_KEY.
+- The frontend never calls third-party APIs. Only static JSON from data/public/.
+- JSON shapes are defined by pydantic models in pipeline/models.py. Do not change a contract
+  without updating the model, the tests and the frontend types together.
+- Units: flows mcm/d, storage TWh and % full, prices EUR/MWh. Store timestamps in UTC.
+  Gas day = 06:00-06:00 CET. State every unit conversion factor in code with a comment and source.
+- A failing source must not overwrite good JSON with empty or partial data. Fail loudly.
+- Cache raw API responses in data/raw/ (gitignored).
+- Every dataset shown on the site has an entry in meta.json: name, as_of, source_url.
+  Credit GIE (AGSI+/ALSI) wherever their data appears.
+- Never invent endpoints, field names or data. If unsure, write a small probe script and show me the output.
+- Python: readable pandas, type hints, docstrings that explain why. Add a test for every parser.
+- Keep changes scoped to the task. Don't refactor unrelated code.
+- Finish each task with: what changed, how to verify it, and any assumptions or open questions.
