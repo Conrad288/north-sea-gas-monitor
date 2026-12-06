@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "north-sea-gas-monitor"
+version = "0.1.0"
+description = "Live model of Norwegian gas supply to Europe: outages, flows, EU storage and TTF impact."
+readme = "README.md"
+requires-python = ">=3.12"
+# Runtime dependencies: what the scheduled pipeline (GitHub Actions) needs.
+dependencies = [
+    "pandas>=2.2",
+    "httpx>=0.27",
+    "feedparser>=6.0",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    "statsmodels>=0.14",
+]
+
+[project.optional-dependencies]
+# Dev-only tools, kept out of the runtime install so CI jobs stay small and fast.
+dev = [
+    "pytest>=8.0",
+    "jupyter>=1.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["pipeline*"]
+
+[tool.pytest.ini_options]
+testpaths = ["pipeline/tests"]
+# Lets `pytest` import the pipeline package from the repo root even without `pip install -e .`
+pythonpath = ["."]

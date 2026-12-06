@@ -1,0 +1,69 @@
+# Architecture and tech stack
+
+A Python pipeline on a GitHub Actions schedule writes static JSON, and a React + deck.gl
+site reads only that JSON. The live demo can't break because an API is down, and no key
+ever reaches the browser.
+
+**Data flow:** sources → `pipeline/sources/*` (fetch + cache) → `pipeline/transform/*`
+(units, topology join) → `pipeline/analysis/*` (event study, balance model) →
+`data/public/*.json` → `web/` (static site) → hosting.
+
+## Repo layout
+
+```
+north-sea-gas-monitor/
+├── CLAUDE.md                 # rules Claude Code reads every session
+├── README.md
+├── pyproject.toml
+├── pipeline/
+│   ├── sources/              # gassco.py, entsog.py, gie.py, ais.py, prices.py
+│   ├── transform/            # units.py, topology.py, aggregate.py
+│   ├── analysis/             # event_study.py, balance_model.py
+│   ├── config/               # topology.csv, points.yaml
+│   ├── run.py                # python -m pipeline.run --job hourly|daily
+│   └── tests/
+├── data/
+│   ├── raw/                  # gitignored cache
+│   └── public/               # JSON the site reads
+├── notebooks/                # exploration, event-study write-up
+├── web/                      # React + Vite + TypeScript + deck.gl
+│   └── src/{components,layers,lib}
+└── .github/workflows/        # hourly.yml, daily.yml, deploy.yml
+```
+
+## JSON contracts
+
+`data/public/`; the pipeline and the site both follow these, and any change is agreed in
+the project chat first.
+
+| File | Contents |
+|------|----------|
+| `meta.json` | `generated_at`, and per dataset: `name`, `as_of`, `source_url` |
+| `network.geojson` | Fields, plants, pipelines, landing points, each with a stable id used across files |
+| `outages.json` | `[{id, asset_id, type: planned\|unplanned, start, end, volume_mcmd, published_at, status}]` |
+| `flows.json` | `{gas_day, norway_total_mcmd, points: [{landing_point_id, flow_mcmd}]}` plus 90-day history |
+| `storage.json` | `{series: [{date, eu_twh, eu_pct, avg5y_pct, min5y_pct, max5y_pct}], by_country: [...]}` |
+| `event_study.json` | Coefficients, confidence intervals, n events, sample period, plot data |
+| `simulator_params.json` | Price-impact coefficients, baseline storage path, demand profile, stated assumptions |
+| `lng_vessels.json` (stretch) | `[{imo, name, lat, lon, speed, draught, destination, seen_at}]` |
+
+## Stack
+
+| Layer | Choice | Why |
+|-------|--------|-----|
+| Pipeline | Python 3.12, pandas, httpx, feedparser, websockets, pydantic | My strongest language; pydantic enforces the JSON contracts |
+| Analysis | statsmodels, notebooks | Robust standard errors and readable output |
+| Scheduling | GitHub Actions cron | Free; secrets stored in Actions |
+| Frontend | React + Vite + TypeScript | TypeScript catches generated-code mistakes before I do |
+| 3D map | deck.gl on MapLibre GL (free base map tiles) | PathLayer / TripsLayer for animated pipeline flow, ColumnLayer for storage, ScatterplotLayer / IconLayer for fields, outages and tankers |
+| Charts | ECharts | Storage band, event-study plot, simulator output |
+| Hosting | GitHub Pages or Vercel | Free static hosting |
+
+## Gotchas
+
+- GitHub disables scheduled workflows in public repos after about 60 days without
+  repo activity (**verify**). Data could go stale while I'm in Canada, so plan a monthly
+  commit or a keep-alive.
+- Cron jobs can run late under load. Show `as_of` on the site, not "live".
+- AIS: the job keeps the websocket open for a few minutes inside a NW Europe
+  bounding box, then writes a snapshot.
