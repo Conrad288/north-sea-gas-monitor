@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import logging
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,7 +18,14 @@ import pytest
 import pipeline.run as run
 from pipeline.models import UmmMessage, split_message_id
 from pipeline.sources import gassco
-from pipeline.sources.gassco import GasscoFeedError, parse_atom, update_store
+from pipeline.sources.gassco import (
+    GasscoFeedError,
+    parse_atom,
+    parse_atom_entries,
+    parse_umm_document,
+    quarantine_entries,
+    update_store,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -150,6 +158,62 @@ def test_unknown_element_is_logged_not_guessed(caplog: pytest.LogCaptureFixture)
     assert "someNewElement" in caplog.text
 
 
+# --- quarantine ------------------------------------------------------------------------------------
+
+BAD_ENTRY_ID = "urn:uuid:00000000-0000-0000-0000-000000000385"  # the synthetic entry in the fixture
+
+
+def test_bad_entry_is_set_aside_and_the_good_one_parsed() -> None:
+    parsed = parse_atom_entries(fixture("gassco_atom_2entries_1bad.xml"))
+
+    assert [m.message_id for m in parsed.messages] == ["2026-384__________________001"]
+    [bad] = parsed.quarantined
+    assert bad.entry.entry_id == BAD_ENTRY_ID
+    assert "<unavailableCapacity> is not a number: 'n/a'" in bad.error
+    assert "2026-385__________________001" in bad.entry.summary
+
+
+def test_strict_parse_still_raises_on_the_bad_entry() -> None:
+    with pytest.raises(GasscoFeedError, match=f"Atom entry {BAD_ENTRY_ID}: .*not a number"):
+        parse_atom(fixture("gassco_atom_2entries_1bad.xml"))
+
+
+@pytest.mark.parametrize(
+    "name_or_text",
+    [
+        "gassco_f5_block_page.html",
+        # An entry without <summary>: not the UMM feed (like realTimeAtom.xml), so still fatal.
+        '<feed xmlns="http://www.w3.org/2005/Atom"><updated>2026-12-07T15:18:10Z</updated>'
+        "<entry><id>urn:uuid:1</id><updated>2026-12-07T15:18:10Z</updated>"
+        "<content>67.4</content></entry></feed>",
+    ],
+)
+def test_a_response_that_is_not_the_feed_is_not_quarantined(name_or_text: str) -> None:
+    text = fixture(name_or_text) if name_or_text.endswith(".html") else name_or_text
+    with pytest.raises(GasscoFeedError):
+        parse_atom_entries(text)
+
+
+def test_quarantine_writes_one_recoverable_file_per_entry_once(tmp_path: Path) -> None:
+    parsed = parse_atom_entries(fixture("gassco_atom_2entries_1bad.xml"))
+
+    assert quarantine_entries(parsed.quarantined, tmp_path) == 1
+    [path] = tmp_path.glob("*.json")
+    record = json.loads(path.read_text(encoding="utf-8"))
+    assert record["entry"]["id"] == BAD_ENTRY_ID
+    assert record["entry"]["link"] == "https://umm.gassco.no/details?id=00000000-0000-0000-0000-000000000385"
+    assert "not a number" in record["error"]
+    assert record["quarantined_at_utc"].endswith("Z")
+    # The saved UMM text is what the parser received: re-parsing it reproduces the same failure.
+    with pytest.raises(GasscoFeedError, match="not a number"):
+        parse_umm_document(record["entry"]["summary"])
+
+    before = path.read_bytes()
+    assert quarantine_entries(parsed.quarantined, tmp_path) == 0  # same entry next hour
+    assert path.read_bytes() == before  # keeps the first quarantine time
+    assert not list(tmp_path.glob(".*.tmp"))
+
+
 # --- store -----------------------------------------------------------------------------------------
 
 
@@ -244,6 +308,26 @@ def test_store_unchanged_when_parsing_fails(offline_gassco) -> None:
     offline_gassco("gassco_f5_block_page.html")
     assert run.main(["--job", "hourly"]) == 1  # fails loudly
     assert store.read_bytes() == before
+
+
+def test_hourly_job_stores_good_entries_and_quarantines_a_bad_one(
+    offline_gassco, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    store = offline_gassco("gassco_atom_2entries_1bad.xml")
+    quarantine = tmp_path / "quarantine"
+
+    with caplog.at_level(logging.ERROR):
+        assert run.main(["--job", "hourly"]) == 0  # one bad entry does not fail the job
+    assert [r["message_id"] for r in store_rows(store)] == ["2026-384__________________001"]
+    assert len(list(quarantine.glob("*.json"))) == 1
+    assert BAD_ENTRY_ID in caplog.text
+    assert "1 entry could not be parsed (1 newly quarantined" in caplog.text
+
+    store_before = store.read_bytes()
+    quarantined_before = {p.name: p.read_bytes() for p in quarantine.iterdir()}
+    assert run.main(["--job", "hourly"]) == 0
+    assert store.read_bytes() == store_before
+    assert {p.name: p.read_bytes() for p in quarantine.iterdir()} == quarantined_before
 
 
 def test_store_not_created_when_first_fetch_fails(offline_gassco, monkeypatch) -> None:

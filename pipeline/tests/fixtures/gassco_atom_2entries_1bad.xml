@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC test fixture, not downloaded. The real gassco_atom_1entry.xml entry (2026-384, Gullfaks),
+     preceded by a made-up entry (2026-385, Kollsnes) whose UMM cannot be parsed: its
+     unavailableCapacity is "n/a". The bad entry must be quarantined and the good one still stored. -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Published at umm.gassco.no</title>
+  <id>tag:umm.gassco.no/atom.xml</id>
+  <updated>2026-12-07T15:22:06Z</updated>
+  <entry>
+    <title>2026-385 PLANNED event at Kollsnes.</title>
+    <link rel="alternate" href="https://umm.gassco.no/details?id=00000000-0000-0000-0000-000000000385" />
+    <id>urn:uuid:00000000-0000-0000-0000-000000000385</id>
+    <updated>2026-12-07T06:52:31Z</updated>
+    <summary type="xhtml"><![CDATA[<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <REMITUrgentMarketMessages xmlns="http://www.acer.europa.eu/REMIT/REMITUMMGasSchema_V2.xsd" xmlns:ns2="http://www.acer.europa.eu/REMIT/REMITUMMCommonSchema_V1.xsd">
+            <UMM>
+                <messageId>2026-385__________________001</messageId>
+                <event>
+                    <eventStatus>Active</eventStatus>
+                    <eventType>Gas production field unavailability</eventType>
+                    <eventStart>2026-12-12T06:00:00.000+01:00</eventStart>
+                    <eventStop>2026-12-13T05:59:00.000+01:00</eventStop>
+                </event>
+                <unavailabilityType>Planned</unavailabilityType>
+                <publicationDateTime>2026-12-07T07:52:31.003+01:00</publicationDateTime>
+                <capacity>
+                    <unitMeasure>mcm/d</unitMeasure>
+                    <unavailableCapacity>n/a</unavailableCapacity>
+                    <availableCapacity>18.0</availableCapacity>
+                    <technicalCapacity>23.6</technicalCapacity>
+                </capacity>
+                <unavailabilityReason>Corrective maintenance</unavailabilityReason>
+                <balancingZone>21Y000000000024I</balancingZone>
+                <balancingZone>21Y0000000001278</balancingZone>
+                <balancingZone>21YGB-UKGASGRIDW</balancingZone>
+                <balancingZone>21YNL----TTF---1</balancingZone>
+                <balancingZone>37Y701125MH0000I</balancingZone>
+                <balancingZone>37Y701133MH0000P</balancingZone>
+                <affectedAsset>
+                    <ns2:name>Kollsnes</ns2:name>
+                </affectedAsset>
+                <marketParticipant>
+                    <ns2:name>Gassco AS</ns2:name>
+                    <ns2:eic>21X-NO-A-A0A0A-2</ns2:eic>
+                </marketParticipant>
+            </UMM>
+        </REMITUrgentMarketMessages>]]></summary>
+  </entry>
+  <entry>
+    <title>2026-384 PLANNED event at Gullfaks.</title>
+    <link rel="alternate" href="https://umm.gassco.no/details?id=7e2b98b3-797c-4dde-9a61-9ca954d88c53" />
+    <id>urn:uuid:537F786B-F359-472D-A904-1903D7704999</id>
+    <updated>2026-12-07T06:52:31Z</updated>
+    <summary type="xhtml"><![CDATA[<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <REMITUrgentMarketMessages xmlns="http://www.acer.europa.eu/REMIT/REMITUMMGasSchema_V2.xsd" xmlns:ns2="http://www.acer.europa.eu/REMIT/REMITUMMCommonSchema_V1.xsd">
+            <UMM>
+                <messageId>2026-384__________________001</messageId>
+                <event>
+                    <eventStatus>Active</eventStatus>
+                    <eventType>Gas production field unavailability</eventType>
+                    <eventStart>2026-12-12T06:00:00.000+01:00</eventStart>
+                    <eventStop>2026-12-13T05:59:00.000+01:00</eventStop>
+                </event>
+                <unavailabilityType>Planned</unavailabilityType>
+                <publicationDateTime>2026-12-07T07:52:31.003+01:00</publicationDateTime>
+                <capacity>
+                    <unitMeasure>mcm/d</unitMeasure>
+                    <unavailableCapacity>5.6</unavailableCapacity>
+                    <availableCapacity>18.0</availableCapacity>
+                    <technicalCapacity>23.6</technicalCapacity>
+                </capacity>
+                <unavailabilityReason>Corrective maintenance</unavailabilityReason>
+                <balancingZone>21Y000000000024I</balancingZone>
+                <balancingZone>21Y0000000001278</balancingZone>
+                <balancingZone>21YGB-UKGASGRIDW</balancingZone>
+                <balancingZone>21YNL----TTF---1</balancingZone>
+                <balancingZone>37Y701125MH0000I</balancingZone>
+                <balancingZone>37Y701133MH0000P</balancingZone>
+                <affectedAsset>
+                    <ns2:name>Gullfaks</ns2:name>
+                </affectedAsset>
+                <marketParticipant>
+                    <ns2:name>Gassco AS</ns2:name>
+                    <ns2:eic>21X-NO-A-A0A0A-2</ns2:eic>
+                </marketParticipant>
+            </UMM>
+        </REMITUrgentMarketMessages>]]></summary>
+  </entry>
+</feed>

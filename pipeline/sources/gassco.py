@@ -12,8 +12,17 @@ the same reason as the ENTSOG snapshot: the source deletes the data. History fro
 started comes from the ACER export (Phase 1.2). How long messages stay in the feed is measured by
 scripts/probe_gassco_atom_retention.py.
 
-Flow: fetch_atom() -> parse_atom() -> update_store(). Fetch and parse raise on anything unexpected and
+Flow: fetch_atom() -> parse_atom_entries() -> quarantine_entries() + update_store(). Fetch and parse
 finish before the store is opened, so a bad response never reaches the store.
+
+Two kinds of parse failure are handled differently:
+- The response is not the UMM feed (HTML or bot-protection page, empty or truncated body, an entry without
+  <id>, <updated> or <summary>): parse_feed() raises and the job fails. Nothing is stored.
+- One entry is the feed's, but its embedded UMM has a shape this parser has not seen: that entry is
+  quarantined (its Atom envelope and UMM text saved as JSON in data/history/gassco_atom_quarantine/,
+  committed like the store, because the feed will drop it) and logged as an error. The other entries are
+  still stored and the job succeeds, so one odd message cannot stop every later message being captured.
+  Fixing the parser and re-parsing the saved `summary` recovers the message.
 
 All XML from the internet is parsed with defusedxml (entity-expansion and external-entity attacks).
 """
@@ -21,7 +30,9 @@ All XML from the internet is parsed with defusedxml (entity-expansion and extern
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
+import json
 import logging
 import math
 import os
@@ -37,7 +48,7 @@ import httpx
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import ParseError, fromstring
 
-from pipeline.models import UmmMessage, parse_utc, split_message_id
+from pipeline.models import UmmMessage, format_utc, parse_utc, split_message_id
 
 if TYPE_CHECKING:  # type hints only; parsing always goes through defusedxml above
     from xml.etree.ElementTree import Element
@@ -53,6 +64,7 @@ RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = REPO_ROOT / "data" / "raw" / "gassco"  # gitignored cache of every response
 STORE_PATH = REPO_ROOT / "data" / "history" / "gassco_umm_messages.csv"  # committed store
+QUARANTINE_DIR = REPO_ROOT / "data" / "history" / "gassco_atom_quarantine"  # committed, one JSON per entry
 
 # Namespaces, as declared in the real feed (data/raw/datacheck/gassco_atom.xml, 2026-12-07).
 ATOM_NS = "{http://www.w3.org/2005/Atom}"
@@ -172,18 +184,49 @@ class AtomFeed:
     entries: list[AtomEntry]
 
 
-def parse_atom(xml_text: str) -> list[UmmMessage]:
-    """Parse a Gassco Atom response into one UmmMessage per published UMM.
+@dataclass(frozen=True)
+class QuarantinedEntry:
+    """A feed entry whose embedded UMM could not be parsed, and why."""
 
-    Returns an empty list only for a well-formed Atom feed with no entries (the normal state of this
-    feed). Anything else that is not the feed (an HTML or bot-protection page, a truncated body, an entry
-    without a UMM) raises GasscoFeedError.
+    entry: AtomEntry
+    error: str
+
+
+class ParsedFeed(NamedTuple):
+    messages: list[UmmMessage]
+    quarantined: list[QuarantinedEntry]
+
+
+def parse_atom_entries(xml_text: str) -> ParsedFeed:
+    """Parse a Gassco Atom response entry by entry; an entry whose UMM fails is set aside, not fatal.
+
+    Raises GasscoFeedError if the response is not the feed (see parse_feed). Otherwise every entry ends
+    up in exactly one of the two lists. Only GasscoFeedError is caught: the parser turns every data
+    problem it knows into one, so anything else is a bug and still stops the job.
     """
     feed = parse_feed(xml_text)
     messages: list[UmmMessage] = []
+    quarantined: list[QuarantinedEntry] = []
     for entry in feed.entries:
-        messages.extend(parse_umm_document(entry.summary, details_url=entry.link))
-    return messages
+        try:
+            messages.extend(parse_umm_document(entry.summary, details_url=entry.link))
+        except GasscoFeedError as exc:
+            quarantined.append(QuarantinedEntry(entry=entry, error=str(exc)))
+    return ParsedFeed(messages=messages, quarantined=quarantined)
+
+
+def parse_atom(xml_text: str) -> list[UmmMessage]:
+    """Strict parse: one UmmMessage per published UMM, or GasscoFeedError for any entry that fails.
+
+    Returns an empty list only for a well-formed Atom feed with no entries (the normal state of this
+    feed). For tests and one-off checks; the hourly job uses parse_atom_entries so one bad entry is
+    quarantined instead of blocking the others.
+    """
+    parsed = parse_atom_entries(xml_text)
+    if parsed.quarantined:
+        first = parsed.quarantined[0]
+        raise GasscoFeedError(f"Atom entry {first.entry.entry_id}: {first.error}")
+    return parsed.messages
 
 
 def parse_feed(xml_text: str) -> AtomFeed:
@@ -347,6 +390,49 @@ def _local(tag: str) -> str:
 
 def _preview(text: str, n: int = 200) -> str:
     return repr(text.strip()[:n])
+
+
+# ---------------------------------------------------------------------------------------------------
+# Quarantine
+# ---------------------------------------------------------------------------------------------------
+
+
+def quarantine_entries(quarantined: Iterable[QuarantinedEntry], folder: Path | None = None) -> int:
+    """Save each unparsable entry as gassco_atom_quarantine/<hash>.json; return how many are new.
+
+    The file name is a hash of the entry id and its UMM text, so the same entry seen again next hour maps
+    to the same file, which is left untouched (it keeps the first quarantine time). A changed entry gets a
+    new file. Each new file is logged as an error; a known one as a warning while it stays in the feed.
+    Files are written with the store's temp-file-then-replace step.
+    """
+    folder = folder or QUARANTINE_DIR
+    new = 0
+    for item in quarantined:
+        entry = item.entry
+        digest = hashlib.sha256(f"{entry.entry_id}\n{entry.summary}".encode()).hexdigest()[:16]
+        path = folder / f"{digest}.json"
+        if path.exists():
+            logger.warning(
+                "Atom entry %s is still in the feed; already quarantined in %s", entry.entry_id, path
+            )
+            continue
+        record = {
+            "quarantined_at_utc": format_utc(datetime.now(UTC).replace(microsecond=0)),
+            "error": item.error,
+            "entry": {
+                "id": entry.entry_id,
+                "title": entry.title,
+                "updated": entry.updated,
+                "link": entry.link,
+                "summary": entry.summary,  # the embedded UMM XML, exactly as the parser received it
+            },
+        }
+        _atomic_write(path, (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        logger.error(
+            "Atom entry %s could not be parsed, quarantined in %s: %s", entry.entry_id, path, item.error
+        )
+        new += 1
+    return new
 
 
 # ---------------------------------------------------------------------------------------------------

@@ -25,15 +25,24 @@ def run_hourly() -> None:
     """Hourly job: capture new Gassco UMMs from the Atom feed into the committed store.
 
     Fetch and parse both finish before the store is opened, so a failed fetch or a response that is not
-    the feed raises here and the store is left exactly as it was. outages.json comes later (phase 1).
+    the feed raises here and the store is left exactly as it was. An entry whose UMM cannot be parsed is
+    quarantined and logged as an error, and the job still stores the other entries and succeeds
+    (pipeline/sources/gassco.py explains why). outages.json comes later (phase 1).
     """
     feed_xml = gassco.fetch_atom()
-    messages = gassco.parse_atom(feed_xml)
-    result = gassco.update_store(messages)
+    parsed = gassco.parse_atom_entries(feed_xml)
+    new_quarantined = gassco.quarantine_entries(parsed.quarantined)
+    result = gassco.update_store(parsed.messages)
     logger.info(
-        "Gassco Atom: %d message(s) in feed, %d new; %s now has %d row(s)",
-        len(messages), result.new_rows, gassco.STORE_PATH.name, result.total_rows,
+        "Gassco Atom: %d message(s) parsed, %d new; %s now has %d row(s)",
+        len(parsed.messages), result.new_rows, gassco.STORE_PATH.name, result.total_rows,
     )
+    if parsed.quarantined:
+        logger.error(
+            "Gassco Atom: %d entr%s could not be parsed (%d newly quarantined in %s)",
+            len(parsed.quarantined), "y" if len(parsed.quarantined) == 1 else "ies",
+            new_quarantined, gassco.QUARANTINE_DIR.relative_to(gassco.REPO_ROOT),
+        )
 
 
 def run_daily() -> None:

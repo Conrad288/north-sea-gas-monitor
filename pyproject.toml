@@ -28,6 +28,9 @@ dev = [
     # Phase 0 TTF check only (notebooks/00_data_check.ipynb, Yahoo TTF=F). Unofficial source:
     # Phase 1 decides whether it becomes a runtime dependency of the pipeline.
     "yfinance",
+    # Reads the manual ACER XLSX export (scripts/build_acer_history.py). ACER loading is a local one-off;
+    # CI only reads the committed data/history/acer_gassco_umm_messages.csv, so it stays out of runtime deps.
+    "openpyxl>=3.1",
 ]
 
 [tool.setuptools.packages.find]
