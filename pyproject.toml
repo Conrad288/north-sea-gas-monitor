@@ -23,6 +23,9 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "jupyter>=1.0",
+    # Phase 0 TTF check only (notebooks/00_data_check.ipynb, Yahoo TTF=F). Unofficial source:
+    # Phase 1 decides whether it becomes a runtime dependency of the pipeline.
+    "yfinance",
 ]
 
 [tool.setuptools.packages.find]

@@ -6,10 +6,15 @@ before leaving for Canada if exams allow, phases 3–5 during the exchange.
 
 ## Phase 0: setup and data check (week 1)
 
-- [ ] Repo, Python environment, Claude Code working on the laptop, CLAUDE.md in place
-- [ ] Keys: GIE (AGSI+ and ALSI), aisstream
-- [ ] TTF price history source decided and the history downloaded
-- [ ] `notebooks/00_data_check.ipynb` pulls a sample from every source
+- [x] Repo, Python environment, Claude Code working on the laptop, CLAUDE.md in place
+- [x] Keys: GIE (AGSI+ and ALSI), both return data in notebook 00 (2026-12-07); aisstream: moved to stretch
+- [x] TTF price history source decided and the history downloaded: Yahoo `TTF=F` via yfinance,
+      2021-06-01 to 2026-12-07, automated checks in notebook 00 pass. Caveats: Yahoo lists the contract
+      on NYMEX, not ICE Endex; the spot-check closes still need comparing with published settlements by hand
+- [ ] `notebooks/00_data_check.ipynb` pulls a sample from every source. Not yet: on 2026-12-07 GIE, TTF
+      and the Gassco Atom feeds worked, but the Gassco message tables were blocked (disclaimer redirect),
+      the ACER page probe failed TLS verification (the history itself comes from the manual export) and
+      ENTSOG `operationaldata` returned HTTP 503
 
 **Done when:** every source returns real data and the price question is settled.
 

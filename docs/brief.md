@@ -9,7 +9,7 @@ market actually reacted to past outages."
 
 **The finding to aim for** (template, filled by whatever the data says): "An unplanned
 Norwegian outage of X mcm/d has moved front-month TTF by about Y% within Z days
-since 2018, and the effect is roughly N times larger when EU storage is below its 5-year
+since December 2021, and the effect is roughly N times larger when EU storage is below its 5-year
 average." A null or weak result is still a result, reported honestly.
 
 **Audience:** gas, LNG and commodity traders and commercial analysts reading my CV; then
