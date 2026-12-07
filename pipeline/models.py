@@ -1,8 +1,12 @@
-"""Pydantic models for pipeline records.
+"""Pydantic models for pipeline records and for the public JSON contracts.
 
 `UmmMessage` is an internal record, not a public JSON contract: it is what the committed outage store
-(`data/history/gassco_umm_messages.csv`) holds, one row per published UMM version. The public contracts
-(`data/public/*.json`, docs/architecture.md) get their own models when the transform step is built.
+(`data/history/gassco_umm_messages.csv`) holds, one row per published UMM version.
+
+The public contracts (`data/public/*.json`, docs/architecture.md) are at the end of this module:
+`OutagesFile` / `Outage` for outages.json and `MetaFile` / `DatasetMeta` for meta.json. Their timestamps
+are UTC and written as ISO 8601 with a "Z" (`UtcDatetime`). Changing one of them means changing the
+docs/architecture.md table, the tests and the frontend types together (CLAUDE.md).
 
 Two sources fill the same record, so history and live data line up without a mapping step later:
 - `gassco_atom`: Gassco's live Atom feed (pipeline/sources/gassco.py), REMIT UMM XML.
@@ -21,10 +25,19 @@ tested and stated. The only change made here is converting timestamps to UTC.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    field_validator,
+    model_validator,
+)
 
 # messageId = thread id, right-padded with "_", then a 3-digit version. Both seen in Gassco data:
 #   "2026-384__________________001"  -> thread "2026-384",   incident "2026-384", version 1
@@ -158,6 +171,26 @@ class UmmMessage(BaseModel):
         """
         return [name for name in cls.model_fields if acer_extras or name not in ACER_ONLY_FIELDS]
 
+    @classmethod
+    def from_csv_row(cls, row: Mapping[str, str]) -> UmmMessage:
+        """Read one row written by to_csv_row back into a message (the transform reads both stores so).
+
+        The inverse of to_csv_row: balancing zones are split on ';', and '' becomes None for the fields
+        that default to None (to_csv_row writes None as ''). Everything else goes through the model's own
+        validation, so a timestamp without an offset, a malformed messageId or an unknown column raises
+        instead of being read as something it is not.
+        """
+        data: dict[str, object] = {}
+        for name, value in row.items():
+            field = cls.model_fields.get(name)
+            if name == "balancing_zones":
+                data[name] = [zone for zone in value.split(";") if zone]
+            elif value == "" and field is not None and not field.is_required() and field.default is None:
+                data[name] = None
+            else:
+                data[name] = value
+        return cls.model_validate(data)
+
     def to_csv_row(self, columns: list[str] | None = None) -> dict[str, str]:
         """Serialise for a CSV file: timestamps as UTC ISO 8601, zones joined with ';', None as ''.
 
@@ -183,3 +216,85 @@ class UmmMessage(BaseModel):
             else:
                 row[name] = str(value)  # floats: repr round-trips ("-5.0", "23.6"), no rounding
         return row
+
+
+# ---------------------------------------------------------------------------------------------------
+# Public JSON contracts (data/public/*.json; docs/architecture.md, "JSON contracts")
+# ---------------------------------------------------------------------------------------------------
+
+
+def _require_utc(value: datetime) -> datetime:
+    # A naive timestamp would have to be guessed as CET or CEST, shifting events by an hour: refuse it.
+    if value.tzinfo is None:
+        raise ValueError("timestamp has no UTC offset")
+    return value.astimezone(UTC)
+
+
+# Every timestamp in the public JSON: offset required, stored in UTC, written as ISO 8601 with "Z"
+# (format_utc, e.g. "2026-12-12T05:00:00Z").
+UtcDatetime = Annotated[
+    datetime,
+    AfterValidator(_require_utc),
+    PlainSerializer(format_utc, return_type=str, when_used="json"),
+]
+
+
+class Outage(BaseModel):
+    """One record of outages.json: one UMM thread, as of its latest published version.
+
+    Built by pipeline/transform/outages.py, whose rules say where each field comes from: `published_at`
+    is the thread's first version (when the market heard of it), everything else the latest version.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: str  # UMM thread id, e.g. "2026-170-B"
+    # Slug of asset_name ("Aasta Hansteen" -> "aasta-hansteen"); joins to network.geojson in Phase 2.
+    asset_id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    asset_name: str  # as published, no spelling fixes
+    type: Literal["planned", "unplanned"]
+    start: UtcDatetime  # event start of the latest version
+    end: UtcDatetime  # event stop of the latest version
+    # Unavailable capacity of the latest version in mcm/d, after the sign check. Never negative: threads
+    # whose latest version is a capacity increase or an unexplained negative are not outages.
+    volume_mcmd: float = Field(ge=0, allow_inf_nan=False)
+    published_at: UtcDatetime  # publication time of the thread's earliest version
+    updated_at: UtcDatetime  # publication time of its latest version
+    status: Literal["Active", "Dismissed", "Inactive"]  # REMIT event status, as published
+    incident_id: str  # follow-up threads ("2026-170", "2026-170-B") share it
+
+    @model_validator(mode="after")
+    def _updated_not_before_published(self) -> Outage:
+        if self.updated_at < self.published_at:
+            raise ValueError(f"{self.id}: updated_at {self.updated_at} is before published_at {self.published_at}")
+        return self
+
+
+class OutagesFile(BaseModel):
+    """data/public/outages.json."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    generated_at: UtcDatetime  # when the pipeline wrote this content
+    as_of: UtcDatetime  # latest publication time in the source data (newest UMM seen)
+    records: list[Outage]
+
+
+class DatasetMeta(BaseModel):
+    """One dataset's entry in meta.json; the site shows name, as_of and source on every panel."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    name: str
+    as_of: UtcDatetime
+    source_url: str
+    history_source_url: str | None = None  # where the history comes from, if not the live source
+
+
+class MetaFile(BaseModel):
+    """data/public/meta.json: one entry per dataset shown on the site, keyed by dataset id ("outages")."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    generated_at: UtcDatetime  # last time any dataset entry was written
+    datasets: dict[str, DatasetMeta]

@@ -34,13 +34,14 @@ north-sea-gas-monitor/
 ## JSON contracts
 
 `data/public/`; the pipeline and the site both follow these, and any change is agreed in
-the project chat first.
+the project chat first. The pydantic models in `pipeline/models.py` are the definition; timestamps
+are UTC, ISO 8601 with a `Z`.
 
 | File | Contents |
 |------|----------|
-| `meta.json` | `generated_at`, and per dataset: `name`, `as_of`, `source_url` |
+| `meta.json` | `{generated_at, datasets: {<dataset id>: {name, as_of, source_url, history_source_url?}}}` (`MetaFile`); each job replaces only its own entry |
 | `network.geojson` | Fields, plants, pipelines, landing points, each with a stable id used across files |
-| `outages.json` | `[{id, asset_id, type: planned\|unplanned, start, end, volume_mcmd, published_at, status}]` |
+| `outages.json` | `{generated_at, as_of, records: [{id, asset_id, asset_name, type: planned\|unplanned, start, end, volume_mcmd, published_at, updated_at, status, incident_id}]}` (`OutagesFile`). One record per UMM thread; `published_at` = first version, the rest from the latest; threads ending or updated in the last 90 days. Rules: `pipeline/transform/outages.py` |
 | `flows.json` | `{gas_day, norway_total_mcmd, points: [{landing_point_id, flow_mcmd}]}` plus 90-day history |
 | `storage.json` | `{series: [{date, eu_twh, eu_pct, avg5y_pct, min5y_pct, max5y_pct}], by_country: [...]}` |
 | `event_study.json` | Coefficients, confidence intervals, n events, sample period, plot data |

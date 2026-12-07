@@ -5,6 +5,8 @@ data/raw/*
 # Temp file of an interrupted atomic write to data/history/ or a subfolder (pipeline/sources/gassco.py,
 # scripts/build_acer_history.py)
 data/history/**/.*.tmp
+# ... and of the public JSON (pipeline/transform/publish.py)
+data/public/.*.tmp
 
 # Secrets
 .env

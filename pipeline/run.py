@@ -16,18 +16,23 @@ import logging
 import sys
 from collections.abc import Callable, Sequence
 
-from pipeline.sources import gassco
+from pipeline.sources import acer, gassco
+from pipeline.transform import outages, publish
 
 logger = logging.getLogger("pipeline.run")
 
 
 def run_hourly() -> None:
-    """Hourly job: capture new Gassco UMMs from the Atom feed into the committed store.
+    """Hourly job: capture new Gassco UMMs, then rebuild outages.json and meta.json.
 
     Fetch and parse both finish before the store is opened, so a failed fetch or a response that is not
     the feed raises here and the store is left exactly as it was. An entry whose UMM cannot be parsed is
     quarantined and logged as an error, and the job still stores the other entries and succeeds
-    (pipeline/sources/gassco.py explains why). outages.json comes later (phase 1).
+    (pipeline/sources/gassco.py explains why).
+
+    The transform runs after the store update, so a new message is captured even if the transform then
+    fails. If it raises or yields no records, the job fails and data/public/ is left as it was
+    (pipeline/transform/outages.py, publish.py).
     """
     feed_xml = gassco.fetch_atom()
     parsed = gassco.parse_atom_entries(feed_xml)
@@ -43,6 +48,10 @@ def run_hourly() -> None:
             len(parsed.quarantined), "y" if len(parsed.quarantined) == 1 else "ies",
             new_quarantined, gassco.QUARANTINE_DIR.relative_to(gassco.REPO_ROOT),
         )
+
+    threads = outages.build_threads(acer_path=acer.HISTORY_PATH, atom_path=gassco.STORE_PATH)
+    outages_file = outages.build_outages_file(threads, now=outages.utc_now())
+    publish.publish_outages(outages_file, publish.PUBLIC_DIR)
 
 
 def run_daily() -> None:
