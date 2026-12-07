@@ -5,7 +5,8 @@ Usage:
     python -m pipeline.run --job daily    # flows (ENTSOG) and storage (GIE AGSI+)
 
 The two jobs match the two GitHub Actions schedules described in docs/architecture.md.
-For now each job only logs that it ran; source modules get wired in during phase 1.
+A job that fails (fetch error, a response that is not the expected data) logs the error and the
+process exits with code 1, so the scheduler shows the run as failed.
 """
 
 from __future__ import annotations
@@ -15,12 +16,24 @@ import logging
 import sys
 from collections.abc import Callable, Sequence
 
+from pipeline.sources import gassco
+
 logger = logging.getLogger("pipeline.run")
 
 
 def run_hourly() -> None:
-    """Hourly job: will refresh outages.json from the Gassco UMM feed (phase 1)."""
-    logger.info("Hourly job: no sources wired in yet.")
+    """Hourly job: capture new Gassco UMMs from the Atom feed into the committed store.
+
+    Fetch and parse both finish before the store is opened, so a failed fetch or a response that is not
+    the feed raises here and the store is left exactly as it was. outages.json comes later (phase 1).
+    """
+    feed_xml = gassco.fetch_atom()
+    messages = gassco.parse_atom(feed_xml)
+    result = gassco.update_store(messages)
+    logger.info(
+        "Gassco Atom: %d message(s) in feed, %d new; %s now has %d row(s)",
+        len(messages), result.new_rows, gassco.STORE_PATH.name, result.total_rows,
+    )
 
 
 def run_daily() -> None:
@@ -59,7 +72,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         stream=sys.stdout,
     )
     logger.info("Running job: %s", args.job)
-    JOBS[args.job]()
+    try:
+        JOBS[args.job]()
+    except Exception:
+        # Fail loudly: full traceback in the log, non-zero exit code for the scheduler.
+        logger.exception("Job failed: %s", args.job)
+        return 1
     logger.info("Job finished: %s", args.job)
     return 0
 

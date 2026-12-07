@@ -2,6 +2,9 @@
 data/raw/*
 !data/raw/.gitkeep
 
+# Temp file of an interrupted atomic write to the store (pipeline/sources/gassco.py)
+data/history/.*.tmp
+
 # Secrets
 .env
 

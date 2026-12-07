@@ -8,7 +8,7 @@ event study of how front-month TTF has reacted to unplanned outages, and a shock
 that turns a hypothetical outage into a storage path and a price band. Every number on the
 site shows its source and as-of time.
 
-**Status:** Phase 0 (setup and data check). See [docs/plan.md](docs/plan.md).
+**Status:** Phase 1 (pipeline skeleton). See [docs/plan.md](docs/plan.md).
 
 ## Folder overview
 
@@ -48,7 +48,7 @@ On macOS/Linux, activate with `source .venv/bin/activate` instead.
 
 ```powershell
 python -m pipeline.run --job daily    # flows + storage (currently only logs)
-python -m pipeline.run --job hourly   # outages (currently only logs)
+python -m pipeline.run --job hourly   # outages: new Gassco UMMs -> data/history/gassco_umm_messages.csv
 pytest                                # run the test suite
 ```
 

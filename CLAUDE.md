@@ -5,7 +5,7 @@ EU storage tracker, event study of TTF reactions to unplanned outages, shock sim
 Portfolio project for commodity-trading interviews: correctness and clarity beat features.
 
 ## Current phase
-Phase 0: setup and data check (see docs/plan.md)
+Phase 1: pipeline skeleton (see docs/plan.md)
 
 ## Architecture
 - pipeline/ (Python 3.12): sources/ fetch + cache -> transform/ -> analysis/ -> writes data/public/*.json

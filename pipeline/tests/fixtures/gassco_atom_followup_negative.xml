@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC test fixture, not downloaded. Same structure as the real gassco_atom_1entry.xml, with
+     values changed to cover cases the real sample does not:
+     - a follow-up thread: messageId 2026-170-B, version 002 (thread 2026-170-B, incident 2026-170)
+     - a negative unavailable capacity (-5.0), the sign error early revisions can carry; must be kept as is
+     - summer time offsets (+02:00) and a non-ASCII asset name (Kårstø) -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Published at umm.gassco.no</title>
+  <id>tag:umm.gassco.no/atom.xml</id>
+  <updated>2026-06-01T08:00:00Z</updated>
+  <entry>
+    <title>2026-170-B UNPLANNED event at Kårstø.</title>
+    <link rel="alternate" href="https://umm.gassco.no/details?id=00000000-0000-0000-0000-000000000170" />
+    <id>urn:uuid:00000000-0000-0000-0000-0000000001B2</id>
+    <updated>2026-06-01T07:45:00Z</updated>
+    <summary type="xhtml"><![CDATA[<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <REMITUrgentMarketMessages xmlns="http://www.acer.europa.eu/REMIT/REMITUMMGasSchema_V2.xsd" xmlns:ns2="http://www.acer.europa.eu/REMIT/REMITUMMCommonSchema_V1.xsd">
+            <UMM>
+                <messageId>2026-170-B________________002</messageId>
+                <event>
+                    <eventStatus>Active</eventStatus>
+                    <eventType>Other unavailability</eventType>
+                    <eventStart>2026-06-01T06:00:00.000+02:00</eventStart>
+                    <eventStop>2026-06-03T06:00:00.000+02:00</eventStop>
+                </event>
+                <unavailabilityType>Unplanned</unavailabilityType>
+                <publicationDateTime>2026-06-01T09:45:00.000+02:00</publicationDateTime>
+                <capacity>
+                    <unitMeasure>mcm/d</unitMeasure>
+                    <unavailableCapacity>-5.0</unavailableCapacity>
+                    <availableCapacity>93.0</availableCapacity>
+                    <technicalCapacity>88.0</technicalCapacity>
+                </capacity>
+                <unavailabilityReason>Technical failure</unavailabilityReason>
+                <balancingZone>21YNL----TTF---1</balancingZone>
+                <balancingZone>21YGB-UKGASGRIDW</balancingZone>
+                <affectedAsset>
+                    <ns2:name>Kårstø</ns2:name>
+                </affectedAsset>
+                <marketParticipant>
+                    <ns2:name>Gassco AS</ns2:name>
+                    <ns2:eic>21X-NO-A-A0A0A-2</ns2:eic>
+                </marketParticipant>
+            </UMM>
+        </REMITUrgentMarketMessages>]]></summary>
+  </entry>
+</feed>
