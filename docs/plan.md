@@ -11,12 +11,14 @@ before leaving for Canada if exams allow, phases 3–5 during the exchange.
 - [x] TTF price history source decided and the history downloaded: Yahoo `TTF=F` via yfinance,
       2021-06-01 to 2026-12-07, automated checks in notebook 00 pass. Caveats: Yahoo lists the contract
       on NYMEX, not ICE Endex; the spot-check closes still need comparing with published settlements by hand
-- [ ] `notebooks/00_data_check.ipynb` pulls a sample from every source. Not yet: on 2026-12-07 GIE, TTF,
-      ENTSOG flows (after adding retry with back-off) and the Gassco Atom feeds worked, but the Gassco
-      message tables were blocked (disclaimer redirect) and the ACER page probe failed TLS verification
-      (the history itself comes from the manual export)
+- [x] `notebooks/00_data_check.ipynb` pulls a sample from every source. Notes: Gassco archive scrape
+      blocked by bot protection (live Atom feed works; history comes from the ACER export); ACER page
+      probe fails on the certificate check (data obtained by manual export); ENTSOG works with retries,
+      and its 2021–2026 entry flows are snapshotted in `data/history/` before the rolling archive drops them
 
 **Done when:** every source returns real data and the price question is settled.
+
+- [x] **Phase 0 closed 2026-12-07.**
 
 ## Phase 1: pipeline skeleton (weeks 2–3)
 

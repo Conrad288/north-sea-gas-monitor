@@ -27,6 +27,7 @@ Phase 0: setup and data check (see docs/plan.md)
   Gas day = 06:00-06:00 CET. State every unit conversion factor in code with a comment and source.
 - A failing source must not overwrite good JSON with empty or partial data. Fail loudly.
 - Cache raw API responses in data/raw/ (gitignored).
+- data/history/ holds committed snapshots of data the source will delete (e.g. ENTSOG's rolling archive): the one exception to raw data staying in data/raw/.
 - Every dataset shown on the site has an entry in meta.json: name, as_of, source_url.
   Credit GIE (AGSI+/ALSI) wherever their data appears.
 - Never invent endpoints, field names or data. If unsure, write a small probe script and show me the output.
