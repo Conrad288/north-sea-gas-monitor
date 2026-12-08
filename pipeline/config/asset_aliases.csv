@@ -1,0 +1,39 @@
+umm_asset_name,topology_id,note,confidence,source_url
+Troll,troll,Name match: Sodir field TROLL,data,https://factpages.sodir.no/field/pageview/all/46437
+Oseberg,oseberg,Name match: Sodir field OSEBERG,data,https://factpages.sodir.no/field/pageview/all/43625
+Gullfaks,gullfaks,Name match: Sodir field GULLFAKS,data,https://factpages.sodir.no/field/pageview/all/43686
+Dvalin,dvalin,Name match: Sodir field DVALIN,data,https://factpages.sodir.no/field/pageview/all/29393934
+Aasta Hansteen,aasta-hansteen,Name match: Sodir field AASTA HANSTEEN,data,https://factpages.sodir.no/field/pageview/all/23395946
+AAsgard,aasgard,"Name match: Sodir field ÅSGARD (Gassco writes Å as AA, Ø as OE)",data,https://factpages.sodir.no/field/pageview/all/43765
+Ormen Lange,ormen-lange,Name match: Sodir field ORMEN LANGE,data,https://factpages.sodir.no/field/pageview/all/2762452
+Visund,visund,Name match: Sodir field VISUND,data,https://factpages.sodir.no/field/pageview/all/43745
+Skarv,skarv,Name match: Sodir field SKARV,data,https://factpages.sodir.no/field/pageview/all/4704482
+Kristin,kristin,Name match: Sodir field KRISTIN,data,https://factpages.sodir.no/field/pageview/all/1854729
+Kvitebjoern,kvitebjoern,"Name match: Sodir field KVITEBJØRN (Gassco writes Å as AA, Ø as OE)",data,https://factpages.sodir.no/field/pageview/all/1036101
+Njord,njord,Name match: Sodir field NJORD,data,https://factpages.sodir.no/field/pageview/all/43751
+Norne,norne,Name match: Sodir field NORNE,data,https://factpages.sodir.no/field/pageview/all/43778
+Gina Krog,gina-krog,Name match: Sodir field GINA KROG,data,https://factpages.sodir.no/field/pageview/all/23384544
+Heidrun,heidrun,Name match: Sodir field HEIDRUN,data,https://factpages.sodir.no/field/pageview/all/43771
+Martin Linge,martin-linge,Name match: Sodir field MARTIN LINGE,data,https://factpages.sodir.no/field/pageview/all/21675447
+Ekofisk,ekofisk,Name match: Sodir field EKOFISK,data,https://factpages.sodir.no/field/pageview/all/43506
+Johan Sverdrup,johan-sverdrup,Name match: Sodir field JOHAN SVERDRUP,data,https://factpages.sodir.no/field/pageview/all/26376286
+Heimdal,heimdal,Name match: Sodir field HEIMDAL,data,https://factpages.sodir.no/field/pageview/all/43590
+Valhall,valhall,Name match: Sodir field VALHALL,data,https://factpages.sodir.no/field/pageview/all/43548
+Kollsnes,kollsnes,Name match: Sodir facility KOLLSNES; plant,data,https://factpages.sodir.no/facility/pageview/fixed/all/286729
+Kaarstoe,kaarstoe,"Name match: Sodir facility KÅRSTØ (Gassco writes Å as AA, Ø as OE); plant",data,https://factpages.sodir.no/facility/pageview/fixed/all/286169
+Nyhamna,nyhamna,Name match: Sodir facility NYHAMNA; plant,data,https://factpages.sodir.no/facility/pageview/fixed/all/364693
+St.Fergus,st-fergus,Name match: Sodir facility ST.FERGUS; landing point (Gassco exit point),data,https://factpages.sodir.no/facility/pageview/fixed/all/286225
+Easington,easington,Name match: Sodir facility EASINGTON; landing point (Gassco exit point),data,https://factpages.sodir.no/facility/pageview/fixed/all/369424
+Emden,emden,Name match: Sodir facility EMDEN; landing point (Gassco exit point),data,https://factpages.sodir.no/facility/pageview/fixed/all/286141
+Zeebrugge,zeebrugge,Name match: Sodir facility ZEEBRUGGE; landing point (Gassco exit point),data,https://factpages.sodir.no/facility/pageview/fixed/all/286281
+Dornum,dornum,Name match: Sodir facility DORNUM; landing point (Gassco exit point),data,https://factpages.sodir.no/facility/pageview/fixed/all/416479
+Dunkerque,dunkerque,Name match: Sodir facility DUNKERQUE; landing point (Gassco exit point),data,https://factpages.sodir.no/facility/pageview/fixed/all/286757
+Nybro,nybro,Name match: Sodir facility NYBRO; landing point (Gassco exit point),data,https://factpages.sodir.no/facility/pageview/fixed/all/416937
+Fields Delivering into SEGAL,fields-delivering-into-segal,"Group made for this UMM name; members in topology.csv (member_of rows). Sodir field texts name SEGAL at St Fergus as the destination of Gjøa, Vega and Statfjord gas",documented,https://factpages.sodir.no/field/pageview/all/4467574
+Sleipner,sleipner,No Sodir field is called Sleipner: group of Sleipner Øst and Sleipner Vest (both processed on Sleipner A),inferred,https://factpages.sodir.no/field/pageview/all/43478
+Gina Krog Import,gina-krog-gassimport,Name match: Sodir TUF GINA KROG GASSIMPORT (a pipeline),data,https://factpages.sodir.no/tuf/pageview/tuf/23412532
+Troll to Area G,troll-to-area-g,"A route: Troll gas into Gassled Area G (the Kvitebjørn - Kollsnes line) through the Troll B T-connection, per Lovdata § 1 Område G",documented,https://lovdata.no/dokument/SF/forskrift/2002-12-20-1724
+Hammerfest LNG - Melkoeya,hammerfest-lng,Sodir facility MELKØYA; Sodir's Snøhvit text: the LNG plant at Melkøya near Hammerfest,documented,https://factpages.sodir.no/facility/pageview/fixed/all/363441
+Hammerfest LNG-Melkoeya,hammerfest-lng,Spelling variant of 'Hammerfest LNG - Melkoeya' (no spaces around the hyphen); same technical capacity 18.4 mcm/d,documented,https://factpages.sodir.no/facility/pageview/fixed/all/363441
+Hammerfest LNG - Melkeoeya,hammerfest-lng,Spelling variant of 'Hammerfest LNG - Melkoeya' (Melkeoeya); same event type and technical capacity 18.4 mcm/d,documented,https://factpages.sodir.no/facility/pageview/fixed/all/363441
+Hammerfest,hammerfest-lng,"Only 'Hammerfest' (3 messages, 2026-06-08): same event type 'Gas treatment plant unavailability' and technical capacity 18.4 mcm/d as Hammerfest LNG - Melkoeya",inferred,https://factpages.sodir.no/facility/pageview/fixed/all/363441

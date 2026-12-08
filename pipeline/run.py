@@ -3,8 +3,10 @@
 Usage:
     python -m pipeline.run --job hourly   # outages (Gassco UMM feed)
     python -m pipeline.run --job daily    # storage (GIE AGSI+) and flows (ENTSOG), independently
+    python -m pipeline.run --job topology # network.geojson from Sodir + pipeline/config (by hand only)
 
-The two jobs match the two GitHub Actions schedules described in docs/architecture.md.
+hourly and daily match the two GitHub Actions schedules described in docs/architecture.md. topology is not
+scheduled: the network changes rarely, and its config is checked by hand, so it runs when that config changes.
 A job that fails (fetch error, a response that is not the expected data) logs the error and the
 process exits with code 1, so the scheduler shows the run as failed.
 
@@ -24,8 +26,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from pipeline.sources import acer, entsog, gassco, gie
-from pipeline.transform import flows, outages, publish, storage
+from pipeline.sources import acer, entsog, gassco, gie, sodir
+from pipeline.transform import flows, outages, publish, storage, topology
 
 logger = logging.getLogger("pipeline.run")
 
@@ -140,10 +142,28 @@ def run_daily() -> None:
         raise DailyJobError(f"daily step(s) failed: {', '.join(failed)}; the others were written")
 
 
-# One entry per schedule. Adding a job means adding it here and to the workflow files.
+def run_topology() -> None:
+    """Manual job: Sodir layers -> data/raw/sodir/ -> network.geojson and its meta.json entry.
+
+    All Sodir layers are fetched before the cache is written (pipeline/sources/sodir.py). The config in
+    pipeline/config/ (topology_nodes.csv, topology.csv, asset_aliases.csv) is then validated against
+    points.yaml, the committed UMM stores and the Sodir records; every violation is listed and nothing is
+    written if there is one (pipeline/transform/topology.py). A file over the size limit is not written either.
+    """
+    sodir.fetch_all()
+    layers = sodir.load_cached()
+    model, network = topology.build(layers)
+    size = len(publish.network_bytes(network))
+    logger.info("Topology summary:\n%s", topology.describe(model, network, size, layers))
+    publish.publish_network(network, publish.PUBLIC_DIR)
+
+
+# One entry per job. hourly and daily are scheduled: adding one of those means adding it to the workflow files
+# too. topology is run by hand only.
 JOBS: dict[str, Callable[[], None]] = {
     "hourly": run_hourly,
     "daily": run_daily,
+    "topology": run_topology,
 }
 
 
@@ -156,7 +176,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--job",
         required=True,
         choices=sorted(JOBS),
-        help="Which scheduled job to run.",
+        help="Which job to run: hourly and daily are scheduled, topology is run by hand.",
     )
     return parser.parse_args(argv)
 

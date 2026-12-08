@@ -5,8 +5,9 @@
 
 The public contracts (`data/public/*.json`, docs/architecture.md) are at the end of this module:
 `OutagesFile` / `Outage` for outages.json, `StorageFile` / `StoragePoint` / `CountryStorage` for
-storage.json, `FlowsFile` / `LandingPointFlow` / `FlowDay` for flows.json and `MetaFile` / `DatasetMeta`
-for meta.json. Their timestamps are UTC and written as
+storage.json, `FlowsFile` / `LandingPointFlow` / `FlowDay` for flows.json, `NetworkFile` / `NetworkFeature`
+/ `NetworkFeatureProperties` for network.geojson and `MetaFile` / `DatasetMeta` for meta.json. Their
+timestamps are UTC and written as
 ISO 8601 with a "Z" (`UtcDatetime`); gas days are dates ("2026-12-06"). Changing one of them means
 changing the docs/architecture.md table, the tests and the frontend types together (CLAUDE.md).
 
@@ -469,4 +470,139 @@ class FlowsFile(BaseModel):
         latest_flows = {point.landing_point_id: point.flow_mcmd for point in self.points}
         if latest_flows != last.points:
             raise ValueError("points' flow_mcmd differ from the last history day")
+        return self
+
+
+# ---------------------------------------------------------------------------------------------------
+# network.geojson: fields, plants, pipelines and landing points (pipeline/transform/topology.py)
+# ---------------------------------------------------------------------------------------------------
+
+NetworkNodeType = Literal["field", "plant", "pipeline", "landing_point", "group"]
+# "sodir": Sodir FactMaps geometry, simplified. "schematic": a straight line standing in for a segment Sodir
+# does not have (UK pipelines, onshore lines, a T-connection). "none": no geometry (groups).
+GeometryQuality = Literal["sodir", "schematic", "none"]
+# A topology id ("europipe-ii", the same id as in pipeline/config/topology.csv), or a schematic link that
+# completes a pipeline to a node, written "<pipeline id>--<node id>" ("europipe-i--emden").
+NetworkId = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*(--[a-z0-9]+(-[a-z0-9]+)*)?$")]
+Longitude = Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
+Latitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
+Position = tuple[Longitude, Latitude]  # GeoJSON order, WGS 84 (EPSG:4326)
+LinearRing = Annotated[list[Position], Field(min_length=4)]
+
+
+class _Geometry(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class PointGeometry(_Geometry):
+    type: Literal["Point"]
+    coordinates: Position
+
+
+class LineStringGeometry(_Geometry):
+    type: Literal["LineString"]
+    coordinates: Annotated[list[Position], Field(min_length=2)]
+
+
+class MultiLineStringGeometry(_Geometry):
+    type: Literal["MultiLineString"]
+    coordinates: Annotated[list[Annotated[list[Position], Field(min_length=2)]], Field(min_length=1)]
+
+
+class PolygonGeometry(_Geometry):
+    type: Literal["Polygon"]
+    coordinates: Annotated[list[LinearRing], Field(min_length=1)]
+
+
+class MultiPolygonGeometry(_Geometry):
+    type: Literal["MultiPolygon"]
+    coordinates: Annotated[list[Annotated[list[LinearRing], Field(min_length=1)]], Field(min_length=1)]
+
+
+NetworkGeometry = Annotated[
+    PointGeometry | LineStringGeometry | MultiLineStringGeometry | PolygonGeometry | MultiPolygonGeometry,
+    Field(discriminator="type"),
+]
+# Which geometries each node type may have; a group has none.
+_GEOMETRY_TYPES: dict[str, set[str]] = {
+    "field": {"Polygon", "MultiPolygon"},
+    "plant": {"Point"},
+    "landing_point": {"Point"},
+    "pipeline": {"LineString", "MultiLineString"},
+    "group": set(),
+}
+
+
+class NetworkFeatureProperties(BaseModel):
+    """Properties of one network.geojson feature. Every key is always present (null where it does not apply)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: NetworkId
+    type: NetworkNodeType
+    name: str
+    country: str | None = Field(pattern=r"^[A-Z]{2}$")  # landing points only: ISO 3166-1 alpha-2, as points.yaml
+    geometry_quality: GeometryQuality
+    source: str  # where the geometry comes from, in words (Sodir layer and npdid, or what the schematic line joins)
+    source_url: str  # the page that cites the node (Sodir FactPages, Lovdata, Gassco UMM)
+    members: list[NetworkId] | None  # groups only: the ids that are member_of the group in topology.csv
+    part_of: NetworkId | None  # schematic links only: the pipeline the link completes
+
+    @model_validator(mode="after")
+    def _fields_match_type(self) -> NetworkFeatureProperties:
+        if (self.country is not None) != (self.type == "landing_point"):
+            raise ValueError(f"{self.id}: country is set for landing points and only for them")
+        if (self.members is not None) != (self.type == "group"):
+            raise ValueError(f"{self.id}: members is set for groups and only for them")
+        if (self.geometry_quality == "none") != (self.type == "group"):
+            raise ValueError(f"{self.id}: geometry_quality 'none' is for groups and only for them")
+        if self.part_of is not None and (self.type != "pipeline" or self.geometry_quality != "schematic"):
+            raise ValueError(f"{self.id}: part_of is only for schematic pipeline links")
+        return self
+
+
+class NetworkFeature(BaseModel):
+    """One GeoJSON Feature of network.geojson."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    type: Literal["Feature"]
+    geometry: NetworkGeometry | None  # null for groups (GeoJSON allows a null geometry)
+    properties: NetworkFeatureProperties
+
+    @model_validator(mode="after")
+    def _geometry_matches_type(self) -> NetworkFeature:
+        allowed = _GEOMETRY_TYPES[self.properties.type]
+        actual = None if self.geometry is None else self.geometry.type
+        if (actual is None and allowed) or (actual is not None and actual not in allowed):
+            raise ValueError(f"{self.properties.id}: a {self.properties.type} cannot have geometry {actual}")
+        return self
+
+
+class NetworkFile(BaseModel):
+    """data/public/network.geojson: a GeoJSON FeatureCollection; generated_at and as_of are foreign members.
+
+    Ids are the stable ids of pipeline/config/topology.csv; outages join to them through
+    pipeline/config/asset_aliases.csv. Sodir's licence (NLOD 2.0) asks for the credit in meta.json.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    type: Literal["FeatureCollection"]
+    generated_at: UtcDatetime  # when the pipeline wrote this content
+    as_of: UtcDatetime  # newest "date updated" among the Sodir records used
+    features: list[NetworkFeature]
+
+    @model_validator(mode="after")
+    def _ids_unique_and_references_resolve(self) -> NetworkFile:
+        ids = [feature.properties.id for feature in self.features]
+        repeated = sorted({i for i in ids if ids.count(i) > 1})
+        if repeated:
+            raise ValueError(f"feature ids repeat: {repeated}")
+        known = set(ids)
+        for feature in self.features:
+            props = feature.properties
+            missing = [m for m in (props.members or []) + ([props.part_of] if props.part_of else []) if m not in known]
+            if missing:
+                raise ValueError(f"{props.id}: refers to ids that are not features: {missing}")
         return self

@@ -1,7 +1,10 @@
 """Shared test helpers. Tests never touch the network or write to the real data/ folders.
 
-One stated exception for reading: test_outages_history.py reads the committed
-data/history/acer_gassco_umm_messages.csv (read-only) to pin the known facts of that snapshot.
+Stated exceptions for reading (read-only):
+- test_outages_history.py reads the committed data/history/acer_gassco_umm_messages.csv to pin the known facts
+  of that snapshot.
+- test_topology.py reads the committed topology config (pipeline/config/), points.yaml and the asset names of
+  both committed UMM stores in data/history/, to check that the config covers every name the UMMs use.
 """
 
 from __future__ import annotations
@@ -14,7 +17,7 @@ import httpx
 import pytest
 
 import pipeline.run as run
-from pipeline.sources import acer, entsog, gassco, gie
+from pipeline.sources import acer, entsog, gassco, gie, sodir
 from pipeline.tests.synthetic_agsi import FakeAgsi, countries, eu_history
 from pipeline.tests.synthetic_entsog import FakeEntsog, series_rows_for
 from pipeline.transform import flows, outages, publish, storage
@@ -141,3 +144,18 @@ def offline_entsog(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeEntso
 
     monkeypatch.setattr(entsog, "EntsogClient", OfflineEntsogClient)
     return fake
+
+
+RealSodirFetchAll = sodir.fetch_all
+
+
+@pytest.fixture(autouse=True)
+def _no_live_sodir(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test: sodir.fetch_all without an explicit http client (the live FactMaps API) raises instead."""
+
+    def guarded(http: httpx.Client | None = None, raw_dir: Path | None = None) -> dict[str, Path]:
+        if http is None:
+            raise RuntimeError("tests must not call the live Sodir API: pass an httpx.MockTransport client")
+        return RealSodirFetchAll(http, raw_dir)
+
+    monkeypatch.setattr(sodir, "fetch_all", guarded)

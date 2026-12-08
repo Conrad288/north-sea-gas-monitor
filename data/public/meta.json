@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T15:42:44Z",
+  "generated_at": "2026-12-08T16:33:29Z",
   "checked_at": "2026-12-08T15:43:10Z",
   "datasets": {
     "outages": {
@@ -18,6 +18,12 @@
       "name": "Norwegian pipeline exports",
       "as_of": "2026-12-08T05:00:00Z",
       "source_url": "https://transparency.entsog.eu"
+    },
+    "network": {
+      "name": "Norwegian gas transport network",
+      "as_of": "2026-10-27T23:00:00Z",
+      "source_url": "https://factmaps.sodir.no",
+      "credit": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate (Sodir), https://data.norge.no/nlod/en/2.0. Source: Sodir FactMaps, https://factmaps.sodir.no. Changed by North Sea Gas Monitor: geometry simplified and schematic lines added where Sodir has none."
     }
   }
 }

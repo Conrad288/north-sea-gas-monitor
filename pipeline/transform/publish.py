@@ -1,6 +1,7 @@
 """Write the public JSON the site reads: one data file per dataset plus its entry in meta.json.
 
-Datasets so far: outages.json (hourly job), storage.json and flows.json (daily job).
+Datasets so far: outages.json (hourly job), storage.json and flows.json (daily job), network.geojson (the
+topology job, run by hand).
 
 Why this care: the site reads only these files (CLAUDE.md), so each must always be complete and valid.
 A data file and meta.json are built and validated against their pydantic contracts (pipeline/models.py)
@@ -32,7 +33,7 @@ from typing import NamedTuple
 
 from pydantic import ValidationError
 
-from pipeline.models import DatasetMeta, FlowsFile, MetaFile, OutagesFile, StorageFile, format_utc
+from pipeline.models import DatasetMeta, FlowsFile, MetaFile, NetworkFile, OutagesFile, StorageFile, format_utc
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +59,27 @@ FLOWS_DATASET_ID = "flows"
 FLOWS_NAME = "Norwegian pipeline exports"
 FLOWS_SOURCE_URL = "https://transparency.entsog.eu"
 
-DataFile = OutagesFile | StorageFile | FlowsFile
+NETWORK_FILENAME = "network.geojson"
+NETWORK_DATASET_ID = "network"
+NETWORK_NAME = "Norwegian gas transport network"
+NETWORK_SOURCE_URL = "https://factmaps.sodir.no"
+# NLOD 2.0 section 5 (https://data.norge.no/nlod/en/2.0): name the licensor, refer to the licence with a link,
+# link the source, and say clearly that the information was changed. Sodir states no wording of its own on
+# https://factpages.sodir.no ("Use of content"), so this is the licence's default wording plus those parts.
+NETWORK_CREDIT = (
+    "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian "
+    "Offshore Directorate (Sodir), https://data.norge.no/nlod/en/2.0. Source: Sodir FactMaps, "
+    "https://factmaps.sodir.no. Changed by North Sea Gas Monitor: geometry simplified and schematic lines added "
+    "where Sodir has none."
+)
+# The brief's limit for the map file: 2 MB, taken as 2,000,000 bytes (the stricter reading).
+NETWORK_MAX_BYTES = 2_000_000
+
+DataFile = OutagesFile | StorageFile | FlowsFile | NetworkFile
+
+
+class NetworkTooLargeError(ValueError):
+    """network.geojson would be bigger than NETWORK_MAX_BYTES; nothing was written."""
 
 
 class PublishResult(NamedTuple):
@@ -96,6 +117,27 @@ def publish_flows(flows: FlowsFile, public_dir: Path | None = None) -> PublishRe
     return _publish(public_dir or PUBLIC_DIR, FLOWS_FILENAME, flows, FLOWS_DATASET_ID, entry,
                     summary=f"{len(flows.history)} gas days to {flows.latest_gas_day}, "
                             f"Norway total {flows.norway_total_mcmd} mcm/d")
+
+
+def network_bytes(network: NetworkFile) -> bytes:
+    """network.geojson exactly as it would be written (compact JSON)."""
+    return _to_bytes(network)
+
+
+def publish_network(
+    network: NetworkFile, public_dir: Path | None = None, max_bytes: int = NETWORK_MAX_BYTES
+) -> PublishResult:
+    """Write network.geojson and merge its meta.json entry (with Sodir's credit), unless nothing changed.
+
+    The size is checked before anything is written: a file over max_bytes raises NetworkTooLargeError and both
+    files stay as they were.
+    """
+    size = len(network_bytes(network))
+    if size > max_bytes:
+        raise NetworkTooLargeError(f"{NETWORK_FILENAME} would be {size:,} bytes, over the limit of {max_bytes:,}")
+    entry = DatasetMeta(name=NETWORK_NAME, as_of=network.as_of, source_url=NETWORK_SOURCE_URL, credit=NETWORK_CREDIT)
+    return _publish(public_dir or PUBLIC_DIR, NETWORK_FILENAME, network, NETWORK_DATASET_ID, entry,
+                    summary=f"{len(network.features)} features, {size:,} bytes")
 
 
 def _publish(
@@ -186,8 +228,10 @@ def _same_content(path: Path, content: DataFile) -> bool:
 
 
 def _to_bytes(model: DataFile | MetaFile, *, exclude_none: bool = False) -> bytes:
-    # Data files keep None as null (storage.json bands, flows.json days without a value).
-    return (model.model_dump_json(indent=2, exclude_none=exclude_none) + "\n").encode("utf-8")
+    # Data files keep None as null (storage.json bands, flows.json days without a value, a group's geometry).
+    # network.geojson is compact, without indentation: it is the one large file, and the site loads it whole.
+    indent = None if isinstance(model, NetworkFile) else 2
+    return (model.model_dump_json(indent=indent, exclude_none=exclude_none) + "\n").encode("utf-8")
 
 
 def _atomic_write(path: Path, data: bytes) -> None:

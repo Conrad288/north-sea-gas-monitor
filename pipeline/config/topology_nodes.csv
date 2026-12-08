@@ -1,0 +1,76 @@
+id,type,name,geometry,sodir_ids,source_url,note
+dornum,landing_point,Dornum,sodir_facility,416479,https://factpages.sodir.no/facility/pageview/fixed/all/416479,Sodir onshore facility DORNUM (DE)
+emden,landing_point,Emden,sodir_facility,286141,https://factpages.sodir.no/facility/pageview/fixed/all/286141,Sodir onshore facility EMDEN (DE)
+zeebrugge,landing_point,Zeebrugge,sodir_facility,286281,https://factpages.sodir.no/facility/pageview/fixed/all/286281,Sodir onshore facility ZEEBRUGGE (BE)
+dunkerque,landing_point,Dunkerque,sodir_facility,286757,https://factpages.sodir.no/facility/pageview/fixed/all/286757,Sodir onshore facility DUNKERQUE (FR)
+easington,landing_point,Easington,sodir_facility,369424,https://factpages.sodir.no/facility/pageview/fixed/all/369424,Sodir onshore facility EASINGTON (GB)
+st-fergus,landing_point,St. Fergus,sodir_facility,286225,https://factpages.sodir.no/facility/pageview/fixed/all/286225,Sodir onshore facility ST.FERGUS (GB)
+nybro,landing_point,Nybro (Baltic Pipe),sodir_facility,416937,https://factpages.sodir.no/facility/pageview/fixed/all/416937,Sodir onshore facility NYBRO (DK); ENTSOG calls the entry North Sea Entry
+kollsnes,plant,Kollsnes,sodir_facility,286729,https://factpages.sodir.no/facility/pageview/fixed/all/286729,
+kaarstoe,plant,Kårstø,sodir_facility,286169,https://factpages.sodir.no/facility/pageview/fixed/all/286169,
+nyhamna,plant,Nyhamna,sodir_facility,364693,https://factpages.sodir.no/facility/pageview/fixed/all/364693,
+sleipner-a,plant,Sleipner A,sodir_facility,272365,https://factpages.sodir.no/facility/pageview/fixed/all/272365,Offshore platform (field SLEIPNER ØST) that processes Sleipner and Gina Krog gas
+hammerfest-lng,plant,Hammerfest LNG (Melkøya),sodir_facility,363441,https://factpages.sodir.no/facility/pageview/fixed/all/363441,LNG plant: exports by ship; no pipeline landing point
+troll,field,Troll,sodir_field,46437,https://factpages.sodir.no/field/pageview/all/46437,
+oseberg,field,Oseberg,sodir_field,43625,https://factpages.sodir.no/field/pageview/all/43625,
+gullfaks,field,Gullfaks,sodir_field,43686,https://factpages.sodir.no/field/pageview/all/43686,
+dvalin,field,Dvalin,sodir_field,29393934,https://factpages.sodir.no/field/pageview/all/29393934,
+aasta-hansteen,field,Aasta Hansteen,sodir_field,23395946,https://factpages.sodir.no/field/pageview/all/23395946,
+aasgard,field,Åsgard,sodir_field,43765,https://factpages.sodir.no/field/pageview/all/43765,
+ormen-lange,field,Ormen Lange,sodir_field,2762452,https://factpages.sodir.no/field/pageview/all/2762452,
+visund,field,Visund,sodir_field,43745,https://factpages.sodir.no/field/pageview/all/43745,
+skarv,field,Skarv,sodir_field,4704482,https://factpages.sodir.no/field/pageview/all/4704482,
+kristin,field,Kristin,sodir_field,1854729,https://factpages.sodir.no/field/pageview/all/1854729,
+kvitebjoern,field,Kvitebjørn,sodir_field,1036101,https://factpages.sodir.no/field/pageview/all/1036101,
+njord,field,Njord,sodir_field,43751,https://factpages.sodir.no/field/pageview/all/43751,
+norne,field,Norne,sodir_field,43778,https://factpages.sodir.no/field/pageview/all/43778,
+gina-krog,field,Gina Krog,sodir_field,23384544,https://factpages.sodir.no/field/pageview/all/23384544,
+heidrun,field,Heidrun,sodir_field,43771,https://factpages.sodir.no/field/pageview/all/43771,
+martin-linge,field,Martin Linge,sodir_field,21675447,https://factpages.sodir.no/field/pageview/all/21675447,
+ekofisk,field,Ekofisk,sodir_field,43506,https://factpages.sodir.no/field/pageview/all/43506,
+johan-sverdrup,field,Johan Sverdrup,sodir_field,26376286,https://factpages.sodir.no/field/pageview/all/26376286,
+heimdal,field,Heimdal,sodir_field,43590,https://factpages.sodir.no/field/pageview/all/43590,Sodir status: Shut down; kept because UMMs of 2021-2022 name it
+valhall,field,Valhall,sodir_field,43548,https://factpages.sodir.no/field/pageview/all/43548,
+snoehvit,field,Snøhvit,sodir_field,2053062,https://factpages.sodir.no/field/pageview/all/2053062,
+gjoea,field,Gjøa,sodir_field,4467574,https://factpages.sodir.no/field/pageview/all/4467574,
+vega,field,Vega,sodir_field,4467595,https://factpages.sodir.no/field/pageview/all/4467595,
+statfjord,field,Statfjord,sodir_field,43658,https://factpages.sodir.no/field/pageview/all/43658,
+sleipner-oest,field,Sleipner Øst,sodir_field,43478,https://factpages.sodir.no/field/pageview/all/43478,
+sleipner-vest,field,Sleipner Vest,sodir_field,43457,https://factpages.sodir.no/field/pageview/all/43457,
+sleipner,group,Sleipner (Gassco UMM asset),none,,https://umm.gassco.no,Gassco reports one asset Sleipner; Sodir has two fields
+fields-delivering-into-segal,group,Fields Delivering into SEGAL,none,,https://umm.gassco.no,Gassco UMM asset; Norwegian fields whose gas goes through UK pipelines to the SEGAL terminal at St Fergus
+gassled-area-d,group,Gassled Area D (dry gas transport),none,,https://lovdata.no/dokument/SF/forskrift/2002-12-20-1724,Tariff area defined in Lovdata FOR-2002-12-20-1724 § 1
+troll-gassror,pipeline,Troll Gassrør P10/P11/P12,sodir_pipeline,314542;314576;414837,https://factpages.sodir.no/tuf/pageview/pipeline/all/314542,Troll A - Kollsnes
+troll-to-area-g,pipeline,Troll to Area G (Troll B T-connection),schematic,facility:278273;nearest:kvitebjoern-gassror,https://lovdata.no/dokument/SF/forskrift/2002-12-20-1724,No Troll B T-connection facility in Sodir: straight line from TROLL B to the nearest point of the Kvitebjørn line
+kvitebjoern-gassror,pipeline,Kvitebjørn Gassrør (Area G),sodir_pipeline,357492,https://factpages.sodir.no/tuf/pageview/tuf/2417249,
+visund-gas,pipeline,Visund gas line (Visund - Visund T),sodir_pipeline,364645,https://factpages.sodir.no/tuf/pageview/pipeline/all/364645,No map label in Sodir; belongs to GASSLED
+statpipe-rich-gas,pipeline,"Statpipe, rich gas (Statfjord B - Kårstø)",sodir_pipeline,318010;313556,https://factpages.sodir.no/tuf/pageview/tuf/123940,Statpipe segments that end at Kårstø (Lovdata Område A)
+johan-sverdrup-gassror,pipeline,Johan Sverdrup Gassrør,sodir_pipeline,456695,https://factpages.sodir.no/tuf/pageview/tuf/23867727,"Segment 456933 (STATPIPE PLEM -> STATPIPE HOT TAP, facilities 0.07 km apart) has no track in Sodir and is not drawn"
+aasgard-transport,pipeline,Åsgard Transport,sodir_pipeline,307674,https://factpages.sodir.no/tuf/pageview/tuf/124211,
+skarv-gassror,pipeline,Skarv Gassrør,sodir_pipeline,406393,https://factpages.sodir.no/tuf/pageview/pipeline/all/406393,
+norne-gasstransport,pipeline,Norne Gasstransport,sodir_pipeline,319132,https://factpages.sodir.no/tuf/pageview/tuf/1035984,
+heidrun-gasstransport,pipeline,Heidrun Gasstransport,sodir_pipeline,321852,https://factpages.sodir.no/tuf/pageview/tuf/1035969,
+draugen-gasseksport,pipeline,Draugen Gasseksport,sodir_pipeline,326068,https://factpages.sodir.no/tuf/pageview/tuf/1035952,
+polarled,pipeline,Polarled,sodir_pipeline,444927,https://factpages.sodir.no/tuf/pageview/tuf/17343422,
+ormen-lange-pipelines,pipeline,Ormen Lange PL-A and PL-B,sodir_pipeline,371254;371292,https://factpages.sodir.no/tuf/pageview/pipeline/all/371254,
+gina-krog-gasseksport,pipeline,Gina Krog Gasseksport,schematic,facility:443856;facility:272365,https://factpages.sodir.no/tuf/pageview/tuf/23412516,Sodir pipeline 444651 (GINA KROG -> SLEIPNER A) has no track: straight line between its from and to facilities
+gina-krog-gassimport,pipeline,Gina Krog Gassimport,schematic,facility:444803;facility:443856,https://factpages.sodir.no/tuf/pageview/tuf/23412532,Gas to the field for injection. Sodir pipeline 444861 (GINA KROG T -> GINA KROG) has no track: straight line between its from and to facilities
+snoehvit-gassror,pipeline,Snøhvit Gassrør,sodir_pipeline,370369,https://factpages.sodir.no/tuf/pageview/pipeline/all/370369,
+zeepipe-iia,pipeline,Zeepipe II A,sodir_pipeline,323076,https://factpages.sodir.no/tuf/pageview/tuf/124244,
+zeepipe-iib,pipeline,Zeepipe II B,sodir_pipeline,323110,https://factpages.sodir.no/tuf/pageview/tuf/124253,
+zeepipe-i,pipeline,Zeepipe I,sodir_pipeline,321002;310326;321036,https://factpages.sodir.no/tuf/pageview/tuf/124235,Sleipner R - Zeebrugge and Sleipner R - Draupner S
+langeled-north,pipeline,Langeled (Nyhamna - Sleipner R),sodir_pipeline,369461,https://factpages.sodir.no/tuf/pageview/tuf/2450169,Split from Langeled at Sleipner R as in Lovdata Område D
+langeled-south,pipeline,Langeled (Sleipner R - Easington),sodir_pipeline,369498,https://factpages.sodir.no/tuf/pageview/tuf/2450169,Split from Langeled at Sleipner R as in Lovdata Område D
+europipe-i,pipeline,Europipe I,sodir_pipeline,326340;327394,https://factpages.sodir.no/tuf/pageview/tuf/124262,
+europipe-ii,pipeline,Europipe II,sodir_pipeline,323212,https://factpages.sodir.no/tuf/pageview/tuf/2454909,
+franpipe,pipeline,Franpipe,sodir_pipeline,326374,https://factpages.sodir.no/tuf/pageview/tuf/124202,
+statpipe-dry-gas,pipeline,"Statpipe, dry gas (Kårstø and Heimdal - Draupner S - Norpipe Y)",sodir_pipeline,323042;322464;326408,https://factpages.sodir.no/tuf/pageview/tuf/123940,Statpipe segments downstream of Kårstø
+norpipe-gas,pipeline,Norpipe Gassledning,sodir_pipeline,326918;319166;324844;321784,https://factpages.sodir.no/tuf/pageview/tuf/124165,
+oseberg-gasstransport,pipeline,Oseberg Gasstransport,sodir_pipeline,319676,https://factpages.sodir.no/tuf/pageview/tuf/124170,
+vesterled,pipeline,Vesterled,sodir_pipeline,322532,https://factpages.sodir.no/tuf/pageview/tuf/124280,
+baltic-pipe,pipeline,"Europipe II branch to Denmark (Baltic Pipe, Nybro Tee - Nybro)",schematic,facility:739655;facility:416937,https://factpages.sodir.no/tuf/pageview/pipeline/all/789409,Sodir pipeline 789409 starts at NYBRO TEE and has no geometry
+tampen-link,pipeline,Tampen Link,sodir_pipeline,377106,https://factpages.sodir.no/tuf/pageview/tuf/3113815,
+gjoea-gassror,pipeline,Gjøa Gassrør,sodir_pipeline,406790,https://factpages.sodir.no/tuf/pageview/tuf/4480765,
+flags,pipeline,FLAGS (UK),schematic,facility:377070;facility:286225,https://factpages.sodir.no/field/pageview/all/4467574,UK pipeline not in Sodir: straight line from FLAGS-T to St. Fergus
+martin-linge-gassror,pipeline,Martin Linge Gassrør,sodir_pipeline,438653,https://factpages.sodir.no/tuf/pageview/tuf/22223002,
+fuka,pipeline,FUKA (Frigg UK),schematic,facility:438553;facility:286225,https://factpages.sodir.no/field/pageview/all/21675447,UK pipeline not in Sodir: straight line from FRIGG TP1-Y to St. Fergus
