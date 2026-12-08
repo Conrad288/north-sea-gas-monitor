@@ -1,0 +1,116 @@
+# Hourly job: capture new Gassco UMMs and rebuild outages.json + meta.json, then commit what changed.
+# docs/architecture.md, "Automation", explains the schedule, the commit and how failures surface.
+name: Hourly outages
+
+on:
+  schedule:
+    - cron: "23 * * * *" # minute 23 of every hour, UTC; GitHub delays top-of-hour runs under load
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the data commit; nothing broader
+
+# Shared with daily.yml, so the two data writers never run or push at the same time.
+concurrency:
+  group: data-writer
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash # bash --noprofile --norc -eo pipefail; never set -x (no command echo)
+
+jobs:
+  hourly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QUARANTINE_DIR: data/history/gassco_atom_quarantine
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install runtime dependencies
+        run: pip install -e .
+
+      - name: List quarantined Atom entries before the job
+        run: |
+          # The folder only exists once something has been quarantined.
+          if [ -d "$QUARANTINE_DIR" ]; then
+            find "$QUARANTINE_DIR" -maxdepth 1 -type f -name '*.json' -printf '%f\n' | sort
+          fi > "$RUNNER_TEMP/quarantine_before.txt"
+          echo "Quarantined Atom entries before the job: $(wc -l < "$RUNNER_TEMP/quarantine_before.txt")"
+
+      # May fail without stopping the workflow: whatever it wrote is still committed below, and the last
+      # step turns the run red. The pipeline never writes partial JSON (pipeline/transform/publish.py).
+      - name: Run hourly job (outages)
+        id: job
+        continue-on-error: true
+        run: python -m pipeline.run --job hourly
+
+      - name: Check whether the quarantine grew
+        id: quarantine
+        if: ${{ !cancelled() && (steps.job.outcome == 'success' || steps.job.outcome == 'failure') }}
+        run: |
+          if [ -d "$QUARANTINE_DIR" ]; then
+            find "$QUARANTINE_DIR" -maxdepth 1 -type f -name '*.json' -printf '%f\n' | sort
+          fi > "$RUNNER_TEMP/quarantine_after.txt"
+          before=$(wc -l < "$RUNNER_TEMP/quarantine_before.txt")
+          after=$(wc -l < "$RUNNER_TEMP/quarantine_after.txt")
+          echo "Quarantined Atom entries: $before before the job, $after after"
+          if [ "$after" -gt "$before" ]; then
+            # File names are hex hashes written by pipeline/sources/gassco.py (quarantine_entries).
+            comm -13 "$RUNNER_TEMP/quarantine_before.txt" "$RUNNER_TEMP/quarantine_after.txt" |
+              while read -r name; do
+                echo "::warning title=Gassco Atom entry quarantined::$QUARANTINE_DIR/$name could not be parsed; it is committed for a parser fix"
+              done
+            echo "grew=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "grew=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit and push data changes
+        if: ${{ !cancelled() && (steps.job.outcome == 'success' || steps.job.outcome == 'failure') }}
+        run: |
+          git add data/public data/history
+          if git diff --cached --quiet; then
+            echo "No changes in data/public or data/history: nothing to commit"
+            exit 0
+          fi
+          git status --short
+          # GitHub's documented identity for the Actions bot (actions/checkout README; user id 41898282).
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: hourly update $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+              echo "Pushed to $GITHUB_REF_NAME on attempt $attempt"
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "Push attempt $attempt failed"
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not push the data commit after 3 attempts (never forced)"
+          exit 1
+
+      - name: Fail the run if the job failed or the quarantine grew
+        if: ${{ !cancelled() }}
+        env:
+          JOB_OUTCOME: ${{ steps.job.outcome }}
+          QUARANTINE_GREW: ${{ steps.quarantine.outputs.grew }}
+        run: |
+          status=0
+          if [ "$JOB_OUTCOME" != "success" ]; then
+            echo "::error::The hourly job did not succeed (outcome: ${JOB_OUTCOME:-not run}). See the 'Run hourly job' step; anything it wrote before failing was committed."
+            status=1
+          fi
+          if [ "$QUARANTINE_GREW" = "true" ]; then
+            echo "::error::New Gassco Atom entries were quarantined (named in the warnings above): the parser needs a fix"
+            status=1
+          fi
+          exit "$status"

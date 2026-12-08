@@ -19,6 +19,7 @@ import argparse
 import logging
 import sys
 from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -110,12 +111,21 @@ DAILY_STEPS: dict[str, Callable[[], None]] = {
 }
 
 
+def utc_now() -> datetime:
+    """The clock for meta.json's checked_at; tests replace it (pipeline/tests/conftest.py)."""
+    return datetime.now(UTC)
+
+
 def run_daily() -> None:
     """Daily job: storage (GIE AGSI+) and flows (ENTSOG), each written if it succeeds.
 
     A step that fails is logged with its traceback and the next step still runs; the job then raises, so
     the process exits 1 and the scheduler shows the run as failed, while the files of the steps that
     succeeded are already written.
+
+    If at least one step succeeded, meta.json's checked_at is set to now even when no data changed: it tells
+    the site the pipeline is alive, and gives the repo a commit a day (publish.mark_checked). If every step
+    failed it is left alone, so a stale checked_at points at a broken job.
     """
     failed = []
     for name, step in DAILY_STEPS.items():
@@ -124,6 +134,8 @@ def run_daily() -> None:
         except Exception:
             logger.exception("Daily step failed: %s (its public JSON is left as it was)", name)
             failed.append(name)
+    if len(failed) < len(DAILY_STEPS):
+        publish.mark_checked(utc_now())
     if failed:
         raise DailyJobError(f"daily step(s) failed: {', '.join(failed)}; the others were written")
 

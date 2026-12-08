@@ -13,6 +13,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+import pipeline.run as run
 from pipeline.sources import acer, entsog, gassco, gie
 from pipeline.tests.synthetic_agsi import FakeAgsi, countries, eu_history
 from pipeline.tests.synthetic_entsog import FakeEntsog, series_rows_for
@@ -36,6 +37,11 @@ FLOWS_NOW = datetime(2026, 12, 8, 12, tzinfo=UTC)
 FLOWS_LATEST_GAS_DAY = date(2026, 12, 7)
 # The real client class, kept before the autouse guard below replaces it in the module for each test.
 RealEntsogClient = entsog.EntsogClient
+
+# meta.json's checked_at in tests (run.utc_now, pinned for every test below). Pinned, two daily runs in one
+# test write the same checked_at, so "a second run changes nothing" tests stay exact; test_checked_at.py
+# moves the clock on to test that checked_at itself changes.
+CHECKED_NOW = datetime(2026, 12, 8, 22, 41, 7, 123456, tzinfo=UTC)  # microseconds: written as whole seconds
 
 
 def read_fixture(name: str) -> str:
@@ -92,6 +98,12 @@ def offline_gie(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeAgsi:
 
     monkeypatch.setattr(gie, "AgsiClient", OfflineAgsiClient)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def _fixed_checked_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test: meta.json's checked_at comes from CHECKED_NOW, never from the wall clock."""
+    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW)
 
 
 @pytest.fixture(autouse=True)

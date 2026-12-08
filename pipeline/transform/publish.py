@@ -14,6 +14,11 @@ rewriting a file we cannot read could drop another dataset's entry.
 A run whose content equals the file on disk (everything but generated_at) writes nothing, so generated_at
 keeps the time of the last real change. Without this the scheduled jobs would rewrite, and commit, the
 files on every run even when the source published nothing new.
+
+The one deliberate exception is meta.json's `checked_at` (mark_checked): the daily job sets it on every
+run in which a dataset succeeded, so the site can tell a quiet source from a dead pipeline, and the repo
+gets at least one commit a day (GitHub disables scheduled workflows in a public repo after 60 days
+without activity). Writing a dataset entry keeps the `checked_at` already in the file.
 """
 
 from __future__ import annotations
@@ -21,6 +26,7 @@ from __future__ import annotations
 import logging
 import os
 import tempfile
+from datetime import datetime
 from pathlib import Path
 from typing import NamedTuple
 
@@ -103,7 +109,8 @@ def _publish(
     data_path = public_dir / filename
     meta_path = public_dir / META_FILENAME
 
-    datasets = _read_meta_datasets(meta_path)
+    existing = _read_meta(meta_path)
+    datasets = dict(existing.datasets) if existing else {}
     data_changed = not _same_content(data_path, content)
     meta_changed = data_changed or datasets.get(dataset_id) != entry
 
@@ -111,8 +118,12 @@ def _publish(
     if data_changed:
         payloads.append((data_path, _to_bytes(content)))
     if meta_changed:
-        meta = MetaFile(generated_at=content.generated_at, datasets={**datasets, dataset_id: entry})
-        # exclude_none: an optional entry field that is not set (credit, history_source_url) is left out.
+        meta = MetaFile(
+            generated_at=content.generated_at,
+            checked_at=existing.checked_at if existing else None,  # only mark_checked moves it
+            datasets={**datasets, dataset_id: entry},
+        )
+        # exclude_none: an optional field that is not set (checked_at, credit, history_source_url) is left out.
         payloads.append((meta_path, _to_bytes(meta, exclude_none=True)))
     for path, data in payloads:  # data file first, so meta.json never points at data not yet written
         _atomic_write(path, data)
@@ -126,12 +137,35 @@ def _publish(
     return PublishResult(data_written=data_changed, meta_written=meta_changed)
 
 
-def _read_meta_datasets(path: Path) -> dict[str, DatasetMeta]:
-    """The dataset entries of an existing meta.json ({} if there is none yet)."""
+def mark_checked(checked_at: datetime, public_dir: Path | None = None) -> bool:
+    """Set meta.json's checked_at (whole seconds, UTC), keeping everything else; True if the file changed.
+
+    Called by the daily job after a run in which at least one dataset succeeded, whether or not its data
+    changed. generated_at is not touched: it stays the time of the last data change. That success means
+    meta.json was written or already held the dataset's entry, so a missing file is an error here.
+    """
+    meta_path = (public_dir or PUBLIC_DIR) / META_FILENAME
+    existing = _read_meta(meta_path)
+    if existing is None:
+        raise FileNotFoundError(f"{meta_path} does not exist, so there is no dataset to mark as checked")
+    # model_validate (not model_copy) so the new value goes through the UtcDatetime check.
+    meta = MetaFile.model_validate(
+        {**existing.model_dump(), "checked_at": checked_at.replace(microsecond=0)}
+    )
+    if meta == existing:
+        logger.info("%s checked_at already %s: not rewritten", meta_path.name, format_utc(meta.checked_at))
+        return False
+    _atomic_write(meta_path, _to_bytes(meta, exclude_none=True))
+    logger.info("Wrote %s: checked_at %s", meta_path.name, format_utc(meta.checked_at))
+    return True
+
+
+def _read_meta(path: Path) -> MetaFile | None:
+    """An existing meta.json (None if there is none yet)."""
     if not path.exists():
-        return {}
+        return None
     try:
-        return dict(MetaFile.model_validate_json(path.read_bytes()).datasets)
+        return MetaFile.model_validate_json(path.read_bytes())
     except ValidationError as exc:
         raise ValueError(
             f"{path} does not match the MetaFile contract, so it cannot be merged without risking other "

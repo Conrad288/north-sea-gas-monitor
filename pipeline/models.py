@@ -298,11 +298,19 @@ class DatasetMeta(BaseModel):
 
 
 class MetaFile(BaseModel):
-    """data/public/meta.json: one entry per dataset shown on the site, keyed by dataset id ("outages")."""
+    """data/public/meta.json: one entry per dataset shown on the site, keyed by dataset id ("outages").
+
+    Two different times, because "the pipeline ran" and "the data is new" are different questions:
+    `checked_at` says the scheduled pipeline is alive, each dataset's `as_of` says how new its data is. A
+    source that publishes nothing new for a day leaves `as_of` where it was while `checked_at` moves on.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     generated_at: UtcDatetime  # last time any dataset entry was written
+    # Last daily-job run in which at least one dataset succeeded, even if no data changed (run.py,
+    # run_daily). The hourly job leaves it as it is. Absent until the first such run.
+    checked_at: UtcDatetime | None = None
     datasets: dict[str, DatasetMeta]
 
 

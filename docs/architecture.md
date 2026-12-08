@@ -28,7 +28,7 @@ north-sea-gas-monitor/
 ├── notebooks/                # exploration, event-study write-up
 ├── web/                      # React + Vite + TypeScript + deck.gl
 │   └── src/{components,layers,lib}
-└── .github/workflows/        # hourly.yml, daily.yml, deploy.yml
+└── .github/workflows/        # ci.yml, hourly.yml, daily.yml, deploy.yml
 ```
 
 ## JSON contracts
@@ -39,7 +39,7 @@ are UTC, ISO 8601 with a `Z`.
 
 | File | Contents |
 |------|----------|
-| `meta.json` | `{generated_at, datasets: {<dataset id>: {name, as_of, source_url, history_source_url?, credit?}}}` (`MetaFile`); each job replaces only its own entry. `credit` is the attribution a source requires (storage: "Data: GIE (Gas Infrastructure Europe) AGSI+") |
+| `meta.json` | `{generated_at, checked_at?, datasets: {<dataset id>: {name, as_of, source_url, history_source_url?, credit?}}}` (`MetaFile`); each job replaces only its own entry. `generated_at` = last time a dataset entry was written. `checked_at` = last daily-job run in which at least one dataset succeeded, set even when no data changed (whole seconds); the hourly job keeps it as it is; absent until the first such run. So `checked_at` says the pipeline is alive, each `as_of` how new that dataset's data is. `credit` is the attribution a source requires (storage: "Data: GIE (Gas Infrastructure Europe) AGSI+") |
 | `network.geojson` | Fields, plants, pipelines, landing points, each with a stable id used across files |
 | `outages.json` | `{generated_at, as_of, records: [{id, asset_id, asset_name, type: planned\|unplanned, start, end, volume_mcmd, published_at, updated_at, status, incident_id}]}` (`OutagesFile`). One record per UMM thread; `published_at` = first version, the rest from the latest; threads ending or updated in the last 90 days, with `volume_mcmd` > 0. Rules: `pipeline/transform/outages.py` |
 | `flows.json` | `{generated_at, as_of, source: "ENTSOG Transparency Platform", unit: "mcm/d", conversion: {kwh_per_m3, reference, source_url}, latest_gas_day, norway_total_mcmd, points: [{landing_point_id, name, country, flow_mcmd, status: Confirmed\|Provisional, in_norway_total, note}], history: [{gas_day, norway_total_mcmd, points: {<landing_point_id>: flow_mcmd}}]}` (`FlowsFile`). Norwegian pipeline exports per landing point (ids in `pipeline/config/points.yaml`, which also holds the series behind each point, the evidence for them and the conversion factor). `latest_gas_day` = newest gas day on which every `in_norway_total` point has a value; history = the 90 gas days ending with it, oldest first; `null` where a point has no value, and a null total on such a day; `as_of` = end of the latest gas day in UTC; `country` is ISO 3166-1 (GB, not ENTSOG's UK). St. Fergus is published but not in the total (it includes UK-sector gas). Rules: `pipeline/transform/flows.py` |
@@ -60,11 +60,49 @@ are UTC, ISO 8601 with a `Z`.
 | Charts | ECharts | Storage band, event-study plot, simulator output |
 | Hosting | GitHub Pages or Vercel | Free static hosting |
 
+## Automation
+
+GitHub Actions runs the pipeline on a schedule and commits what it writes to `main`. The site reads
+the committed JSON.
+
+| Workflow | When (cron in UTC) | Oslo time | Runs | Secret |
+|----------|--------------------|-----------|------|--------|
+| `ci.yml` | every push and pull request to `main` | | `pip install -e ".[dev]"`, `pytest` | none |
+| `hourly.yml` | `23 * * * *`, minute 23 of every hour | hh:23 all year | `python -m pipeline.run --job hourly` (outages) | none |
+| `daily.yml` | `41 22 * * *` | 23:41 in winter (CET), 00:41 in summer (CEST) | `python -m pipeline.run --job daily` (storage, flows) | `GIE_API_KEY`, in the job step's env only |
+
+- **Why these times:** minute 23 instead of :00 because GitHub delays top-of-hour runs under load. The
+  daily run comes after GIE's 23:00 CET update. Any run can still start late (see Gotchas).
+- **What gets committed:** after the job, `git add data/public data/history` and nothing else (the
+  `data/raw/` cache stays on the runner). No changes means no commit. Otherwise the bot commits as
+  `github-actions[bot]` with "data: hourly update <UTC timestamp>" or "data: daily update <UTC date>",
+  then pushes with up to 3 tries of `git pull --rebase` + `git push`, never `--force`. The daily job
+  moves `meta.json`'s `checked_at` on every run in which a dataset succeeded, so there is at least
+  one commit a day.
+- **No overlap:** both data workflows use `concurrency: {group: data-writer, cancel-in-progress: false}`,
+  so they never run or push at the same time. GitHub keeps at most one run pending per group: a run
+  queued behind a running one replaces an older pending run, which shows as cancelled.
+- **Bot commits don't trigger CI:** pushes made with the workflow's `GITHUB_TOKEN` start no other
+  workflow, so `ci.yml` runs only on human pushes. That is why the bot commits only data files.
+- **How failures surface:** the job step may fail without stopping the workflow. The commit step always
+  runs, so whatever succeeded is still committed: the pipeline never writes partial JSON, and the daily
+  job writes each dataset that succeeded. Then a last step fails the run, which turns it red, and
+  GitHub notifies the workflow's creator (scheduled runs: whoever last changed the cron line). The
+  hourly run also fails if `data/history/gassco_atom_quarantine/` gained files: it names them in a
+  `::warning::` (the files are committed, ready for a parser fix). The traceback is in the "Run ... job"
+  step's log. On the site, a stale `checked_at` means the daily job is failing as a whole. A fresh
+  `checked_at` with an old `as_of` means that source is quiet or its step is failing.
+- **Run manually:** github.com → Actions → "Hourly outages" or "Daily storage and flows" → Run workflow
+  (branch `main`), or `gh workflow run hourly.yml` / `gh workflow run daily.yml`. Locally:
+  `python -m pipeline.run --job hourly|daily`, which reads `.env`. Pull before committing anything
+  under `data/` from a laptop: the bot commits there every hour.
+
 ## Gotchas
 
-- GitHub disables scheduled workflows in public repos after about 60 days without
-  repo activity (**verify**). Data could go stale while I'm in Canada, so plan a monthly
-  commit or a keep-alive.
+- In a public repo GitHub disables scheduled workflows after 60 days without repository activity
+  (verified 2026-12-08 in GitHub's docs, "Disabling and enabling a workflow"). The daily job's
+  `checked_at` commit keeps the repo active every day, so this only matters if the daily job fails
+  completely for 60 days.
 - Cron jobs can run late under load. Show `as_of` on the site, not "live".
 - AIS: the job keeps the websocket open for a few minutes inside a NW Europe
   bounding box, then writes a snapshot.
