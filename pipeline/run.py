@@ -2,7 +2,7 @@
 
 Usage:
     python -m pipeline.run --job hourly   # outages (Gassco UMM feed)
-    python -m pipeline.run --job daily    # storage (GIE AGSI+); flows (ENTSOG) come next
+    python -m pipeline.run --job daily    # storage (GIE AGSI+) and flows (ENTSOG), independently
 
 The two jobs match the two GitHub Actions schedules described in docs/architecture.md.
 A job that fails (fetch error, a response that is not the expected data) logs the error and the
@@ -23,8 +23,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from pipeline.sources import acer, gassco, gie
-from pipeline.transform import outages, publish, storage
+from pipeline.sources import acer, entsog, gassco, gie
+from pipeline.transform import flows, outages, publish, storage
 
 logger = logging.getLogger("pipeline.run")
 
@@ -63,13 +63,17 @@ def run_hourly() -> None:
     publish.publish_outages(outages_file, publish.PUBLIC_DIR)
 
 
-def run_daily() -> None:
-    """Daily job: EU gas storage from GIE AGSI+ -> storage.json and its meta.json entry.
+class DailyJobError(RuntimeError):
+    """One or more steps of the daily job failed (each one's traceback is logged where it failed)."""
+
+
+def run_storage() -> None:
+    """EU gas storage from GIE AGSI+ -> storage.json and its meta.json entry.
 
     Everything is fetched, parsed and checked before data/public/ is touched. A failed request, an
-    unexpected response or a failed check (pipeline/transform/storage.py) raises, the job exits 1 and
-    storage.json stays as it was. The whole EU history the bands need is fetched again on every run,
-    because GIE revises estimated (E) days.
+    unexpected response or a failed check (pipeline/transform/storage.py) raises and storage.json stays as
+    it was. The whole EU history the bands need is fetched again on every run, because GIE revises
+    estimated (E) days.
     """
     now = storage.utc_now()
     today = now.date()
@@ -80,8 +84,48 @@ def run_daily() -> None:
     storage_file = storage.build_storage_file(gie.parse_days(eu_rows), gie.parse_days(country_rows), now)
     publish.publish_storage(storage_file, publish.PUBLIC_DIR)
 
-    # PLACEHOLDER (next phase): ENTSOG Norwegian entry flows -> flows.json, written here after storage.
-    logger.info("ENTSOG flows (flows.json): not built yet, next phase")
+
+def run_flows() -> None:
+    """Norwegian pipeline exports from ENTSOG -> flows.json and its meta.json entry.
+
+    The series per landing point come from pipeline/config/points.yaml. The last entsog.FETCH_DAYS gas days
+    are fetched on every run, so late values and revisions (Provisional -> Confirmed) are picked up. A failed
+    request, an unexpected response or a failed check (pipeline/transform/flows.py) raises and flows.json
+    stays as it was.
+    """
+    config = flows.load_points()
+    now = flows.utc_now()
+    start, end = entsog.fetch_window(now.date())
+    with entsog.EntsogClient() as api:
+        rows = entsog.fetch_physical_flows(api, config.point_keys(), start, end)
+        logger.info("ENTSOG: %d request(s) sent", api.requests)
+    flows_file = flows.build_flows_file(entsog.parse_flows(rows), config, now)
+    publish.publish_flows(flows_file, publish.PUBLIC_DIR)
+
+
+# The daily job's steps. Each runs even if an earlier one failed: one broken source must not block the other.
+DAILY_STEPS: dict[str, Callable[[], None]] = {
+    "storage": run_storage,
+    "flows": run_flows,
+}
+
+
+def run_daily() -> None:
+    """Daily job: storage (GIE AGSI+) and flows (ENTSOG), each written if it succeeds.
+
+    A step that fails is logged with its traceback and the next step still runs; the job then raises, so
+    the process exits 1 and the scheduler shows the run as failed, while the files of the steps that
+    succeeded are already written.
+    """
+    failed = []
+    for name, step in DAILY_STEPS.items():
+        try:
+            step()
+        except Exception:
+            logger.exception("Daily step failed: %s (its public JSON is left as it was)", name)
+            failed.append(name)
+    if failed:
+        raise DailyJobError(f"daily step(s) failed: {', '.join(failed)}; the others were written")
 
 
 # One entry per schedule. Adding a job means adding it here and to the workflow files.

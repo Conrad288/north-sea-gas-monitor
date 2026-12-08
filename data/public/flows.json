@@ -1,0 +1,1250 @@
+{
+  "generated_at": "2026-12-08T13:45:05Z",
+  "as_of": "2026-12-07T05:00:00Z",
+  "source": "ENTSOG Transparency Platform",
+  "unit": "mcm/d",
+  "conversion": {
+    "kwh_per_m3": 11.111,
+    "reference": "Sm3 at 15 °C and 1.01325 bar of normalised Norwegian sales gas at 40 MJ (11.111 kWh) gross calorific value per Sm3. ENTSOG energy (kWh) is on a gross calorific value basis, combustion reference 25 °C.",
+    "source_url": "https://www.norskpetroleum.no/en/calculator/about-energy-calculator"
+  },
+  "latest_gas_day": "2026-12-06",
+  "norway_total_mcmd": 319.62,
+  "points": [
+    {
+      "landing_point_id": "dornum",
+      "name": "Dornum",
+      "country": "DE",
+      "flow_mcmd": 66.91,
+      "status": "Provisional",
+      "in_norway_total": true,
+      "note": null
+    },
+    {
+      "landing_point_id": "emden",
+      "name": "Emden",
+      "country": "DE",
+      "flow_mcmd": 66.66,
+      "status": "Provisional",
+      "in_norway_total": true,
+      "note": null
+    },
+    {
+      "landing_point_id": "zeebrugge",
+      "name": "Zeebrugge",
+      "country": "BE",
+      "flow_mcmd": 43.69,
+      "status": "Confirmed",
+      "in_norway_total": true,
+      "note": null
+    },
+    {
+      "landing_point_id": "dunkerque",
+      "name": "Dunkerque",
+      "country": "FR",
+      "flow_mcmd": 45.87,
+      "status": "Provisional",
+      "in_norway_total": true,
+      "note": null
+    },
+    {
+      "landing_point_id": "easington",
+      "name": "Easington",
+      "country": "GB",
+      "flow_mcmd": 74.41,
+      "status": "Provisional",
+      "in_norway_total": true,
+      "note": "Winter values can include some non-Norwegian gas; ENTSOG's Easington entry exceeded Gassco's Easington exit capacity on 30% of gas days since 2021."
+    },
+    {
+      "landing_point_id": "nybro",
+      "name": "Nybro (Baltic Pipe)",
+      "country": "DK",
+      "flow_mcmd": 22.08,
+      "status": "Provisional",
+      "in_norway_total": true,
+      "note": null
+    },
+    {
+      "landing_point_id": "st-fergus",
+      "name": "St. Fergus",
+      "country": "GB",
+      "flow_mcmd": 52.16,
+      "status": "Provisional",
+      "in_norway_total": false,
+      "note": "Includes UK-sector gas landed at St. Fergus, so it is not a Norway-only figure and is not in the Norway total."
+    }
+  ],
+  "history": [
+    {
+      "gas_day": "2026-09-08",
+      "norway_total_mcmd": 276.67,
+      "points": {
+        "dornum": 65.45,
+        "emden": 82.66,
+        "zeebrugge": 42.58,
+        "dunkerque": 48.01,
+        "easington": 24.95,
+        "nybro": 13.02,
+        "st-fergus": 44.08
+      }
+    },
+    {
+      "gas_day": "2026-09-09",
+      "norway_total_mcmd": 280.96,
+      "points": {
+        "dornum": 66.48,
+        "emden": 82.81,
+        "zeebrugge": 42.55,
+        "dunkerque": 47.96,
+        "easington": 27.84,
+        "nybro": 13.32,
+        "st-fergus": 44.4
+      }
+    },
+    {
+      "gas_day": "2026-09-10",
+      "norway_total_mcmd": 268.91,
+      "points": {
+        "dornum": 64.58,
+        "emden": 82.32,
+        "zeebrugge": 42.89,
+        "dunkerque": 46.23,
+        "easington": 22.36,
+        "nybro": 10.52,
+        "st-fergus": 48.1
+      }
+    },
+    {
+      "gas_day": "2026-09-11",
+      "norway_total_mcmd": 269.4,
+      "points": {
+        "dornum": 62.32,
+        "emden": 82.55,
+        "zeebrugge": 42.93,
+        "dunkerque": 47.97,
+        "easington": 21.81,
+        "nybro": 11.83,
+        "st-fergus": 50.9
+      }
+    },
+    {
+      "gas_day": "2026-09-12",
+      "norway_total_mcmd": 266.35,
+      "points": {
+        "dornum": 63.5,
+        "emden": 79.58,
+        "zeebrugge": 42.36,
+        "dunkerque": 48.46,
+        "easington": 31.94,
+        "nybro": 0.51,
+        "st-fergus": 47.87
+      }
+    },
+    {
+      "gas_day": "2026-09-13",
+      "norway_total_mcmd": 262.81,
+      "points": {
+        "dornum": 62.15,
+        "emden": 80.68,
+        "zeebrugge": 42.47,
+        "dunkerque": 47.57,
+        "easington": 29.27,
+        "nybro": 0.68,
+        "st-fergus": 42.59
+      }
+    },
+    {
+      "gas_day": "2026-09-14",
+      "norway_total_mcmd": 274.58,
+      "points": {
+        "dornum": 63.6,
+        "emden": 82.89,
+        "zeebrugge": 41.41,
+        "dunkerque": 48.69,
+        "easington": 26.68,
+        "nybro": 11.32,
+        "st-fergus": 42.57
+      }
+    },
+    {
+      "gas_day": "2026-09-15",
+      "norway_total_mcmd": 283.0,
+      "points": {
+        "dornum": 64.08,
+        "emden": 81.33,
+        "zeebrugge": 42.25,
+        "dunkerque": 48.12,
+        "easington": 35.65,
+        "nybro": 11.56,
+        "st-fergus": 45.17
+      }
+    },
+    {
+      "gas_day": "2026-09-16",
+      "norway_total_mcmd": 261.59,
+      "points": {
+        "dornum": 63.67,
+        "emden": 80.77,
+        "zeebrugge": 42.28,
+        "dunkerque": 47.86,
+        "easington": 15.97,
+        "nybro": 11.05,
+        "st-fergus": 46.37
+      }
+    },
+    {
+      "gas_day": "2026-09-17",
+      "norway_total_mcmd": 242.37,
+      "points": {
+        "dornum": 63.29,
+        "emden": 68.82,
+        "zeebrugge": 41.85,
+        "dunkerque": 46.37,
+        "easington": 10.16,
+        "nybro": 11.88,
+        "st-fergus": 44.22
+      }
+    },
+    {
+      "gas_day": "2026-09-18",
+      "norway_total_mcmd": 254.48,
+      "points": {
+        "dornum": 62.09,
+        "emden": 77.91,
+        "zeebrugge": 43.37,
+        "dunkerque": 47.99,
+        "easington": 10.25,
+        "nybro": 12.86,
+        "st-fergus": 49.67
+      }
+    },
+    {
+      "gas_day": "2026-09-19",
+      "norway_total_mcmd": 254.19,
+      "points": {
+        "dornum": 61.05,
+        "emden": 79.88,
+        "zeebrugge": 43.38,
+        "dunkerque": 46.42,
+        "easington": 10.99,
+        "nybro": 12.47,
+        "st-fergus": 53.51
+      }
+    },
+    {
+      "gas_day": "2026-09-20",
+      "norway_total_mcmd": 256.13,
+      "points": {
+        "dornum": 62.2,
+        "emden": 80.35,
+        "zeebrugge": 43.12,
+        "dunkerque": 47.15,
+        "easington": 10.24,
+        "nybro": 13.06,
+        "st-fergus": 52.59
+      }
+    },
+    {
+      "gas_day": "2026-09-21",
+      "norway_total_mcmd": 257.62,
+      "points": {
+        "dornum": 62.23,
+        "emden": 82.13,
+        "zeebrugge": 42.62,
+        "dunkerque": 47.77,
+        "easington": 11.05,
+        "nybro": 11.82,
+        "st-fergus": 50.33
+      }
+    },
+    {
+      "gas_day": "2026-09-22",
+      "norway_total_mcmd": 257.64,
+      "points": {
+        "dornum": 56.45,
+        "emden": 79.48,
+        "zeebrugge": 42.25,
+        "dunkerque": 47.71,
+        "easington": 18.25,
+        "nybro": 13.5,
+        "st-fergus": 43.48
+      }
+    },
+    {
+      "gas_day": "2026-09-23",
+      "norway_total_mcmd": 204.35,
+      "points": {
+        "dornum": 13.21,
+        "emden": 84.01,
+        "zeebrugge": 42.54,
+        "dunkerque": 47.48,
+        "easington": 17.05,
+        "nybro": 0.06,
+        "st-fergus": 47.44
+      }
+    },
+    {
+      "gas_day": "2026-09-24",
+      "norway_total_mcmd": 202.26,
+      "points": {
+        "dornum": 32.6,
+        "emden": 85.2,
+        "zeebrugge": 17.6,
+        "dunkerque": 44.78,
+        "easington": 15.85,
+        "nybro": 6.23,
+        "st-fergus": 42.12
+      }
+    },
+    {
+      "gas_day": "2026-09-25",
+      "norway_total_mcmd": 229.35,
+      "points": {
+        "dornum": 49.68,
+        "emden": 80.0,
+        "zeebrugge": 41.4,
+        "dunkerque": 39.06,
+        "easington": 5.52,
+        "nybro": 13.7,
+        "st-fergus": 44.0
+      }
+    },
+    {
+      "gas_day": "2026-09-26",
+      "norway_total_mcmd": 226.54,
+      "points": {
+        "dornum": 49.02,
+        "emden": 79.77,
+        "zeebrugge": 42.28,
+        "dunkerque": 37.3,
+        "easington": 4.48,
+        "nybro": 13.7,
+        "st-fergus": 44.36
+      }
+    },
+    {
+      "gas_day": "2026-09-27",
+      "norway_total_mcmd": 235.61,
+      "points": {
+        "dornum": 54.19,
+        "emden": 74.84,
+        "zeebrugge": 42.56,
+        "dunkerque": 42.65,
+        "easington": 7.87,
+        "nybro": 13.51,
+        "st-fergus": 46.24
+      }
+    },
+    {
+      "gas_day": "2026-09-28",
+      "norway_total_mcmd": 249.4,
+      "points": {
+        "dornum": 53.26,
+        "emden": 77.06,
+        "zeebrugge": 42.48,
+        "dunkerque": 39.73,
+        "easington": 22.18,
+        "nybro": 14.7,
+        "st-fergus": 45.13
+      }
+    },
+    {
+      "gas_day": "2026-09-29",
+      "norway_total_mcmd": 268.15,
+      "points": {
+        "dornum": 56.06,
+        "emden": 83.23,
+        "zeebrugge": 42.89,
+        "dunkerque": 43.21,
+        "easington": 27.08,
+        "nybro": 15.68,
+        "st-fergus": 43.33
+      }
+    },
+    {
+      "gas_day": "2026-09-30",
+      "norway_total_mcmd": 293.98,
+      "points": {
+        "dornum": 59.14,
+        "emden": 79.03,
+        "zeebrugge": 42.61,
+        "dunkerque": 46.36,
+        "easington": 53.01,
+        "nybro": 13.84,
+        "st-fergus": 43.44
+      }
+    },
+    {
+      "gas_day": "2026-10-01",
+      "norway_total_mcmd": 306.83,
+      "points": {
+        "dornum": 62.44,
+        "emden": 73.32,
+        "zeebrugge": 41.73,
+        "dunkerque": 44.05,
+        "easington": 69.17,
+        "nybro": 16.13,
+        "st-fergus": 46.89
+      }
+    },
+    {
+      "gas_day": "2026-10-02",
+      "norway_total_mcmd": 316.39,
+      "points": {
+        "dornum": 62.52,
+        "emden": 79.74,
+        "zeebrugge": 42.21,
+        "dunkerque": 47.55,
+        "easington": 68.53,
+        "nybro": 15.84,
+        "st-fergus": 42.66
+      }
+    },
+    {
+      "gas_day": "2026-10-03",
+      "norway_total_mcmd": 316.83,
+      "points": {
+        "dornum": 62.0,
+        "emden": 80.59,
+        "zeebrugge": 42.16,
+        "dunkerque": 47.41,
+        "easington": 67.71,
+        "nybro": 16.96,
+        "st-fergus": 45.35
+      }
+    },
+    {
+      "gas_day": "2026-10-04",
+      "norway_total_mcmd": 316.47,
+      "points": {
+        "dornum": 62.5,
+        "emden": 79.85,
+        "zeebrugge": 41.79,
+        "dunkerque": 47.38,
+        "easington": 70.13,
+        "nybro": 14.83,
+        "st-fergus": 44.01
+      }
+    },
+    {
+      "gas_day": "2026-10-05",
+      "norway_total_mcmd": 311.19,
+      "points": {
+        "dornum": 62.8,
+        "emden": 79.24,
+        "zeebrugge": 41.77,
+        "dunkerque": 44.96,
+        "easington": 67.77,
+        "nybro": 14.65,
+        "st-fergus": 43.7
+      }
+    },
+    {
+      "gas_day": "2026-10-06",
+      "norway_total_mcmd": 313.48,
+      "points": {
+        "dornum": 62.02,
+        "emden": 79.03,
+        "zeebrugge": 41.81,
+        "dunkerque": 44.97,
+        "easington": 69.82,
+        "nybro": 15.83,
+        "st-fergus": 43.74
+      }
+    },
+    {
+      "gas_day": "2026-10-07",
+      "norway_total_mcmd": 319.06,
+      "points": {
+        "dornum": 62.97,
+        "emden": 79.52,
+        "zeebrugge": 41.41,
+        "dunkerque": 47.8,
+        "easington": 70.94,
+        "nybro": 16.41,
+        "st-fergus": 40.57
+      }
+    },
+    {
+      "gas_day": "2026-10-08",
+      "norway_total_mcmd": 314.02,
+      "points": {
+        "dornum": 63.07,
+        "emden": 80.21,
+        "zeebrugge": 41.38,
+        "dunkerque": 47.98,
+        "easington": 64.72,
+        "nybro": 16.65,
+        "st-fergus": 30.56
+      }
+    },
+    {
+      "gas_day": "2026-10-09",
+      "norway_total_mcmd": 319.56,
+      "points": {
+        "dornum": 63.15,
+        "emden": 80.64,
+        "zeebrugge": 41.23,
+        "dunkerque": 48.18,
+        "easington": 69.67,
+        "nybro": 16.69,
+        "st-fergus": 31.38
+      }
+    },
+    {
+      "gas_day": "2026-10-10",
+      "norway_total_mcmd": 322.36,
+      "points": {
+        "dornum": 64.6,
+        "emden": 80.57,
+        "zeebrugge": 41.86,
+        "dunkerque": 47.94,
+        "easington": 71.69,
+        "nybro": 15.71,
+        "st-fergus": 41.65
+      }
+    },
+    {
+      "gas_day": "2026-10-11",
+      "norway_total_mcmd": 314.46,
+      "points": {
+        "dornum": 60.78,
+        "emden": 78.28,
+        "zeebrugge": 41.06,
+        "dunkerque": 47.82,
+        "easington": 71.36,
+        "nybro": 15.16,
+        "st-fergus": 37.68
+      }
+    },
+    {
+      "gas_day": "2026-10-12",
+      "norway_total_mcmd": 322.95,
+      "points": {
+        "dornum": 60.87,
+        "emden": 80.61,
+        "zeebrugge": 41.78,
+        "dunkerque": 47.62,
+        "easington": 76.12,
+        "nybro": 15.94,
+        "st-fergus": 40.89
+      }
+    },
+    {
+      "gas_day": "2026-10-13",
+      "norway_total_mcmd": 321.13,
+      "points": {
+        "dornum": 62.76,
+        "emden": 80.42,
+        "zeebrugge": 41.78,
+        "dunkerque": 47.51,
+        "easington": 70.89,
+        "nybro": 17.77,
+        "st-fergus": 45.35
+      }
+    },
+    {
+      "gas_day": "2026-10-14",
+      "norway_total_mcmd": 314.86,
+      "points": {
+        "dornum": 61.38,
+        "emden": 82.17,
+        "zeebrugge": 41.87,
+        "dunkerque": 48.51,
+        "easington": 63.48,
+        "nybro": 17.44,
+        "st-fergus": 45.89
+      }
+    },
+    {
+      "gas_day": "2026-10-15",
+      "norway_total_mcmd": 318.31,
+      "points": {
+        "dornum": 59.78,
+        "emden": 82.08,
+        "zeebrugge": 41.91,
+        "dunkerque": 46.73,
+        "easington": 68.3,
+        "nybro": 19.52,
+        "st-fergus": 43.04
+      }
+    },
+    {
+      "gas_day": "2026-10-16",
+      "norway_total_mcmd": 321.38,
+      "points": {
+        "dornum": 60.87,
+        "emden": 82.57,
+        "zeebrugge": 41.76,
+        "dunkerque": 46.7,
+        "easington": 70.8,
+        "nybro": 18.68,
+        "st-fergus": 41.94
+      }
+    },
+    {
+      "gas_day": "2026-10-17",
+      "norway_total_mcmd": 316.45,
+      "points": {
+        "dornum": 62.39,
+        "emden": 81.22,
+        "zeebrugge": 42.1,
+        "dunkerque": 43.32,
+        "easington": 69.45,
+        "nybro": 17.97,
+        "st-fergus": 41.76
+      }
+    },
+    {
+      "gas_day": "2026-10-18",
+      "norway_total_mcmd": 324.42,
+      "points": {
+        "dornum": 61.12,
+        "emden": 82.51,
+        "zeebrugge": 41.95,
+        "dunkerque": 47.15,
+        "easington": 73.71,
+        "nybro": 17.98,
+        "st-fergus": 42.2
+      }
+    },
+    {
+      "gas_day": "2026-10-19",
+      "norway_total_mcmd": 316.34,
+      "points": {
+        "dornum": 59.12,
+        "emden": 82.45,
+        "zeebrugge": 41.93,
+        "dunkerque": 45.96,
+        "easington": 70.36,
+        "nybro": 16.52,
+        "st-fergus": 48.4
+      }
+    },
+    {
+      "gas_day": "2026-10-20",
+      "norway_total_mcmd": 318.26,
+      "points": {
+        "dornum": 50.99,
+        "emden": 82.79,
+        "zeebrugge": 41.91,
+        "dunkerque": 46.76,
+        "easington": 70.84,
+        "nybro": 24.97,
+        "st-fergus": 47.5
+      }
+    },
+    {
+      "gas_day": "2026-10-21",
+      "norway_total_mcmd": 304.81,
+      "points": {
+        "dornum": 47.79,
+        "emden": 82.73,
+        "zeebrugge": 41.98,
+        "dunkerque": 40.63,
+        "easington": 64.39,
+        "nybro": 27.3,
+        "st-fergus": 49.13
+      }
+    },
+    {
+      "gas_day": "2026-10-22",
+      "norway_total_mcmd": 286.5,
+      "points": {
+        "dornum": 53.63,
+        "emden": 77.63,
+        "zeebrugge": 41.6,
+        "dunkerque": 44.29,
+        "easington": 46.71,
+        "nybro": 22.64,
+        "st-fergus": 47.38
+      }
+    },
+    {
+      "gas_day": "2026-10-23",
+      "norway_total_mcmd": 294.81,
+      "points": {
+        "dornum": 55.23,
+        "emden": 76.08,
+        "zeebrugge": 41.91,
+        "dunkerque": 41.2,
+        "easington": 58.08,
+        "nybro": 22.32,
+        "st-fergus": 47.25
+      }
+    },
+    {
+      "gas_day": "2026-10-24",
+      "norway_total_mcmd": 306.79,
+      "points": {
+        "dornum": 62.17,
+        "emden": 83.1,
+        "zeebrugge": 43.55,
+        "dunkerque": 40.14,
+        "easington": 59.78,
+        "nybro": 18.05,
+        "st-fergus": 50.66
+      }
+    },
+    {
+      "gas_day": "2026-10-25",
+      "norway_total_mcmd": 305.83,
+      "points": {
+        "dornum": 59.42,
+        "emden": 78.97,
+        "zeebrugge": 42.34,
+        "dunkerque": 42.74,
+        "easington": 65.88,
+        "nybro": 16.48,
+        "st-fergus": 39.57
+      }
+    },
+    {
+      "gas_day": "2026-10-26",
+      "norway_total_mcmd": 305.0,
+      "points": {
+        "dornum": 66.72,
+        "emden": 67.78,
+        "zeebrugge": 42.59,
+        "dunkerque": 43.98,
+        "easington": 67.64,
+        "nybro": 16.29,
+        "st-fergus": 37.75
+      }
+    },
+    {
+      "gas_day": "2026-10-27",
+      "norway_total_mcmd": 298.78,
+      "points": {
+        "dornum": 66.59,
+        "emden": 70.09,
+        "zeebrugge": 42.85,
+        "dunkerque": 39.32,
+        "easington": 60.66,
+        "nybro": 19.27,
+        "st-fergus": 41.12
+      }
+    },
+    {
+      "gas_day": "2026-10-28",
+      "norway_total_mcmd": 308.72,
+      "points": {
+        "dornum": 66.5,
+        "emden": 70.49,
+        "zeebrugge": 42.45,
+        "dunkerque": 37.12,
+        "easington": 72.07,
+        "nybro": 20.09,
+        "st-fergus": 39.33
+      }
+    },
+    {
+      "gas_day": "2026-10-29",
+      "norway_total_mcmd": 319.84,
+      "points": {
+        "dornum": 66.23,
+        "emden": 71.79,
+        "zeebrugge": 42.42,
+        "dunkerque": 45.88,
+        "easington": 73.83,
+        "nybro": 19.69,
+        "st-fergus": 33.74
+      }
+    },
+    {
+      "gas_day": "2026-10-30",
+      "norway_total_mcmd": 315.45,
+      "points": {
+        "dornum": 60.93,
+        "emden": 70.31,
+        "zeebrugge": 42.76,
+        "dunkerque": 40.94,
+        "easington": 74.75,
+        "nybro": 25.76,
+        "st-fergus": 44.98
+      }
+    },
+    {
+      "gas_day": "2026-10-31",
+      "norway_total_mcmd": 307.27,
+      "points": {
+        "dornum": 66.87,
+        "emden": 70.64,
+        "zeebrugge": 42.55,
+        "dunkerque": 32.27,
+        "easington": 75.25,
+        "nybro": 19.69,
+        "st-fergus": 53.74
+      }
+    },
+    {
+      "gas_day": "2026-11-01",
+      "norway_total_mcmd": 298.54,
+      "points": {
+        "dornum": 67.61,
+        "emden": 71.66,
+        "zeebrugge": 42.88,
+        "dunkerque": 23.62,
+        "easington": 75.13,
+        "nybro": 17.64,
+        "st-fergus": 50.63
+      }
+    },
+    {
+      "gas_day": "2026-11-02",
+      "norway_total_mcmd": 295.65,
+      "points": {
+        "dornum": 66.1,
+        "emden": 73.32,
+        "zeebrugge": 42.63,
+        "dunkerque": 21.08,
+        "easington": 75.62,
+        "nybro": 16.88,
+        "st-fergus": 51.65
+      }
+    },
+    {
+      "gas_day": "2026-11-03",
+      "norway_total_mcmd": 295.33,
+      "points": {
+        "dornum": 66.42,
+        "emden": 75.91,
+        "zeebrugge": 42.69,
+        "dunkerque": 19.64,
+        "easington": 75.87,
+        "nybro": 14.8,
+        "st-fergus": 57.79
+      }
+    },
+    {
+      "gas_day": "2026-11-04",
+      "norway_total_mcmd": 294.71,
+      "points": {
+        "dornum": 66.24,
+        "emden": 74.22,
+        "zeebrugge": 42.6,
+        "dunkerque": 20.75,
+        "easington": 73.72,
+        "nybro": 17.19,
+        "st-fergus": 51.54
+      }
+    },
+    {
+      "gas_day": "2026-11-05",
+      "norway_total_mcmd": 298.44,
+      "points": {
+        "dornum": 70.22,
+        "emden": 71.27,
+        "zeebrugge": 42.78,
+        "dunkerque": 20.5,
+        "easington": 75.81,
+        "nybro": 17.85,
+        "st-fergus": 59.1
+      }
+    },
+    {
+      "gas_day": "2026-11-06",
+      "norway_total_mcmd": 294.03,
+      "points": {
+        "dornum": 66.49,
+        "emden": 76.15,
+        "zeebrugge": 42.67,
+        "dunkerque": 15.36,
+        "easington": 75.6,
+        "nybro": 17.77,
+        "st-fergus": 61.77
+      }
+    },
+    {
+      "gas_day": "2026-11-07",
+      "norway_total_mcmd": 291.91,
+      "points": {
+        "dornum": 66.17,
+        "emden": 76.5,
+        "zeebrugge": 42.89,
+        "dunkerque": 14.52,
+        "easington": 75.29,
+        "nybro": 16.54,
+        "st-fergus": 64.93
+      }
+    },
+    {
+      "gas_day": "2026-11-08",
+      "norway_total_mcmd": 292.59,
+      "points": {
+        "dornum": 66.47,
+        "emden": 75.78,
+        "zeebrugge": 43.18,
+        "dunkerque": 15.26,
+        "easington": 76.0,
+        "nybro": 15.91,
+        "st-fergus": 67.56
+      }
+    },
+    {
+      "gas_day": "2026-11-09",
+      "norway_total_mcmd": 291.69,
+      "points": {
+        "dornum": 66.13,
+        "emden": 74.59,
+        "zeebrugge": 43.26,
+        "dunkerque": 14.92,
+        "easington": 76.05,
+        "nybro": 16.74,
+        "st-fergus": 69.2
+      }
+    },
+    {
+      "gas_day": "2026-11-10",
+      "norway_total_mcmd": 289.99,
+      "points": {
+        "dornum": 66.8,
+        "emden": 75.23,
+        "zeebrugge": 43.47,
+        "dunkerque": 11.12,
+        "easington": 75.28,
+        "nybro": 18.09,
+        "st-fergus": 70.06
+      }
+    },
+    {
+      "gas_day": "2026-11-11",
+      "norway_total_mcmd": 288.73,
+      "points": {
+        "dornum": 67.13,
+        "emden": 75.78,
+        "zeebrugge": 43.72,
+        "dunkerque": 9.2,
+        "easington": 76.19,
+        "nybro": 16.71,
+        "st-fergus": 70.35
+      }
+    },
+    {
+      "gas_day": "2026-11-12",
+      "norway_total_mcmd": 285.97,
+      "points": {
+        "dornum": 68.11,
+        "emden": 72.4,
+        "zeebrugge": 43.6,
+        "dunkerque": 7.91,
+        "easington": 76.19,
+        "nybro": 17.76,
+        "st-fergus": 69.25
+      }
+    },
+    {
+      "gas_day": "2026-11-13",
+      "norway_total_mcmd": 286.02,
+      "points": {
+        "dornum": 66.67,
+        "emden": 74.81,
+        "zeebrugge": 43.51,
+        "dunkerque": 7.88,
+        "easington": 76.14,
+        "nybro": 17.0,
+        "st-fergus": 72.51
+      }
+    },
+    {
+      "gas_day": "2026-11-14",
+      "norway_total_mcmd": 281.18,
+      "points": {
+        "dornum": 66.82,
+        "emden": 70.68,
+        "zeebrugge": 43.26,
+        "dunkerque": 7.61,
+        "easington": 75.48,
+        "nybro": 17.34,
+        "st-fergus": 74.64
+      }
+    },
+    {
+      "gas_day": "2026-11-15",
+      "norway_total_mcmd": 279.71,
+      "points": {
+        "dornum": 66.36,
+        "emden": 69.5,
+        "zeebrugge": 42.41,
+        "dunkerque": 8.62,
+        "easington": 75.97,
+        "nybro": 16.85,
+        "st-fergus": 71.94
+      }
+    },
+    {
+      "gas_day": "2026-11-16",
+      "norway_total_mcmd": 282.69,
+      "points": {
+        "dornum": 67.86,
+        "emden": 68.28,
+        "zeebrugge": 43.24,
+        "dunkerque": 9.55,
+        "easington": 76.0,
+        "nybro": 17.76,
+        "st-fergus": 82.01
+      }
+    },
+    {
+      "gas_day": "2026-11-17",
+      "norway_total_mcmd": 282.41,
+      "points": {
+        "dornum": 66.9,
+        "emden": 73.42,
+        "zeebrugge": 43.04,
+        "dunkerque": 9.68,
+        "easington": 71.58,
+        "nybro": 17.79,
+        "st-fergus": 73.65
+      }
+    },
+    {
+      "gas_day": "2026-11-18",
+      "norway_total_mcmd": 286.41,
+      "points": {
+        "dornum": 66.97,
+        "emden": 73.83,
+        "zeebrugge": 41.97,
+        "dunkerque": 10.32,
+        "easington": 75.55,
+        "nybro": 17.77,
+        "st-fergus": 78.43
+      }
+    },
+    {
+      "gas_day": "2026-11-19",
+      "norway_total_mcmd": 270.14,
+      "points": {
+        "dornum": 66.87,
+        "emden": 67.32,
+        "zeebrugge": 36.12,
+        "dunkerque": 7.8,
+        "easington": 74.25,
+        "nybro": 17.77,
+        "st-fergus": 52.66
+      }
+    },
+    {
+      "gas_day": "2026-11-20",
+      "norway_total_mcmd": 261.02,
+      "points": {
+        "dornum": 66.29,
+        "emden": 64.57,
+        "zeebrugge": 34.95,
+        "dunkerque": 7.2,
+        "easington": 69.7,
+        "nybro": 18.3,
+        "st-fergus": 60.58
+      }
+    },
+    {
+      "gas_day": "2026-11-21",
+      "norway_total_mcmd": 258.09,
+      "points": {
+        "dornum": 64.35,
+        "emden": 56.8,
+        "zeebrugge": 39.33,
+        "dunkerque": 5.7,
+        "easington": 74.15,
+        "nybro": 17.77,
+        "st-fergus": 66.92
+      }
+    },
+    {
+      "gas_day": "2026-11-22",
+      "norway_total_mcmd": 277.63,
+      "points": {
+        "dornum": 67.22,
+        "emden": 66.76,
+        "zeebrugge": 41.75,
+        "dunkerque": 7.7,
+        "easington": 73.7,
+        "nybro": 20.5,
+        "st-fergus": 73.86
+      }
+    },
+    {
+      "gas_day": "2026-11-23",
+      "norway_total_mcmd": 290.9,
+      "points": {
+        "dornum": 68.73,
+        "emden": 66.04,
+        "zeebrugge": 43.4,
+        "dunkerque": 12.7,
+        "easington": 76.18,
+        "nybro": 23.84,
+        "st-fergus": 79.57
+      }
+    },
+    {
+      "gas_day": "2026-11-24",
+      "norway_total_mcmd": 287.06,
+      "points": {
+        "dornum": 67.99,
+        "emden": 66.73,
+        "zeebrugge": 43.32,
+        "dunkerque": 11.95,
+        "easington": 75.71,
+        "nybro": 21.35,
+        "st-fergus": 74.73
+      }
+    },
+    {
+      "gas_day": "2026-11-25",
+      "norway_total_mcmd": 284.22,
+      "points": {
+        "dornum": 64.43,
+        "emden": 68.26,
+        "zeebrugge": 43.4,
+        "dunkerque": 11.42,
+        "easington": 75.98,
+        "nybro": 20.73,
+        "st-fergus": 74.33
+      }
+    },
+    {
+      "gas_day": "2026-11-26",
+      "norway_total_mcmd": 278.58,
+      "points": {
+        "dornum": 66.1,
+        "emden": 68.51,
+        "zeebrugge": 43.21,
+        "dunkerque": 12.17,
+        "easington": 68.27,
+        "nybro": 20.31,
+        "st-fergus": 59.38
+      }
+    },
+    {
+      "gas_day": "2026-11-27",
+      "norway_total_mcmd": 293.71,
+      "points": {
+        "dornum": 67.2,
+        "emden": 69.7,
+        "zeebrugge": 43.52,
+        "dunkerque": 18.79,
+        "easington": 75.63,
+        "nybro": 18.88,
+        "st-fergus": 67.31
+      }
+    },
+    {
+      "gas_day": "2026-11-28",
+      "norway_total_mcmd": 295.1,
+      "points": {
+        "dornum": 67.41,
+        "emden": 67.72,
+        "zeebrugge": 43.3,
+        "dunkerque": 19.44,
+        "easington": 75.84,
+        "nybro": 21.39,
+        "st-fergus": 63.14
+      }
+    },
+    {
+      "gas_day": "2026-11-29",
+      "norway_total_mcmd": 301.77,
+      "points": {
+        "dornum": 67.45,
+        "emden": 67.58,
+        "zeebrugge": 43.46,
+        "dunkerque": 24.76,
+        "easington": 75.78,
+        "nybro": 22.74,
+        "st-fergus": 66.88
+      }
+    },
+    {
+      "gas_day": "2026-11-30",
+      "norway_total_mcmd": 307.45,
+      "points": {
+        "dornum": 67.78,
+        "emden": 67.91,
+        "zeebrugge": 43.33,
+        "dunkerque": 30.19,
+        "easington": 75.77,
+        "nybro": 22.46,
+        "st-fergus": 61.35
+      }
+    },
+    {
+      "gas_day": "2026-12-01",
+      "norway_total_mcmd": 302.19,
+      "points": {
+        "dornum": 71.41,
+        "emden": 66.78,
+        "zeebrugge": 43.49,
+        "dunkerque": 24.91,
+        "easington": 75.68,
+        "nybro": 19.92,
+        "st-fergus": 61.51
+      }
+    },
+    {
+      "gas_day": "2026-12-02",
+      "norway_total_mcmd": 302.37,
+      "points": {
+        "dornum": 67.79,
+        "emden": 70.52,
+        "zeebrugge": 43.53,
+        "dunkerque": 24.95,
+        "easington": 75.72,
+        "nybro": 19.87,
+        "st-fergus": 66.06
+      }
+    },
+    {
+      "gas_day": "2026-12-03",
+      "norway_total_mcmd": 312.69,
+      "points": {
+        "dornum": 67.12,
+        "emden": 66.08,
+        "zeebrugge": 43.44,
+        "dunkerque": 39.7,
+        "easington": 74.8,
+        "nybro": 21.56,
+        "st-fergus": 52.28
+      }
+    },
+    {
+      "gas_day": "2026-12-04",
+      "norway_total_mcmd": 314.13,
+      "points": {
+        "dornum": 65.62,
+        "emden": 68.29,
+        "zeebrugge": 43.39,
+        "dunkerque": 41.89,
+        "easington": 72.33,
+        "nybro": 22.61,
+        "st-fergus": 54.5
+      }
+    },
+    {
+      "gas_day": "2026-12-05",
+      "norway_total_mcmd": 320.34,
+      "points": {
+        "dornum": 64.89,
+        "emden": 69.01,
+        "zeebrugge": 43.43,
+        "dunkerque": 45.56,
+        "easington": 73.24,
+        "nybro": 24.22,
+        "st-fergus": 53.4
+      }
+    },
+    {
+      "gas_day": "2026-12-06",
+      "norway_total_mcmd": 319.62,
+      "points": {
+        "dornum": 66.91,
+        "emden": 66.66,
+        "zeebrugge": 43.69,
+        "dunkerque": 45.87,
+        "easington": 74.41,
+        "nybro": 22.08,
+        "st-fergus": 52.16
+      }
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+# Norwegian pipeline landing points: which ENTSOG series make up each one, and how kWh/d becomes mcm/d.
+# Read by pipeline/transform/flows.py (rules in its docstring) for the daily job's flows.json.
+#
+# ENTSOG reports Norwegian exports on the receiving side: each entry point is reported by the TSO(s) that
+# take the gas in, some of them twice or three times. Gassco's own exit points (ITP-00208/209/210) return
+# "No result found". The Emden NPT points (ITP-00075, ITP-00086, ITP-00161) have no rows at all.
+#
+# rule "pick": one physical flow; its series are reports of that same flow, in order of preference. The first
+#   series with a value on a gas day is used; a fallback to a later one is logged. Never summed.
+# rule "sum": the components are different flows into the same landing point and are added. Each component
+#   is itself a pick list.
+#
+# Evidence (2024-01-01 to 2026-12-06, data/history/entsog_no_entry_flows_daily.csv; scripts/entsog_point_evidence.py
+# prints all of it):
+#
+# Dornum: one flow reported three times -> pick.
+#   GUD vs OGE NETRA: within 0.1 GWh/d on 98.1% of 1,071 days, median |diff| 0.000, corr 0.989 (one outlier:
+#   2024-02-24, OGE 27.1 vs GUD 651.7 GWh/d; GUD's neighbours 634.9 and 661.3, so OGE's value is the wrong one,
+#   never revised). OGE NETRA vs OGE GASPOOL: identical on 99.9% of days, corr 1.0000. Summing all three would
+#   peak at 2,380 GWh/d = 330% of the three TSOs' Firm Technical (720.8 GWh/d); picking one peaks at 793.4.
+#   Gassco cross-check, gas day 2026-12-07: ENTSOG 67.40 mcm/d vs Gassco exit nomination 67.40 MSm3 (ratio 1.000).
+#   Order: GUD first (1,035 of 1,071 days Confirmed; OGE's two series are never Confirmed), then OGE NETRA
+#   (agrees with GUD on the one day GASPOOL differs, 2024-10-26), then GASPOOL.
+# Emden: three different flows, one of them reported twice -> sum of three components.
+#   Thyssengas vs GUD: within 0.1 GWh/d on 92.0% of 1,070 days, max |diff| 0.85 GWh/d, corr 1.0000: one flow.
+#   OGE vs Thyssengas/GUD: never within 0.1 GWh/d, median |diff| 90.6 GWh/d, corr 0.036: a different flow.
+#   OGE vs GTS: corr -0.81 (when one takes more the other takes less: shares of one stream).
+#   OGE + Thyssengas/GUD + GTS peaks at 1,009.7 GWh/d = 90.9 mcm/d, 99.8% of Gassco's Emden exit capacity
+#   (91.1 mcm/d); adding the GUD twin as well would peak at 1,340.9 GWh/d = 120.7 mcm/d (132%).
+#   Gassco cross-check, gas day 2026-12-07: ENTSOG 64.46 mcm/d vs nomination 65.59 MSm3 (ratio 0.983).
+#   Order in the twin pair: Thyssengas first (all 1,070 days Confirmed, within about 4 h of the gas day; GUD's
+#   values stay Provisional for about a month), GUD as the fallback (Thyssengas misses 2026-06-09).
+#   Not used as evidence: allocations (the sum of the series' Allocation equals the physical flow on 2026-12-06
+#   at both Dornum and Emden, but within 1% on only about 20% of days since 2024).
+# Other points have one series each. North Sea Entry (DK) starts 2022-11-29 (Baltic Pipe).
+#
+# capacity_mcmd is the bound for the fail-loud check (flow > capacity + 10% stops the job): the capacity of what
+# the ENTSOG figure measures. Gassco's exit technical capacity (its latest UMM for the asset, in
+# data/history/acer_gassco_umm_messages.csv) where ENTSOG measures Norwegian gas only; ENTSOG Firm Technical
+# (converted at kwh_per_m3) where the UK entry also takes other gas. ENTSOG Firm Technical summed over the TSOs
+# does not work as a general bound: Dornum's flow on 2026-12-01 (793.4 GWh/d) was 10.1% above its 720.8 GWh/d,
+# with Interruptible Total 0 at all three points, and Emden's firm sum (1,423 GWh/d) includes GTS's export
+# capacity, too loose to catch a double count. Chosen 2026-12-08.
+
+conversion:
+  # mcm/d = kWh/d / kwh_per_m3 / 1,000,000. m3 here = Sm3 (15 °C, 1.01325 bar), the unit of Gassco's UMMs
+  # (outages.json volume_mcmd) and of its nominations, so flows and outages can be compared directly.
+  kwh_per_m3: 11.111
+  reference: >-
+    Sm3 at 15 °C and 1.01325 bar of normalised Norwegian sales gas at 40 MJ (11.111 kWh) gross calorific
+    value per Sm3. ENTSOG energy (kWh) is on a gross calorific value basis, combustion reference 25 °C.
+  source_url: https://www.norskpetroleum.no/en/calculator/about-energy-calculator
+  # The table row on that page (Norwegian Ministry of Energy / Norwegian Offshore Directorate), verbatim:
+  source_quote: "1 Sm3 ≈ 40 MJ = 11.111 kWh | Energy content varies; 40 MJ is used as standard"
+  checked: 2026-12-08
+  # Same page: "The standard conditions are 15 °C and normal atmospheric pressure (1013.25 hPa)."
+  # ENTSOG's units: Regulation (EU) 2015/703 Article 13 (as adopted,
+  # https://www.legislation.gov.uk/eur/2015/703/article/13/adopted): "energy: kWh (based on GCV)"; "The
+  # reference conditions for volume shall be 0 °C and 1,01325 bar(a). For GCV, energy and Wobbe-index the
+  # default combustion reference temperature shall be 25 °C." The 40 MJ source gives no combustion
+  # temperature.
+  # Check against ENTSOG's own measured GCV (indicator "GCV", kWh/Nm3 at 25 °C / 0 °C, x 273.15/288.15 to
+  # Sm3 at 15 °C, ideal gas):
+  #   flow-weighted, 2026-08-10 to 2026-12-07: Dornum 40.16, Emden 39.94, Zeebrugge 39.01, Dunkerque 39.14,
+  #   Easington 38.92, Nybro 40.25, St. Fergus 40.38 MJ/Sm3. Over the Norway total points 10.992 kWh/Sm3: the
+  #   40 MJ standard makes the total about 1.1% smaller than the measured gas quality would. Per point in the
+  #   total, the measured GCV is 2.7% below (Easington) to 0.6% above (Nybro) 40 MJ/Sm3.
+
+landing_points:
+  - id: dornum
+    name: Dornum
+    country: DE
+    in_norway_total: true
+    rule: pick
+    components:
+      - name: Dornum entry (one flow, reported three times)
+        series:
+          - {point_key: ITP-00188, operator_key: DE-TSO-0005, label: "Dornum / NETRA (GUD)"}
+          - {point_key: ITP-00126, operator_key: DE-TSO-0009, label: "Dornum / NETRA (OGE)"}
+          - {point_key: ITP-00525, operator_key: DE-TSO-0009, label: "Dornum GASPOOL"}
+    capacity_mcmd: 68.0
+    capacity_source: "Gassco exit technical capacity, Dornum: UMM 2028-45___________________001, published 2026-10-29"
+  - id: emden
+    name: Emden
+    country: DE
+    in_norway_total: true
+    rule: sum
+    components:
+      - name: OGE
+        series:
+          - {point_key: ITP-00080, operator_key: DE-TSO-0009, label: "Emden (EPT1) (OGE)"}
+      - name: Gasunie / Thyssengas (one flow, reported twice)
+        series:
+          - {point_key: ITP-00105, operator_key: DE-TSO-0002, label: "Emden (EPT1) (Thyssengas)"}
+          - {point_key: ITP-00081, operator_key: DE-TSO-0005, label: "Emden (EPT1) (GUD)"}
+      - name: GTS (to the Netherlands)
+        series:
+          - {point_key: ITP-00160, operator_key: NL-TSO-0001, label: "Emden (EPT1) (GTS)"}
+    capacity_mcmd: 91.1
+    capacity_source: "Gassco exit technical capacity, Emden: UMM 2028-28___________________001, published 2026-10-29"
+  - id: zeebrugge
+    name: Zeebrugge
+    country: BE
+    in_norway_total: true
+    rule: pick
+    components:
+      - name: Zeebrugge ZPT
+        series:
+          - {point_key: ITP-00106, operator_key: BE-TSO-0001, label: "Zeebrugge ZPT"}
+    capacity_mcmd: 42.2
+    capacity_source: "Gassco exit technical capacity, Zeebrugge: UMM 2027-61___________________002, published 2026-11-23"
+  - id: dunkerque
+    name: Dunkerque
+    country: FR
+    in_norway_total: true
+    rule: pick
+    components:
+      - name: Dunkerque
+        series:
+          - {point_key: ITP-00045, operator_key: FR-TSO-0003, label: "Dunkerque"}
+    capacity_mcmd: 49.4
+    capacity_source: "Gassco exit technical capacity, Dunkerque: UMM 2028-64___________________001, published 2026-10-29"
+  - id: easington
+    name: Easington
+    country: GB  # ISO 3166-1; ENTSOG's country key is "UK"
+    # ENTSOG's Easington entry was above Gassco's Easington exit capacity (73.8 mcm/d) on 598 of 1,986 gas days
+    # since 2021 (122 by more than 10%; peak 88.0 mcm/d on 2024-11-22), mostly in winter: it seems to take some
+    # non-Norwegian gas too. Kept in the Norway total (it carries Langeled, about a fifth of Norwegian exports),
+    # with a note. Decided 2026-12-08.
+    in_norway_total: true
+    rule: pick
+    components:
+      - name: Easington
+        series:
+          - {point_key: ITP-00091, operator_key: UK-TSO-0001, label: "Easington"}
+    note: Winter values can include some non-Norwegian gas; ENTSOG's Easington entry exceeded Gassco's Easington exit capacity on 30% of gas days since 2021.
+    capacity_mcmd: 95.49
+    capacity_source: "ENTSOG Firm Technical, ITP-00091 UK-TSO-0001 entry, 1,060,938,000 kWh/d valid 2025-11-01 to 2028-12-01, at 11.111 kWh/m3 (Gassco's Easington exit: 73.8 mcm/d, often exceeded, see the note)"
+  - id: nybro
+    # Gassco names this exit point Nybro (realTimeAtom, UMMs); ENTSOG/Energinet call the entry "North Sea Entry".
+    name: Nybro (Baltic Pipe)
+    country: DK
+    in_norway_total: true
+    rule: pick
+    components:
+      - name: North Sea Entry
+        series:
+          - {point_key: ITP-00630, operator_key: DK-TSO-0001, label: "North Sea Entry"}
+    capacity_mcmd: 29.6
+    capacity_source: "Gassco exit technical capacity, Nybro: UMM 2028-74___________________001, published 2026-10-29"
+  - id: st-fergus
+    name: St. Fergus
+    country: GB
+    # The UK entry at St. Fergus also takes UK-sector gas: Gassco's St. Fergus nomination for gas day
+    # 2026-12-07 was 3.9 MSm3, while ENTSOG St. Fergus carried 52.16 mcm/d on 2026-12-06. Published as its own
+    # point, not in the total.
+    in_norway_total: false
+    rule: pick
+    components:
+      - name: St. Fergus
+        series:
+          - {point_key: ITP-00022, operator_key: UK-TSO-0001, label: "St. Fergus"}
+    capacity_mcmd: 134.87
+    capacity_source: "ENTSOG Firm Technical, ITP-00022 UK-TSO-0001 entry, 1,498,500,000 kWh/d valid 2021-10-03 to 2028-12-01, at 11.111 kWh/m3 (Gassco's St. Fergus capacity, 33.7 mcm/d, covers Norwegian gas only)"
+    note: Includes UK-sector gas landed at St. Fergus, so it is not a Norway-only figure and is not in the Norway total.

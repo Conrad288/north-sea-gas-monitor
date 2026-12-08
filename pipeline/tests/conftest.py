@@ -7,15 +7,16 @@ data/history/acer_gassco_umm_messages.csv (read-only) to pin the known facts of 
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import httpx
 import pytest
 
-from pipeline.sources import acer, gassco, gie
+from pipeline.sources import acer, entsog, gassco, gie
 from pipeline.tests.synthetic_agsi import FakeAgsi, countries, eu_history
-from pipeline.transform import outages, publish, storage
+from pipeline.tests.synthetic_entsog import FakeEntsog, series_rows_for
+from pipeline.transform import flows, outages, publish, storage
 
 FIXTURES = Path(__file__).parent / "fixtures"
 # Synthetic UMM stores (every row's reason starts with "SYNTHETIC:"); test_outages.py lists the threads.
@@ -28,6 +29,13 @@ TEST_NOW = datetime(2026, 12, 8, tzinfo=UTC)
 DUMMY_GIE_KEY = "dummy-gie-key-for-tests-0123456789"
 STORAGE_NOW = datetime(2026, 12, 8, 12, tzinfo=UTC)
 LATEST_GAS_DAY = date(2026, 12, 6)
+
+# ENTSOG in tests: synthetic rows for every series of the real points.yaml, up to gas day 2026-12-07, which
+# ended at 05:00 UTC on 2026-12-08 and was last updated at 08:00 UTC, before FLOWS_NOW.
+FLOWS_NOW = datetime(2026, 12, 8, 12, tzinfo=UTC)
+FLOWS_LATEST_GAS_DAY = date(2026, 12, 7)
+# The real client class, kept before the autouse guard below replaces it in the module for each test.
+RealEntsogClient = entsog.EntsogClient
 
 
 def read_fixture(name: str) -> str:
@@ -83,4 +91,41 @@ def offline_gie(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeAgsi:
             super().__init__(key, **kwargs)  # type: ignore[arg-type]
 
     monkeypatch.setattr(gie, "AgsiClient", OfflineAgsiClient)
+    return fake
+
+
+@pytest.fixture(autouse=True)
+def _no_live_entsog(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test: an EntsogClient without an explicit http client (the live API) raises instead of calling."""
+
+    class GuardedEntsogClient(RealEntsogClient):
+        def __init__(self, **kwargs: object) -> None:
+            if kwargs.get("http") is None:
+                raise RuntimeError("tests must not call the live ENTSOG API: use the offline_entsog fixture")
+            super().__init__(**kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(entsog, "EntsogClient", GuardedEntsogClient)
+
+
+@pytest.fixture
+def offline_entsog(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeEntsog:
+    """Run the flows step of the daily job offline against FakeEntsog (pipeline/tests/synthetic_entsog.py).
+
+    Rows are SYNTHETIC, made for every series of the real pipeline/config/points.yaml from 130 days before
+    FLOWS_LATEST_GAS_DAY to it; raw responses go to tmp_path / "raw_entsog", data/public/ to
+    tmp_path / "public", the clock is FLOWS_NOW and no request waits. Change the returned FakeEntsog's rows
+    or status_override before running the job to build failure cases.
+    """
+    config = flows.load_points()
+    fake = FakeEntsog(series_rows_for(config, FLOWS_LATEST_GAS_DAY - timedelta(days=130), FLOWS_LATEST_GAS_DAY))
+    monkeypatch.setattr(entsog, "RAW_DIR", tmp_path / "raw_entsog")
+    monkeypatch.setattr(publish, "PUBLIC_DIR", tmp_path / "public")
+    monkeypatch.setattr(flows, "utc_now", lambda: FLOWS_NOW)
+    class OfflineEntsogClient(RealEntsogClient):
+        def __init__(self, **kwargs: object) -> None:
+            kwargs.setdefault("http", httpx.Client(transport=httpx.MockTransport(fake)))
+            kwargs.setdefault("sleep", lambda seconds: None)
+            super().__init__(**kwargs)
+
+    monkeypatch.setattr(entsog, "EntsogClient", OfflineEntsogClient)
     return fake

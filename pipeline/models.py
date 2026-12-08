@@ -5,7 +5,8 @@
 
 The public contracts (`data/public/*.json`, docs/architecture.md) are at the end of this module:
 `OutagesFile` / `Outage` for outages.json, `StorageFile` / `StoragePoint` / `CountryStorage` for
-storage.json and `MetaFile` / `DatasetMeta` for meta.json. Their timestamps are UTC and written as
+storage.json, `FlowsFile` / `LandingPointFlow` / `FlowDay` for flows.json and `MetaFile` / `DatasetMeta`
+for meta.json. Their timestamps are UTC and written as
 ISO 8601 with a "Z" (`UtcDatetime`); gas days are dates ("2026-12-06"). Changing one of them means
 changing the docs/architecture.md table, the tests and the frontend types together (CLAUDE.md).
 
@@ -369,4 +370,95 @@ class StorageFile(BaseModel):
         gaps = [(a, b) for a, b in zip(days, days[1:], strict=False) if (b - a).days != 1]
         if gaps:
             raise ValueError(f"series is not consecutive gas days, oldest first: first gap {gaps[0]}")
+        return self
+
+
+# ---------------------------------------------------------------------------------------------------
+# flows.json: Norwegian pipeline exports per landing point (pipeline/transform/flows.py)
+# ---------------------------------------------------------------------------------------------------
+
+FlowStatus = Literal["Confirmed", "Provisional"]  # ENTSOG flowStatus; Provisional values may be revised
+# Stable landing point id, e.g. "st-fergus"; the same ids are used in pipeline/config/points.yaml.
+LandingPointId = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
+FlowMcmd = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
+
+class Conversion(BaseModel):
+    """How ENTSOG's kWh/d became mcm/d: mcm/d = kWh/d / kwh_per_m3 / 1,000,000 (pipeline/config/points.yaml)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    kwh_per_m3: float = Field(gt=0, allow_inf_nan=False)
+    reference: str  # reference conditions of the m3 and of the energy, in words
+    source_url: str
+
+
+class LandingPointFlow(BaseModel):
+    """One landing point on the latest gas day (flows.json `points`)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    landing_point_id: LandingPointId
+    name: str
+    country: str = Field(pattern=r"^[A-Z]{2}$")  # ISO 3166-1 alpha-2 of the receiving country (GB, not UK)
+    # Null only for a point outside the Norway total with no value on the latest gas day (the latest gas day
+    # is chosen so that every point in the total has one).
+    flow_mcmd: FlowMcmd | None
+    status: FlowStatus | None  # Confirmed only if every series value behind the flow is Confirmed
+    in_norway_total: bool
+    note: str | None = None  # e.g. St. Fergus: includes UK-sector gas
+
+    @model_validator(mode="after")
+    def _status_with_flow(self) -> LandingPointFlow:
+        if (self.flow_mcmd is None) != (self.status is None):
+            raise ValueError(f"{self.landing_point_id}: flow_mcmd and status must be both set or both null")
+        return self
+
+
+class FlowDay(BaseModel):
+    """One gas day of flows.json `history`: every landing point's flow, null where it has no value."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    gas_day: GasDay
+    norway_total_mcmd: FlowMcmd | None  # null when a point in the total has no value that day
+    points: dict[LandingPointId, FlowMcmd | None]
+
+
+class FlowsFile(BaseModel):
+    """data/public/flows.json: daily Norwegian pipeline exports per landing point, in mcm/d, from ENTSOG."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    generated_at: UtcDatetime  # when the pipeline wrote this content
+    as_of: UtcDatetime  # end of latest_gas_day (06:00 CET/CEST the next day), in UTC
+    source: Literal["ENTSOG Transparency Platform"]
+    unit: Literal["mcm/d"]
+    conversion: Conversion
+    latest_gas_day: GasDay  # newest gas day on which every point in the Norway total has a value
+    norway_total_mcmd: FlowMcmd  # sum of the points with in_norway_total on latest_gas_day
+    points: list[LandingPointFlow]  # in the order of pipeline/config/points.yaml
+    history: list[FlowDay]  # consecutive gas days, oldest first, ending with latest_gas_day
+
+    @model_validator(mode="after")
+    def _history_matches_latest(self) -> FlowsFile:
+        days = [day.gas_day for day in self.history]
+        gaps = [(a, b) for a, b in zip(days, days[1:], strict=False) if (b - a).days != 1]
+        if gaps:
+            raise ValueError(f"history is not consecutive gas days, oldest first: first gap {gaps[0]}")
+        if not self.history or days[-1] != self.latest_gas_day:
+            raise ValueError(f"history must end with latest_gas_day {self.latest_gas_day}")
+        last = self.history[-1]
+        if last.norway_total_mcmd != self.norway_total_mcmd:
+            raise ValueError(f"norway_total_mcmd {self.norway_total_mcmd} differs from the history's last day "
+                             f"{last.norway_total_mcmd}")
+        ids = [point.landing_point_id for point in self.points]
+        if len(set(ids)) != len(ids):
+            raise ValueError(f"landing point ids repeat: {ids}")
+        for day in self.history:
+            if set(day.points) != set(ids):
+                raise ValueError(f"{day.gas_day}: history points {sorted(day.points)} differ from points {sorted(ids)}")
+        latest_flows = {point.landing_point_id: point.flow_mcmd for point in self.points}
+        if latest_flows != last.points:
+            raise ValueError("points' flow_mcmd differ from the last history day")
         return self

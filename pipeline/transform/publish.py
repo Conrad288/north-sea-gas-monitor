@@ -1,6 +1,6 @@
 """Write the public JSON the site reads: one data file per dataset plus its entry in meta.json.
 
-Datasets so far: outages.json (hourly job) and storage.json (daily job).
+Datasets so far: outages.json (hourly job), storage.json and flows.json (daily job).
 
 Why this care: the site reads only these files (CLAUDE.md), so each must always be complete and valid.
 A data file and meta.json are built and validated against their pydantic contracts (pipeline/models.py)
@@ -26,7 +26,7 @@ from typing import NamedTuple
 
 from pydantic import ValidationError
 
-from pipeline.models import DatasetMeta, MetaFile, OutagesFile, StorageFile, format_utc
+from pipeline.models import DatasetMeta, FlowsFile, MetaFile, OutagesFile, StorageFile, format_utc
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +47,12 @@ STORAGE_SOURCE_URL = "https://agsi.gie.eu"
 # GIE requires credit wherever AGSI+ data appears, or the API key can be disabled.
 STORAGE_CREDIT = "Data: GIE (Gas Infrastructure Europe) AGSI+"
 
-DataFile = OutagesFile | StorageFile
+FLOWS_FILENAME = "flows.json"
+FLOWS_DATASET_ID = "flows"
+FLOWS_NAME = "Norwegian pipeline exports"
+FLOWS_SOURCE_URL = "https://transparency.entsog.eu"
+
+DataFile = OutagesFile | StorageFile | FlowsFile
 
 
 class PublishResult(NamedTuple):
@@ -77,6 +82,14 @@ def publish_storage(storage: StorageFile, public_dir: Path | None = None) -> Pub
     )
     return _publish(public_dir or PUBLIC_DIR, STORAGE_FILENAME, storage, STORAGE_DATASET_ID, entry,
                     summary=f"{len(storage.series)} gas days, {len(storage.by_country)} countries")
+
+
+def publish_flows(flows: FlowsFile, public_dir: Path | None = None) -> PublishResult:
+    """Write flows.json and merge its meta.json entry, unless nothing changed."""
+    entry = DatasetMeta(name=FLOWS_NAME, as_of=flows.as_of, source_url=FLOWS_SOURCE_URL)
+    return _publish(public_dir or PUBLIC_DIR, FLOWS_FILENAME, flows, FLOWS_DATASET_ID, entry,
+                    summary=f"{len(flows.history)} gas days to {flows.latest_gas_day}, "
+                            f"Norway total {flows.norway_total_mcmd} mcm/d")
 
 
 def _publish(
@@ -139,7 +152,7 @@ def _same_content(path: Path, content: DataFile) -> bool:
 
 
 def _to_bytes(model: DataFile | MetaFile, *, exclude_none: bool = False) -> bytes:
-    # Data files keep None as null (storage.json bands are null when a year lacks the day).
+    # Data files keep None as null (storage.json bands, flows.json days without a value).
     return (model.model_dump_json(indent=2, exclude_none=exclude_none) + "\n").encode("utf-8")
 
 
