@@ -1,20 +1,7 @@
 {
-  "generated_at": "2026-12-07T23:31:05Z",
+  "generated_at": "2026-12-08T12:19:24Z",
   "as_of": "2026-12-07T06:52:31.003Z",
   "records": [
-    {
-      "id": "2026-136",
-      "asset_id": "dornum",
-      "asset_name": "Dornum",
-      "type": "planned",
-      "start": "2026-03-02T05:00:00Z",
-      "end": "2029-01-01T05:00:00Z",
-      "volume_mcmd": 0.0,
-      "published_at": "2026-01-26T10:58:24.177Z",
-      "updated_at": "2026-02-19T09:14:35.540Z",
-      "status": "Active",
-      "incident_id": "2026-136"
-    },
     {
       "id": "2026-92",
       "asset_id": "nyhamna",
@@ -796,19 +783,6 @@
       "incident_id": "2026-93"
     },
     {
-      "id": "2026-115-B",
-      "asset_id": "heidrun",
-      "asset_name": "Heidrun",
-      "type": "planned",
-      "start": "2026-09-29T04:00:00Z",
-      "end": "2026-10-01T04:00:00Z",
-      "volume_mcmd": 0.0,
-      "published_at": "2026-09-29T04:00:00Z",
-      "updated_at": "2026-09-29T04:00:00Z",
-      "status": "Active",
-      "incident_id": "2026-115"
-    },
-    {
       "id": "2026-115-C",
       "asset_id": "heidrun",
       "asset_name": "Heidrun",
@@ -924,32 +898,6 @@
       "updated_at": "2025-07-17T11:33:00Z",
       "status": "Dismissed",
       "incident_id": "2026-2"
-    },
-    {
-      "id": "2026-224",
-      "asset_id": "aasgard",
-      "asset_name": "AAsgard",
-      "type": "planned",
-      "start": "2026-10-01T04:00:00Z",
-      "end": "2026-11-01T05:00:00Z",
-      "volume_mcmd": 0.0,
-      "published_at": "2026-05-22T11:42:00Z",
-      "updated_at": "2026-05-27T10:40:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-224"
-    },
-    {
-      "id": "2026-254",
-      "asset_id": "aasgard",
-      "asset_name": "AAsgard",
-      "type": "planned",
-      "start": "2026-10-01T04:00:00Z",
-      "end": "2026-11-01T05:00:00Z",
-      "volume_mcmd": 0.0,
-      "published_at": "2026-06-24T09:51:00Z",
-      "updated_at": "2026-07-09T11:31:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-254"
     },
     {
       "id": "2026-43",
@@ -3903,19 +3851,6 @@
       "incident_id": "2028-76"
     },
     {
-      "id": "2028-28",
-      "asset_id": "emden",
-      "asset_name": "Emden",
-      "type": "planned",
-      "start": "2028-04-24T04:00:00Z",
-      "end": "2028-04-29T04:00:00Z",
-      "volume_mcmd": 0.0,
-      "published_at": "2026-10-29T12:31:00Z",
-      "updated_at": "2026-10-29T12:31:00Z",
-      "status": "Active",
-      "incident_id": "2028-28"
-    },
-    {
       "id": "2028-71",
       "asset_id": "st-fergus",
       "asset_name": "St.Fergus",
@@ -4356,19 +4291,6 @@
       "updated_at": "2026-11-19T12:25:00Z",
       "status": "Active",
       "incident_id": "2028-77"
-    },
-    {
-      "id": "2028-59",
-      "asset_id": "kollsnes",
-      "asset_name": "Kollsnes",
-      "type": "planned",
-      "start": "2028-08-25T04:00:00Z",
-      "end": "2028-10-11T04:00:00Z",
-      "volume_mcmd": 0.0,
-      "published_at": "2026-10-29T12:31:00Z",
-      "updated_at": "2026-10-29T12:31:00Z",
-      "status": "Dismissed",
-      "incident_id": "2028-59"
     },
     {
       "id": "2028-15",

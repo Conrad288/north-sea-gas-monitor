@@ -2,11 +2,15 @@
 
 Usage:
     python -m pipeline.run --job hourly   # outages (Gassco UMM feed)
-    python -m pipeline.run --job daily    # flows (ENTSOG) and storage (GIE AGSI+)
+    python -m pipeline.run --job daily    # storage (GIE AGSI+); flows (ENTSOG) come next
 
 The two jobs match the two GitHub Actions schedules described in docs/architecture.md.
 A job that fails (fetch error, a response that is not the expected data) logs the error and the
 process exits with code 1, so the scheduler shows the run as failed.
+
+API keys (GIE_API_KEY) are read from the environment. Run as a script, the entry point first loads the
+repo's .env file into it (local runs); in CI the secrets are already there. main() itself never loads
+.env, so tests that call it cannot pick up a real key.
 """
 
 from __future__ import annotations
@@ -15,11 +19,16 @@ import argparse
 import logging
 import sys
 from collections.abc import Callable, Sequence
+from pathlib import Path
 
-from pipeline.sources import acer, gassco
-from pipeline.transform import outages, publish
+from dotenv import load_dotenv
+
+from pipeline.sources import acer, gassco, gie
+from pipeline.transform import outages, publish, storage
 
 logger = logging.getLogger("pipeline.run")
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_hourly() -> None:
@@ -55,8 +64,24 @@ def run_hourly() -> None:
 
 
 def run_daily() -> None:
-    """Daily job: will refresh flows.json and storage.json (phase 1)."""
-    logger.info("Daily job: no sources wired in yet.")
+    """Daily job: EU gas storage from GIE AGSI+ -> storage.json and its meta.json entry.
+
+    Everything is fetched, parsed and checked before data/public/ is touched. A failed request, an
+    unexpected response or a failed check (pipeline/transform/storage.py) raises, the job exits 1 and
+    storage.json stays as it was. The whole EU history the bands need is fetched again on every run,
+    because GIE revises estimated (E) days.
+    """
+    now = storage.utc_now()
+    today = now.date()
+    with gie.AgsiClient(gie.api_key()) as api:
+        eu_rows = gie.fetch_eu_history(api, storage.history_start(today), today)
+        country_rows = gie.fetch_countries(api)
+        logger.info("GIE AGSI+: %d request(s) sent", api.requests)
+    storage_file = storage.build_storage_file(gie.parse_days(eu_rows), gie.parse_days(country_rows), now)
+    publish.publish_storage(storage_file, publish.PUBLIC_DIR)
+
+    # PLACEHOLDER (next phase): ENTSOG Norwegian entry flows -> flows.json, written here after storage.
+    logger.info("ENTSOG flows (flows.json): not built yet, next phase")
 
 
 # One entry per schedule. Adding a job means adding it here and to the workflow files.
@@ -101,4 +126,5 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    load_dotenv(REPO_ROOT / ".env")  # does not override variables already set (CI secrets)
     sys.exit(main())

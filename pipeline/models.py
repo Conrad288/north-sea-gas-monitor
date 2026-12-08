@@ -4,9 +4,10 @@
 (`data/history/gassco_umm_messages.csv`) holds, one row per published UMM version.
 
 The public contracts (`data/public/*.json`, docs/architecture.md) are at the end of this module:
-`OutagesFile` / `Outage` for outages.json and `MetaFile` / `DatasetMeta` for meta.json. Their timestamps
-are UTC and written as ISO 8601 with a "Z" (`UtcDatetime`). Changing one of them means changing the
-docs/architecture.md table, the tests and the frontend types together (CLAUDE.md).
+`OutagesFile` / `Outage` for outages.json, `StorageFile` / `StoragePoint` / `CountryStorage` for
+storage.json and `MetaFile` / `DatasetMeta` for meta.json. Their timestamps are UTC and written as
+ISO 8601 with a "Z" (`UtcDatetime`); gas days are dates ("2026-12-06"). Changing one of them means
+changing the docs/architecture.md table, the tests and the frontend types together (CLAUDE.md).
 
 Two sources fill the same record, so history and live data line up without a mapping step later:
 - `gassco_atom`: Gassco's live Atom feed (pipeline/sources/gassco.py), REMIT UMM XML.
@@ -26,7 +27,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -255,9 +256,10 @@ class Outage(BaseModel):
     type: Literal["planned", "unplanned"]
     start: UtcDatetime  # event start of the latest version
     end: UtcDatetime  # event stop of the latest version
-    # Unavailable capacity of the latest version in mcm/d, after the sign check. Never negative: threads
-    # whose latest version is a capacity increase or an unexplained negative are not outages.
-    volume_mcmd: float = Field(ge=0, allow_inf_nan=False)
+    # Unavailable capacity of the latest version in mcm/d, after the sign check. Always above zero:
+    # threads whose latest version is a capacity increase, an unexplained negative or 0 mcm/d are not
+    # outages (pipeline/transform/outages.py, rule 6).
+    volume_mcmd: float = Field(gt=0, allow_inf_nan=False)
     published_at: UtcDatetime  # publication time of the thread's earliest version
     updated_at: UtcDatetime  # publication time of its latest version
     status: Literal["Active", "Dismissed", "Inactive"]  # REMIT event status, as published
@@ -289,6 +291,9 @@ class DatasetMeta(BaseModel):
     as_of: UtcDatetime
     source_url: str
     history_source_url: str | None = None  # where the history comes from, if not the live source
+    # Attribution the source requires to be shown with the data (GIE: "Data: GIE (Gas Infrastructure
+    # Europe) AGSI+"). Left out of the file when there is none.
+    credit: str | None = None
 
 
 class MetaFile(BaseModel):
@@ -298,3 +303,70 @@ class MetaFile(BaseModel):
 
     generated_at: UtcDatetime  # last time any dataset entry was written
     datasets: dict[str, DatasetMeta]
+
+
+# A gas day, written as its start date ("2026-12-06"). It runs 06:00-06:00 CET/CEST from that date.
+# (An alias, so the fields below can be called `date` without shadowing the type.)
+GasDay = date
+StorageStatus = Literal["E", "C", "N"]  # GIE AGSI+: estimated, confirmed, no data
+
+
+class StoragePoint(BaseModel):
+    """One gas day of the EU storage series in storage.json. Values as GIE AGSI+ publishes them.
+
+    The three band fields come from pipeline/transform/storage.py: EU % full on the same day in the 5
+    previous calendar years. They are all null when one of those years has no value for that day.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    date: GasDay
+    eu_twh: float = Field(ge=0, allow_inf_nan=False)  # gasInStorage, TWh
+    eu_pct: float = Field(ge=0, le=110, allow_inf_nan=False)  # full, % of working gas volume
+    avg5y_pct: float | None = Field(allow_inf_nan=False)  # mean, rounded to 2 decimals like `full`
+    min5y_pct: float | None = Field(allow_inf_nan=False)
+    max5y_pct: float | None = Field(allow_inf_nan=False)
+    status: StorageStatus  # E rows are still revised by GIE; the site can mark them
+
+    @model_validator(mode="after")
+    def _band_complete_and_ordered(self) -> StoragePoint:
+        band = (self.min5y_pct, self.avg5y_pct, self.max5y_pct)
+        if any(v is None for v in band):
+            if any(v is not None for v in band):
+                raise ValueError(f"{self.date}: band values must be all set or all null, got {band}")
+        elif not self.min5y_pct <= self.avg5y_pct <= self.max5y_pct:  # type: ignore[operator]
+            raise ValueError(f"{self.date}: band is not min <= avg <= max: {band}")
+        return self
+
+
+class CountryStorage(BaseModel):
+    """One EU member state's latest gas day with data (storage.json `by_country`)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    country: str = Field(pattern=r"^[A-Z]{2}$")  # ISO 3166-1 alpha-2, AGSI+ `code`
+    name: str  # as AGSI+ names it, e.g. "Germany"
+    date: GasDay  # can differ between countries
+    twh: float = Field(ge=0, allow_inf_nan=False)  # gasInStorage, TWh
+    pct: float = Field(ge=0, le=110, allow_inf_nan=False)  # full, %
+    status: StorageStatus
+
+
+class StorageFile(BaseModel):
+    """data/public/storage.json. GIE requires the credit "GIE AGSI+" wherever this data appears."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    generated_at: UtcDatetime  # when the pipeline wrote this content
+    as_of: UtcDatetime  # end of the latest gas day in the series (06:00 CET/CEST the next day), in UTC
+    source: Literal["GIE AGSI+"]
+    series: list[StoragePoint]  # consecutive gas days, oldest first
+    by_country: list[CountryStorage]  # sorted by country code
+
+    @model_validator(mode="after")
+    def _series_consecutive(self) -> StorageFile:
+        days = [point.date for point in self.series]
+        gaps = [(a, b) for a, b in zip(days, days[1:], strict=False) if (b - a).days != 1]
+        if gaps:
+            raise ValueError(f"series is not consecutive gas days, oldest first: first gap {gaps[0]}")
+        return self

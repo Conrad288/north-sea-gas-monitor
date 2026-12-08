@@ -10,8 +10,8 @@ def test_run_module_imports() -> None:
 
 
 @pytest.mark.parametrize("job", ["hourly", "daily"])
-def test_main_runs_job_and_exits_zero(job: str, offline_gassco) -> None:
-    # offline_gassco: the hourly job reads a fixture instead of the live feed and writes to tmp_path.
+def test_main_runs_job_and_exits_zero(job: str, offline_gassco, offline_gie) -> None:
+    # offline_gassco / offline_gie: fixtures instead of the live Gassco feed and GIE API; output in tmp_path.
     assert run.main(["--job", job]) == 0
 
 

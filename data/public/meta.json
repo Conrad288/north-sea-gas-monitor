@@ -1,11 +1,17 @@
 {
-  "generated_at": "2026-12-07T23:31:05Z",
+  "generated_at": "2026-12-08T12:19:29Z",
   "datasets": {
     "outages": {
       "name": "Norwegian gas outages (UMM)",
       "as_of": "2026-12-07T06:52:31.003Z",
       "source_url": "https://umm.gassco.no",
       "history_source_url": "https://remitportal.acer.europa.eu/portal/inside-information-access"
+    },
+    "storage": {
+      "name": "EU gas storage",
+      "as_of": "2026-12-07T05:00:00Z",
+      "source_url": "https://agsi.gie.eu",
+      "credit": "Data: GIE (Gas Infrastructure Europe) AGSI+"
     }
   }
 }

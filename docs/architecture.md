@@ -39,11 +39,11 @@ are UTC, ISO 8601 with a `Z`.
 
 | File | Contents |
 |------|----------|
-| `meta.json` | `{generated_at, datasets: {<dataset id>: {name, as_of, source_url, history_source_url?}}}` (`MetaFile`); each job replaces only its own entry |
+| `meta.json` | `{generated_at, datasets: {<dataset id>: {name, as_of, source_url, history_source_url?, credit?}}}` (`MetaFile`); each job replaces only its own entry. `credit` is the attribution a source requires (storage: "Data: GIE (Gas Infrastructure Europe) AGSI+") |
 | `network.geojson` | Fields, plants, pipelines, landing points, each with a stable id used across files |
-| `outages.json` | `{generated_at, as_of, records: [{id, asset_id, asset_name, type: planned\|unplanned, start, end, volume_mcmd, published_at, updated_at, status, incident_id}]}` (`OutagesFile`). One record per UMM thread; `published_at` = first version, the rest from the latest; threads ending or updated in the last 90 days. Rules: `pipeline/transform/outages.py` |
+| `outages.json` | `{generated_at, as_of, records: [{id, asset_id, asset_name, type: planned\|unplanned, start, end, volume_mcmd, published_at, updated_at, status, incident_id}]}` (`OutagesFile`). One record per UMM thread; `published_at` = first version, the rest from the latest; threads ending or updated in the last 90 days, with `volume_mcmd` > 0. Rules: `pipeline/transform/outages.py` |
 | `flows.json` | `{gas_day, norway_total_mcmd, points: [{landing_point_id, flow_mcmd}]}` plus 90-day history |
-| `storage.json` | `{series: [{date, eu_twh, eu_pct, avg5y_pct, min5y_pct, max5y_pct}], by_country: [...]}` |
+| `storage.json` | `{generated_at, as_of, source: "GIE AGSI+", series: [{date, eu_twh, eu_pct, avg5y_pct, min5y_pct, max5y_pct, status: E\|C\|N}], by_country: [{country, name, date, twh, pct, status}]}` (`StorageFile`). `date` is the gas day ("YYYY-MM-DD"); series from 1 January of the previous year to the latest gas day; bands = mean/min/max of EU % full on the same day in the 5 previous calendar years, null if one is missing; `as_of` = end of the latest gas day in UTC; `by_country` = each EU member's latest day with data. Rules: `pipeline/transform/storage.py` |
 | `event_study.json` | Coefficients, confidence intervals, n events, sample period, plot data |
 | `simulator_params.json` | Price-impact coefficients, baseline storage path, demand profile, stated assumptions |
 | `lng_vessels.json` (stretch) | `[{imo, name, lat, lon, speed, draught, destination, seen_at}]` |

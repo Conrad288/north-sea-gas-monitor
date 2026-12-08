@@ -1,0 +1,11 @@
+{
+  "_synthetic": "SYNTHETIC: page 2 of a two-page AGSI+ EU response, made up for tests (layout copied from a real response)",
+  "last_page": 2,
+  "total": 2,
+  "dataset": "EU",
+  "gas_day": "2026-12-06",
+  "data": [
+    {"name": "EU", "code": "eu", "url": "eu", "updatedAt": "2026-12-07 21:43:14", "gasDayStart": "2026-11-02", "gasDayEnd": "2026-11-03", "gasInStorage": "870.1000", "consumption": "-", "consumptionFull": "-", "injection": "400.00", "withdrawal": "1200.0", "netWithdrawal": "800.0", "workingGasVolume": "1100.0000", "injectionCapacity": "-", "withdrawalCapacity": "-", "contractedCapacity": "-", "availableCapacity": "-", "coveredCapacity": "100", "status": "C", "trend": "-0.07", "full": "79.10", "info": []},
+    {"name": "EU", "code": "eu", "url": "eu", "updatedAt": "2026-12-07 21:43:14", "gasDayStart": "2026-11-01", "gasDayEnd": "2026-11-02", "gasInStorage": "870.9000", "consumption": "-", "consumptionFull": "-", "injection": "500.00", "withdrawal": "1000.0", "netWithdrawal": "500.0", "workingGasVolume": "1100.0000", "injectionCapacity": "-", "withdrawalCapacity": "-", "contractedCapacity": "-", "availableCapacity": "-", "coveredCapacity": "100", "status": "C", "trend": "-0.05", "full": "79.17", "info": []}
+  ]
+}

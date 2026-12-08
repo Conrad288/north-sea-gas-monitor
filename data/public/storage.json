@@ -1,0 +1,6498 @@
+{
+  "generated_at": "2026-12-08T12:19:29Z",
+  "as_of": "2026-12-07T05:00:00Z",
+  "source": "GIE AGSI+",
+  "series": [
+    {
+      "date": "2025-01-01",
+      "eu_twh": 824.1264,
+      "eu_pct": 71.81,
+      "avg5y_pct": 77.05,
+      "min5y_pct": 53.77,
+      "max5y_pct": 88.06,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-02",
+      "eu_twh": 818.5948,
+      "eu_pct": 71.33,
+      "avg5y_pct": 76.8,
+      "min5y_pct": 53.77,
+      "max5y_pct": 87.59,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-03",
+      "eu_twh": 811.9434,
+      "eu_pct": 70.75,
+      "avg5y_pct": 76.52,
+      "min5y_pct": 53.64,
+      "max5y_pct": 87.19,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-04",
+      "eu_twh": 805.4408,
+      "eu_pct": 70.18,
+      "avg5y_pct": 76.16,
+      "min5y_pct": 53.39,
+      "max5y_pct": 86.81,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-05",
+      "eu_twh": 800.1772,
+      "eu_pct": 69.72,
+      "avg5y_pct": 75.74,
+      "min5y_pct": 53.01,
+      "max5y_pct": 86.42,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-06",
+      "eu_twh": 795.5704,
+      "eu_pct": 69.32,
+      "avg5y_pct": 75.32,
+      "min5y_pct": 52.62,
+      "max5y_pct": 85.9,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-07",
+      "eu_twh": 789.985,
+      "eu_pct": 68.84,
+      "avg5y_pct": 74.82,
+      "min5y_pct": 52.1,
+      "max5y_pct": 85.33,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-08",
+      "eu_twh": 783.177,
+      "eu_pct": 68.24,
+      "avg5y_pct": 74.28,
+      "min5y_pct": 51.67,
+      "max5y_pct": 84.8,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-09",
+      "eu_twh": 776.2521,
+      "eu_pct": 67.64,
+      "avg5y_pct": 73.73,
+      "min5y_pct": 51.24,
+      "max5y_pct": 84.3,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-10",
+      "eu_twh": 769.1204,
+      "eu_pct": 66.9,
+      "avg5y_pct": 73.12,
+      "min5y_pct": 50.51,
+      "max5y_pct": 83.88,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-11",
+      "eu_twh": 762.0645,
+      "eu_pct": 66.4,
+      "avg5y_pct": 72.49,
+      "min5y_pct": 49.78,
+      "max5y_pct": 83.45,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-12",
+      "eu_twh": 754.8699,
+      "eu_pct": 65.78,
+      "avg5y_pct": 71.89,
+      "min5y_pct": 49.04,
+      "max5y_pct": 83.03,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-13",
+      "eu_twh": 745.8071,
+      "eu_pct": 64.99,
+      "avg5y_pct": 71.31,
+      "min5y_pct": 48.33,
+      "max5y_pct": 82.53,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-14",
+      "eu_twh": 736.2668,
+      "eu_pct": 64.15,
+      "avg5y_pct": 70.74,
+      "min5y_pct": 47.62,
+      "max5y_pct": 82.0,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-15",
+      "eu_twh": 727.0456,
+      "eu_pct": 63.35,
+      "avg5y_pct": 70.15,
+      "min5y_pct": 47.06,
+      "max5y_pct": 81.52,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-16",
+      "eu_twh": 718.0145,
+      "eu_pct": 62.56,
+      "avg5y_pct": 69.53,
+      "min5y_pct": 46.57,
+      "max5y_pct": 81.1,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-17",
+      "eu_twh": 708.3279,
+      "eu_pct": 61.72,
+      "avg5y_pct": 68.89,
+      "min5y_pct": 45.93,
+      "max5y_pct": 80.62,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-18",
+      "eu_twh": 699.7107,
+      "eu_pct": 60.97,
+      "avg5y_pct": 68.21,
+      "min5y_pct": 45.23,
+      "max5y_pct": 80.06,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-19",
+      "eu_twh": 691.0391,
+      "eu_pct": 60.21,
+      "avg5y_pct": 67.55,
+      "min5y_pct": 44.61,
+      "max5y_pct": 79.47,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-20",
+      "eu_twh": 680.8783,
+      "eu_pct": 59.33,
+      "avg5y_pct": 66.91,
+      "min5y_pct": 43.96,
+      "max5y_pct": 78.85,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-21",
+      "eu_twh": 670.1838,
+      "eu_pct": 58.4,
+      "avg5y_pct": 66.29,
+      "min5y_pct": 43.27,
+      "max5y_pct": 78.32,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-22",
+      "eu_twh": 661.0456,
+      "eu_pct": 57.6,
+      "avg5y_pct": 65.69,
+      "min5y_pct": 42.69,
+      "max5y_pct": 77.77,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-23",
+      "eu_twh": 654.3534,
+      "eu_pct": 57.02,
+      "avg5y_pct": 65.08,
+      "min5y_pct": 42.13,
+      "max5y_pct": 77.01,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-24",
+      "eu_twh": 648.7604,
+      "eu_pct": 56.53,
+      "avg5y_pct": 64.46,
+      "min5y_pct": 41.44,
+      "max5y_pct": 76.29,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-25",
+      "eu_twh": 644.7589,
+      "eu_pct": 56.18,
+      "avg5y_pct": 63.81,
+      "min5y_pct": 40.71,
+      "max5y_pct": 75.61,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-26",
+      "eu_twh": 640.5867,
+      "eu_pct": 55.72,
+      "avg5y_pct": 63.21,
+      "min5y_pct": 40.03,
+      "max5y_pct": 74.96,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-27",
+      "eu_twh": 636.206,
+      "eu_pct": 55.44,
+      "avg5y_pct": 62.61,
+      "min5y_pct": 39.44,
+      "max5y_pct": 74.26,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-28",
+      "eu_twh": 631.8125,
+      "eu_pct": 55.05,
+      "avg5y_pct": 62.03,
+      "min5y_pct": 38.88,
+      "max5y_pct": 73.68,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-29",
+      "eu_twh": 627.1782,
+      "eu_pct": 54.65,
+      "avg5y_pct": 61.52,
+      "min5y_pct": 38.53,
+      "max5y_pct": 73.16,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-30",
+      "eu_twh": 621.3156,
+      "eu_pct": 54.14,
+      "avg5y_pct": 61.05,
+      "min5y_pct": 38.18,
+      "max5y_pct": 72.58,
+      "status": "E"
+    },
+    {
+      "date": "2025-01-31",
+      "eu_twh": 615.0268,
+      "eu_pct": 53.59,
+      "avg5y_pct": 60.55,
+      "min5y_pct": 37.63,
+      "max5y_pct": 72.1,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-01",
+      "eu_twh": 609.7731,
+      "eu_pct": 53.13,
+      "avg5y_pct": 60.11,
+      "min5y_pct": 37.19,
+      "max5y_pct": 71.62,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-02",
+      "eu_twh": 604.1928,
+      "eu_pct": 52.55,
+      "avg5y_pct": 59.69,
+      "min5y_pct": 36.75,
+      "max5y_pct": 71.17,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-03",
+      "eu_twh": 596.4884,
+      "eu_pct": 51.97,
+      "avg5y_pct": 59.32,
+      "min5y_pct": 36.34,
+      "max5y_pct": 70.79,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-04",
+      "eu_twh": 588.7925,
+      "eu_pct": 51.21,
+      "avg5y_pct": 58.96,
+      "min5y_pct": 36.0,
+      "max5y_pct": 70.48,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-05",
+      "eu_twh": 580.9786,
+      "eu_pct": 50.62,
+      "avg5y_pct": 58.58,
+      "min5y_pct": 35.76,
+      "max5y_pct": 70.17,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-06",
+      "eu_twh": 573.553,
+      "eu_pct": 49.97,
+      "avg5y_pct": 58.13,
+      "min5y_pct": 35.54,
+      "max5y_pct": 69.51,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-07",
+      "eu_twh": 567.1025,
+      "eu_pct": 49.41,
+      "avg5y_pct": 57.63,
+      "min5y_pct": 35.14,
+      "max5y_pct": 68.86,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-08",
+      "eu_twh": 561.5077,
+      "eu_pct": 48.92,
+      "avg5y_pct": 57.1,
+      "min5y_pct": 34.77,
+      "max5y_pct": 68.21,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-09",
+      "eu_twh": 556.325,
+      "eu_pct": 48.39,
+      "avg5y_pct": 56.61,
+      "min5y_pct": 34.43,
+      "max5y_pct": 67.89,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-10",
+      "eu_twh": 549.5878,
+      "eu_pct": 47.88,
+      "avg5y_pct": 56.13,
+      "min5y_pct": 34.01,
+      "max5y_pct": 67.55,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-11",
+      "eu_twh": 542.1877,
+      "eu_pct": 47.24,
+      "avg5y_pct": 55.71,
+      "min5y_pct": 33.59,
+      "max5y_pct": 67.17,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-12",
+      "eu_twh": 534.5448,
+      "eu_pct": 46.49,
+      "avg5y_pct": 55.16,
+      "min5y_pct": 33.25,
+      "max5y_pct": 66.59,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-13",
+      "eu_twh": 526.7934,
+      "eu_pct": 45.9,
+      "avg5y_pct": 54.67,
+      "min5y_pct": 32.99,
+      "max5y_pct": 66.06,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-14",
+      "eu_twh": 518.7903,
+      "eu_pct": 45.2,
+      "avg5y_pct": 54.21,
+      "min5y_pct": 32.63,
+      "max5y_pct": 65.79,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-15",
+      "eu_twh": 512.1258,
+      "eu_pct": 44.62,
+      "avg5y_pct": 53.81,
+      "min5y_pct": 32.27,
+      "max5y_pct": 65.57,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-16",
+      "eu_twh": 505.7722,
+      "eu_pct": 44.07,
+      "avg5y_pct": 53.5,
+      "min5y_pct": 31.97,
+      "max5y_pct": 65.39,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-17",
+      "eu_twh": 497.406,
+      "eu_pct": 43.34,
+      "avg5y_pct": 53.22,
+      "min5y_pct": 31.74,
+      "max5y_pct": 65.28,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-18",
+      "eu_twh": 488.8567,
+      "eu_pct": 42.59,
+      "avg5y_pct": 52.97,
+      "min5y_pct": 31.5,
+      "max5y_pct": 65.17,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-19",
+      "eu_twh": 481.3626,
+      "eu_pct": 41.86,
+      "avg5y_pct": 52.69,
+      "min5y_pct": 31.28,
+      "max5y_pct": 64.97,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-20",
+      "eu_twh": 475.2332,
+      "eu_pct": 41.32,
+      "avg5y_pct": 52.44,
+      "min5y_pct": 31.11,
+      "max5y_pct": 64.76,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-21",
+      "eu_twh": 471.0075,
+      "eu_pct": 40.96,
+      "avg5y_pct": 52.16,
+      "min5y_pct": 30.78,
+      "max5y_pct": 64.54,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-22",
+      "eu_twh": 468.067,
+      "eu_pct": 40.7,
+      "avg5y_pct": 51.88,
+      "min5y_pct": 30.45,
+      "max5y_pct": 64.33,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-23",
+      "eu_twh": 465.8473,
+      "eu_pct": 40.52,
+      "avg5y_pct": 51.63,
+      "min5y_pct": 30.18,
+      "max5y_pct": 64.06,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-24",
+      "eu_twh": 462.4607,
+      "eu_pct": 40.22,
+      "avg5y_pct": 51.38,
+      "min5y_pct": 29.93,
+      "max5y_pct": 63.86,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-25",
+      "eu_twh": 458.2536,
+      "eu_pct": 39.86,
+      "avg5y_pct": 51.14,
+      "min5y_pct": 29.68,
+      "max5y_pct": 63.7,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-26",
+      "eu_twh": 453.8394,
+      "eu_pct": 39.47,
+      "avg5y_pct": 50.84,
+      "min5y_pct": 29.51,
+      "max5y_pct": 63.38,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-27",
+      "eu_twh": 449.0416,
+      "eu_pct": 39.06,
+      "avg5y_pct": 50.47,
+      "min5y_pct": 29.35,
+      "max5y_pct": 63.03,
+      "status": "E"
+    },
+    {
+      "date": "2025-02-28",
+      "eu_twh": 439.0255,
+      "eu_pct": 38.18,
+      "avg5y_pct": 50.09,
+      "min5y_pct": 29.01,
+      "max5y_pct": 62.68,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-01",
+      "eu_twh": 438.3651,
+      "eu_pct": 38.17,
+      "avg5y_pct": 49.69,
+      "min5y_pct": 28.66,
+      "max5y_pct": 62.23,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-02",
+      "eu_twh": 435.4776,
+      "eu_pct": 37.91,
+      "avg5y_pct": 49.36,
+      "min5y_pct": 28.33,
+      "max5y_pct": 62.14,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-03",
+      "eu_twh": 431.4131,
+      "eu_pct": 37.56,
+      "avg5y_pct": 49.04,
+      "min5y_pct": 28.03,
+      "max5y_pct": 62.08,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-04",
+      "eu_twh": 427.832,
+      "eu_pct": 37.25,
+      "avg5y_pct": 48.75,
+      "min5y_pct": 27.76,
+      "max5y_pct": 61.85,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-05",
+      "eu_twh": 424.9531,
+      "eu_pct": 37.0,
+      "avg5y_pct": 48.37,
+      "min5y_pct": 27.57,
+      "max5y_pct": 61.58,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-06",
+      "eu_twh": 422.8039,
+      "eu_pct": 36.81,
+      "avg5y_pct": 48.05,
+      "min5y_pct": 27.37,
+      "max5y_pct": 61.27,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-07",
+      "eu_twh": 421.0487,
+      "eu_pct": 36.66,
+      "avg5y_pct": 47.72,
+      "min5y_pct": 26.99,
+      "max5y_pct": 60.98,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-08",
+      "eu_twh": 420.7594,
+      "eu_pct": 36.63,
+      "avg5y_pct": 47.38,
+      "min5y_pct": 26.67,
+      "max5y_pct": 60.75,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-09",
+      "eu_twh": 420.4335,
+      "eu_pct": 36.6,
+      "avg5y_pct": 47.09,
+      "min5y_pct": 26.43,
+      "max5y_pct": 60.64,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-10",
+      "eu_twh": 418.3864,
+      "eu_pct": 36.43,
+      "avg5y_pct": 46.88,
+      "min5y_pct": 26.34,
+      "max5y_pct": 60.56,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-11",
+      "eu_twh": 415.3481,
+      "eu_pct": 36.16,
+      "avg5y_pct": 46.7,
+      "min5y_pct": 26.24,
+      "max5y_pct": 60.32,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-12",
+      "eu_twh": 411.5424,
+      "eu_pct": 35.83,
+      "avg5y_pct": 46.6,
+      "min5y_pct": 26.24,
+      "max5y_pct": 60.07,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-13",
+      "eu_twh": 407.4567,
+      "eu_pct": 35.48,
+      "avg5y_pct": 46.43,
+      "min5y_pct": 26.24,
+      "max5y_pct": 59.86,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-14",
+      "eu_twh": 403.9167,
+      "eu_pct": 35.17,
+      "avg5y_pct": 46.3,
+      "min5y_pct": 26.06,
+      "max5y_pct": 59.84,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-15",
+      "eu_twh": 401.5791,
+      "eu_pct": 34.96,
+      "avg5y_pct": 46.13,
+      "min5y_pct": 25.9,
+      "max5y_pct": 59.72,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-16",
+      "eu_twh": 399.468,
+      "eu_pct": 34.78,
+      "avg5y_pct": 45.98,
+      "min5y_pct": 25.8,
+      "max5y_pct": 59.69,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-17",
+      "eu_twh": 395.9728,
+      "eu_pct": 34.48,
+      "avg5y_pct": 45.84,
+      "min5y_pct": 25.71,
+      "max5y_pct": 59.65,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-18",
+      "eu_twh": 392.7533,
+      "eu_pct": 34.19,
+      "avg5y_pct": 45.72,
+      "min5y_pct": 25.65,
+      "max5y_pct": 59.51,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-19",
+      "eu_twh": 390.0607,
+      "eu_pct": 33.96,
+      "avg5y_pct": 45.59,
+      "min5y_pct": 25.56,
+      "max5y_pct": 59.37,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-20",
+      "eu_twh": 388.3692,
+      "eu_pct": 33.81,
+      "avg5y_pct": 45.53,
+      "min5y_pct": 25.76,
+      "max5y_pct": 59.26,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-21",
+      "eu_twh": 387.9843,
+      "eu_pct": 33.78,
+      "avg5y_pct": 45.44,
+      "min5y_pct": 25.7,
+      "max5y_pct": 59.19,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-22",
+      "eu_twh": 388.6694,
+      "eu_pct": 33.84,
+      "avg5y_pct": 45.36,
+      "min5y_pct": 25.7,
+      "max5y_pct": 59.17,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-23",
+      "eu_twh": 389.0477,
+      "eu_pct": 33.87,
+      "avg5y_pct": 45.29,
+      "min5y_pct": 25.74,
+      "max5y_pct": 59.18,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-24",
+      "eu_twh": 387.8171,
+      "eu_pct": 33.77,
+      "avg5y_pct": 45.26,
+      "min5y_pct": 25.87,
+      "max5y_pct": 59.16,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-25",
+      "eu_twh": 386.5887,
+      "eu_pct": 33.66,
+      "avg5y_pct": 45.21,
+      "min5y_pct": 25.99,
+      "max5y_pct": 58.99,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-26",
+      "eu_twh": 385.4584,
+      "eu_pct": 33.56,
+      "avg5y_pct": 45.2,
+      "min5y_pct": 26.23,
+      "max5y_pct": 58.89,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-27",
+      "eu_twh": 384.9197,
+      "eu_pct": 33.51,
+      "avg5y_pct": 45.18,
+      "min5y_pct": 26.44,
+      "max5y_pct": 58.79,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-28",
+      "eu_twh": 384.9773,
+      "eu_pct": 33.52,
+      "avg5y_pct": 45.14,
+      "min5y_pct": 26.55,
+      "max5y_pct": 58.69,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-29",
+      "eu_twh": 385.7982,
+      "eu_pct": 33.59,
+      "avg5y_pct": 45.12,
+      "min5y_pct": 26.65,
+      "max5y_pct": 58.69,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-30",
+      "eu_twh": 386.7767,
+      "eu_pct": 33.67,
+      "avg5y_pct": 45.14,
+      "min5y_pct": 26.67,
+      "max5y_pct": 58.72,
+      "status": "E"
+    },
+    {
+      "date": "2025-03-31",
+      "eu_twh": 387.6102,
+      "eu_pct": 33.81,
+      "avg5y_pct": 44.99,
+      "min5y_pct": 26.37,
+      "max5y_pct": 58.48,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-01",
+      "eu_twh": 387.7194,
+      "eu_pct": 34.3,
+      "avg5y_pct": 45.32,
+      "min5y_pct": 26.54,
+      "max5y_pct": 59.22,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-02",
+      "eu_twh": 388.6894,
+      "eu_pct": 34.41,
+      "avg5y_pct": 45.38,
+      "min5y_pct": 26.5,
+      "max5y_pct": 59.35,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-03",
+      "eu_twh": 389.4559,
+      "eu_pct": 34.47,
+      "avg5y_pct": 45.41,
+      "min5y_pct": 26.45,
+      "max5y_pct": 59.4,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-04",
+      "eu_twh": 391.0607,
+      "eu_pct": 34.62,
+      "avg5y_pct": 45.45,
+      "min5y_pct": 26.36,
+      "max5y_pct": 59.44,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-05",
+      "eu_twh": 393.3146,
+      "eu_pct": 34.82,
+      "avg5y_pct": 45.5,
+      "min5y_pct": 26.31,
+      "max5y_pct": 59.6,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-06",
+      "eu_twh": 395.6844,
+      "eu_pct": 35.03,
+      "avg5y_pct": 45.64,
+      "min5y_pct": 26.44,
+      "max5y_pct": 60.16,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-07",
+      "eu_twh": 395.4802,
+      "eu_pct": 35.01,
+      "avg5y_pct": 45.7,
+      "min5y_pct": 26.58,
+      "max5y_pct": 60.42,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-08",
+      "eu_twh": 395.2302,
+      "eu_pct": 34.99,
+      "avg5y_pct": 45.82,
+      "min5y_pct": 26.76,
+      "max5y_pct": 60.72,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-09",
+      "eu_twh": 395.3118,
+      "eu_pct": 34.99,
+      "avg5y_pct": 45.91,
+      "min5y_pct": 26.95,
+      "max5y_pct": 60.64,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-10",
+      "eu_twh": 395.731,
+      "eu_pct": 35.03,
+      "avg5y_pct": 46.09,
+      "min5y_pct": 27.16,
+      "max5y_pct": 60.77,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-11",
+      "eu_twh": 396.8114,
+      "eu_pct": 35.13,
+      "avg5y_pct": 46.3,
+      "min5y_pct": 27.28,
+      "max5y_pct": 61.2,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-12",
+      "eu_twh": 399.503,
+      "eu_pct": 35.36,
+      "avg5y_pct": 46.45,
+      "min5y_pct": 27.5,
+      "max5y_pct": 61.45,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-13",
+      "eu_twh": 402.5282,
+      "eu_pct": 35.63,
+      "avg5y_pct": 46.59,
+      "min5y_pct": 27.77,
+      "max5y_pct": 61.8,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-14",
+      "eu_twh": 404.5841,
+      "eu_pct": 35.81,
+      "avg5y_pct": 46.72,
+      "min5y_pct": 28.08,
+      "max5y_pct": 62.13,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-15",
+      "eu_twh": 406.4516,
+      "eu_pct": 35.98,
+      "avg5y_pct": 46.85,
+      "min5y_pct": 28.49,
+      "max5y_pct": 62.32,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-16",
+      "eu_twh": 407.9197,
+      "eu_pct": 36.11,
+      "avg5y_pct": 46.98,
+      "min5y_pct": 28.92,
+      "max5y_pct": 62.18,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-17",
+      "eu_twh": 409.5997,
+      "eu_pct": 36.26,
+      "avg5y_pct": 47.15,
+      "min5y_pct": 29.11,
+      "max5y_pct": 62.17,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-18",
+      "eu_twh": 411.8488,
+      "eu_pct": 36.46,
+      "avg5y_pct": 47.34,
+      "min5y_pct": 29.14,
+      "max5y_pct": 62.15,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-19",
+      "eu_twh": 415.1206,
+      "eu_pct": 36.75,
+      "avg5y_pct": 47.49,
+      "min5y_pct": 29.09,
+      "max5y_pct": 62.13,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-20",
+      "eu_twh": 418.5116,
+      "eu_pct": 37.05,
+      "avg5y_pct": 47.64,
+      "min5y_pct": 29.09,
+      "max5y_pct": 62.18,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-21",
+      "eu_twh": 421.7039,
+      "eu_pct": 37.33,
+      "avg5y_pct": 47.81,
+      "min5y_pct": 29.15,
+      "max5y_pct": 62.24,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-22",
+      "eu_twh": 424.1161,
+      "eu_pct": 37.55,
+      "avg5y_pct": 47.88,
+      "min5y_pct": 29.21,
+      "max5y_pct": 62.12,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-23",
+      "eu_twh": 426.3429,
+      "eu_pct": 37.75,
+      "avg5y_pct": 48.2,
+      "min5y_pct": 29.3,
+      "max5y_pct": 61.98,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-24",
+      "eu_twh": 428.406,
+      "eu_pct": 37.93,
+      "avg5y_pct": 48.44,
+      "min5y_pct": 29.56,
+      "max5y_pct": 61.85,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-25",
+      "eu_twh": 430.8944,
+      "eu_pct": 38.15,
+      "avg5y_pct": 48.64,
+      "min5y_pct": 29.77,
+      "max5y_pct": 61.74,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-26",
+      "eu_twh": 434.0745,
+      "eu_pct": 38.43,
+      "avg5y_pct": 48.78,
+      "min5y_pct": 29.87,
+      "max5y_pct": 61.7,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-27",
+      "eu_twh": 437.1507,
+      "eu_pct": 38.7,
+      "avg5y_pct": 48.98,
+      "min5y_pct": 29.94,
+      "max5y_pct": 61.89,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-28",
+      "eu_twh": 440.1487,
+      "eu_pct": 38.97,
+      "avg5y_pct": 49.19,
+      "min5y_pct": 30.04,
+      "max5y_pct": 62.15,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-29",
+      "eu_twh": 443.0948,
+      "eu_pct": 39.24,
+      "avg5y_pct": 49.43,
+      "min5y_pct": 30.13,
+      "max5y_pct": 62.47,
+      "status": "E"
+    },
+    {
+      "date": "2025-04-30",
+      "eu_twh": 446.5208,
+      "eu_pct": 39.53,
+      "avg5y_pct": 49.67,
+      "min5y_pct": 29.94,
+      "max5y_pct": 62.78,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-01",
+      "eu_twh": 451.102,
+      "eu_pct": 39.91,
+      "avg5y_pct": 50.03,
+      "min5y_pct": 30.17,
+      "max5y_pct": 63.36,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-02",
+      "eu_twh": 455.5996,
+      "eu_pct": 40.3,
+      "avg5y_pct": 50.3,
+      "min5y_pct": 30.38,
+      "max5y_pct": 63.72,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-03",
+      "eu_twh": 460.6087,
+      "eu_pct": 40.75,
+      "avg5y_pct": 50.56,
+      "min5y_pct": 30.48,
+      "max5y_pct": 64.07,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-04",
+      "eu_twh": 465.1331,
+      "eu_pct": 41.15,
+      "avg5y_pct": 50.81,
+      "min5y_pct": 30.6,
+      "max5y_pct": 64.38,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-05",
+      "eu_twh": 468.0799,
+      "eu_pct": 41.41,
+      "avg5y_pct": 51.05,
+      "min5y_pct": 30.63,
+      "max5y_pct": 64.67,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-06",
+      "eu_twh": 470.5862,
+      "eu_pct": 41.6,
+      "avg5y_pct": 51.3,
+      "min5y_pct": 30.63,
+      "max5y_pct": 64.96,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-07",
+      "eu_twh": 472.8853,
+      "eu_pct": 41.8,
+      "avg5y_pct": 51.58,
+      "min5y_pct": 30.67,
+      "max5y_pct": 65.29,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-08",
+      "eu_twh": 473.9098,
+      "eu_pct": 41.92,
+      "avg5y_pct": 51.9,
+      "min5y_pct": 30.95,
+      "max5y_pct": 65.7,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-09",
+      "eu_twh": 476.5988,
+      "eu_pct": 42.16,
+      "avg5y_pct": 52.26,
+      "min5y_pct": 31.36,
+      "max5y_pct": 66.2,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-10",
+      "eu_twh": 480.445,
+      "eu_pct": 42.47,
+      "avg5y_pct": 52.6,
+      "min5y_pct": 31.73,
+      "max5y_pct": 66.61,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-11",
+      "eu_twh": 484.5063,
+      "eu_pct": 42.83,
+      "avg5y_pct": 52.93,
+      "min5y_pct": 32.04,
+      "max5y_pct": 66.94,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-12",
+      "eu_twh": 487.7306,
+      "eu_pct": 43.1,
+      "avg5y_pct": 53.23,
+      "min5y_pct": 32.32,
+      "max5y_pct": 67.08,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-13",
+      "eu_twh": 490.6674,
+      "eu_pct": 43.36,
+      "avg5y_pct": 53.58,
+      "min5y_pct": 32.64,
+      "max5y_pct": 67.27,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-14",
+      "eu_twh": 493.8821,
+      "eu_pct": 43.64,
+      "avg5y_pct": 53.94,
+      "min5y_pct": 32.96,
+      "max5y_pct": 67.49,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-15",
+      "eu_twh": 496.6239,
+      "eu_pct": 43.88,
+      "avg5y_pct": 54.26,
+      "min5y_pct": 33.29,
+      "max5y_pct": 67.73,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-16",
+      "eu_twh": 499.3776,
+      "eu_pct": 44.13,
+      "avg5y_pct": 54.59,
+      "min5y_pct": 33.57,
+      "max5y_pct": 68.09,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-17",
+      "eu_twh": 502.833,
+      "eu_pct": 44.43,
+      "avg5y_pct": 54.9,
+      "min5y_pct": 33.78,
+      "max5y_pct": 68.5,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-18",
+      "eu_twh": 506.054,
+      "eu_pct": 44.71,
+      "avg5y_pct": 55.19,
+      "min5y_pct": 33.92,
+      "max5y_pct": 68.83,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-19",
+      "eu_twh": 508.4645,
+      "eu_pct": 44.93,
+      "avg5y_pct": 55.48,
+      "min5y_pct": 34.08,
+      "max5y_pct": 69.13,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-20",
+      "eu_twh": 511.0729,
+      "eu_pct": 45.16,
+      "avg5y_pct": 55.81,
+      "min5y_pct": 34.33,
+      "max5y_pct": 69.39,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-21",
+      "eu_twh": 512.5248,
+      "eu_pct": 45.29,
+      "avg5y_pct": 56.17,
+      "min5y_pct": 34.64,
+      "max5y_pct": 69.76,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-22",
+      "eu_twh": 514.6294,
+      "eu_pct": 45.47,
+      "avg5y_pct": 56.53,
+      "min5y_pct": 35.0,
+      "max5y_pct": 70.2,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-23",
+      "eu_twh": 517.1379,
+      "eu_pct": 45.69,
+      "avg5y_pct": 56.87,
+      "min5y_pct": 35.37,
+      "max5y_pct": 70.62,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-24",
+      "eu_twh": 520.3227,
+      "eu_pct": 45.95,
+      "avg5y_pct": 57.19,
+      "min5y_pct": 35.69,
+      "max5y_pct": 71.01,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-25",
+      "eu_twh": 524.382,
+      "eu_pct": 46.31,
+      "avg5y_pct": 57.5,
+      "min5y_pct": 35.92,
+      "max5y_pct": 71.34,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-26",
+      "eu_twh": 527.6026,
+      "eu_pct": 46.6,
+      "avg5y_pct": 57.82,
+      "min5y_pct": 36.11,
+      "max5y_pct": 71.62,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-27",
+      "eu_twh": 530.8541,
+      "eu_pct": 46.88,
+      "avg5y_pct": 58.12,
+      "min5y_pct": 36.27,
+      "max5y_pct": 71.82,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-28",
+      "eu_twh": 534.1083,
+      "eu_pct": 47.17,
+      "avg5y_pct": 58.46,
+      "min5y_pct": 36.52,
+      "max5y_pct": 72.23,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-29",
+      "eu_twh": 538.1239,
+      "eu_pct": 47.53,
+      "avg5y_pct": 58.8,
+      "min5y_pct": 36.93,
+      "max5y_pct": 72.48,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-30",
+      "eu_twh": 542.3021,
+      "eu_pct": 47.89,
+      "avg5y_pct": 59.11,
+      "min5y_pct": 37.36,
+      "max5y_pct": 72.8,
+      "status": "E"
+    },
+    {
+      "date": "2025-05-31",
+      "eu_twh": 547.371,
+      "eu_pct": 48.34,
+      "avg5y_pct": 59.39,
+      "min5y_pct": 37.59,
+      "max5y_pct": 73.14,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-01",
+      "eu_twh": 554.2978,
+      "eu_pct": 48.88,
+      "avg5y_pct": 59.65,
+      "min5y_pct": 37.95,
+      "max5y_pct": 73.38,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-02",
+      "eu_twh": 558.1412,
+      "eu_pct": 49.22,
+      "avg5y_pct": 60.0,
+      "min5y_pct": 38.37,
+      "max5y_pct": 73.63,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-03",
+      "eu_twh": 561.933,
+      "eu_pct": 49.55,
+      "avg5y_pct": 60.31,
+      "min5y_pct": 38.77,
+      "max5y_pct": 73.88,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-04",
+      "eu_twh": 565.749,
+      "eu_pct": 49.89,
+      "avg5y_pct": 60.65,
+      "min5y_pct": 39.16,
+      "max5y_pct": 74.14,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-05",
+      "eu_twh": 568.9069,
+      "eu_pct": 50.17,
+      "avg5y_pct": 60.96,
+      "min5y_pct": 39.59,
+      "max5y_pct": 74.39,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-06",
+      "eu_twh": 573.0248,
+      "eu_pct": 50.53,
+      "avg5y_pct": 61.29,
+      "min5y_pct": 40.03,
+      "max5y_pct": 74.72,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-07",
+      "eu_twh": 578.0355,
+      "eu_pct": 50.97,
+      "avg5y_pct": 61.58,
+      "min5y_pct": 40.35,
+      "max5y_pct": 75.06,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-08",
+      "eu_twh": 582.9537,
+      "eu_pct": 51.4,
+      "avg5y_pct": 61.83,
+      "min5y_pct": 40.66,
+      "max5y_pct": 75.22,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-09",
+      "eu_twh": 587.3371,
+      "eu_pct": 51.79,
+      "avg5y_pct": 62.07,
+      "min5y_pct": 40.88,
+      "max5y_pct": 75.37,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-10",
+      "eu_twh": 591.0686,
+      "eu_pct": 52.12,
+      "avg5y_pct": 62.33,
+      "min5y_pct": 41.17,
+      "max5y_pct": 75.53,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-11",
+      "eu_twh": 594.7098,
+      "eu_pct": 52.44,
+      "avg5y_pct": 62.66,
+      "min5y_pct": 41.49,
+      "max5y_pct": 75.76,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-12",
+      "eu_twh": 598.197,
+      "eu_pct": 52.75,
+      "avg5y_pct": 63.0,
+      "min5y_pct": 41.93,
+      "max5y_pct": 76.03,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-13",
+      "eu_twh": 601.2336,
+      "eu_pct": 53.02,
+      "avg5y_pct": 63.35,
+      "min5y_pct": 42.38,
+      "max5y_pct": 76.39,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-14",
+      "eu_twh": 605.5624,
+      "eu_pct": 53.4,
+      "avg5y_pct": 63.67,
+      "min5y_pct": 42.74,
+      "max5y_pct": 76.74,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-15",
+      "eu_twh": 609.875,
+      "eu_pct": 53.78,
+      "avg5y_pct": 63.94,
+      "min5y_pct": 43.03,
+      "max5y_pct": 76.95,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-16",
+      "eu_twh": 613.1742,
+      "eu_pct": 54.07,
+      "avg5y_pct": 64.18,
+      "min5y_pct": 43.31,
+      "max5y_pct": 77.13,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-17",
+      "eu_twh": 616.7316,
+      "eu_pct": 54.38,
+      "avg5y_pct": 64.49,
+      "min5y_pct": 43.59,
+      "max5y_pct": 77.3,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-18",
+      "eu_twh": 620.5082,
+      "eu_pct": 54.72,
+      "avg5y_pct": 64.82,
+      "min5y_pct": 43.93,
+      "max5y_pct": 77.51,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-19",
+      "eu_twh": 624.356,
+      "eu_pct": 55.06,
+      "avg5y_pct": 65.13,
+      "min5y_pct": 44.32,
+      "max5y_pct": 77.73,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-20",
+      "eu_twh": 628.224,
+      "eu_pct": 55.4,
+      "avg5y_pct": 65.44,
+      "min5y_pct": 44.72,
+      "max5y_pct": 78.07,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-21",
+      "eu_twh": 632.9427,
+      "eu_pct": 55.81,
+      "avg5y_pct": 65.67,
+      "min5y_pct": 45.02,
+      "max5y_pct": 78.43,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-22",
+      "eu_twh": 637.7261,
+      "eu_pct": 56.23,
+      "avg5y_pct": 65.91,
+      "min5y_pct": 45.22,
+      "max5y_pct": 78.69,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-23",
+      "eu_twh": 641.762,
+      "eu_pct": 56.59,
+      "avg5y_pct": 66.17,
+      "min5y_pct": 45.42,
+      "max5y_pct": 78.92,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-24",
+      "eu_twh": 645.3566,
+      "eu_pct": 56.91,
+      "avg5y_pct": 66.44,
+      "min5y_pct": 45.63,
+      "max5y_pct": 79.13,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-25",
+      "eu_twh": 648.3348,
+      "eu_pct": 57.17,
+      "avg5y_pct": 66.74,
+      "min5y_pct": 45.89,
+      "max5y_pct": 79.34,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-26",
+      "eu_twh": 651.2044,
+      "eu_pct": 57.42,
+      "avg5y_pct": 67.06,
+      "min5y_pct": 46.26,
+      "max5y_pct": 79.59,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-27",
+      "eu_twh": 655.1932,
+      "eu_pct": 57.77,
+      "avg5y_pct": 67.35,
+      "min5y_pct": 46.65,
+      "max5y_pct": 79.93,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-28",
+      "eu_twh": 659.7692,
+      "eu_pct": 58.18,
+      "avg5y_pct": 67.64,
+      "min5y_pct": 46.95,
+      "max5y_pct": 80.29,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-29",
+      "eu_twh": 664.4431,
+      "eu_pct": 58.59,
+      "avg5y_pct": 67.92,
+      "min5y_pct": 47.24,
+      "max5y_pct": 80.54,
+      "status": "E"
+    },
+    {
+      "date": "2025-06-30",
+      "eu_twh": 667.9449,
+      "eu_pct": 58.9,
+      "avg5y_pct": 68.17,
+      "min5y_pct": 47.51,
+      "max5y_pct": 80.64,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-01",
+      "eu_twh": 670.7453,
+      "eu_pct": 59.15,
+      "avg5y_pct": 68.43,
+      "min5y_pct": 47.8,
+      "max5y_pct": 80.82,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-02",
+      "eu_twh": 674.0766,
+      "eu_pct": 59.44,
+      "avg5y_pct": 68.72,
+      "min5y_pct": 48.06,
+      "max5y_pct": 81.01,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-03",
+      "eu_twh": 676.9345,
+      "eu_pct": 59.69,
+      "avg5y_pct": 69.06,
+      "min5y_pct": 48.47,
+      "max5y_pct": 81.31,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-04",
+      "eu_twh": 680.1492,
+      "eu_pct": 59.98,
+      "avg5y_pct": 69.39,
+      "min5y_pct": 48.91,
+      "max5y_pct": 81.68,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-05",
+      "eu_twh": 683.8555,
+      "eu_pct": 60.3,
+      "avg5y_pct": 69.72,
+      "min5y_pct": 49.28,
+      "max5y_pct": 82.07,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-06",
+      "eu_twh": 687.8204,
+      "eu_pct": 60.65,
+      "avg5y_pct": 70.0,
+      "min5y_pct": 49.55,
+      "max5y_pct": 82.28,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-07",
+      "eu_twh": 691.1066,
+      "eu_pct": 60.94,
+      "avg5y_pct": 70.26,
+      "min5y_pct": 49.78,
+      "max5y_pct": 82.41,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-08",
+      "eu_twh": 698.4266,
+      "eu_pct": 61.59,
+      "avg5y_pct": 70.52,
+      "min5y_pct": 50.0,
+      "max5y_pct": 82.51,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-09",
+      "eu_twh": 698.1407,
+      "eu_pct": 61.56,
+      "avg5y_pct": 70.82,
+      "min5y_pct": 50.29,
+      "max5y_pct": 82.61,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-10",
+      "eu_twh": 702.056,
+      "eu_pct": 61.92,
+      "avg5y_pct": 71.13,
+      "min5y_pct": 50.7,
+      "max5y_pct": 82.8,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-11",
+      "eu_twh": 705.7032,
+      "eu_pct": 62.23,
+      "avg5y_pct": 71.42,
+      "min5y_pct": 51.12,
+      "max5y_pct": 83.12,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-12",
+      "eu_twh": 710.2419,
+      "eu_pct": 62.63,
+      "avg5y_pct": 71.69,
+      "min5y_pct": 51.41,
+      "max5y_pct": 83.49,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-13",
+      "eu_twh": 714.6148,
+      "eu_pct": 63.02,
+      "avg5y_pct": 71.93,
+      "min5y_pct": 51.57,
+      "max5y_pct": 83.75,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-14",
+      "eu_twh": 718.0468,
+      "eu_pct": 63.32,
+      "avg5y_pct": 72.16,
+      "min5y_pct": 51.74,
+      "max5y_pct": 83.84,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-15",
+      "eu_twh": 721.2713,
+      "eu_pct": 63.61,
+      "avg5y_pct": 72.38,
+      "min5y_pct": 51.94,
+      "max5y_pct": 83.81,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-16",
+      "eu_twh": 723.6439,
+      "eu_pct": 63.82,
+      "avg5y_pct": 72.66,
+      "min5y_pct": 52.23,
+      "max5y_pct": 83.88,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-17",
+      "eu_twh": 726.3195,
+      "eu_pct": 64.05,
+      "avg5y_pct": 72.92,
+      "min5y_pct": 52.53,
+      "max5y_pct": 83.95,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-18",
+      "eu_twh": 729.5904,
+      "eu_pct": 64.34,
+      "avg5y_pct": 73.15,
+      "min5y_pct": 52.83,
+      "max5y_pct": 84.08,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-19",
+      "eu_twh": 733.6984,
+      "eu_pct": 64.7,
+      "avg5y_pct": 73.37,
+      "min5y_pct": 53.05,
+      "max5y_pct": 84.25,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-20",
+      "eu_twh": 737.9326,
+      "eu_pct": 65.08,
+      "avg5y_pct": 73.58,
+      "min5y_pct": 53.24,
+      "max5y_pct": 84.33,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-21",
+      "eu_twh": 741.1396,
+      "eu_pct": 65.36,
+      "avg5y_pct": 73.79,
+      "min5y_pct": 53.41,
+      "max5y_pct": 84.36,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-22",
+      "eu_twh": 744.4957,
+      "eu_pct": 65.65,
+      "avg5y_pct": 74.02,
+      "min5y_pct": 53.58,
+      "max5y_pct": 84.38,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-23",
+      "eu_twh": 747.7495,
+      "eu_pct": 65.94,
+      "avg5y_pct": 74.29,
+      "min5y_pct": 53.92,
+      "max5y_pct": 84.43,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-24",
+      "eu_twh": 750.5542,
+      "eu_pct": 66.19,
+      "avg5y_pct": 74.57,
+      "min5y_pct": 54.34,
+      "max5y_pct": 84.5,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-25",
+      "eu_twh": 753.7458,
+      "eu_pct": 66.47,
+      "avg5y_pct": 74.82,
+      "min5y_pct": 54.75,
+      "max5y_pct": 84.55,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-26",
+      "eu_twh": 757.8855,
+      "eu_pct": 66.83,
+      "avg5y_pct": 75.12,
+      "min5y_pct": 55.08,
+      "max5y_pct": 84.85,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-27",
+      "eu_twh": 762.9945,
+      "eu_pct": 67.28,
+      "avg5y_pct": 75.4,
+      "min5y_pct": 55.4,
+      "max5y_pct": 85.06,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-28",
+      "eu_twh": 766.4301,
+      "eu_pct": 67.59,
+      "avg5y_pct": 75.69,
+      "min5y_pct": 55.75,
+      "max5y_pct": 85.25,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-29",
+      "eu_twh": 770.4294,
+      "eu_pct": 67.94,
+      "avg5y_pct": 75.98,
+      "min5y_pct": 56.1,
+      "max5y_pct": 85.43,
+      "status": "C"
+    },
+    {
+      "date": "2025-07-30",
+      "eu_twh": 774.3315,
+      "eu_pct": 68.28,
+      "avg5y_pct": 76.28,
+      "min5y_pct": 56.45,
+      "max5y_pct": 85.58,
+      "status": "E"
+    },
+    {
+      "date": "2025-07-31",
+      "eu_twh": 777.6828,
+      "eu_pct": 68.58,
+      "avg5y_pct": 76.51,
+      "min5y_pct": 56.83,
+      "max5y_pct": 85.86,
+      "status": "E"
+    },
+    {
+      "date": "2025-08-01",
+      "eu_twh": 781.3814,
+      "eu_pct": 68.85,
+      "avg5y_pct": 76.87,
+      "min5y_pct": 57.28,
+      "max5y_pct": 85.94,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-02",
+      "eu_twh": 785.7627,
+      "eu_pct": 69.24,
+      "avg5y_pct": 77.17,
+      "min5y_pct": 57.63,
+      "max5y_pct": 86.22,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-03",
+      "eu_twh": 790.1456,
+      "eu_pct": 69.62,
+      "avg5y_pct": 77.45,
+      "min5y_pct": 57.93,
+      "max5y_pct": 86.42,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-04",
+      "eu_twh": 793.9788,
+      "eu_pct": 69.96,
+      "avg5y_pct": 77.71,
+      "min5y_pct": 58.23,
+      "max5y_pct": 86.6,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-05",
+      "eu_twh": 797.7614,
+      "eu_pct": 70.3,
+      "avg5y_pct": 77.89,
+      "min5y_pct": 58.53,
+      "max5y_pct": 86.82,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-06",
+      "eu_twh": 801.4235,
+      "eu_pct": 70.62,
+      "avg5y_pct": 78.19,
+      "min5y_pct": 58.91,
+      "max5y_pct": 87.14,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-07",
+      "eu_twh": 804.99,
+      "eu_pct": 70.93,
+      "avg5y_pct": 78.51,
+      "min5y_pct": 59.3,
+      "max5y_pct": 87.44,
+      "status": "E"
+    },
+    {
+      "date": "2025-08-08",
+      "eu_twh": 808.5427,
+      "eu_pct": 71.25,
+      "avg5y_pct": 78.82,
+      "min5y_pct": 59.69,
+      "max5y_pct": 87.73,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-09",
+      "eu_twh": 812.6139,
+      "eu_pct": 71.57,
+      "avg5y_pct": 79.13,
+      "min5y_pct": 59.99,
+      "max5y_pct": 88.01,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-10",
+      "eu_twh": 817.5365,
+      "eu_pct": 72.01,
+      "avg5y_pct": 79.41,
+      "min5y_pct": 60.32,
+      "max5y_pct": 88.28,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-11",
+      "eu_twh": 820.9914,
+      "eu_pct": 72.31,
+      "avg5y_pct": 79.71,
+      "min5y_pct": 60.6,
+      "max5y_pct": 88.57,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-12",
+      "eu_twh": 823.9587,
+      "eu_pct": 72.54,
+      "avg5y_pct": 80.0,
+      "min5y_pct": 60.91,
+      "max5y_pct": 88.94,
+      "status": "E"
+    },
+    {
+      "date": "2025-08-13",
+      "eu_twh": 826.6932,
+      "eu_pct": 72.74,
+      "avg5y_pct": 80.32,
+      "min5y_pct": 61.24,
+      "max5y_pct": 89.3,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-14",
+      "eu_twh": 829.5619,
+      "eu_pct": 72.99,
+      "avg5y_pct": 80.64,
+      "min5y_pct": 61.65,
+      "max5y_pct": 89.59,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-15",
+      "eu_twh": 833.0921,
+      "eu_pct": 73.31,
+      "avg5y_pct": 80.94,
+      "min5y_pct": 62.04,
+      "max5y_pct": 89.73,
+      "status": "E"
+    },
+    {
+      "date": "2025-08-16",
+      "eu_twh": 836.7871,
+      "eu_pct": 73.63,
+      "avg5y_pct": 81.25,
+      "min5y_pct": 62.38,
+      "max5y_pct": 90.0,
+      "status": "E"
+    },
+    {
+      "date": "2025-08-17",
+      "eu_twh": 840.4749,
+      "eu_pct": 73.95,
+      "avg5y_pct": 81.54,
+      "min5y_pct": 62.67,
+      "max5y_pct": 90.29,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-18",
+      "eu_twh": 843.7771,
+      "eu_pct": 74.24,
+      "avg5y_pct": 81.83,
+      "min5y_pct": 62.98,
+      "max5y_pct": 90.59,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-19",
+      "eu_twh": 847.0535,
+      "eu_pct": 74.53,
+      "avg5y_pct": 82.12,
+      "min5y_pct": 63.29,
+      "max5y_pct": 90.9,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-20",
+      "eu_twh": 850.11,
+      "eu_pct": 74.8,
+      "avg5y_pct": 82.42,
+      "min5y_pct": 63.63,
+      "max5y_pct": 91.2,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-21",
+      "eu_twh": 853.2998,
+      "eu_pct": 75.08,
+      "avg5y_pct": 82.72,
+      "min5y_pct": 64.0,
+      "max5y_pct": 91.41,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-22",
+      "eu_twh": 856.3328,
+      "eu_pct": 75.35,
+      "avg5y_pct": 82.98,
+      "min5y_pct": 64.37,
+      "max5y_pct": 91.48,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-23",
+      "eu_twh": 859.9587,
+      "eu_pct": 75.67,
+      "avg5y_pct": 83.26,
+      "min5y_pct": 64.7,
+      "max5y_pct": 91.71,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-24",
+      "eu_twh": 863.6361,
+      "eu_pct": 75.99,
+      "avg5y_pct": 83.5,
+      "min5y_pct": 65.04,
+      "max5y_pct": 91.82,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-25",
+      "eu_twh": 866.4489,
+      "eu_pct": 76.24,
+      "avg5y_pct": 83.74,
+      "min5y_pct": 65.35,
+      "max5y_pct": 91.97,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-26",
+      "eu_twh": 868.9304,
+      "eu_pct": 76.46,
+      "avg5y_pct": 83.97,
+      "min5y_pct": 65.67,
+      "max5y_pct": 92.16,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-27",
+      "eu_twh": 871.0767,
+      "eu_pct": 76.64,
+      "avg5y_pct": 84.21,
+      "min5y_pct": 66.02,
+      "max5y_pct": 92.38,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-28",
+      "eu_twh": 873.3465,
+      "eu_pct": 76.85,
+      "avg5y_pct": 84.37,
+      "min5y_pct": 66.4,
+      "max5y_pct": 92.5,
+      "status": "E"
+    },
+    {
+      "date": "2025-08-29",
+      "eu_twh": 876.0092,
+      "eu_pct": 77.09,
+      "avg5y_pct": 84.56,
+      "min5y_pct": 66.79,
+      "max5y_pct": 92.55,
+      "status": "C"
+    },
+    {
+      "date": "2025-08-30",
+      "eu_twh": 879.3787,
+      "eu_pct": 77.38,
+      "avg5y_pct": 84.76,
+      "min5y_pct": 67.11,
+      "max5y_pct": 92.65,
+      "status": "E"
+    },
+    {
+      "date": "2025-08-31",
+      "eu_twh": 882.4131,
+      "eu_pct": 77.65,
+      "avg5y_pct": 84.84,
+      "min5y_pct": 67.29,
+      "max5y_pct": 92.8,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-01",
+      "eu_twh": 887.907,
+      "eu_pct": 78.1,
+      "avg5y_pct": 84.96,
+      "min5y_pct": 67.72,
+      "max5y_pct": 92.73,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-02",
+      "eu_twh": 890.2405,
+      "eu_pct": 78.29,
+      "avg5y_pct": 85.14,
+      "min5y_pct": 67.93,
+      "max5y_pct": 92.76,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-03",
+      "eu_twh": 892.8834,
+      "eu_pct": 78.51,
+      "avg5y_pct": 85.35,
+      "min5y_pct": 68.16,
+      "max5y_pct": 92.95,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-04",
+      "eu_twh": 895.5008,
+      "eu_pct": 78.74,
+      "avg5y_pct": 85.55,
+      "min5y_pct": 68.46,
+      "max5y_pct": 93.06,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-05",
+      "eu_twh": 897.9175,
+      "eu_pct": 78.95,
+      "avg5y_pct": 85.76,
+      "min5y_pct": 68.79,
+      "max5y_pct": 93.15,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-06",
+      "eu_twh": 900.9769,
+      "eu_pct": 79.2,
+      "avg5y_pct": 85.96,
+      "min5y_pct": 69.12,
+      "max5y_pct": 93.2,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-07",
+      "eu_twh": 904.1357,
+      "eu_pct": 79.48,
+      "avg5y_pct": 86.09,
+      "min5y_pct": 69.3,
+      "max5y_pct": 93.25,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-08",
+      "eu_twh": 905.8998,
+      "eu_pct": 79.63,
+      "avg5y_pct": 86.25,
+      "min5y_pct": 69.51,
+      "max5y_pct": 93.31,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-09",
+      "eu_twh": 907.2578,
+      "eu_pct": 79.73,
+      "avg5y_pct": 86.42,
+      "min5y_pct": 69.72,
+      "max5y_pct": 93.43,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-10",
+      "eu_twh": 908.6674,
+      "eu_pct": 79.86,
+      "avg5y_pct": 86.59,
+      "min5y_pct": 69.93,
+      "max5y_pct": 93.54,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-11",
+      "eu_twh": 910.0601,
+      "eu_pct": 79.98,
+      "avg5y_pct": 86.77,
+      "min5y_pct": 70.22,
+      "max5y_pct": 93.57,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-12",
+      "eu_twh": 912.0313,
+      "eu_pct": 80.12,
+      "avg5y_pct": 86.93,
+      "min5y_pct": 70.51,
+      "max5y_pct": 93.57,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-13",
+      "eu_twh": 914.7343,
+      "eu_pct": 80.35,
+      "avg5y_pct": 87.07,
+      "min5y_pct": 70.68,
+      "max5y_pct": 93.58,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-14",
+      "eu_twh": 917.5251,
+      "eu_pct": 80.6,
+      "avg5y_pct": 87.19,
+      "min5y_pct": 70.82,
+      "max5y_pct": 93.59,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-15",
+      "eu_twh": 920.1172,
+      "eu_pct": 80.83,
+      "avg5y_pct": 87.31,
+      "min5y_pct": 70.93,
+      "max5y_pct": 93.65,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-16",
+      "eu_twh": 921.7775,
+      "eu_pct": 80.97,
+      "avg5y_pct": 87.44,
+      "min5y_pct": 71.05,
+      "max5y_pct": 93.74,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-17",
+      "eu_twh": 923.119,
+      "eu_pct": 81.09,
+      "avg5y_pct": 87.57,
+      "min5y_pct": 71.26,
+      "max5y_pct": 93.87,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-18",
+      "eu_twh": 924.7272,
+      "eu_pct": 81.23,
+      "avg5y_pct": 87.76,
+      "min5y_pct": 71.55,
+      "max5y_pct": 93.96,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-19",
+      "eu_twh": 926.3952,
+      "eu_pct": 81.38,
+      "avg5y_pct": 87.94,
+      "min5y_pct": 71.86,
+      "max5y_pct": 94.06,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-20",
+      "eu_twh": 929.0938,
+      "eu_pct": 81.61,
+      "avg5y_pct": 88.08,
+      "min5y_pct": 72.04,
+      "max5y_pct": 94.22,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-21",
+      "eu_twh": 931.8047,
+      "eu_pct": 81.85,
+      "avg5y_pct": 88.22,
+      "min5y_pct": 72.2,
+      "max5y_pct": 94.31,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-22",
+      "eu_twh": 933.0575,
+      "eu_pct": 81.96,
+      "avg5y_pct": 88.36,
+      "min5y_pct": 72.36,
+      "max5y_pct": 94.39,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-23",
+      "eu_twh": 933.8856,
+      "eu_pct": 82.0,
+      "avg5y_pct": 88.5,
+      "min5y_pct": 72.57,
+      "max5y_pct": 94.49,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-24",
+      "eu_twh": 934.6222,
+      "eu_pct": 82.03,
+      "avg5y_pct": 88.69,
+      "min5y_pct": 72.81,
+      "max5y_pct": 94.68,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-25",
+      "eu_twh": 935.336,
+      "eu_pct": 82.09,
+      "avg5y_pct": 88.93,
+      "min5y_pct": 73.42,
+      "max5y_pct": 94.8,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-26",
+      "eu_twh": 936.3198,
+      "eu_pct": 82.17,
+      "avg5y_pct": 89.11,
+      "min5y_pct": 73.81,
+      "max5y_pct": 94.9,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-27",
+      "eu_twh": 938.2152,
+      "eu_pct": 82.34,
+      "avg5y_pct": 89.27,
+      "min5y_pct": 74.08,
+      "max5y_pct": 95.03,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-28",
+      "eu_twh": 940.0407,
+      "eu_pct": 82.5,
+      "avg5y_pct": 89.36,
+      "min5y_pct": 74.29,
+      "max5y_pct": 95.15,
+      "status": "C"
+    },
+    {
+      "date": "2025-09-29",
+      "eu_twh": 941.0451,
+      "eu_pct": 82.59,
+      "avg5y_pct": 89.51,
+      "min5y_pct": 74.54,
+      "max5y_pct": 95.28,
+      "status": "E"
+    },
+    {
+      "date": "2025-09-30",
+      "eu_twh": 940.0239,
+      "eu_pct": 82.5,
+      "avg5y_pct": 89.61,
+      "min5y_pct": 74.71,
+      "max5y_pct": 95.5,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-01",
+      "eu_twh": 942.5355,
+      "eu_pct": 82.59,
+      "avg5y_pct": 89.8,
+      "min5y_pct": 74.93,
+      "max5y_pct": 95.87,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-02",
+      "eu_twh": 942.028,
+      "eu_pct": 82.55,
+      "avg5y_pct": 89.97,
+      "min5y_pct": 75.17,
+      "max5y_pct": 96.02,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-03",
+      "eu_twh": 942.7987,
+      "eu_pct": 82.61,
+      "avg5y_pct": 90.16,
+      "min5y_pct": 75.48,
+      "max5y_pct": 96.2,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-04",
+      "eu_twh": 944.3444,
+      "eu_pct": 82.75,
+      "avg5y_pct": 90.31,
+      "min5y_pct": 75.65,
+      "max5y_pct": 96.34,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-05",
+      "eu_twh": 945.7642,
+      "eu_pct": 82.88,
+      "avg5y_pct": 90.45,
+      "min5y_pct": 75.87,
+      "max5y_pct": 96.41,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-06",
+      "eu_twh": 945.8675,
+      "eu_pct": 82.89,
+      "avg5y_pct": 90.59,
+      "min5y_pct": 75.99,
+      "max5y_pct": 96.56,
+      "status": "E"
+    },
+    {
+      "date": "2025-10-07",
+      "eu_twh": 945.6054,
+      "eu_pct": 82.86,
+      "avg5y_pct": 90.68,
+      "min5y_pct": 76.04,
+      "max5y_pct": 96.73,
+      "status": "E"
+    },
+    {
+      "date": "2025-10-08",
+      "eu_twh": 945.2091,
+      "eu_pct": 82.83,
+      "avg5y_pct": 90.83,
+      "min5y_pct": 76.15,
+      "max5y_pct": 96.88,
+      "status": "E"
+    },
+    {
+      "date": "2025-10-09",
+      "eu_twh": 945.1397,
+      "eu_pct": 82.82,
+      "avg5y_pct": 90.98,
+      "min5y_pct": 76.37,
+      "max5y_pct": 96.96,
+      "status": "E"
+    },
+    {
+      "date": "2025-10-10",
+      "eu_twh": 945.7986,
+      "eu_pct": 82.88,
+      "avg5y_pct": 91.22,
+      "min5y_pct": 76.98,
+      "max5y_pct": 97.04,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-11",
+      "eu_twh": 947.5078,
+      "eu_pct": 83.03,
+      "avg5y_pct": 91.3,
+      "min5y_pct": 76.98,
+      "max5y_pct": 97.19,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-12",
+      "eu_twh": 948.8615,
+      "eu_pct": 83.15,
+      "avg5y_pct": 91.37,
+      "min5y_pct": 77.03,
+      "max5y_pct": 97.33,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-13",
+      "eu_twh": 948.2454,
+      "eu_pct": 83.09,
+      "avg5y_pct": 91.37,
+      "min5y_pct": 76.97,
+      "max5y_pct": 97.54,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-14",
+      "eu_twh": 947.5837,
+      "eu_pct": 83.04,
+      "avg5y_pct": 91.41,
+      "min5y_pct": 76.96,
+      "max5y_pct": 97.76,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-15",
+      "eu_twh": 946.3455,
+      "eu_pct": 82.93,
+      "avg5y_pct": 91.46,
+      "min5y_pct": 76.95,
+      "max5y_pct": 97.92,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-16",
+      "eu_twh": 944.9809,
+      "eu_pct": 82.81,
+      "avg5y_pct": 91.51,
+      "min5y_pct": 77.03,
+      "max5y_pct": 97.94,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-17",
+      "eu_twh": 944.4181,
+      "eu_pct": 82.75,
+      "avg5y_pct": 91.53,
+      "min5y_pct": 77.12,
+      "max5y_pct": 97.95,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-18",
+      "eu_twh": 944.8355,
+      "eu_pct": 82.78,
+      "avg5y_pct": 91.59,
+      "min5y_pct": 77.12,
+      "max5y_pct": 97.97,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-19",
+      "eu_twh": 945.4364,
+      "eu_pct": 82.84,
+      "avg5y_pct": 91.64,
+      "min5y_pct": 77.18,
+      "max5y_pct": 98.02,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-20",
+      "eu_twh": 945.3056,
+      "eu_pct": 82.82,
+      "avg5y_pct": 91.72,
+      "min5y_pct": 77.31,
+      "max5y_pct": 98.11,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-21",
+      "eu_twh": 945.19,
+      "eu_pct": 82.82,
+      "avg5y_pct": 91.77,
+      "min5y_pct": 77.32,
+      "max5y_pct": 98.27,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-22",
+      "eu_twh": 945.2323,
+      "eu_pct": 82.82,
+      "avg5y_pct": 91.82,
+      "min5y_pct": 77.26,
+      "max5y_pct": 98.43,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-23",
+      "eu_twh": 945.644,
+      "eu_pct": 82.86,
+      "avg5y_pct": 91.85,
+      "min5y_pct": 77.24,
+      "max5y_pct": 98.47,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-24",
+      "eu_twh": 945.7411,
+      "eu_pct": 82.86,
+      "avg5y_pct": 91.9,
+      "min5y_pct": 77.25,
+      "max5y_pct": 98.53,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-25",
+      "eu_twh": 946.1085,
+      "eu_pct": 82.79,
+      "avg5y_pct": 91.98,
+      "min5y_pct": 77.13,
+      "max5y_pct": 98.83,
+      "status": "E"
+    },
+    {
+      "date": "2025-10-26",
+      "eu_twh": 946.2501,
+      "eu_pct": 82.91,
+      "avg5y_pct": 91.95,
+      "min5y_pct": 77.04,
+      "max5y_pct": 98.61,
+      "status": "E"
+    },
+    {
+      "date": "2025-10-27",
+      "eu_twh": 945.6729,
+      "eu_pct": 82.86,
+      "avg5y_pct": 91.97,
+      "min5y_pct": 77.07,
+      "max5y_pct": 98.66,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-28",
+      "eu_twh": 945.6908,
+      "eu_pct": 82.83,
+      "avg5y_pct": 92.01,
+      "min5y_pct": 77.03,
+      "max5y_pct": 98.84,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-29",
+      "eu_twh": 945.2471,
+      "eu_pct": 82.79,
+      "avg5y_pct": 92.04,
+      "min5y_pct": 77.01,
+      "max5y_pct": 99.01,
+      "status": "E"
+    },
+    {
+      "date": "2025-10-30",
+      "eu_twh": 945.5364,
+      "eu_pct": 82.8,
+      "avg5y_pct": 92.13,
+      "min5y_pct": 77.0,
+      "max5y_pct": 99.1,
+      "status": "C"
+    },
+    {
+      "date": "2025-10-31",
+      "eu_twh": 945.82,
+      "eu_pct": 82.82,
+      "avg5y_pct": 92.2,
+      "min5y_pct": 77.12,
+      "max5y_pct": 99.19,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-01",
+      "eu_twh": 945.6996,
+      "eu_pct": 82.81,
+      "avg5y_pct": 92.33,
+      "min5y_pct": 77.12,
+      "max5y_pct": 99.29,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-02",
+      "eu_twh": 946.7112,
+      "eu_pct": 82.9,
+      "avg5y_pct": 92.33,
+      "min5y_pct": 76.86,
+      "max5y_pct": 99.37,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-03",
+      "eu_twh": 948.0577,
+      "eu_pct": 83.02,
+      "avg5y_pct": 92.24,
+      "min5y_pct": 76.55,
+      "max5y_pct": 99.38,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-04",
+      "eu_twh": 948.0877,
+      "eu_pct": 83.02,
+      "avg5y_pct": 92.13,
+      "min5y_pct": 76.29,
+      "max5y_pct": 99.43,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-05",
+      "eu_twh": 947.4576,
+      "eu_pct": 82.97,
+      "avg5y_pct": 92.01,
+      "min5y_pct": 76.05,
+      "max5y_pct": 99.5,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-06",
+      "eu_twh": 945.9339,
+      "eu_pct": 82.83,
+      "avg5y_pct": 91.92,
+      "min5y_pct": 75.96,
+      "max5y_pct": 99.5,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-07",
+      "eu_twh": 944.2237,
+      "eu_pct": 82.68,
+      "avg5y_pct": 91.83,
+      "min5y_pct": 75.9,
+      "max5y_pct": 99.48,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-08",
+      "eu_twh": 943.4301,
+      "eu_pct": 82.61,
+      "avg5y_pct": 91.72,
+      "min5y_pct": 75.63,
+      "max5y_pct": 99.44,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-09",
+      "eu_twh": 942.7029,
+      "eu_pct": 82.55,
+      "avg5y_pct": 91.58,
+      "min5y_pct": 75.33,
+      "max5y_pct": 99.4,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-10",
+      "eu_twh": 940.8306,
+      "eu_pct": 82.39,
+      "avg5y_pct": 91.43,
+      "min5y_pct": 75.03,
+      "max5y_pct": 99.35,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-11",
+      "eu_twh": 939.863,
+      "eu_pct": 82.3,
+      "avg5y_pct": 91.28,
+      "min5y_pct": 74.73,
+      "max5y_pct": 99.37,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-12",
+      "eu_twh": 938.9399,
+      "eu_pct": 82.22,
+      "avg5y_pct": 91.11,
+      "min5y_pct": 74.41,
+      "max5y_pct": 99.37,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-13",
+      "eu_twh": 937.6918,
+      "eu_pct": 82.11,
+      "avg5y_pct": 90.94,
+      "min5y_pct": 74.23,
+      "max5y_pct": 99.29,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-14",
+      "eu_twh": 936.8021,
+      "eu_pct": 82.03,
+      "avg5y_pct": 90.81,
+      "min5y_pct": 74.12,
+      "max5y_pct": 99.27,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-15",
+      "eu_twh": 936.1688,
+      "eu_pct": 81.98,
+      "avg5y_pct": 90.64,
+      "min5y_pct": 73.8,
+      "max5y_pct": 99.23,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-16",
+      "eu_twh": 935.1818,
+      "eu_pct": 81.89,
+      "avg5y_pct": 90.44,
+      "min5y_pct": 73.42,
+      "max5y_pct": 99.07,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-17",
+      "eu_twh": 932.1093,
+      "eu_pct": 81.62,
+      "avg5y_pct": 90.25,
+      "min5y_pct": 73.09,
+      "max5y_pct": 98.91,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-18",
+      "eu_twh": 926.8668,
+      "eu_pct": 81.16,
+      "avg5y_pct": 90.05,
+      "min5y_pct": 72.81,
+      "max5y_pct": 98.84,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-19",
+      "eu_twh": 921.5243,
+      "eu_pct": 80.7,
+      "avg5y_pct": 89.87,
+      "min5y_pct": 72.61,
+      "max5y_pct": 98.87,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-20",
+      "eu_twh": 915.1674,
+      "eu_pct": 80.14,
+      "avg5y_pct": 89.64,
+      "min5y_pct": 72.46,
+      "max5y_pct": 98.75,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-21",
+      "eu_twh": 908.2727,
+      "eu_pct": 79.54,
+      "avg5y_pct": 89.37,
+      "min5y_pct": 72.27,
+      "max5y_pct": 98.56,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-22",
+      "eu_twh": 902.917,
+      "eu_pct": 79.07,
+      "avg5y_pct": 89.02,
+      "min5y_pct": 71.86,
+      "max5y_pct": 98.27,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-23",
+      "eu_twh": 897.9167,
+      "eu_pct": 78.63,
+      "avg5y_pct": 88.69,
+      "min5y_pct": 71.38,
+      "max5y_pct": 98.04,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-24",
+      "eu_twh": 891.6433,
+      "eu_pct": 78.08,
+      "avg5y_pct": 88.37,
+      "min5y_pct": 70.82,
+      "max5y_pct": 97.79,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-25",
+      "eu_twh": 885.2277,
+      "eu_pct": 77.52,
+      "avg5y_pct": 88.04,
+      "min5y_pct": 70.29,
+      "max5y_pct": 97.56,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-26",
+      "eu_twh": 878.5321,
+      "eu_pct": 76.93,
+      "avg5y_pct": 87.69,
+      "min5y_pct": 69.78,
+      "max5y_pct": 97.29,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-27",
+      "eu_twh": 872.4564,
+      "eu_pct": 76.4,
+      "avg5y_pct": 87.32,
+      "min5y_pct": 69.36,
+      "max5y_pct": 96.86,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-28",
+      "eu_twh": 867.2126,
+      "eu_pct": 75.94,
+      "avg5y_pct": 86.91,
+      "min5y_pct": 68.93,
+      "max5y_pct": 96.37,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-29",
+      "eu_twh": 863.5209,
+      "eu_pct": 75.62,
+      "avg5y_pct": 86.41,
+      "min5y_pct": 68.34,
+      "max5y_pct": 95.78,
+      "status": "C"
+    },
+    {
+      "date": "2025-11-30",
+      "eu_twh": 858.8652,
+      "eu_pct": 75.21,
+      "avg5y_pct": 85.92,
+      "min5y_pct": 67.79,
+      "max5y_pct": 95.21,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-01",
+      "eu_twh": 854.0887,
+      "eu_pct": 74.79,
+      "avg5y_pct": 85.42,
+      "min5y_pct": 67.22,
+      "max5y_pct": 94.68,
+      "status": "E"
+    },
+    {
+      "date": "2025-12-02",
+      "eu_twh": 848.0658,
+      "eu_pct": 74.26,
+      "avg5y_pct": 84.9,
+      "min5y_pct": 66.64,
+      "max5y_pct": 94.2,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-03",
+      "eu_twh": 841.2033,
+      "eu_pct": 73.66,
+      "avg5y_pct": 84.41,
+      "min5y_pct": 66.06,
+      "max5y_pct": 93.77,
+      "status": "E"
+    },
+    {
+      "date": "2025-12-04",
+      "eu_twh": 834.9909,
+      "eu_pct": 73.12,
+      "avg5y_pct": 83.91,
+      "min5y_pct": 65.6,
+      "max5y_pct": 93.17,
+      "status": "E"
+    },
+    {
+      "date": "2025-12-05",
+      "eu_twh": 829.1842,
+      "eu_pct": 72.57,
+      "avg5y_pct": 83.44,
+      "min5y_pct": 65.14,
+      "max5y_pct": 92.6,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-06",
+      "eu_twh": 825.7073,
+      "eu_pct": 72.26,
+      "avg5y_pct": 82.93,
+      "min5y_pct": 64.51,
+      "max5y_pct": 92.01,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-07",
+      "eu_twh": 823.0926,
+      "eu_pct": 72.04,
+      "avg5y_pct": 82.42,
+      "min5y_pct": 63.9,
+      "max5y_pct": 91.48,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-08",
+      "eu_twh": 820.2888,
+      "eu_pct": 71.79,
+      "avg5y_pct": 81.94,
+      "min5y_pct": 63.29,
+      "max5y_pct": 91.06,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-09",
+      "eu_twh": 817.2467,
+      "eu_pct": 71.52,
+      "avg5y_pct": 81.41,
+      "min5y_pct": 62.64,
+      "max5y_pct": 90.8,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-10",
+      "eu_twh": 813.9344,
+      "eu_pct": 71.23,
+      "avg5y_pct": 80.91,
+      "min5y_pct": 62.04,
+      "max5y_pct": 90.61,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-11",
+      "eu_twh": 809.4842,
+      "eu_pct": 70.84,
+      "avg5y_pct": 80.39,
+      "min5y_pct": 61.55,
+      "max5y_pct": 90.29,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-12",
+      "eu_twh": 804.3106,
+      "eu_pct": 70.39,
+      "avg5y_pct": 79.87,
+      "min5y_pct": 61.16,
+      "max5y_pct": 89.95,
+      "status": "E"
+    },
+    {
+      "date": "2025-12-13",
+      "eu_twh": 800.2998,
+      "eu_pct": 70.04,
+      "avg5y_pct": 79.33,
+      "min5y_pct": 60.62,
+      "max5y_pct": 89.6,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-14",
+      "eu_twh": 796.7007,
+      "eu_pct": 69.73,
+      "avg5y_pct": 78.82,
+      "min5y_pct": 60.12,
+      "max5y_pct": 89.22,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-15",
+      "eu_twh": 791.2735,
+      "eu_pct": 69.25,
+      "avg5y_pct": 78.37,
+      "min5y_pct": 59.65,
+      "max5y_pct": 88.89,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-16",
+      "eu_twh": 784.2598,
+      "eu_pct": 68.64,
+      "avg5y_pct": 77.96,
+      "min5y_pct": 59.17,
+      "max5y_pct": 88.74,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-17",
+      "eu_twh": 778.7355,
+      "eu_pct": 68.15,
+      "avg5y_pct": 77.58,
+      "min5y_pct": 58.69,
+      "max5y_pct": 88.56,
+      "status": "E"
+    },
+    {
+      "date": "2025-12-18",
+      "eu_twh": 775.3372,
+      "eu_pct": 67.86,
+      "avg5y_pct": 77.21,
+      "min5y_pct": 58.28,
+      "max5y_pct": 88.2,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-19",
+      "eu_twh": 771.4063,
+      "eu_pct": 67.51,
+      "avg5y_pct": 76.87,
+      "min5y_pct": 57.85,
+      "max5y_pct": 87.82,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-20",
+      "eu_twh": 767.4224,
+      "eu_pct": 67.16,
+      "avg5y_pct": 76.49,
+      "min5y_pct": 57.17,
+      "max5y_pct": 87.5,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-21",
+      "eu_twh": 764.2556,
+      "eu_pct": 66.89,
+      "avg5y_pct": 76.13,
+      "min5y_pct": 56.4,
+      "max5y_pct": 87.25,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-22",
+      "eu_twh": 759.6671,
+      "eu_pct": 66.48,
+      "avg5y_pct": 75.81,
+      "min5y_pct": 55.62,
+      "max5y_pct": 87.08,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-23",
+      "eu_twh": 755.0847,
+      "eu_pct": 66.08,
+      "avg5y_pct": 75.54,
+      "min5y_pct": 55.01,
+      "max5y_pct": 86.96,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-24",
+      "eu_twh": 750.3407,
+      "eu_pct": 65.67,
+      "avg5y_pct": 75.37,
+      "min5y_pct": 54.66,
+      "max5y_pct": 86.91,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-25",
+      "eu_twh": 744.4001,
+      "eu_pct": 65.15,
+      "avg5y_pct": 75.24,
+      "min5y_pct": 54.4,
+      "max5y_pct": 86.9,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-26",
+      "eu_twh": 738.1811,
+      "eu_pct": 64.6,
+      "avg5y_pct": 75.06,
+      "min5y_pct": 54.06,
+      "max5y_pct": 86.83,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-27",
+      "eu_twh": 733.0463,
+      "eu_pct": 64.15,
+      "avg5y_pct": 74.8,
+      "min5y_pct": 53.76,
+      "max5y_pct": 86.69,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-28",
+      "eu_twh": 727.8156,
+      "eu_pct": 63.7,
+      "avg5y_pct": 74.53,
+      "min5y_pct": 53.52,
+      "max5y_pct": 86.58,
+      "status": "E"
+    },
+    {
+      "date": "2025-12-29",
+      "eu_twh": 721.1907,
+      "eu_pct": 63.12,
+      "avg5y_pct": 74.31,
+      "min5y_pct": 53.43,
+      "max5y_pct": 86.47,
+      "status": "E"
+    },
+    {
+      "date": "2025-12-30",
+      "eu_twh": 714.5191,
+      "eu_pct": 62.53,
+      "avg5y_pct": 74.07,
+      "min5y_pct": 53.4,
+      "max5y_pct": 86.38,
+      "status": "C"
+    },
+    {
+      "date": "2025-12-31",
+      "eu_twh": 707.9809,
+      "eu_pct": 61.96,
+      "avg5y_pct": 73.9,
+      "min5y_pct": 53.55,
+      "max5y_pct": 86.27,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-01",
+      "eu_twh": 702.7194,
+      "eu_pct": 61.5,
+      "avg5y_pct": 73.8,
+      "min5y_pct": 53.77,
+      "max5y_pct": 86.12,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-02",
+      "eu_twh": 696.5524,
+      "eu_pct": 60.96,
+      "avg5y_pct": 73.55,
+      "min5y_pct": 53.77,
+      "max5y_pct": 85.9,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-03",
+      "eu_twh": 690.0975,
+      "eu_pct": 60.4,
+      "avg5y_pct": 73.23,
+      "min5y_pct": 53.64,
+      "max5y_pct": 85.68,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-04",
+      "eu_twh": 682.5092,
+      "eu_pct": 59.73,
+      "avg5y_pct": 72.83,
+      "min5y_pct": 53.39,
+      "max5y_pct": 85.34,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-05",
+      "eu_twh": 672.7386,
+      "eu_pct": 58.88,
+      "avg5y_pct": 72.4,
+      "min5y_pct": 53.01,
+      "max5y_pct": 84.96,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-06",
+      "eu_twh": 663.0624,
+      "eu_pct": 58.03,
+      "avg5y_pct": 72.0,
+      "min5y_pct": 52.62,
+      "max5y_pct": 84.59,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-07",
+      "eu_twh": 652.8195,
+      "eu_pct": 57.13,
+      "avg5y_pct": 71.53,
+      "min5y_pct": 52.1,
+      "max5y_pct": 84.14,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-08",
+      "eu_twh": 642.5818,
+      "eu_pct": 56.24,
+      "avg5y_pct": 70.97,
+      "min5y_pct": 51.67,
+      "max5y_pct": 83.35,
+      "status": "E"
+    },
+    {
+      "date": "2026-01-09",
+      "eu_twh": 633.9911,
+      "eu_pct": 55.48,
+      "avg5y_pct": 70.39,
+      "min5y_pct": 51.24,
+      "max5y_pct": 82.86,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-10",
+      "eu_twh": 625.2855,
+      "eu_pct": 54.72,
+      "avg5y_pct": 69.72,
+      "min5y_pct": 50.51,
+      "max5y_pct": 82.62,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-11",
+      "eu_twh": 616.6043,
+      "eu_pct": 53.96,
+      "avg5y_pct": 69.08,
+      "min5y_pct": 49.78,
+      "max5y_pct": 82.36,
+      "status": "E"
+    },
+    {
+      "date": "2026-01-12",
+      "eu_twh": 607.6028,
+      "eu_pct": 53.18,
+      "avg5y_pct": 68.44,
+      "min5y_pct": 49.04,
+      "max5y_pct": 82.15,
+      "status": "E"
+    },
+    {
+      "date": "2026-01-13",
+      "eu_twh": 599.6731,
+      "eu_pct": 52.48,
+      "avg5y_pct": 67.8,
+      "min5y_pct": 48.33,
+      "max5y_pct": 81.91,
+      "status": "E"
+    },
+    {
+      "date": "2026-01-14",
+      "eu_twh": 592.6439,
+      "eu_pct": 51.87,
+      "avg5y_pct": 67.17,
+      "min5y_pct": 47.62,
+      "max5y_pct": 81.73,
+      "status": "E"
+    },
+    {
+      "date": "2026-01-15",
+      "eu_twh": 586.4279,
+      "eu_pct": 51.32,
+      "avg5y_pct": 66.52,
+      "min5y_pct": 47.06,
+      "max5y_pct": 81.52,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-16",
+      "eu_twh": 580.6842,
+      "eu_pct": 50.82,
+      "avg5y_pct": 65.86,
+      "min5y_pct": 46.57,
+      "max5y_pct": 81.1,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-17",
+      "eu_twh": 574.9999,
+      "eu_pct": 50.32,
+      "avg5y_pct": 65.16,
+      "min5y_pct": 45.93,
+      "max5y_pct": 80.62,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-18",
+      "eu_twh": 569.1522,
+      "eu_pct": 49.81,
+      "avg5y_pct": 64.44,
+      "min5y_pct": 45.23,
+      "max5y_pct": 80.06,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-19",
+      "eu_twh": 560.8588,
+      "eu_pct": 49.08,
+      "avg5y_pct": 63.75,
+      "min5y_pct": 44.61,
+      "max5y_pct": 79.47,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-20",
+      "eu_twh": 551.883,
+      "eu_pct": 48.3,
+      "avg5y_pct": 63.07,
+      "min5y_pct": 43.96,
+      "max5y_pct": 78.85,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-21",
+      "eu_twh": 543.5855,
+      "eu_pct": 47.57,
+      "avg5y_pct": 62.42,
+      "min5y_pct": 43.27,
+      "max5y_pct": 78.32,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-22",
+      "eu_twh": 534.9317,
+      "eu_pct": 46.82,
+      "avg5y_pct": 61.82,
+      "min5y_pct": 42.69,
+      "max5y_pct": 77.77,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-23",
+      "eu_twh": 526.7837,
+      "eu_pct": 46.1,
+      "avg5y_pct": 61.23,
+      "min5y_pct": 42.13,
+      "max5y_pct": 77.01,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-24",
+      "eu_twh": 519.9876,
+      "eu_pct": 45.51,
+      "avg5y_pct": 60.66,
+      "min5y_pct": 41.44,
+      "max5y_pct": 76.29,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-25",
+      "eu_twh": 513.1807,
+      "eu_pct": 44.91,
+      "avg5y_pct": 60.07,
+      "min5y_pct": 40.71,
+      "max5y_pct": 75.61,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-26",
+      "eu_twh": 504.9772,
+      "eu_pct": 44.19,
+      "avg5y_pct": 59.48,
+      "min5y_pct": 40.03,
+      "max5y_pct": 74.96,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-27",
+      "eu_twh": 497.3464,
+      "eu_pct": 43.53,
+      "avg5y_pct": 58.94,
+      "min5y_pct": 39.44,
+      "max5y_pct": 74.26,
+      "status": "E"
+    },
+    {
+      "date": "2026-01-28",
+      "eu_twh": 489.5725,
+      "eu_pct": 42.85,
+      "avg5y_pct": 58.43,
+      "min5y_pct": 38.88,
+      "max5y_pct": 73.68,
+      "status": "E"
+    },
+    {
+      "date": "2026-01-29",
+      "eu_twh": 481.6663,
+      "eu_pct": 42.15,
+      "avg5y_pct": 57.97,
+      "min5y_pct": 38.53,
+      "max5y_pct": 73.16,
+      "status": "E"
+    },
+    {
+      "date": "2026-01-30",
+      "eu_twh": 474.6302,
+      "eu_pct": 41.54,
+      "avg5y_pct": 57.49,
+      "min5y_pct": 38.18,
+      "max5y_pct": 72.58,
+      "status": "C"
+    },
+    {
+      "date": "2026-01-31",
+      "eu_twh": 468.7076,
+      "eu_pct": 41.02,
+      "avg5y_pct": 56.97,
+      "min5y_pct": 37.63,
+      "max5y_pct": 72.1,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-01",
+      "eu_twh": 463.0615,
+      "eu_pct": 40.53,
+      "avg5y_pct": 56.47,
+      "min5y_pct": 37.19,
+      "max5y_pct": 71.62,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-02",
+      "eu_twh": 455.5248,
+      "eu_pct": 39.87,
+      "avg5y_pct": 55.99,
+      "min5y_pct": 36.75,
+      "max5y_pct": 71.17,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-03",
+      "eu_twh": 447.6683,
+      "eu_pct": 39.18,
+      "avg5y_pct": 55.57,
+      "min5y_pct": 36.34,
+      "max5y_pct": 70.79,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-04",
+      "eu_twh": 439.9291,
+      "eu_pct": 38.5,
+      "avg5y_pct": 55.15,
+      "min5y_pct": 36.0,
+      "max5y_pct": 70.48,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-05",
+      "eu_twh": 432.9572,
+      "eu_pct": 37.89,
+      "avg5y_pct": 54.76,
+      "min5y_pct": 35.76,
+      "max5y_pct": 70.17,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-06",
+      "eu_twh": 426.9671,
+      "eu_pct": 37.37,
+      "avg5y_pct": 54.31,
+      "min5y_pct": 35.54,
+      "max5y_pct": 69.51,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-07",
+      "eu_twh": 423.2156,
+      "eu_pct": 37.04,
+      "avg5y_pct": 53.8,
+      "min5y_pct": 35.14,
+      "max5y_pct": 68.86,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-08",
+      "eu_twh": 419.0197,
+      "eu_pct": 36.67,
+      "avg5y_pct": 53.25,
+      "min5y_pct": 34.77,
+      "max5y_pct": 68.21,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-09",
+      "eu_twh": 412.7173,
+      "eu_pct": 36.12,
+      "avg5y_pct": 52.71,
+      "min5y_pct": 34.43,
+      "max5y_pct": 67.53,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-10",
+      "eu_twh": 406.9948,
+      "eu_pct": 35.62,
+      "avg5y_pct": 52.19,
+      "min5y_pct": 34.01,
+      "max5y_pct": 66.95,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-11",
+      "eu_twh": 402.1776,
+      "eu_pct": 35.2,
+      "avg5y_pct": 51.72,
+      "min5y_pct": 33.59,
+      "max5y_pct": 66.96,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-12",
+      "eu_twh": 397.6345,
+      "eu_pct": 34.8,
+      "avg5y_pct": 51.14,
+      "min5y_pct": 33.25,
+      "max5y_pct": 66.41,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-13",
+      "eu_twh": 392.7498,
+      "eu_pct": 34.37,
+      "avg5y_pct": 50.63,
+      "min5y_pct": 32.99,
+      "max5y_pct": 66.06,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-14",
+      "eu_twh": 387.8839,
+      "eu_pct": 33.95,
+      "avg5y_pct": 50.13,
+      "min5y_pct": 32.63,
+      "max5y_pct": 65.79,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-15",
+      "eu_twh": 383.1784,
+      "eu_pct": 33.53,
+      "avg5y_pct": 49.65,
+      "min5y_pct": 32.27,
+      "max5y_pct": 65.57,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-16",
+      "eu_twh": 377.2896,
+      "eu_pct": 33.02,
+      "avg5y_pct": 49.26,
+      "min5y_pct": 31.97,
+      "max5y_pct": 65.39,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-17",
+      "eu_twh": 371.3612,
+      "eu_pct": 32.5,
+      "avg5y_pct": 48.9,
+      "min5y_pct": 31.74,
+      "max5y_pct": 65.28,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-18",
+      "eu_twh": 365.2517,
+      "eu_pct": 31.97,
+      "avg5y_pct": 48.57,
+      "min5y_pct": 31.5,
+      "max5y_pct": 65.17,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-19",
+      "eu_twh": 359.5198,
+      "eu_pct": 31.46,
+      "avg5y_pct": 48.23,
+      "min5y_pct": 31.28,
+      "max5y_pct": 64.97,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-20",
+      "eu_twh": 355.0132,
+      "eu_pct": 31.07,
+      "avg5y_pct": 47.94,
+      "min5y_pct": 31.11,
+      "max5y_pct": 64.76,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-21",
+      "eu_twh": 352.5875,
+      "eu_pct": 30.86,
+      "avg5y_pct": 47.66,
+      "min5y_pct": 30.78,
+      "max5y_pct": 64.54,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-22",
+      "eu_twh": 351.772,
+      "eu_pct": 30.79,
+      "avg5y_pct": 47.37,
+      "min5y_pct": 30.45,
+      "max5y_pct": 64.33,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-23",
+      "eu_twh": 349.6367,
+      "eu_pct": 30.6,
+      "avg5y_pct": 47.12,
+      "min5y_pct": 30.18,
+      "max5y_pct": 64.06,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-24",
+      "eu_twh": 346.7547,
+      "eu_pct": 30.35,
+      "avg5y_pct": 46.87,
+      "min5y_pct": 29.93,
+      "max5y_pct": 63.86,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-25",
+      "eu_twh": 344.9971,
+      "eu_pct": 30.19,
+      "avg5y_pct": 46.62,
+      "min5y_pct": 29.68,
+      "max5y_pct": 63.7,
+      "status": "C"
+    },
+    {
+      "date": "2026-02-26",
+      "eu_twh": 343.8723,
+      "eu_pct": 30.09,
+      "avg5y_pct": 46.35,
+      "min5y_pct": 29.51,
+      "max5y_pct": 63.38,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-27",
+      "eu_twh": 343.3812,
+      "eu_pct": 30.05,
+      "avg5y_pct": 46.0,
+      "min5y_pct": 29.35,
+      "max5y_pct": 63.03,
+      "status": "E"
+    },
+    {
+      "date": "2026-02-28",
+      "eu_twh": 342.5502,
+      "eu_pct": 29.98,
+      "avg5y_pct": 45.54,
+      "min5y_pct": 29.01,
+      "max5y_pct": 62.68,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-01",
+      "eu_twh": 342.4953,
+      "eu_pct": 29.97,
+      "avg5y_pct": 45.22,
+      "min5y_pct": 28.66,
+      "max5y_pct": 62.23,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-02",
+      "eu_twh": 341.494,
+      "eu_pct": 29.89,
+      "avg5y_pct": 44.92,
+      "min5y_pct": 28.33,
+      "max5y_pct": 62.14,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-03",
+      "eu_twh": 339.9485,
+      "eu_pct": 29.75,
+      "avg5y_pct": 44.62,
+      "min5y_pct": 28.03,
+      "max5y_pct": 62.08,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-04",
+      "eu_twh": 338.1372,
+      "eu_pct": 29.59,
+      "avg5y_pct": 44.35,
+      "min5y_pct": 27.76,
+      "max5y_pct": 61.85,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-05",
+      "eu_twh": 337.3323,
+      "eu_pct": 29.52,
+      "avg5y_pct": 44.01,
+      "min5y_pct": 27.57,
+      "max5y_pct": 61.58,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-06",
+      "eu_twh": 336.1935,
+      "eu_pct": 29.42,
+      "avg5y_pct": 43.73,
+      "min5y_pct": 27.37,
+      "max5y_pct": 61.27,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-07",
+      "eu_twh": 335.9394,
+      "eu_pct": 29.4,
+      "avg5y_pct": 43.4,
+      "min5y_pct": 26.99,
+      "max5y_pct": 60.98,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-08",
+      "eu_twh": 335.9106,
+      "eu_pct": 29.4,
+      "avg5y_pct": 43.09,
+      "min5y_pct": 26.67,
+      "max5y_pct": 60.75,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-09",
+      "eu_twh": 334.7405,
+      "eu_pct": 29.3,
+      "avg5y_pct": 42.85,
+      "min5y_pct": 26.43,
+      "max5y_pct": 60.64,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-10",
+      "eu_twh": 334.4125,
+      "eu_pct": 29.27,
+      "avg5y_pct": 42.66,
+      "min5y_pct": 26.34,
+      "max5y_pct": 60.56,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-11",
+      "eu_twh": 334.1502,
+      "eu_pct": 29.24,
+      "avg5y_pct": 42.45,
+      "min5y_pct": 26.24,
+      "max5y_pct": 60.32,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-12",
+      "eu_twh": 333.2505,
+      "eu_pct": 29.17,
+      "avg5y_pct": 42.31,
+      "min5y_pct": 26.24,
+      "max5y_pct": 60.07,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-13",
+      "eu_twh": 332.5552,
+      "eu_pct": 29.1,
+      "avg5y_pct": 42.12,
+      "min5y_pct": 26.24,
+      "max5y_pct": 59.86,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-14",
+      "eu_twh": 332.0709,
+      "eu_pct": 29.06,
+      "avg5y_pct": 41.96,
+      "min5y_pct": 26.06,
+      "max5y_pct": 59.84,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-15",
+      "eu_twh": 331.8297,
+      "eu_pct": 29.04,
+      "avg5y_pct": 41.76,
+      "min5y_pct": 25.9,
+      "max5y_pct": 59.72,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-16",
+      "eu_twh": 330.9655,
+      "eu_pct": 28.97,
+      "avg5y_pct": 41.6,
+      "min5y_pct": 25.8,
+      "max5y_pct": 59.69,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-17",
+      "eu_twh": 329.2693,
+      "eu_pct": 28.82,
+      "avg5y_pct": 41.44,
+      "min5y_pct": 25.71,
+      "max5y_pct": 59.65,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-18",
+      "eu_twh": 327.8383,
+      "eu_pct": 28.69,
+      "avg5y_pct": 41.27,
+      "min5y_pct": 25.65,
+      "max5y_pct": 59.51,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-19",
+      "eu_twh": 326.6069,
+      "eu_pct": 28.58,
+      "avg5y_pct": 41.12,
+      "min5y_pct": 25.56,
+      "max5y_pct": 59.37,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-20",
+      "eu_twh": 325.7905,
+      "eu_pct": 28.51,
+      "avg5y_pct": 41.04,
+      "min5y_pct": 25.76,
+      "max5y_pct": 59.26,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-21",
+      "eu_twh": 325.4803,
+      "eu_pct": 28.49,
+      "avg5y_pct": 40.97,
+      "min5y_pct": 25.7,
+      "max5y_pct": 59.19,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-22",
+      "eu_twh": 325.3977,
+      "eu_pct": 28.48,
+      "avg5y_pct": 40.92,
+      "min5y_pct": 25.7,
+      "max5y_pct": 59.17,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-23",
+      "eu_twh": 324.7242,
+      "eu_pct": 28.42,
+      "avg5y_pct": 40.9,
+      "min5y_pct": 25.74,
+      "max5y_pct": 59.18,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-24",
+      "eu_twh": 325.0724,
+      "eu_pct": 28.45,
+      "avg5y_pct": 40.89,
+      "min5y_pct": 25.87,
+      "max5y_pct": 59.16,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-25",
+      "eu_twh": 324.9293,
+      "eu_pct": 28.44,
+      "avg5y_pct": 40.88,
+      "min5y_pct": 25.99,
+      "max5y_pct": 58.99,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-26",
+      "eu_twh": 323.2825,
+      "eu_pct": 28.29,
+      "avg5y_pct": 40.89,
+      "min5y_pct": 26.23,
+      "max5y_pct": 58.89,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-27",
+      "eu_twh": 321.5738,
+      "eu_pct": 28.15,
+      "avg5y_pct": 40.89,
+      "min5y_pct": 26.44,
+      "max5y_pct": 58.79,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-28",
+      "eu_twh": 321.0274,
+      "eu_pct": 28.13,
+      "avg5y_pct": 40.86,
+      "min5y_pct": 26.55,
+      "max5y_pct": 58.69,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-29",
+      "eu_twh": 321.107,
+      "eu_pct": 28.1,
+      "avg5y_pct": 40.88,
+      "min5y_pct": 26.65,
+      "max5y_pct": 58.69,
+      "status": "E"
+    },
+    {
+      "date": "2026-03-30",
+      "eu_twh": 319.6875,
+      "eu_pct": 27.98,
+      "avg5y_pct": 40.95,
+      "min5y_pct": 26.67,
+      "max5y_pct": 58.72,
+      "status": "C"
+    },
+    {
+      "date": "2026-03-31",
+      "eu_twh": 313.7922,
+      "eu_pct": 27.62,
+      "avg5y_pct": 40.89,
+      "min5y_pct": 26.37,
+      "max5y_pct": 58.48,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-01",
+      "eu_twh": 316.1464,
+      "eu_pct": 27.89,
+      "avg5y_pct": 41.29,
+      "min5y_pct": 26.54,
+      "max5y_pct": 59.22,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-02",
+      "eu_twh": 315.6317,
+      "eu_pct": 27.88,
+      "avg5y_pct": 41.37,
+      "min5y_pct": 26.5,
+      "max5y_pct": 59.35,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-03",
+      "eu_twh": 316.2059,
+      "eu_pct": 27.93,
+      "avg5y_pct": 41.41,
+      "min5y_pct": 26.45,
+      "max5y_pct": 59.4,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-04",
+      "eu_twh": 318.6326,
+      "eu_pct": 28.15,
+      "avg5y_pct": 41.45,
+      "min5y_pct": 26.36,
+      "max5y_pct": 59.44,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-05",
+      "eu_twh": 321.3078,
+      "eu_pct": 28.38,
+      "avg5y_pct": 41.5,
+      "min5y_pct": 26.31,
+      "max5y_pct": 59.6,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-06",
+      "eu_twh": 323.5249,
+      "eu_pct": 28.58,
+      "avg5y_pct": 41.63,
+      "min5y_pct": 26.44,
+      "max5y_pct": 60.16,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-07",
+      "eu_twh": 325.3243,
+      "eu_pct": 28.74,
+      "avg5y_pct": 41.63,
+      "min5y_pct": 26.58,
+      "max5y_pct": 60.42,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-08",
+      "eu_twh": 327.014,
+      "eu_pct": 28.89,
+      "avg5y_pct": 41.7,
+      "min5y_pct": 26.76,
+      "max5y_pct": 60.72,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-09",
+      "eu_twh": 328.539,
+      "eu_pct": 29.01,
+      "avg5y_pct": 41.73,
+      "min5y_pct": 26.95,
+      "max5y_pct": 60.64,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-10",
+      "eu_twh": 329.9205,
+      "eu_pct": 29.14,
+      "avg5y_pct": 41.84,
+      "min5y_pct": 27.16,
+      "max5y_pct": 60.77,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-11",
+      "eu_twh": 332.4353,
+      "eu_pct": 29.36,
+      "avg5y_pct": 42.0,
+      "min5y_pct": 27.28,
+      "max5y_pct": 61.2,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-12",
+      "eu_twh": 333.9792,
+      "eu_pct": 29.5,
+      "avg5y_pct": 42.1,
+      "min5y_pct": 27.5,
+      "max5y_pct": 61.45,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-13",
+      "eu_twh": 334.2243,
+      "eu_pct": 29.52,
+      "avg5y_pct": 42.23,
+      "min5y_pct": 27.77,
+      "max5y_pct": 61.8,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-14",
+      "eu_twh": 334.1328,
+      "eu_pct": 29.51,
+      "avg5y_pct": 42.34,
+      "min5y_pct": 28.08,
+      "max5y_pct": 62.13,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-15",
+      "eu_twh": 334.7714,
+      "eu_pct": 29.55,
+      "avg5y_pct": 42.47,
+      "min5y_pct": 28.49,
+      "max5y_pct": 62.32,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-16",
+      "eu_twh": 336.4578,
+      "eu_pct": 29.7,
+      "avg5y_pct": 42.57,
+      "min5y_pct": 28.92,
+      "max5y_pct": 62.18,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-17",
+      "eu_twh": 338.9122,
+      "eu_pct": 29.92,
+      "avg5y_pct": 42.71,
+      "min5y_pct": 29.11,
+      "max5y_pct": 62.17,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-18",
+      "eu_twh": 342.0918,
+      "eu_pct": 30.2,
+      "avg5y_pct": 42.86,
+      "min5y_pct": 29.14,
+      "max5y_pct": 62.15,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-19",
+      "eu_twh": 345.0441,
+      "eu_pct": 30.46,
+      "avg5y_pct": 42.99,
+      "min5y_pct": 29.09,
+      "max5y_pct": 62.13,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-20",
+      "eu_twh": 346.7528,
+      "eu_pct": 30.61,
+      "avg5y_pct": 43.14,
+      "min5y_pct": 29.09,
+      "max5y_pct": 62.18,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-21",
+      "eu_twh": 347.8268,
+      "eu_pct": 30.71,
+      "avg5y_pct": 43.3,
+      "min5y_pct": 29.15,
+      "max5y_pct": 62.24,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-22",
+      "eu_twh": 349.1441,
+      "eu_pct": 30.82,
+      "avg5y_pct": 43.47,
+      "min5y_pct": 29.21,
+      "max5y_pct": 62.12,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-23",
+      "eu_twh": 350.6005,
+      "eu_pct": 30.95,
+      "avg5y_pct": 43.65,
+      "min5y_pct": 29.3,
+      "max5y_pct": 61.98,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-24",
+      "eu_twh": 353.2082,
+      "eu_pct": 31.19,
+      "avg5y_pct": 43.85,
+      "min5y_pct": 29.56,
+      "max5y_pct": 61.85,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-25",
+      "eu_twh": 356.4516,
+      "eu_pct": 31.47,
+      "avg5y_pct": 44.02,
+      "min5y_pct": 29.77,
+      "max5y_pct": 61.74,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-26",
+      "eu_twh": 359.6138,
+      "eu_pct": 31.75,
+      "avg5y_pct": 44.14,
+      "min5y_pct": 29.87,
+      "max5y_pct": 61.7,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-27",
+      "eu_twh": 362.1243,
+      "eu_pct": 31.97,
+      "avg5y_pct": 44.34,
+      "min5y_pct": 29.94,
+      "max5y_pct": 61.84,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-28",
+      "eu_twh": 365.0716,
+      "eu_pct": 32.23,
+      "avg5y_pct": 44.55,
+      "min5y_pct": 30.04,
+      "max5y_pct": 62.04,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-29",
+      "eu_twh": 367.9275,
+      "eu_pct": 32.49,
+      "avg5y_pct": 44.79,
+      "min5y_pct": 30.13,
+      "max5y_pct": 62.21,
+      "status": "E"
+    },
+    {
+      "date": "2026-04-30",
+      "eu_twh": 370.7137,
+      "eu_pct": 32.73,
+      "avg5y_pct": 45.02,
+      "min5y_pct": 29.94,
+      "max5y_pct": 62.44,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-01",
+      "eu_twh": 374.3237,
+      "eu_pct": 33.06,
+      "avg5y_pct": 45.34,
+      "min5y_pct": 30.17,
+      "max5y_pct": 62.69,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-02",
+      "eu_twh": 378.4358,
+      "eu_pct": 33.43,
+      "avg5y_pct": 45.62,
+      "min5y_pct": 30.38,
+      "max5y_pct": 62.88,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-03",
+      "eu_twh": 382.4362,
+      "eu_pct": 33.78,
+      "avg5y_pct": 45.89,
+      "min5y_pct": 30.48,
+      "max5y_pct": 63.08,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-04",
+      "eu_twh": 385.5707,
+      "eu_pct": 34.06,
+      "avg5y_pct": 46.16,
+      "min5y_pct": 30.6,
+      "max5y_pct": 63.32,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-05",
+      "eu_twh": 387.6885,
+      "eu_pct": 34.24,
+      "avg5y_pct": 46.4,
+      "min5y_pct": 30.63,
+      "max5y_pct": 63.51,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-06",
+      "eu_twh": 389.2697,
+      "eu_pct": 34.38,
+      "avg5y_pct": 46.63,
+      "min5y_pct": 30.63,
+      "max5y_pct": 63.7,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-07",
+      "eu_twh": 390.5983,
+      "eu_pct": 34.5,
+      "avg5y_pct": 46.88,
+      "min5y_pct": 30.67,
+      "max5y_pct": 63.83,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-08",
+      "eu_twh": 393.1714,
+      "eu_pct": 34.73,
+      "avg5y_pct": 47.14,
+      "min5y_pct": 30.95,
+      "max5y_pct": 63.93,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-09",
+      "eu_twh": 396.6046,
+      "eu_pct": 35.04,
+      "avg5y_pct": 47.45,
+      "min5y_pct": 31.36,
+      "max5y_pct": 64.19,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-10",
+      "eu_twh": 400.1065,
+      "eu_pct": 35.35,
+      "avg5y_pct": 47.77,
+      "min5y_pct": 31.73,
+      "max5y_pct": 64.46,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-11",
+      "eu_twh": 402.5636,
+      "eu_pct": 35.57,
+      "avg5y_pct": 48.11,
+      "min5y_pct": 32.04,
+      "max5y_pct": 64.82,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-12",
+      "eu_twh": 404.213,
+      "eu_pct": 35.71,
+      "avg5y_pct": 48.43,
+      "min5y_pct": 32.32,
+      "max5y_pct": 65.19,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-13",
+      "eu_twh": 405.6041,
+      "eu_pct": 35.83,
+      "avg5y_pct": 48.8,
+      "min5y_pct": 32.64,
+      "max5y_pct": 65.49,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-14",
+      "eu_twh": 407.318,
+      "eu_pct": 35.99,
+      "avg5y_pct": 49.17,
+      "min5y_pct": 32.96,
+      "max5y_pct": 65.79,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-15",
+      "eu_twh": 409.0766,
+      "eu_pct": 36.14,
+      "avg5y_pct": 49.49,
+      "min5y_pct": 33.29,
+      "max5y_pct": 66.06,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-16",
+      "eu_twh": 411.3458,
+      "eu_pct": 36.34,
+      "avg5y_pct": 49.8,
+      "min5y_pct": 33.57,
+      "max5y_pct": 66.29,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-17",
+      "eu_twh": 413.8066,
+      "eu_pct": 36.56,
+      "avg5y_pct": 50.09,
+      "min5y_pct": 33.78,
+      "max5y_pct": 66.54,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-18",
+      "eu_twh": 415.6863,
+      "eu_pct": 36.73,
+      "avg5y_pct": 50.37,
+      "min5y_pct": 33.92,
+      "max5y_pct": 66.83,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-19",
+      "eu_twh": 417.3886,
+      "eu_pct": 36.88,
+      "avg5y_pct": 50.64,
+      "min5y_pct": 34.08,
+      "max5y_pct": 67.14,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-20",
+      "eu_twh": 418.6519,
+      "eu_pct": 36.99,
+      "avg5y_pct": 50.96,
+      "min5y_pct": 34.33,
+      "max5y_pct": 67.39,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-21",
+      "eu_twh": 420.8244,
+      "eu_pct": 37.18,
+      "avg5y_pct": 51.27,
+      "min5y_pct": 34.64,
+      "max5y_pct": 67.53,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-22",
+      "eu_twh": 423.9048,
+      "eu_pct": 37.45,
+      "avg5y_pct": 51.58,
+      "min5y_pct": 35.0,
+      "max5y_pct": 67.73,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-23",
+      "eu_twh": 428.1728,
+      "eu_pct": 37.83,
+      "avg5y_pct": 51.88,
+      "min5y_pct": 35.37,
+      "max5y_pct": 67.96,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-24",
+      "eu_twh": 432.5521,
+      "eu_pct": 38.22,
+      "avg5y_pct": 52.18,
+      "min5y_pct": 35.69,
+      "max5y_pct": 68.19,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-25",
+      "eu_twh": 435.879,
+      "eu_pct": 38.52,
+      "avg5y_pct": 52.49,
+      "min5y_pct": 35.92,
+      "max5y_pct": 68.48,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-26",
+      "eu_twh": 439.3151,
+      "eu_pct": 38.83,
+      "avg5y_pct": 52.82,
+      "min5y_pct": 36.11,
+      "max5y_pct": 68.82,
+      "status": "E"
+    },
+    {
+      "date": "2026-05-27",
+      "eu_twh": 442.7798,
+      "eu_pct": 39.13,
+      "avg5y_pct": 53.13,
+      "min5y_pct": 36.27,
+      "max5y_pct": 69.06,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-28",
+      "eu_twh": 446.0001,
+      "eu_pct": 39.42,
+      "avg5y_pct": 53.45,
+      "min5y_pct": 36.52,
+      "max5y_pct": 69.27,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-29",
+      "eu_twh": 449.5964,
+      "eu_pct": 39.74,
+      "avg5y_pct": 53.81,
+      "min5y_pct": 36.93,
+      "max5y_pct": 69.48,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-30",
+      "eu_twh": 453.6107,
+      "eu_pct": 40.09,
+      "avg5y_pct": 54.12,
+      "min5y_pct": 37.36,
+      "max5y_pct": 69.7,
+      "status": "C"
+    },
+    {
+      "date": "2026-05-31",
+      "eu_twh": 457.9704,
+      "eu_pct": 40.48,
+      "avg5y_pct": 54.43,
+      "min5y_pct": 37.59,
+      "max5y_pct": 69.98,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-01",
+      "eu_twh": 461.1991,
+      "eu_pct": 40.76,
+      "avg5y_pct": 54.75,
+      "min5y_pct": 37.95,
+      "max5y_pct": 70.12,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-02",
+      "eu_twh": 464.2054,
+      "eu_pct": 41.03,
+      "avg5y_pct": 55.11,
+      "min5y_pct": 38.37,
+      "max5y_pct": 70.39,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-03",
+      "eu_twh": 466.7485,
+      "eu_pct": 41.25,
+      "avg5y_pct": 55.45,
+      "min5y_pct": 38.77,
+      "max5y_pct": 70.56,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-04",
+      "eu_twh": 469.8764,
+      "eu_pct": 41.53,
+      "avg5y_pct": 55.8,
+      "min5y_pct": 39.16,
+      "max5y_pct": 70.71,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-05",
+      "eu_twh": 472.8087,
+      "eu_pct": 41.79,
+      "avg5y_pct": 56.12,
+      "min5y_pct": 39.59,
+      "max5y_pct": 70.89,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-06",
+      "eu_twh": 476.655,
+      "eu_pct": 42.13,
+      "avg5y_pct": 56.46,
+      "min5y_pct": 40.03,
+      "max5y_pct": 71.11,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-07",
+      "eu_twh": 480.6768,
+      "eu_pct": 42.48,
+      "avg5y_pct": 56.76,
+      "min5y_pct": 40.35,
+      "max5y_pct": 71.33,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-08",
+      "eu_twh": 484.1955,
+      "eu_pct": 42.79,
+      "avg5y_pct": 57.07,
+      "min5y_pct": 40.66,
+      "max5y_pct": 71.61,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-09",
+      "eu_twh": 487.6136,
+      "eu_pct": 43.1,
+      "avg5y_pct": 57.36,
+      "min5y_pct": 40.88,
+      "max5y_pct": 71.9,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-10",
+      "eu_twh": 490.5929,
+      "eu_pct": 43.36,
+      "avg5y_pct": 57.65,
+      "min5y_pct": 41.17,
+      "max5y_pct": 72.14,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-11",
+      "eu_twh": 493.2398,
+      "eu_pct": 43.59,
+      "avg5y_pct": 58.0,
+      "min5y_pct": 41.49,
+      "max5y_pct": 72.32,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-12",
+      "eu_twh": 496.8025,
+      "eu_pct": 43.91,
+      "avg5y_pct": 58.34,
+      "min5y_pct": 41.93,
+      "max5y_pct": 72.5,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-13",
+      "eu_twh": 501.2585,
+      "eu_pct": 44.34,
+      "avg5y_pct": 58.67,
+      "min5y_pct": 42.38,
+      "max5y_pct": 72.7,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-14",
+      "eu_twh": 505.5476,
+      "eu_pct": 44.72,
+      "avg5y_pct": 59.0,
+      "min5y_pct": 42.74,
+      "max5y_pct": 72.98,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-15",
+      "eu_twh": 509.049,
+      "eu_pct": 45.03,
+      "avg5y_pct": 59.3,
+      "min5y_pct": 43.03,
+      "max5y_pct": 73.26,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-16",
+      "eu_twh": 512.0553,
+      "eu_pct": 45.29,
+      "avg5y_pct": 59.57,
+      "min5y_pct": 43.31,
+      "max5y_pct": 73.47,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-17",
+      "eu_twh": 515.0862,
+      "eu_pct": 45.56,
+      "avg5y_pct": 59.91,
+      "min5y_pct": 43.59,
+      "max5y_pct": 73.85,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-18",
+      "eu_twh": 517.9894,
+      "eu_pct": 45.82,
+      "avg5y_pct": 60.26,
+      "min5y_pct": 43.93,
+      "max5y_pct": 74.19,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-19",
+      "eu_twh": 521.1675,
+      "eu_pct": 46.1,
+      "avg5y_pct": 60.59,
+      "min5y_pct": 44.32,
+      "max5y_pct": 74.45,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-20",
+      "eu_twh": 524.6766,
+      "eu_pct": 46.41,
+      "avg5y_pct": 60.91,
+      "min5y_pct": 44.72,
+      "max5y_pct": 74.73,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-21",
+      "eu_twh": 528.2494,
+      "eu_pct": 46.73,
+      "avg5y_pct": 61.14,
+      "min5y_pct": 45.02,
+      "max5y_pct": 74.83,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-22",
+      "eu_twh": 531.0988,
+      "eu_pct": 46.98,
+      "avg5y_pct": 61.42,
+      "min5y_pct": 45.22,
+      "max5y_pct": 75.13,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-23",
+      "eu_twh": 533.7107,
+      "eu_pct": 47.21,
+      "avg5y_pct": 61.7,
+      "min5y_pct": 45.42,
+      "max5y_pct": 75.47,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-24",
+      "eu_twh": 536.2884,
+      "eu_pct": 47.44,
+      "avg5y_pct": 62.0,
+      "min5y_pct": 45.63,
+      "max5y_pct": 75.72,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-25",
+      "eu_twh": 539.2373,
+      "eu_pct": 47.7,
+      "avg5y_pct": 62.31,
+      "min5y_pct": 45.89,
+      "max5y_pct": 75.97,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-26",
+      "eu_twh": 542.4125,
+      "eu_pct": 47.98,
+      "avg5y_pct": 62.63,
+      "min5y_pct": 46.26,
+      "max5y_pct": 76.23,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-27",
+      "eu_twh": 546.1402,
+      "eu_pct": 48.31,
+      "avg5y_pct": 62.92,
+      "min5y_pct": 46.65,
+      "max5y_pct": 76.45,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-28",
+      "eu_twh": 549.8019,
+      "eu_pct": 48.63,
+      "avg5y_pct": 63.22,
+      "min5y_pct": 46.95,
+      "max5y_pct": 76.75,
+      "status": "E"
+    },
+    {
+      "date": "2026-06-29",
+      "eu_twh": 552.517,
+      "eu_pct": 48.87,
+      "avg5y_pct": 63.53,
+      "min5y_pct": 47.24,
+      "max5y_pct": 77.08,
+      "status": "C"
+    },
+    {
+      "date": "2026-06-30",
+      "eu_twh": 554.9576,
+      "eu_pct": 49.09,
+      "avg5y_pct": 63.82,
+      "min5y_pct": 47.51,
+      "max5y_pct": 77.42,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-01",
+      "eu_twh": 556.6864,
+      "eu_pct": 49.24,
+      "avg5y_pct": 64.09,
+      "min5y_pct": 47.8,
+      "max5y_pct": 77.66,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-02",
+      "eu_twh": 559.2993,
+      "eu_pct": 49.47,
+      "avg5y_pct": 64.41,
+      "min5y_pct": 48.06,
+      "max5y_pct": 77.91,
+      "status": "E"
+    },
+    {
+      "date": "2026-07-03",
+      "eu_twh": 562.1318,
+      "eu_pct": 49.72,
+      "avg5y_pct": 64.73,
+      "min5y_pct": 48.47,
+      "max5y_pct": 78.16,
+      "status": "E"
+    },
+    {
+      "date": "2026-07-04",
+      "eu_twh": 565.7934,
+      "eu_pct": 50.05,
+      "avg5y_pct": 65.05,
+      "min5y_pct": 48.91,
+      "max5y_pct": 78.43,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-05",
+      "eu_twh": 569.4376,
+      "eu_pct": 50.37,
+      "avg5y_pct": 65.37,
+      "min5y_pct": 49.28,
+      "max5y_pct": 78.71,
+      "status": "E"
+    },
+    {
+      "date": "2026-07-06",
+      "eu_twh": 572.4907,
+      "eu_pct": 50.64,
+      "avg5y_pct": 65.67,
+      "min5y_pct": 49.55,
+      "max5y_pct": 78.99,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-07",
+      "eu_twh": 575.3568,
+      "eu_pct": 50.89,
+      "avg5y_pct": 65.96,
+      "min5y_pct": 49.78,
+      "max5y_pct": 79.3,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-08",
+      "eu_twh": 577.8277,
+      "eu_pct": 51.11,
+      "avg5y_pct": 66.34,
+      "min5y_pct": 50.0,
+      "max5y_pct": 79.58,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-09",
+      "eu_twh": 580.1899,
+      "eu_pct": 51.32,
+      "avg5y_pct": 66.61,
+      "min5y_pct": 50.29,
+      "max5y_pct": 79.85,
+      "status": "E"
+    },
+    {
+      "date": "2026-07-10",
+      "eu_twh": 582.5886,
+      "eu_pct": 51.53,
+      "avg5y_pct": 66.96,
+      "min5y_pct": 50.7,
+      "max5y_pct": 80.09,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-11",
+      "eu_twh": 586.4329,
+      "eu_pct": 51.87,
+      "avg5y_pct": 67.24,
+      "min5y_pct": 51.12,
+      "max5y_pct": 80.32,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-12",
+      "eu_twh": 590.5663,
+      "eu_pct": 52.24,
+      "avg5y_pct": 67.51,
+      "min5y_pct": 51.41,
+      "max5y_pct": 80.55,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-13",
+      "eu_twh": 593.8016,
+      "eu_pct": 52.53,
+      "avg5y_pct": 67.78,
+      "min5y_pct": 51.57,
+      "max5y_pct": 80.83,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-14",
+      "eu_twh": 596.6246,
+      "eu_pct": 52.77,
+      "avg5y_pct": 68.05,
+      "min5y_pct": 51.74,
+      "max5y_pct": 81.12,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-15",
+      "eu_twh": 599.0115,
+      "eu_pct": 53.0,
+      "avg5y_pct": 68.34,
+      "min5y_pct": 51.94,
+      "max5y_pct": 81.36,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-16",
+      "eu_twh": 600.7685,
+      "eu_pct": 53.16,
+      "avg5y_pct": 68.65,
+      "min5y_pct": 52.23,
+      "max5y_pct": 81.59,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-17",
+      "eu_twh": 603.1577,
+      "eu_pct": 53.37,
+      "avg5y_pct": 68.94,
+      "min5y_pct": 52.53,
+      "max5y_pct": 81.88,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-18",
+      "eu_twh": 606.664,
+      "eu_pct": 53.68,
+      "avg5y_pct": 69.2,
+      "min5y_pct": 52.83,
+      "max5y_pct": 82.11,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-19",
+      "eu_twh": 610.2994,
+      "eu_pct": 54.0,
+      "avg5y_pct": 69.46,
+      "min5y_pct": 53.05,
+      "max5y_pct": 82.33,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-20",
+      "eu_twh": 612.6367,
+      "eu_pct": 54.21,
+      "avg5y_pct": 69.73,
+      "min5y_pct": 53.24,
+      "max5y_pct": 82.57,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-21",
+      "eu_twh": 614.6426,
+      "eu_pct": 54.38,
+      "avg5y_pct": 69.99,
+      "min5y_pct": 53.41,
+      "max5y_pct": 82.89,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-22",
+      "eu_twh": 617.1938,
+      "eu_pct": 54.61,
+      "avg5y_pct": 70.27,
+      "min5y_pct": 53.58,
+      "max5y_pct": 83.15,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-23",
+      "eu_twh": 619.6111,
+      "eu_pct": 54.82,
+      "avg5y_pct": 70.6,
+      "min5y_pct": 53.92,
+      "max5y_pct": 83.51,
+      "status": "E"
+    },
+    {
+      "date": "2026-07-24",
+      "eu_twh": 622.3631,
+      "eu_pct": 55.07,
+      "avg5y_pct": 70.9,
+      "min5y_pct": 54.34,
+      "max5y_pct": 83.77,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-25",
+      "eu_twh": 625.576,
+      "eu_pct": 55.35,
+      "avg5y_pct": 71.2,
+      "min5y_pct": 54.75,
+      "max5y_pct": 84.02,
+      "status": "E"
+    },
+    {
+      "date": "2026-07-26",
+      "eu_twh": 629.1701,
+      "eu_pct": 55.67,
+      "avg5y_pct": 71.51,
+      "min5y_pct": 55.08,
+      "max5y_pct": 84.29,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-27",
+      "eu_twh": 631.9545,
+      "eu_pct": 55.91,
+      "avg5y_pct": 71.85,
+      "min5y_pct": 55.4,
+      "max5y_pct": 84.55,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-28",
+      "eu_twh": 634.6345,
+      "eu_pct": 56.15,
+      "avg5y_pct": 72.16,
+      "min5y_pct": 55.75,
+      "max5y_pct": 84.8,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-29",
+      "eu_twh": 637.4,
+      "eu_pct": 56.4,
+      "avg5y_pct": 72.48,
+      "min5y_pct": 56.1,
+      "max5y_pct": 85.18,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-30",
+      "eu_twh": 640.0845,
+      "eu_pct": 56.63,
+      "avg5y_pct": 72.82,
+      "min5y_pct": 56.45,
+      "max5y_pct": 85.56,
+      "status": "C"
+    },
+    {
+      "date": "2026-07-31",
+      "eu_twh": 642.6215,
+      "eu_pct": 56.86,
+      "avg5y_pct": 73.14,
+      "min5y_pct": 56.83,
+      "max5y_pct": 85.86,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-01",
+      "eu_twh": 645.223,
+      "eu_pct": 57.09,
+      "avg5y_pct": 73.45,
+      "min5y_pct": 57.28,
+      "max5y_pct": 85.75,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-02",
+      "eu_twh": 648.8729,
+      "eu_pct": 57.41,
+      "avg5y_pct": 73.77,
+      "min5y_pct": 57.63,
+      "max5y_pct": 86.03,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-03",
+      "eu_twh": 651.4743,
+      "eu_pct": 57.64,
+      "avg5y_pct": 74.09,
+      "min5y_pct": 57.93,
+      "max5y_pct": 86.29,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-04",
+      "eu_twh": 653.8157,
+      "eu_pct": 57.85,
+      "avg5y_pct": 74.38,
+      "min5y_pct": 58.23,
+      "max5y_pct": 86.51,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-05",
+      "eu_twh": 656.3905,
+      "eu_pct": 58.08,
+      "avg5y_pct": 74.6,
+      "min5y_pct": 58.53,
+      "max5y_pct": 86.82,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-06",
+      "eu_twh": 658.9289,
+      "eu_pct": 58.3,
+      "avg5y_pct": 74.93,
+      "min5y_pct": 58.91,
+      "max5y_pct": 87.14,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-07",
+      "eu_twh": 661.5308,
+      "eu_pct": 58.53,
+      "avg5y_pct": 75.26,
+      "min5y_pct": 59.3,
+      "max5y_pct": 87.44,
+      "status": "E"
+    },
+    {
+      "date": "2026-08-08",
+      "eu_twh": 664.7657,
+      "eu_pct": 58.82,
+      "avg5y_pct": 75.58,
+      "min5y_pct": 59.69,
+      "max5y_pct": 87.73,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-09",
+      "eu_twh": 668.0107,
+      "eu_pct": 59.11,
+      "avg5y_pct": 75.89,
+      "min5y_pct": 59.99,
+      "max5y_pct": 88.01,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-10",
+      "eu_twh": 671.0884,
+      "eu_pct": 59.38,
+      "avg5y_pct": 76.23,
+      "min5y_pct": 60.32,
+      "max5y_pct": 88.28,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-11",
+      "eu_twh": 674.0266,
+      "eu_pct": 59.64,
+      "avg5y_pct": 76.55,
+      "min5y_pct": 60.6,
+      "max5y_pct": 88.57,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-12",
+      "eu_twh": 677.0092,
+      "eu_pct": 59.9,
+      "avg5y_pct": 76.85,
+      "min5y_pct": 60.91,
+      "max5y_pct": 88.94,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-13",
+      "eu_twh": 679.9945,
+      "eu_pct": 60.17,
+      "avg5y_pct": 77.17,
+      "min5y_pct": 61.24,
+      "max5y_pct": 89.3,
+      "status": "E"
+    },
+    {
+      "date": "2026-08-14",
+      "eu_twh": 683.1335,
+      "eu_pct": 60.44,
+      "avg5y_pct": 77.49,
+      "min5y_pct": 61.65,
+      "max5y_pct": 89.59,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-15",
+      "eu_twh": 687.1315,
+      "eu_pct": 60.8,
+      "avg5y_pct": 77.8,
+      "min5y_pct": 62.04,
+      "max5y_pct": 89.73,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-16",
+      "eu_twh": 690.9084,
+      "eu_pct": 61.13,
+      "avg5y_pct": 78.12,
+      "min5y_pct": 62.38,
+      "max5y_pct": 90.0,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-17",
+      "eu_twh": 693.6555,
+      "eu_pct": 61.37,
+      "avg5y_pct": 78.43,
+      "min5y_pct": 62.67,
+      "max5y_pct": 90.29,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-18",
+      "eu_twh": 696.2899,
+      "eu_pct": 61.61,
+      "avg5y_pct": 78.74,
+      "min5y_pct": 62.98,
+      "max5y_pct": 90.59,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-19",
+      "eu_twh": 698.6587,
+      "eu_pct": 61.82,
+      "avg5y_pct": 79.05,
+      "min5y_pct": 63.29,
+      "max5y_pct": 90.9,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-20",
+      "eu_twh": 701.206,
+      "eu_pct": 62.04,
+      "avg5y_pct": 79.37,
+      "min5y_pct": 63.63,
+      "max5y_pct": 91.2,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-21",
+      "eu_twh": 704.3524,
+      "eu_pct": 62.32,
+      "avg5y_pct": 79.68,
+      "min5y_pct": 64.0,
+      "max5y_pct": 91.41,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-22",
+      "eu_twh": 708.0555,
+      "eu_pct": 62.65,
+      "avg5y_pct": 79.94,
+      "min5y_pct": 64.37,
+      "max5y_pct": 91.48,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-23",
+      "eu_twh": 711.9483,
+      "eu_pct": 62.99,
+      "avg5y_pct": 80.23,
+      "min5y_pct": 64.7,
+      "max5y_pct": 91.71,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-24",
+      "eu_twh": 715.2526,
+      "eu_pct": 63.28,
+      "avg5y_pct": 80.5,
+      "min5y_pct": 65.04,
+      "max5y_pct": 91.82,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-25",
+      "eu_twh": 718.2839,
+      "eu_pct": 63.55,
+      "avg5y_pct": 80.77,
+      "min5y_pct": 65.35,
+      "max5y_pct": 91.97,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-26",
+      "eu_twh": 721.2369,
+      "eu_pct": 63.81,
+      "avg5y_pct": 81.02,
+      "min5y_pct": 65.67,
+      "max5y_pct": 92.16,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-27",
+      "eu_twh": 724.3654,
+      "eu_pct": 64.09,
+      "avg5y_pct": 81.28,
+      "min5y_pct": 66.02,
+      "max5y_pct": 92.38,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-28",
+      "eu_twh": 727.6532,
+      "eu_pct": 64.38,
+      "avg5y_pct": 81.49,
+      "min5y_pct": 66.4,
+      "max5y_pct": 92.5,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-29",
+      "eu_twh": 731.7253,
+      "eu_pct": 64.74,
+      "avg5y_pct": 81.71,
+      "min5y_pct": 66.79,
+      "max5y_pct": 92.55,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-30",
+      "eu_twh": 735.8394,
+      "eu_pct": 65.1,
+      "avg5y_pct": 81.93,
+      "min5y_pct": 67.11,
+      "max5y_pct": 92.65,
+      "status": "C"
+    },
+    {
+      "date": "2026-08-31",
+      "eu_twh": 739.1868,
+      "eu_pct": 65.4,
+      "avg5y_pct": 82.12,
+      "min5y_pct": 67.29,
+      "max5y_pct": 92.8,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-01",
+      "eu_twh": 741.9489,
+      "eu_pct": 65.62,
+      "avg5y_pct": 82.33,
+      "min5y_pct": 67.72,
+      "max5y_pct": 92.73,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-02",
+      "eu_twh": 744.3466,
+      "eu_pct": 65.84,
+      "avg5y_pct": 82.5,
+      "min5y_pct": 67.93,
+      "max5y_pct": 92.76,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-03",
+      "eu_twh": 747.0079,
+      "eu_pct": 66.07,
+      "avg5y_pct": 82.72,
+      "min5y_pct": 68.16,
+      "max5y_pct": 92.95,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-04",
+      "eu_twh": 750.168,
+      "eu_pct": 66.35,
+      "avg5y_pct": 82.94,
+      "min5y_pct": 68.46,
+      "max5y_pct": 93.06,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-05",
+      "eu_twh": 753.5444,
+      "eu_pct": 66.59,
+      "avg5y_pct": 83.14,
+      "min5y_pct": 68.79,
+      "max5y_pct": 93.15,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-06",
+      "eu_twh": 757.194,
+      "eu_pct": 66.92,
+      "avg5y_pct": 83.34,
+      "min5y_pct": 69.12,
+      "max5y_pct": 93.2,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-07",
+      "eu_twh": 759.7517,
+      "eu_pct": 67.14,
+      "avg5y_pct": 83.51,
+      "min5y_pct": 69.3,
+      "max5y_pct": 93.25,
+      "status": "E"
+    },
+    {
+      "date": "2026-09-08",
+      "eu_twh": 762.1062,
+      "eu_pct": 67.35,
+      "avg5y_pct": 83.68,
+      "min5y_pct": 69.51,
+      "max5y_pct": 93.31,
+      "status": "E"
+    },
+    {
+      "date": "2026-09-09",
+      "eu_twh": 764.1084,
+      "eu_pct": 67.53,
+      "avg5y_pct": 83.84,
+      "min5y_pct": 69.72,
+      "max5y_pct": 93.43,
+      "status": "E"
+    },
+    {
+      "date": "2026-09-10",
+      "eu_twh": 765.5947,
+      "eu_pct": 67.66,
+      "avg5y_pct": 84.02,
+      "min5y_pct": 69.93,
+      "max5y_pct": 93.54,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-11",
+      "eu_twh": 766.9956,
+      "eu_pct": 67.78,
+      "avg5y_pct": 84.19,
+      "min5y_pct": 70.22,
+      "max5y_pct": 93.57,
+      "status": "E"
+    },
+    {
+      "date": "2026-09-12",
+      "eu_twh": 769.9711,
+      "eu_pct": 68.04,
+      "avg5y_pct": 84.33,
+      "min5y_pct": 70.51,
+      "max5y_pct": 93.57,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-13",
+      "eu_twh": 773.0466,
+      "eu_pct": 68.32,
+      "avg5y_pct": 84.46,
+      "min5y_pct": 70.68,
+      "max5y_pct": 93.58,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-14",
+      "eu_twh": 775.1559,
+      "eu_pct": 68.5,
+      "avg5y_pct": 84.6,
+      "min5y_pct": 70.82,
+      "max5y_pct": 93.59,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-15",
+      "eu_twh": 777.0676,
+      "eu_pct": 68.67,
+      "avg5y_pct": 84.75,
+      "min5y_pct": 70.93,
+      "max5y_pct": 93.65,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-16",
+      "eu_twh": 779.1415,
+      "eu_pct": 68.86,
+      "avg5y_pct": 84.89,
+      "min5y_pct": 71.05,
+      "max5y_pct": 93.74,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-17",
+      "eu_twh": 781.5394,
+      "eu_pct": 69.07,
+      "avg5y_pct": 85.05,
+      "min5y_pct": 71.26,
+      "max5y_pct": 93.87,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-18",
+      "eu_twh": 784.2825,
+      "eu_pct": 69.31,
+      "avg5y_pct": 85.24,
+      "min5y_pct": 71.55,
+      "max5y_pct": 93.96,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-19",
+      "eu_twh": 787.8567,
+      "eu_pct": 69.63,
+      "avg5y_pct": 85.41,
+      "min5y_pct": 71.86,
+      "max5y_pct": 94.06,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-20",
+      "eu_twh": 791.5278,
+      "eu_pct": 69.95,
+      "avg5y_pct": 85.56,
+      "min5y_pct": 72.04,
+      "max5y_pct": 94.11,
+      "status": "E"
+    },
+    {
+      "date": "2026-09-21",
+      "eu_twh": 793.7606,
+      "eu_pct": 70.15,
+      "avg5y_pct": 85.72,
+      "min5y_pct": 72.2,
+      "max5y_pct": 94.2,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-22",
+      "eu_twh": 794.8963,
+      "eu_pct": 70.25,
+      "avg5y_pct": 85.87,
+      "min5y_pct": 72.36,
+      "max5y_pct": 94.32,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-23",
+      "eu_twh": 796.1323,
+      "eu_pct": 70.36,
+      "avg5y_pct": 86.01,
+      "min5y_pct": 72.57,
+      "max5y_pct": 94.49,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-24",
+      "eu_twh": 797.2601,
+      "eu_pct": 70.46,
+      "avg5y_pct": 86.17,
+      "min5y_pct": 72.81,
+      "max5y_pct": 94.68,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-25",
+      "eu_twh": 799.2452,
+      "eu_pct": 70.63,
+      "avg5y_pct": 86.41,
+      "min5y_pct": 73.42,
+      "max5y_pct": 94.8,
+      "status": "E"
+    },
+    {
+      "date": "2026-09-26",
+      "eu_twh": 802.1857,
+      "eu_pct": 70.89,
+      "avg5y_pct": 86.57,
+      "min5y_pct": 73.81,
+      "max5y_pct": 94.9,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-27",
+      "eu_twh": 805.4336,
+      "eu_pct": 71.18,
+      "avg5y_pct": 86.74,
+      "min5y_pct": 74.08,
+      "max5y_pct": 95.03,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-28",
+      "eu_twh": 807.3352,
+      "eu_pct": 71.34,
+      "avg5y_pct": 86.88,
+      "min5y_pct": 74.29,
+      "max5y_pct": 95.15,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-29",
+      "eu_twh": 809.665,
+      "eu_pct": 71.55,
+      "avg5y_pct": 87.05,
+      "min5y_pct": 74.54,
+      "max5y_pct": 95.28,
+      "status": "C"
+    },
+    {
+      "date": "2026-09-30",
+      "eu_twh": 810.7194,
+      "eu_pct": 71.64,
+      "avg5y_pct": 87.16,
+      "min5y_pct": 74.71,
+      "max5y_pct": 95.5,
+      "status": "C"
+    },
+    {
+      "date": "2026-10-01",
+      "eu_twh": 815.137,
+      "eu_pct": 71.98,
+      "avg5y_pct": 87.35,
+      "min5y_pct": 74.93,
+      "max5y_pct": 95.87,
+      "status": "C"
+    },
+    {
+      "date": "2026-10-02",
+      "eu_twh": 817.0636,
+      "eu_pct": 72.15,
+      "avg5y_pct": 87.48,
+      "min5y_pct": 75.17,
+      "max5y_pct": 96.02,
+      "status": "C"
+    },
+    {
+      "date": "2026-10-03",
+      "eu_twh": 819.9625,
+      "eu_pct": 72.41,
+      "avg5y_pct": 87.65,
+      "min5y_pct": 75.48,
+      "max5y_pct": 96.2,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-04",
+      "eu_twh": 823.0027,
+      "eu_pct": 72.68,
+      "avg5y_pct": 87.79,
+      "min5y_pct": 75.65,
+      "max5y_pct": 96.34,
+      "status": "C"
+    },
+    {
+      "date": "2026-10-05",
+      "eu_twh": 824.8266,
+      "eu_pct": 72.84,
+      "avg5y_pct": 87.94,
+      "min5y_pct": 75.87,
+      "max5y_pct": 96.41,
+      "status": "C"
+    },
+    {
+      "date": "2026-10-06",
+      "eu_twh": 826.232,
+      "eu_pct": 72.96,
+      "avg5y_pct": 88.07,
+      "min5y_pct": 75.99,
+      "max5y_pct": 96.56,
+      "status": "C"
+    },
+    {
+      "date": "2026-10-07",
+      "eu_twh": 828.0064,
+      "eu_pct": 73.12,
+      "avg5y_pct": 88.15,
+      "min5y_pct": 76.04,
+      "max5y_pct": 96.73,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-08",
+      "eu_twh": 830.0851,
+      "eu_pct": 73.3,
+      "avg5y_pct": 88.28,
+      "min5y_pct": 76.15,
+      "max5y_pct": 96.88,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-09",
+      "eu_twh": 831.8866,
+      "eu_pct": 73.46,
+      "avg5y_pct": 88.41,
+      "min5y_pct": 76.37,
+      "max5y_pct": 96.96,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-10",
+      "eu_twh": 834.3728,
+      "eu_pct": 73.68,
+      "avg5y_pct": 88.62,
+      "min5y_pct": 76.98,
+      "max5y_pct": 97.04,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-11",
+      "eu_twh": 836.5023,
+      "eu_pct": 73.87,
+      "avg5y_pct": 88.72,
+      "min5y_pct": 76.98,
+      "max5y_pct": 97.19,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-12",
+      "eu_twh": 837.6244,
+      "eu_pct": 73.97,
+      "avg5y_pct": 88.83,
+      "min5y_pct": 77.03,
+      "max5y_pct": 97.33,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-13",
+      "eu_twh": 838.9044,
+      "eu_pct": 74.08,
+      "avg5y_pct": 88.88,
+      "min5y_pct": 76.97,
+      "max5y_pct": 97.54,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-14",
+      "eu_twh": 839.8976,
+      "eu_pct": 74.17,
+      "avg5y_pct": 88.93,
+      "min5y_pct": 76.96,
+      "max5y_pct": 97.76,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-15",
+      "eu_twh": 840.7275,
+      "eu_pct": 74.24,
+      "avg5y_pct": 88.99,
+      "min5y_pct": 76.95,
+      "max5y_pct": 97.92,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-16",
+      "eu_twh": 841.7107,
+      "eu_pct": 74.33,
+      "avg5y_pct": 89.05,
+      "min5y_pct": 77.03,
+      "max5y_pct": 97.94,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-17",
+      "eu_twh": 843.5056,
+      "eu_pct": 74.49,
+      "avg5y_pct": 89.11,
+      "min5y_pct": 77.12,
+      "max5y_pct": 97.95,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-18",
+      "eu_twh": 844.6908,
+      "eu_pct": 74.59,
+      "avg5y_pct": 89.16,
+      "min5y_pct": 77.12,
+      "max5y_pct": 97.97,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-19",
+      "eu_twh": 844.8515,
+      "eu_pct": 74.61,
+      "avg5y_pct": 89.24,
+      "min5y_pct": 77.18,
+      "max5y_pct": 98.02,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-20",
+      "eu_twh": 844.4982,
+      "eu_pct": 74.58,
+      "avg5y_pct": 89.33,
+      "min5y_pct": 77.31,
+      "max5y_pct": 98.11,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-21",
+      "eu_twh": 844.741,
+      "eu_pct": 74.6,
+      "avg5y_pct": 89.39,
+      "min5y_pct": 77.32,
+      "max5y_pct": 98.27,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-22",
+      "eu_twh": 845.5566,
+      "eu_pct": 74.67,
+      "avg5y_pct": 89.45,
+      "min5y_pct": 77.26,
+      "max5y_pct": 98.43,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-23",
+      "eu_twh": 846.2362,
+      "eu_pct": 74.71,
+      "avg5y_pct": 89.49,
+      "min5y_pct": 77.24,
+      "max5y_pct": 98.47,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-24",
+      "eu_twh": 847.4561,
+      "eu_pct": 74.71,
+      "avg5y_pct": 89.54,
+      "min5y_pct": 77.25,
+      "max5y_pct": 98.53,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-25",
+      "eu_twh": 848.6108,
+      "eu_pct": 74.92,
+      "avg5y_pct": 89.57,
+      "min5y_pct": 77.13,
+      "max5y_pct": 98.83,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-26",
+      "eu_twh": 848.785,
+      "eu_pct": 74.93,
+      "avg5y_pct": 89.56,
+      "min5y_pct": 77.04,
+      "max5y_pct": 98.61,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-27",
+      "eu_twh": 849.1555,
+      "eu_pct": 74.96,
+      "avg5y_pct": 89.6,
+      "min5y_pct": 77.07,
+      "max5y_pct": 98.66,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-28",
+      "eu_twh": 848.4676,
+      "eu_pct": 74.9,
+      "avg5y_pct": 89.66,
+      "min5y_pct": 77.03,
+      "max5y_pct": 98.84,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-29",
+      "eu_twh": 847.01,
+      "eu_pct": 74.77,
+      "avg5y_pct": 89.68,
+      "min5y_pct": 77.01,
+      "max5y_pct": 99.01,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-30",
+      "eu_twh": 846.0337,
+      "eu_pct": 74.69,
+      "avg5y_pct": 89.77,
+      "min5y_pct": 77.0,
+      "max5y_pct": 99.1,
+      "status": "E"
+    },
+    {
+      "date": "2026-10-31",
+      "eu_twh": 845.2887,
+      "eu_pct": 74.62,
+      "avg5y_pct": 89.82,
+      "min5y_pct": 77.12,
+      "max5y_pct": 99.19,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-01",
+      "eu_twh": 844.3276,
+      "eu_pct": 74.56,
+      "avg5y_pct": 89.88,
+      "min5y_pct": 77.12,
+      "max5y_pct": 99.29,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-02",
+      "eu_twh": 841.5152,
+      "eu_pct": 74.32,
+      "avg5y_pct": 89.88,
+      "min5y_pct": 76.86,
+      "max5y_pct": 99.37,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-03",
+      "eu_twh": 838.6378,
+      "eu_pct": 74.06,
+      "avg5y_pct": 89.84,
+      "min5y_pct": 76.55,
+      "max5y_pct": 99.38,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-04",
+      "eu_twh": 834.9384,
+      "eu_pct": 73.73,
+      "avg5y_pct": 89.77,
+      "min5y_pct": 76.29,
+      "max5y_pct": 99.43,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-05",
+      "eu_twh": 830.9855,
+      "eu_pct": 73.39,
+      "avg5y_pct": 89.68,
+      "min5y_pct": 76.05,
+      "max5y_pct": 99.5,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-06",
+      "eu_twh": 826.5021,
+      "eu_pct": 72.99,
+      "avg5y_pct": 89.59,
+      "min5y_pct": 75.96,
+      "max5y_pct": 99.5,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-07",
+      "eu_twh": 822.7775,
+      "eu_pct": 72.66,
+      "avg5y_pct": 89.48,
+      "min5y_pct": 75.9,
+      "max5y_pct": 99.48,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-08",
+      "eu_twh": 819.5044,
+      "eu_pct": 72.37,
+      "avg5y_pct": 89.36,
+      "min5y_pct": 75.63,
+      "max5y_pct": 99.44,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-09",
+      "eu_twh": 815.0126,
+      "eu_pct": 71.97,
+      "avg5y_pct": 89.24,
+      "min5y_pct": 75.33,
+      "max5y_pct": 99.4,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-10",
+      "eu_twh": 810.5734,
+      "eu_pct": 71.58,
+      "avg5y_pct": 89.11,
+      "min5y_pct": 75.03,
+      "max5y_pct": 99.35,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-11",
+      "eu_twh": 806.6654,
+      "eu_pct": 71.24,
+      "avg5y_pct": 88.99,
+      "min5y_pct": 74.73,
+      "max5y_pct": 99.37,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-12",
+      "eu_twh": 804.0484,
+      "eu_pct": 71.01,
+      "avg5y_pct": 88.83,
+      "min5y_pct": 74.41,
+      "max5y_pct": 99.37,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-13",
+      "eu_twh": 801.3637,
+      "eu_pct": 70.77,
+      "avg5y_pct": 88.68,
+      "min5y_pct": 74.23,
+      "max5y_pct": 99.29,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-14",
+      "eu_twh": 799.0203,
+      "eu_pct": 70.56,
+      "avg5y_pct": 88.54,
+      "min5y_pct": 74.12,
+      "max5y_pct": 99.27,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-15",
+      "eu_twh": 797.2158,
+      "eu_pct": 70.4,
+      "avg5y_pct": 88.36,
+      "min5y_pct": 73.8,
+      "max5y_pct": 99.23,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-16",
+      "eu_twh": 794.5501,
+      "eu_pct": 70.17,
+      "avg5y_pct": 88.16,
+      "min5y_pct": 73.42,
+      "max5y_pct": 99.07,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-17",
+      "eu_twh": 792.313,
+      "eu_pct": 69.97,
+      "avg5y_pct": 87.95,
+      "min5y_pct": 73.09,
+      "max5y_pct": 98.91,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-18",
+      "eu_twh": 790.943,
+      "eu_pct": 69.85,
+      "avg5y_pct": 87.68,
+      "min5y_pct": 72.81,
+      "max5y_pct": 98.84,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-19",
+      "eu_twh": 788.2048,
+      "eu_pct": 69.61,
+      "avg5y_pct": 87.44,
+      "min5y_pct": 72.61,
+      "max5y_pct": 98.87,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-20",
+      "eu_twh": 785.2198,
+      "eu_pct": 69.34,
+      "avg5y_pct": 87.17,
+      "min5y_pct": 72.46,
+      "max5y_pct": 98.75,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-21",
+      "eu_twh": 783.0019,
+      "eu_pct": 69.15,
+      "avg5y_pct": 86.81,
+      "min5y_pct": 72.27,
+      "max5y_pct": 98.56,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-22",
+      "eu_twh": 780.2589,
+      "eu_pct": 68.91,
+      "avg5y_pct": 86.42,
+      "min5y_pct": 71.86,
+      "max5y_pct": 98.27,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-23",
+      "eu_twh": 774.5794,
+      "eu_pct": 68.4,
+      "avg5y_pct": 86.07,
+      "min5y_pct": 71.38,
+      "max5y_pct": 98.04,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-24",
+      "eu_twh": 768.0245,
+      "eu_pct": 67.83,
+      "avg5y_pct": 85.73,
+      "min5y_pct": 70.82,
+      "max5y_pct": 97.79,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-25",
+      "eu_twh": 760.9576,
+      "eu_pct": 67.2,
+      "avg5y_pct": 85.37,
+      "min5y_pct": 70.29,
+      "max5y_pct": 97.56,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-26",
+      "eu_twh": 754.0935,
+      "eu_pct": 66.59,
+      "avg5y_pct": 85.01,
+      "min5y_pct": 69.78,
+      "max5y_pct": 97.29,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-27",
+      "eu_twh": 746.9747,
+      "eu_pct": 65.97,
+      "avg5y_pct": 84.64,
+      "min5y_pct": 69.36,
+      "max5y_pct": 96.86,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-28",
+      "eu_twh": 741.7729,
+      "eu_pct": 65.51,
+      "avg5y_pct": 84.22,
+      "min5y_pct": 68.93,
+      "max5y_pct": 96.37,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-29",
+      "eu_twh": 736.7101,
+      "eu_pct": 65.06,
+      "avg5y_pct": 83.74,
+      "min5y_pct": 68.34,
+      "max5y_pct": 95.78,
+      "status": "E"
+    },
+    {
+      "date": "2026-11-30",
+      "eu_twh": 730.5902,
+      "eu_pct": 64.52,
+      "avg5y_pct": 83.29,
+      "min5y_pct": 67.79,
+      "max5y_pct": 95.21,
+      "status": "E"
+    },
+    {
+      "date": "2026-12-01",
+      "eu_twh": 723.9283,
+      "eu_pct": 63.93,
+      "avg5y_pct": 82.83,
+      "min5y_pct": 67.22,
+      "max5y_pct": 94.68,
+      "status": "E"
+    },
+    {
+      "date": "2026-12-02",
+      "eu_twh": 716.8371,
+      "eu_pct": 63.3,
+      "avg5y_pct": 82.33,
+      "min5y_pct": 66.64,
+      "max5y_pct": 94.2,
+      "status": "E"
+    },
+    {
+      "date": "2026-12-03",
+      "eu_twh": 708.0834,
+      "eu_pct": 62.53,
+      "avg5y_pct": 81.85,
+      "min5y_pct": 66.06,
+      "max5y_pct": 93.77,
+      "status": "E"
+    },
+    {
+      "date": "2026-12-04",
+      "eu_twh": 700.7671,
+      "eu_pct": 61.89,
+      "avg5y_pct": 81.36,
+      "min5y_pct": 65.6,
+      "max5y_pct": 93.17,
+      "status": "E"
+    },
+    {
+      "date": "2026-12-05",
+      "eu_twh": 694.5046,
+      "eu_pct": 61.33,
+      "avg5y_pct": 80.86,
+      "min5y_pct": 65.14,
+      "max5y_pct": 92.6,
+      "status": "E"
+    },
+    {
+      "date": "2026-12-06",
+      "eu_twh": 688.3647,
+      "eu_pct": 60.79,
+      "avg5y_pct": 80.38,
+      "min5y_pct": 64.51,
+      "max5y_pct": 92.01,
+      "status": "E"
+    }
+  ],
+  "by_country": [
+    {
+      "country": "AT",
+      "name": "Austria",
+      "date": "2026-12-06",
+      "twh": 56.3321,
+      "pct": 56.18,
+      "status": "C"
+    },
+    {
+      "country": "BE",
+      "name": "Belgium",
+      "date": "2026-12-06",
+      "twh": 4.6512,
+      "pct": 61.12,
+      "status": "C"
+    },
+    {
+      "country": "BG",
+      "name": "Bulgaria",
+      "date": "2026-12-06",
+      "twh": 4.4389,
+      "pct": 63.23,
+      "status": "C"
+    },
+    {
+      "country": "CZ",
+      "name": "Czech Republic",
+      "date": "2026-12-06",
+      "twh": 26.7853,
+      "pct": 59.12,
+      "status": "C"
+    },
+    {
+      "country": "DE",
+      "name": "Germany",
+      "date": "2026-12-06",
+      "twh": 117.3255,
+      "pct": 47.43,
+      "status": "E"
+    },
+    {
+      "country": "DK",
+      "name": "Denmark",
+      "date": "2026-12-06",
+      "twh": 6.2977,
+      "pct": 76.89,
+      "status": "C"
+    },
+    {
+      "country": "ES",
+      "name": "Spain",
+      "date": "2026-12-06",
+      "twh": 27.0683,
+      "pct": 75.54,
+      "status": "E"
+    },
+    {
+      "country": "FR",
+      "name": "France",
+      "date": "2026-12-06",
+      "twh": 73.7791,
+      "pct": 59.56,
+      "status": "C"
+    },
+    {
+      "country": "HR",
+      "name": "Croatia",
+      "date": "2026-12-06",
+      "twh": 2.9931,
+      "pct": 62.72,
+      "status": "C"
+    },
+    {
+      "country": "HU",
+      "name": "Hungary",
+      "date": "2026-12-06",
+      "twh": 44.8479,
+      "pct": 65.88,
+      "status": "C"
+    },
+    {
+      "country": "IT",
+      "name": "Italy",
+      "date": "2026-12-06",
+      "twh": 160.7052,
+      "pct": 79.0,
+      "status": "C"
+    },
+    {
+      "country": "LV",
+      "name": "Latvia",
+      "date": "2026-12-06",
+      "twh": 12.4286,
+      "pct": 50.93,
+      "status": "E"
+    },
+    {
+      "country": "NL",
+      "name": "Netherlands",
+      "date": "2026-12-06",
+      "twh": 74.6231,
+      "pct": 51.81,
+      "status": "E"
+    },
+    {
+      "country": "PL",
+      "name": "Poland",
+      "date": "2026-12-06",
+      "twh": 31.6756,
+      "pct": 85.96,
+      "status": "C"
+    },
+    {
+      "country": "PT",
+      "name": "Portugal",
+      "date": "2026-12-06",
+      "twh": 3.4097,
+      "pct": 95.51,
+      "status": "E"
+    },
+    {
+      "country": "RO",
+      "name": "Romania",
+      "date": "2026-12-06",
+      "twh": 25.5837,
+      "pct": 75.55,
+      "status": "C"
+    },
+    {
+      "country": "SE",
+      "name": "Sweden",
+      "date": "2026-12-06",
+      "twh": 0.0751,
+      "pct": 90.48,
+      "status": "C"
+    },
+    {
+      "country": "SK",
+      "name": "Slovakia",
+      "date": "2026-12-06",
+      "twh": 15.3445,
+      "pct": 40.59,
+      "status": "C"
+    }
+  ]
+}

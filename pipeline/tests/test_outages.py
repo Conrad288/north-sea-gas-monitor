@@ -10,7 +10,8 @@ fixtures/synthetic_gassco_umm_messages.csv (made up for these tests; every row's
   2026-904     pattern B (sign error): abs(), sign_corrected
   2026-905     pattern C (unexplained negative, Dismissed): flagged, not in outages.json
   2026-906     positive but inconsistent: flagged, still an outage
-  2026-907     one Message ID used by Heidrun and Troll; version 2 is Troll
+  2026-907     one Message ID used by Heidrun and Troll; version 2 is Troll at 0 mcm/d, so it is in
+               build_threads() but not in outages.json (volume <= 0)
   2026-908     Active + Inactive; 2026-909 Active + Dismissed + Inactive
   2025-910     outside the 90-day window
   2026-911     ended long ago, updated recently: in the window
@@ -37,7 +38,7 @@ from pipeline.tests.conftest import SYNTHETIC_ACER, SYNTHETIC_ATOM, TEST_NOW, re
 from pipeline.transform import outages, publish
 
 IN_OUTAGES_JSON = [
-    "2026-901", "2026-902", "2026-902-A", "2026-904", "2026-906", "2026-907",
+    "2026-901", "2026-902", "2026-902-A", "2026-904", "2026-906",
     "2026-908", "2026-909", "2026-911", "2026-912", "2026-913",
 ]
 
@@ -307,11 +308,25 @@ def test_outages_file_window_and_exclusions(threads: pd.DataFrame, caplog: pytes
     assert sorted(ids) == sorted(IN_OUTAGES_JSON)
     assert "2025-910" not in ids  # outside the window
     assert "2026-903" not in ids and "2026-905" not in ids  # capacity_increase, negative_unexplained
+    assert "2026-907" not in ids  # latest version 0 mcm/d
     assert [r.start for r in result.records] == sorted(r.start for r in result.records)
     assert {r.id: r.status for r in result.records}["2026-901"] == "Dismissed"  # kept, with its status
     assert result.as_of == datetime(2026, 12, 7, 10, tzinfo=UTC)
     assert result.generated_at == TEST_NOW
     assert "excluded as not outages: 2 {'capacity_increase': 1, 'negative_unexplained': 1}" in caplog.text
+    assert "excluded with volume <= 0: 1 ['2026-907']" in caplog.text
+
+
+def test_volume_at_or_below_zero_is_left_out_of_outages_json_only(threads: pd.DataFrame) -> None:
+    zero = thread(threads, "2026-907")
+    assert zero["volume_mcmd"] == 0.0 and zero["capacity_flag"] is None  # an ordinary thread at 0 mcm/d
+    cases = pd.DataFrame([
+        {**zero, "id": "zero", "volume_mcmd": 0.0},
+        {**zero, "id": "negative", "volume_mcmd": -0.5},  # not reachable without a flag; guarded anyway
+        {**zero, "id": "tiny", "volume_mcmd": 0.1},
+    ])
+    assert outages.select_outages(cases, TEST_NOW)["id"].tolist() == ["tiny"]
+    assert "2026-907" in set(threads["id"])  # build_threads() keeps it
 
 
 def test_window_edges_are_inclusive(threads: pd.DataFrame) -> None:

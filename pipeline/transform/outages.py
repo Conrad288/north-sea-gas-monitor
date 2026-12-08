@@ -450,6 +450,9 @@ def select_outages(threads: pd.DataFrame, now: datetime) -> pd.DataFrame:
     coming up or recently changed; the full history stays in build_threads() for analysis.
     Dropped: threads whose latest version is a capacity_increase or negative_unexplained (rule 3). They
     announce extra capacity or carry numbers nothing explains, so showing them as outages would be wrong.
+    Dropped too (Phase 1.4): threads whose latest volume_mcmd is <= 0. Nothing is unavailable, so they are
+    not outages either (e.g. a 0 mcm/d "Increased Capacity" message, or an outage revised down to 0).
+    build_threads() still has them.
     Kept with their status: Dismissed and Inactive threads. The site filters; this file keeps the record.
     """
     if now.tzinfo is None:
@@ -457,13 +460,14 @@ def select_outages(threads: pd.DataFrame, now: datetime) -> pd.DataFrame:
     cutoff = pd.Timestamp(now) - OUTAGE_WINDOW
     recent = (threads["end"] >= cutoff) | (threads["updated_at"] >= cutoff)
     not_outage = threads["capacity_flag"].isin(NOT_OUTAGE_FLAGS)
+    no_volume = ~not_outage & (threads["volume_mcmd"] <= 0)
     excluded = threads.loc[recent & not_outage, "capacity_flag"].value_counts()
-    selected = threads[recent & ~not_outage].sort_values(["start", "id"], kind="stable")
+    selected = threads[recent & ~not_outage & ~no_volume].sort_values(["start", "id"], kind="stable")
     logger.info(
         "outages.json window (end or updated_at since %s): %d of %d threads; excluded as not outages: %d %s; "
-        "records: %d",
-        format_utc(_py(cutoff)), int(recent.sum()), len(threads), int(excluded.sum()),
-        _counts(excluded), len(selected),
+        "excluded with volume <= 0: %d %s; records: %d",
+        format_utc(_py(cutoff)), int(recent.sum()), len(threads), int(excluded.sum()), _counts(excluded),
+        int((recent & no_volume).sum()), sorted(threads.loc[recent & no_volume, "id"]), len(selected),
     )
     return selected
 
