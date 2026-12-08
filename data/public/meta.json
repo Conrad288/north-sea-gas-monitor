@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T13:45:05Z",
-  "checked_at": "2026-12-08T14:29:58Z",
+  "generated_at": "2026-12-08T15:42:44Z",
+  "checked_at": "2026-12-08T15:43:10Z",
   "datasets": {
     "outages": {
       "name": "Norwegian gas outages (UMM)",
@@ -16,7 +16,7 @@
     },
     "flows": {
       "name": "Norwegian pipeline exports",
-      "as_of": "2026-12-07T05:00:00Z",
+      "as_of": "2026-12-08T05:00:00Z",
       "source_url": "https://transparency.entsog.eu"
     }
   }
