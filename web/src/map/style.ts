@@ -105,6 +105,11 @@ export const RINGS = {
   /** Floor, so a small outage still shows; it only applies below (5/3)^2 = 2.8 mcm/d. */
   minRadius: 5,
   lineWidth: 1.5,
+  /**
+   * Unplanned rings are twice as thick as planned ones: a second signal besides the brighter tint, so the two
+   * differ without colour (docs/design.md, "Palette": colour-blind check).
+   */
+  unplannedLineWidth: 3,
   /** One pulse: the ring grows to 1.8x and fades out, every 2.8 s. Slow on purpose; off under reduced motion. */
   pulseSeconds: 2.8,
   pulseGrowth: 0.8,
@@ -205,10 +210,24 @@ const REFERENCE_SIZE = {width: 720, height: 800};
  * scale, so an area half as wide needs one zoom level less to show the same: zoom + log2(ratio), using the tighter
  * of width and height.
  */
-export function northSeaView(width: number, height: number): CameraView {
+export const northSeaView = (width: number, height: number): CameraView => fitView(NORTH_SEA_VIEW, width, height);
+
+/**
+ * The tour's second card: the seven landing points, from St Fergus to Nybro and down to Dunkerque, with room for
+ * their labels on the right (for a 720 x 800 pixel area, like NORTH_SEA_VIEW).
+ */
+const LANDING_POINTS_VIEW: CameraView = {longitude: 4.2, latitude: 54.5, zoom: 4.75};
+export const landingPointsView = (width: number, height: number): CameraView => fitView(LANDING_POINTS_VIEW, width, height);
+
+/** The tour's last card (EU storage and the price): Europe from Norway to Italy (for a 720 x 800 pixel area). */
+const EUROPE_OVERVIEW: CameraView = {longitude: 10, latitude: 53, zoom: 2.7};
+export const europeOverview = (width: number, height: number): CameraView => fitView(EUROPE_OVERVIEW, width, height);
+
+/** A view chosen for REFERENCE_SIZE, zoomed for an area of this size (see northSeaView). */
+function fitView(view: CameraView, width: number, height: number): CameraView {
   const ratio = Math.min(width / REFERENCE_SIZE.width, height / REFERENCE_SIZE.height);
-  const zoom = NORTH_SEA_VIEW.zoom + Math.log2(Math.max(ratio, 0.25));
-  return {...NORTH_SEA_VIEW, zoom: Math.round(zoom * 100) / 100};
+  const zoom = view.zoom + Math.log2(Math.max(ratio, 0.25));
+  return {...view, zoom: Math.round(zoom * 100) / 100};
 }
 
 /** How far out and in the user may zoom. Beyond 7 the 1:50m coastline looks coarse. */

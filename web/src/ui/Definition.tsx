@@ -1,5 +1,5 @@
 // A term with its definition: dotted underline, the definition in a small box on hover AND on keyboard focus.
-// Used by the headline and the glossary. WCAG 1.4.13: the box stays while the pointer is over it, and Escape
+// Used by the headline, the glossary terms (Term.tsx) and the "coming soon" button. WCAG 1.4.13: the box stays while the pointer is over it, and Escape
 // closes it without moving focus.
 import {useId, useState, type ReactNode} from 'react';
 
@@ -10,9 +10,16 @@ interface DefinitionProps {
   children: ReactNode;
   /** Extra class on the wrapper, e.g. to place the box above instead of below. */
   className?: string;
+  /** Class for the button instead of the dotted-underline term look (e.g. a real button that is not ready yet). */
+  buttonClassName?: string;
+  /**
+   * A control that exists but does nothing yet: aria-disabled, not `disabled`, so it can still take keyboard focus
+   * and show its box saying why.
+   */
+  unavailable?: boolean;
 }
 
-export function Definition({term, children, className}: DefinitionProps) {
+export function Definition({term, children, className, buttonClassName, unavailable}: DefinitionProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   return (
@@ -23,9 +30,10 @@ export function Definition({term, children, className}: DefinitionProps) {
     >
       <button
         type="button"
-        className="term-button"
+        className={buttonClassName ?? 'term-button'}
         aria-describedby={id}
-        aria-expanded={open}
+        aria-disabled={unavailable || undefined}
+        aria-expanded={unavailable ? undefined : open}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onClick={() => setOpen((o) => !o)}

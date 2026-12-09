@@ -420,6 +420,9 @@ export const ringLineColor = (ring: Ring): RGBA =>
   ring.dismissed ? COLORS.ringDismissed : ring.unplanned ? COLORS.ringUnplanned : COLORS.ringPlanned;
 export const ringFillColor = (ring: Ring): RGBA =>
   ring.dismissed ? COLORS.ringDismissedFill : ring.unplanned ? COLORS.ringUnplannedFill : COLORS.ringPlannedFill;
+/** Thick for unplanned (in force), thin otherwise: the type shows without colour too. */
+export const ringLineWidth = (ring: Ring): number =>
+  ring.unplanned && !ring.dismissed ? RINGS.unplannedLineWidth : RINGS.lineWidth;
 
 /**
  * Outage rings: one per asset, area proportional to the unavailable mcm/d. A faint fill makes the whole disc
@@ -436,7 +439,7 @@ export const ringLayer = (rings: Ring[]) =>
     getFillColor: ringFillColor,
     stroked: true,
     lineWidthUnits: 'pixels',
-    getLineWidth: RINGS.lineWidth,
+    getLineWidth: ringLineWidth,
     getLineColor: ringLineColor,
     pickable: true,
     autoHighlight: true,

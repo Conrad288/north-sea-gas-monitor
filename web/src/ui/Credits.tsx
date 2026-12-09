@@ -32,11 +32,11 @@ export function Credits({meta}: {meta: MetaFile}) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button type="button" className="credits-button" onClick={() => dialog.current?.showModal()}>
+      <button type="button" className="corner-button" onClick={() => dialog.current?.showModal()}>
         Sources &amp; credits
       </button>
       {/* <dialog> + showModal(): the browser keeps focus inside, Escape closes it, focus returns to the button. */}
-      <dialog ref={dialog} className="credits" aria-labelledby="credits-title">
+      <dialog ref={dialog} className="dialog credits" aria-labelledby="credits-title">
         <h2 id="credits-title">Sources &amp; credits</h2>
         <ul>
           {creditLines(meta).map((line) => (
@@ -62,7 +62,7 @@ export function Credits({meta}: {meta: MetaFile}) {
           loads only its own files: no fonts, tiles or analytics from other sites.
         </p>
         <form method="dialog">
-          <button type="submit" className="credits-close">Close</button>
+          <button type="submit" className="dialog-close">Close</button>
         </form>
       </dialog>
     </>

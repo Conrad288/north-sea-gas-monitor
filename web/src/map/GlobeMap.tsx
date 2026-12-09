@@ -1,15 +1,16 @@
-// The globe: deck.gl's GlobeView, the camera (open on Europe, fly to the North Sea, fly to an outage), the animation
+// The globe: deck.gl's GlobeView, the camera (open on Europe, fly to the North Sea, fly to an outage or to a tour
+// card's view), the animation
 // (particles and ring pulse), hover and tooltips. The layers themselves come from layers.ts.
 import {useEffect, useMemo, useRef, useState} from 'react';
 import DeckGL from '@deck.gl/react';
 import {_GlobeView as GlobeView, FlyToInterpolator, type PickingInfo} from '@deck.gl/core';
 import {buildLayers, particleLayer, pulseLayer, ringLayer, trunkOf, type LandingPointView, type MapData} from './layers';
 import type {Ring} from './outages';
-import {centreLeftOfInset, focusView} from './camera';
+import {centreLeftOfInset, focusTargetView, type FocusTarget} from './camera';
 import {EUROPE_VIEW, FLY_TO, DETAIL_ZOOM, RINGS, ZOOM_LIMITS, northSeaView, type CameraView} from './style';
 import {Tooltip, type HoverTarget} from '../ui/Tooltip';
 import {useAnimationClock} from '../ui/hooks';
-import type {NetworkFeature, Position} from '../types/contracts';
+import type {NetworkFeature} from '../types/contracts';
 
 // GlobeView is experimental in deck.gl (the leading underscore): the spike in docs/design.md says why we use it
 // anyway. Made once, at module level, so React re-renders hand deck.gl the same view object.
@@ -27,9 +28,9 @@ type CameraState = CameraView &
     request?: number;
   };
 
-/** A request to fly to a point (an outage's asset); `seq` makes each click a new request. */
+/** A request to move the camera (an outage's asset, a tour card's view); `seq` makes each click a new request. */
 export interface Focus {
-  position: Position;
+  target: FocusTarget;
   seq: number;
 }
 
@@ -92,11 +93,14 @@ export function GlobeMap({mapData, rings, particles, reducedMotion, insetRight, 
     // Deliberately once: a later change of window size or setting must not throw the reader back to this view.
   }, []);
 
-  // A click in the outage list: fly to that asset (jump under reduced motion).
+  // A click in the outage list or a tour card: fly there (cut there under reduced motion).
   useEffect(() => {
     if (!focus) return;
     const {width, height} = size();
-    setInitialViewState(camera(focusView(focus.position, width, height, insetRight), !reducedMotion, FLY_TO.focusDuration));
+    const view = focusTargetView(focus.target, width, height, insetRight);
+    setInitialViewState(camera(view, !reducedMotion, FLY_TO.focusDuration));
+    // A cut does not report a camera move (a flight does, frame by frame), so set the label switch here.
+    if (reducedMotion) setZoomedIn(view.zoom >= DETAIL_ZOOM);
   }, [focus]);
 
   // The clock runs only while something moves: particles, or the pulse of at least one in-force ring.

@@ -32,6 +32,14 @@
   --fs-4: 11px;
 }
 
+/* Simple view (the default on a first visit): the same scale, one step bigger (docs/design.md, "Simple and Trader"). */
+.site.mode-simple {
+  --fs-1: 24px;
+  --fs-2: 16px;
+  --fs-3: 14px;
+  --fs-4: 12px;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -65,6 +73,101 @@ a {
   color: var(--accent);
 }
 
+/* For screen readers only: on the page, out of sight (the map's summary). */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The first Tab on the page: jump past the map to the panels. Hidden until focused. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 50;
+  padding: 8px 12px;
+  background: var(--panel-solid);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--text);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Top right: Simple / Trader and the tour, above the panels
+   --------------------------------------------------------------------------------------------------------------- */
+
+.toolbar {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  width: 320px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-toggle {
+  display: inline-flex;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.view-toggle button {
+  padding: 4px 12px;
+  background: none;
+  border: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-3);
+  cursor: pointer;
+}
+
+/* The view shown: a tint AND a cyan bar under it, so it does not rely on colour alone. */
+.view-toggle button[aria-pressed='true'] {
+  background: rgba(77, 208, 225, 0.14);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.toolbar-button,
+.corner-button {
+  padding: 4px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-3);
+  cursor: pointer;
+}
+
+.corner-button {
+  padding: 4px 8px;
+  font-size: var(--fs-4);
+}
+
+.toolbar-button:hover,
+.corner-button:hover,
+.view-toggle button:hover {
+  color: var(--text);
+}
+
 /* Wide screens: the map takes the whole window; headline, legend, credits and panels float on top of it.
    deck.gl fills its parent (.map), which fills .map-area. */
 .map-area {
@@ -77,12 +180,21 @@ a {
   inset: 0;
 }
 
+/* Bottom left of the map: "View as table". */
+.map-tools {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  z-index: 1;
+}
+
 /* ---------------------------------------------------------------------------------------------------------------
    Top left: headline, then legend (in the North Sea view that is the open Atlantic)
    --------------------------------------------------------------------------------------------------------------- */
 
 .overlay-left {
   position: fixed;
+  z-index: 2; /* above the map, which comes later in the page */
   top: 16px;
   left: 16px;
   right: 368px; /* clear of the panels (320 + 16 + 32 of air) */
@@ -162,9 +274,30 @@ a {
   display: block;
 }
 
-/* Inside a panel: as wide as the panel's text, so the box stays on screen. */
+.term-source {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--fs-4);
+}
+
+/* Inside a panel the box spans the panel's text width, wherever the term sits on its line: the panel column
+   scrolls, so a box running past its right edge would be cut off. The panel is the box's reference (position:
+   relative); the box keeps its line's height and drops just below it. */
+.panel {
+  position: relative;
+}
+
+.panel .term {
+  position: static;
+}
+
 .panel .term-tip {
-  width: 280px;
+  top: auto;
+  left: 12px;
+  right: 12px;
+  width: auto;
+  margin-top: 1.7em;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
@@ -205,6 +338,7 @@ a {
 
 .lg-ring.unplanned {
   stroke: var(--unplanned);
+  stroke-width: 2.5; /* thick = unplanned, as on the map */
 }
 
 .lg-line {
@@ -222,31 +356,19 @@ a {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
-   Bottom left: Sources & credits
+   Bottom right of the map, beside the panels: Glossary, Sources & credits. Dialogs (Credits, Glossary, MapTable).
    --------------------------------------------------------------------------------------------------------------- */
 
 .corner {
   position: fixed;
-  left: 16px;
+  z-index: 2;
+  right: 368px; /* clear of the panels, like .overlay-left */
   bottom: 12px;
+  display: flex;
+  gap: 8px;
 }
 
-.credits-button {
-  padding: 4px 8px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--text-2);
-  font: inherit;
-  font-size: var(--fs-4);
-  cursor: pointer;
-}
-
-.credits-button:hover {
-  color: var(--text);
-}
-
-.credits {
+.dialog {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100vh - 64px);
   padding: 16px;
@@ -258,11 +380,11 @@ a {
   line-height: 1.5;
 }
 
-.credits::backdrop {
+.dialog::backdrop {
   background: rgba(0, 0, 0, 0.55);
 }
 
-.credits h2 {
+.dialog h2 {
   margin: 0 0 12px;
   font-size: var(--fs-2);
   font-weight: 600;
@@ -300,7 +422,7 @@ a {
   color: var(--text-2);
 }
 
-.credits-close {
+.dialog-close {
   padding: 4px 12px;
   background: none;
   border: 1px solid var(--border);
@@ -308,6 +430,148 @@ a {
   color: var(--text);
   font: inherit;
   cursor: pointer;
+}
+
+.glossary {
+  margin: 0 0 12px;
+}
+
+.glossary div {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.glossary dt {
+  font-weight: 600;
+}
+
+.glossary dd {
+  margin: 4px 0 0;
+  color: var(--text-2);
+}
+
+.map-table {
+  width: min(760px, calc(100vw - 32px));
+}
+
+.map-table table {
+  width: 100%;
+  margin-bottom: 16px;
+  border-collapse: collapse;
+}
+
+.map-table caption {
+  padding-bottom: 4px;
+  text-align: left;
+  color: var(--text-2);
+}
+
+.map-table th,
+.map-table td {
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+  text-align: left;
+}
+
+.map-table thead th {
+  color: var(--muted);
+}
+
+.map-table td.num {
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   The guided tour's card (src/ui/tour/Tour.tsx): bottom left, over the open sea of every tour view
+   --------------------------------------------------------------------------------------------------------------- */
+
+.tour {
+  position: fixed;
+  left: 16px;
+  bottom: 52px;
+  z-index: 30;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+  background: var(--panel-solid);
+  border: 1px solid rgba(77, 208, 225, 0.45);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  font-size: var(--fs-3);
+  line-height: 1.5;
+}
+
+.tour-count {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: var(--fs-4);
+  letter-spacing: 0.06em;
+}
+
+.tour h2 {
+  margin: 0 0 8px;
+  font-size: var(--fs-2);
+  font-weight: 600;
+}
+
+.tour p {
+  margin: 0 0 8px;
+  color: var(--text-2);
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tour-actions button {
+  padding: 4px 12px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tour-actions button[aria-disabled='true'] {
+  color: var(--muted);
+  cursor: default;
+}
+
+.tour-actions .tour-next {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #061018;
+  font-weight: 600;
+}
+
+.tour-actions .tour-skip {
+  margin-right: auto;
+  padding-left: 0;
+  border: none;
+  color: var(--text-2);
+  text-decoration: underline;
+}
+
+.tour-dots {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 4px;
+}
+
+.tour-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--grid);
+}
+
+.tour-dots i.on {
+  background: var(--accent);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
@@ -361,7 +625,7 @@ a {
 
 .panels {
   position: fixed;
-  top: 16px;
+  top: 56px; /* below the toolbar */
   right: 16px;
   bottom: 16px;
   width: 320px;
@@ -384,6 +648,7 @@ a {
 
 .panel summary {
   display: flex;
+  flex-wrap: wrap; /* in Simple view the figure moves under a long title instead of breaking it */
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
@@ -408,8 +673,9 @@ a {
 
 /* Small-caps panel titles: quiet labels, so the numbers carry the panel. */
 .panel h2 {
-  flex: 1;
+  flex: 1 0 auto;
   margin: 0;
+  white-space: nowrap;
   font-size: var(--fs-2);
   font-weight: 600;
   font-variant-caps: all-small-caps;
@@ -550,6 +816,11 @@ a {
   cursor: pointer;
 }
 
+/* Simple view: no until/from column. */
+.outage-row.compact {
+  grid-template-columns: 12px 1fr auto;
+}
+
 .outage-row:hover,
 .outage-row:focus-visible {
   background: rgba(255, 255, 255, 0.06);
@@ -566,7 +837,7 @@ a {
 }
 
 .outage-type {
-  margin-left: 8px;
+  margin-left: 4px; /* plus the space before it */
   font-size: var(--fs-4);
   color: var(--muted);
 }
@@ -596,8 +867,10 @@ a {
   stroke: var(--planned);
 }
 
+/* Unplanned: brighter, filled AND thicker, so it differs from planned without colour too. */
 .ring-key.unplanned circle {
   stroke: var(--unplanned);
+  stroke-width: 2.5;
   fill: rgba(255, 162, 58, 0.25);
 }
 
@@ -618,6 +891,22 @@ a {
 .toggle input {
   accent-color: var(--planned);
   margin: 0;
+}
+
+/* Phase 4's place: a button that is there but not ready (aria-disabled; its box says so). */
+.simulate {
+  margin-top: 12px;
+}
+
+.simulate-button {
+  padding: 4px 12px;
+  background: none;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-4);
+  cursor: not-allowed;
 }
 
 .freshness {
@@ -774,10 +1063,11 @@ a {
     overflow: visible;
   }
 
-  /* One column: headline and legend first, then the map, the panels and the credits. */
-  .site {
-    display: flex;
-    flex-direction: column;
+  /* One column, in page order: toolbar, headline and legend, the map, the panels, then glossary and credits. */
+  .toolbar {
+    position: static;
+    width: auto;
+    padding: 12px 12px 0;
   }
 
   .map-area {
@@ -788,7 +1078,6 @@ a {
 
   .overlay-left {
     position: static;
-    order: -1;
     padding: 12px 12px 8px;
     pointer-events: auto;
   }
@@ -803,6 +1092,23 @@ a {
   .corner {
     position: static;
     padding: 8px 12px 16px;
+  }
+
+  .map-tools {
+    left: 12px;
+    bottom: 8px;
+  }
+
+  /* The tour card: a sheet along the bottom of the screen. */
+  .tour {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 55vh;
+    overflow-y: auto;
+    border-radius: 6px 6px 0 0;
   }
 
   .legend {
@@ -852,4 +1158,10 @@ a {
 .error-hint {
   margin-top: 16px;
   color: var(--muted);
+}
+
+.dialog-note {
+  margin: -8px 0 16px;
+  color: var(--muted);
+  font-size: var(--fs-4);
 }

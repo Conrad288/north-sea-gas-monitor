@@ -59,3 +59,9 @@ export function formatOsloTime(timestamp: string): string {
   const parts = osloParts(timestamp);
   return `${parts.hour}:${parts.minute} Oslo`;
 }
+
+/** A calendar day in words, for plain sentences: "2027-01-01" or a UTC timestamp -> "1 Jan 2027". */
+export const formatDay = (isoDate: string): string => {
+  const [year, month, day] = isoDate.slice(0, 10).split('-').map(Number);
+  return `${day} ${MONTHS[month! - 1]} ${year}`;
+};

@@ -103,6 +103,12 @@ export function checkMeta(data: unknown): string[] {
     if (!isObject(prices)) p.push('datasets.prices: should be an object');
     else for (const key of ['as_of', 'source_url', 'credit']) expectField(p, 'datasets.prices.', prices, key, isString, 'a string');
   }
+  // Phase 3's event study: only the entry's name and as-of are read (the "What happens to the price?" panel).
+  const eventStudy = data.datasets.event_study;
+  if (eventStudy !== undefined) {
+    if (!isObject(eventStudy)) p.push('datasets.event_study: should be an object');
+    else for (const key of ['name', 'as_of']) expectField(p, 'datasets.event_study.', eventStudy, key, isString, 'a string');
+  }
   return firstFew(p);
 }
 
@@ -243,6 +249,11 @@ export interface SiteData {
   storage: StorageFile;
   /** Optional: null when meta.json does not list a "prices" dataset (the TTF panel is then left out). */
   prices: PricesFile | null;
+  /**
+   * Optional: Phase 3's event study, null until meta.json lists an "event_study" dataset. Its shape is Phase 3's to
+   * define; for now only its presence matters (the "What happens to the price?" panel).
+   */
+  event_study: unknown;
   /** The world at 1:50m with the North Sea box cut out. */
   land50m: BaseGeoFile;
   /** The North Sea box at 1:10m. */
@@ -304,7 +315,16 @@ async function fetchChecked(path: string, check: (data: unknown) => string[]): P
  */
 const OPTIONAL = {
   prices: {path: 'data/prices.json', check: checkPrices},
+  event_study: {path: 'data/event_study.json', check: checkEventStudy},
 } as const;
+
+/**
+ * event_study.json (Phase 3; no pydantic model yet): only its presence is used now, to show the empty "What happens
+ * to the price?" panel. Phase 3 defines the contract and replaces this check.
+ */
+export function checkEventStudy(data: unknown): string[] {
+  return isObject(data) ? [] : ['is not a JSON object'];
+}
 
 /** Load every file the site needs, in parallel, then the optional ones meta.json lists. Throws DataLoadError. */
 export async function loadSiteData(): Promise<SiteData> {

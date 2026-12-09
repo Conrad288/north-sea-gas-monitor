@@ -6,6 +6,7 @@ import {
   particleLayer,
   pulseLayer,
   ringFillColor,
+  ringLineWidth,
   ringLayer,
   ringLineColor,
   trunkOf,
@@ -126,6 +127,14 @@ describe('outage rings', () => {
     expect(ringLineColor(ring('statpipe', true))).toEqual(COLORS.ringDismissed);
     expect(COLORS.ringDismissed[3]).toBeLessThan(COLORS.ringPlanned[3]);
     expect(ringFillColor(ring('statpipe', true))[3]).toBeLessThan(ringFillColor(ring('kaarstoe'))[3]);
+  });
+
+  it('draws unplanned rings thicker too, so the type shows without colour', () => {
+    expect(ringLineWidth(ring('troll'))).toBe(RINGS.unplannedLineWidth);
+    expect(ringLineWidth(ring('kaarstoe'))).toBe(RINGS.lineWidth);
+    expect(ringLineWidth(ring('statpipe', true))).toBe(RINGS.lineWidth);
+    expect(RINGS.unplannedLineWidth).toBeGreaterThanOrEqual(2 * RINGS.lineWidth);
+    expect(ringLayer(rings).props.getLineWidth).toBe(ringLineWidth);
   });
 
   it('pulses by growing and fading the whole layer, not by changing its data', () => {

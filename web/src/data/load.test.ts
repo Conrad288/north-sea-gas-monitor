@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {
   checkBaseGeo,
+  checkEventStudy,
   checkFlows,
   checkMeta,
   checkNetwork,
@@ -156,6 +157,25 @@ describe('loadSiteData', () => {
     const data = await loadSiteData();
     expect(data.prices).toBeNull();
     expect(asked.some((url) => url.endsWith('prices.json'))).toBe(false);
+  });
+
+  it('fetches event_study.json (Phase 3) only when meta.json lists it', async () => {
+    const asked = serve({...required, 'data/meta.json': meta, 'data/prices.json': prices});
+    expect((await loadSiteData()).event_study).toBeNull();
+    expect(asked.some((url) => url.endsWith('event_study.json'))).toBe(false);
+
+    const listed = copy(meta);
+    listed.datasets.event_study = {name: 'TTF around unplanned outages', as_of: '2026-12-09T00:00:00Z', source_url: 'docs'};
+    serve({...required, 'data/meta.json': listed, 'data/prices.json': prices, 'data/event_study.json': {events: []}});
+    expect((await loadSiteData()).event_study).toEqual({events: []});
+  });
+
+  it('checks a listed event_study entry and file', () => {
+    const listed = copy(meta) as unknown as {datasets: Record<string, unknown>};
+    listed.datasets.event_study = {as_of: '2026-12-09T00:00:00Z'};
+    expect(checkMeta(listed)).toEqual(['datasets.event_study.name: missing']);
+    expect(checkEventStudy({})).toEqual([]);
+    expect(checkEventStudy([])).toEqual(['is not a JSON object']);
   });
 
   it('loads prices.json when listed, and fails loudly if a listed file is missing', async () => {

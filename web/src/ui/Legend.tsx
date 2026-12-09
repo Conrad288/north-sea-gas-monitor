@@ -22,7 +22,7 @@ export function Legend() {
           <circle className="lg-ring planned" cx="5" cy="6" r="3.5" />
           <circle className="lg-ring unplanned" cx="11" cy="6" r="4.5" />
         </svg>
-        Orange ring: capacity offline (bigger = more)
+        Orange ring: capacity offline (bigger = more; thick = unplanned)
       </div>
     </section>
   );
