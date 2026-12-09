@@ -39,7 +39,8 @@ RESOLVED = [
     "Sodir's segment name “42\" Gas KÅRSTØ, EMDEN” disagrees; the operator wins (noted on the row).",
     "**Europipe I lands at Dornum but is metered at Emden.** Gassco: “A 42-inch pipeline connects Dornum with the "
     "metering station at Emden, a distance of 48 km.” [gassco.eu Europipe](https://gassco.eu/en/rorledningsnettverk/europipe/). "
-    "Europipe I rows now end at emden through the new schematic pipeline europipe-dornum-emden.",
+    "Europipe I rows now end at emden through the new schematic pipeline europipe-dornum-emden. ENTSOG labels "
+    "series ITP-00105 (Thyssengas) “Emden EMS/ EPT”, and points.yaml already sums it into emden.",
     "**Njord ties into Åsgard Transport.** Equinor 2007: gas “is exported through a new 40-kilometre pipeline tied in "
     "to the Åsgard Transport line”. [equinor.com](https://www.equinor.com/news/archive/2007/12/10/FirstGasFromNjord). "
     "Sodir's TUF NJORD GASSTRANSPORT (start NJORD, end ÅSGARD TRANSPORT) agrees; draugen-gasseksport is removed.",
@@ -55,9 +56,6 @@ RESOLVED = [
 
 # Points the sources do not settle; each is also in the note of the row it concerns where there is one.
 OPEN_QUESTIONS = [
-    "Emden counting: the brief says Europipe I matches ENTSOG's “Emden EMS” series, but points.yaml's Emden series "
-    "are all labelled “Emden (EPT1)” (OGE, Thyssengas, GUD, GTS) and Dornum's are “Dornum / NETRA” and “Dornum "
-    "GASPOOL”. Which ENTSOG series carries Europipe I gas? (points.yaml was not changed.)",
     "Draupner hubs are named only in the rows changed in 2.1b. Other rows pass Draupner S/E without naming them "
     "(e.g. kollsnes → dunkerque via zeepipe-iib → franpipe, kollsnes → emden via … zeepipe-i → statpipe-dry-gas). "
     "Name them in every row, or leave them implicit?",
