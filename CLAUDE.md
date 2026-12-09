@@ -5,8 +5,9 @@ EU storage tracker, event study of TTF reactions to unplanned outages, shock sim
 Portfolio project for commodity-trading interviews: correctness and clarity beat features.
 
 ## Current phase
-Phase 2: map, outages and storage (see docs/plan.md). Step 2.2 done: the network on a 3D globe in web/
-(docs/frontend.md); next 2.3 (flow particles, outage rings, panels) and 2.4 (deploy).
+Phase 2 (map, outages and storage) done and live at https://conrad288.github.io/north-sea-gas-monitor/
+(site: docs/frontend.md; deploy: docs/architecture.md), except the hand-check of topology.csv (docs/plan.md).
+Next: Phase 3 (event study).
 
 ## Architecture
 - pipeline/ (Python 3.12): sources/ fetch + cache -> transform/ -> analysis/ -> writes data/public/*.json
