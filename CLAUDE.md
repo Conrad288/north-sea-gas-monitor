@@ -6,8 +6,8 @@ Portfolio project for commodity-trading interviews: correctness and clarity beat
 
 ## Current phase
 Phase 2 (map, outages and storage) done and live at https://conrad288.github.io/north-sea-gas-monitor/
-(site: docs/frontend.md; deploy: docs/architecture.md), except the hand-check of topology.csv (docs/plan.md).
-Next: Phase 3 (event study).
+(site: docs/frontend.md; deploy: docs/architecture.md). topology.csv hand-checked 2026-12-09
+(docs/topology-handcheck.md). Next: Phase 3 (event study).
 
 ## Architecture
 - pipeline/ (Python 3.12): sources/ fetch + cache -> transform/ -> analysis/ -> writes data/public/*.json

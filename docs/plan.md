@@ -30,7 +30,7 @@ before leaving for Canada if exams allow, phases 3–5 during the exchange.
 
 ## Phase 2: map, outages and storage = MVP (weeks 3–5)
 
-- [ ] `topology.csv`: field → plant → pipeline → landing point, checked by hand
+- [x] `topology.csv`: field → plant → pipeline → landing point, checked by hand (2026-12-09, evidence in `docs/topology-handcheck.md`)
 - [x] `network.geojson` from Sodir geometry
 - [x] 3D globe map (style: docs/design.md) with animated flows and outage markers
 - [x] Storage tracker chart; source and as-of on every panel
