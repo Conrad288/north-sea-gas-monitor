@@ -1,6 +1,17 @@
-import {describe, expect, it} from 'vitest';
-import {checkBaseGeo, checkFlows, checkMeta, checkNetwork, checkOutages, checkStorage} from './load';
-import {copy, flows, land, meta, network, outages, storage} from '../test/fixtures';
+import {afterEach, describe, expect, it, vi} from 'vitest';
+import {
+  checkBaseGeo,
+  checkFlows,
+  checkMeta,
+  checkNetwork,
+  checkNominations,
+  checkOutages,
+  checkPrices,
+  checkStorage,
+  DataLoadError,
+  loadSiteData,
+} from './load';
+import {copy, flows, land, meta, network, nominations, outages, prices, storage} from '../test/fixtures';
 
 describe('checkFlows', () => {
   it('accepts a good file', () => {
@@ -68,6 +79,90 @@ describe('checkMeta', () => {
     delete file.checked_at;
     expect(checkMeta(file)).toEqual([]);
     expect(checkMeta({...copy(meta), checked_at: 5})).toEqual(['checked_at: should be a timestamp string or null, got 5']);
+    expect(checkMeta({...copy(meta), outages_checked_at: 5})).toEqual([
+      'outages_checked_at: should be a timestamp string or null, got 5',
+    ]);
+  });
+
+  it('requires the nominations dataset; prices are optional, but need their label when listed', () => {
+    const noNominations = copy(meta);
+    delete noNominations.datasets.nominations;
+    expect(checkMeta(noNominations)).toEqual(['datasets.nominations: missing']);
+    const noPrices = copy(meta);
+    delete noPrices.datasets.prices;
+    expect(checkMeta(noPrices)).toEqual([]);
+    const unlabelled = copy(meta);
+    delete unlabelled.datasets.prices!.credit;
+    expect(checkMeta(unlabelled)).toEqual(['datasets.prices.credit: missing']);
+  });
+});
+
+describe('checkNominations', () => {
+  it('accepts a good file', () => {
+    expect(checkNominations(nominations)).toEqual([]);
+  });
+
+  it('names a wrong kind and a missing total', () => {
+    const broken = copy(nominations) as unknown as Record<string, unknown> & {exits: Record<string, unknown>[]};
+    delete broken.ncs_total_mcmd;
+    broken.exits[3]!.kind = 'uk';
+    expect(checkNominations(broken)).toEqual([
+      'ncs_total_mcmd: missing',
+      'exits[3] (segal).kind: should be landing_point | segal | other, got "uk"',
+    ]);
+  });
+});
+
+describe('checkPrices', () => {
+  it('accepts a good file', () => {
+    expect(checkPrices(prices)).toEqual([]);
+  });
+
+  it('rejects an empty series and a close that is not a number', () => {
+    expect(checkPrices({...copy(prices), series: []})).toEqual(['series: missing, empty or not a list']);
+    const broken = copy(prices) as unknown as {series: Record<string, unknown>[]};
+    broken.series[0]!.close = null;
+    expect(checkPrices(broken)).toEqual(['series[0].close: should be a number (EUR/MWh), got null']);
+  });
+});
+
+describe('loadSiteData', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** A fake server: the files by path; anything else is a 404. Records every URL asked for. */
+  const serve = (files: Record<string, unknown>) => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url);
+      const name = Object.keys(files).find((path) => url.endsWith(path));
+      return name ? new Response(JSON.stringify(files[name])) : new Response('not found', {status: 404});
+    });
+    return asked;
+  };
+  const required = {
+    'data/flows.json': flows,
+    'data/network.geojson': network,
+    'data/nominations.json': nominations,
+    'data/outages.json': outages,
+    'data/storage.json': storage,
+    'geo/land-50m.geojson': land,
+    'geo/land-10m-north-sea.geojson': land,
+  };
+
+  it('fetches prices.json only when meta.json lists the dataset (so no 404 in the console)', async () => {
+    const withoutPrices = copy(meta);
+    delete withoutPrices.datasets.prices;
+    const asked = serve({...required, 'data/meta.json': withoutPrices});
+    const data = await loadSiteData();
+    expect(data.prices).toBeNull();
+    expect(asked.some((url) => url.endsWith('prices.json'))).toBe(false);
+  });
+
+  it('loads prices.json when listed, and fails loudly if a listed file is missing', async () => {
+    serve({...required, 'data/meta.json': meta, 'data/prices.json': prices});
+    expect((await loadSiteData()).prices?.series).toHaveLength(5);
+    serve({...required, 'data/meta.json': meta});
+    await expect(loadSiteData()).rejects.toBeInstanceOf(DataLoadError);
   });
 });
 
@@ -111,6 +206,12 @@ describe('checkNetwork', () => {
     const problems = checkNetwork(broken);
     expect(problems).toHaveLength(1);
     expect(problems[0]).toMatch(/^features\[0\] \(troll\)\.type: should be field \| plant/);
+  });
+
+  it('rejects a tier other than trunk, feeder or null', () => {
+    const broken = copy(network) as unknown as {features: {properties: Record<string, unknown>}[]};
+    broken.features[2]!.properties.tier = 'main';
+    expect(checkNetwork(broken)).toEqual(['features[2] (statpipe).tier: should be trunk, feeder or null, got "main"']);
   });
 
   it('rejects a direction other than downstream, unknown or null', () => {

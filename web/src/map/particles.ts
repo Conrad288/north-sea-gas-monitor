@@ -1,17 +1,18 @@
 // Flow particles: which lines get them, how dense, and the timestamps deck.gl's TripsLayer animates.
 // Pure functions, tested in particles.test.ts (on fixtures and on the real network.geojson).
 //
-// What the particles may claim (docs/design.md, "What the flow data can and cannot say"): flows.json measures gas
-// per LANDING POINT, not per pipeline. So:
+// What the particles may claim (docs/design.md, "What the flow data can and cannot say"): the values are per
+// LANDING POINT (today's Gassco nominations, the same numbers as the dots), not per pipeline. So:
 // - Particles run only on lines whose direction is known (network.geojson `direction: "downstream"`: every part's
 //   coordinates run the way the gas moves). Lines with "unknown" direction get none.
-// - Everywhere, particles move at one speed and, by default, one density: they show direction only.
+// - Everywhere, particles move at one speed and, by default, one density: they show direction only. Feeders (tier
+//   "feeder") get fewer, thinner, dimmer particles than trunks, like the lines under them.
 // - The exception is the FINAL TRUNK into a landing point where exactly one line ends (Dornum, Zeebrugge,
-//   Dunkerque, Easington, Nybro; not Emden, where two end, nor St Fergus, where three do). That point's measured
-//   flow must have come down that trunk, so there the density is proportional to it. "Final" means downstream of
+//   Dunkerque, Easington, Nybro; not Emden, where two end, nor St Fergus, where three do). That point's gas must
+//   come down that trunk, so there the density is proportional to its value. "Final" means downstream of
 //   the last place where gas can join or leave the trunk: Europipe II carries Dornum's flow only below the tee
 //   where the Baltic Pipe branches off to Nybro; above it, it also carries Nybro's.
-import type {FlowsFile, NetworkFeatureProperties, NetworkFile, Position} from '../types/contracts';
+import type {NetworkFeatureProperties, NetworkFile, Position} from '../types/contracts';
 import {cumulativeKm, haversineKm, interpolate, lineParts, pathLengthKm, pointToSegmentKm} from './geometry';
 import {PARTICLES} from './style';
 
@@ -35,8 +36,12 @@ interface LinePart {
   parent: string;
   points: Position[];
   downstream: boolean;
-  gassled: boolean;
+  /** Tier "feeder" (a field line): fewer, dimmer particles. */
+  feeder: boolean;
 }
+
+/** Feeder unless the network says trunk: a line without a tier is drawn quiet, never promoted. */
+export const isFeeder = (p: NetworkFeatureProperties): boolean => p.tier !== 'trunk';
 
 function lineFeatureParts(network: NetworkFile): LinePart[] {
   return network.features
@@ -49,7 +54,7 @@ function lineFeatureParts(network: NetworkFile): LinePart[] {
           parent: parentId(f.properties),
           points,
           downstream: isParticleLine(f.properties),
-          gassled: f.properties.gassled !== false,
+          feeder: isFeeder(f.properties),
         })),
     );
 }
@@ -118,7 +123,7 @@ function splitPath(path: Position[], distances: number[], alongKm: number): [Pos
   return [[...path.slice(0, i + 1), cut], [cut, ...path.slice(i + 1)]];
 }
 
-/** The last stretch of a single trunk into a landing point, which carries that point's measured flow. */
+/** The last stretch of a single trunk into a landing point, which carries that point's gas. */
 export interface FinalTrunk {
   landingPointId: string;
   landingPointName: string;
@@ -127,14 +132,14 @@ export interface FinalTrunk {
   /** From the last junction (or the trunk's head) to the landing point, downstream. */
   path: Position[];
   lengthKm: number;
-  /** The landing point's flow on the latest gas day, mcm/d; null when flows.json has none. */
+  /** The landing point's value (today's nomination), mcm/d; null when there is none. */
   flowMcmd: number | null;
-  gassled: boolean;
+  feeder: boolean;
 }
 
 export interface ParticlePath {
   path: Position[];
-  gassled: boolean;
+  feeder: boolean;
 }
 
 /** Which paths get particles: the final trunks (flow-scaled), and every other downstream path (uniform). */
@@ -143,9 +148,9 @@ export interface ParticlePlan {
   uniform: ParticlePath[];
 }
 
-export function planParticles(network: NetworkFile, flows: FlowsFile): ParticlePlan {
+/** `valueById`: mcm/d per landing-point id (layers.ts passes today's nominations, the numbers on the dots). */
+export function planParticles(network: NetworkFile, valueById: ReadonlyMap<string, number | null>): ParticlePlan {
   const parts = lineFeatureParts(network);
-  const flowById = new Map(flows.points.map((p) => [p.landing_point_id, p.flow_mcmd]));
   const used = new Set<LinePart>();
   const trunks: FinalTrunk[] = [];
   const uniform: ParticlePath[] = [];
@@ -174,21 +179,21 @@ export function planParticles(network: NetworkFile, flows: FlowsFile): ParticleP
     const cutKm = Math.max(0, ...flowJunctions(chain, distances, others).map((j) => j.alongKm));
     const [upstream, downstream] = cutKm > 0 ? splitPath(chain, distances, cutKm) : [[], chain];
     for (const p of chainParts) used.add(p);
-    const gassled = chainParts.every((p) => p.gassled);
-    if (pathLengthKm(upstream) >= MIN_PATH_KM) uniform.push({path: upstream, gassled});
+    const feeder = chainParts.some((p) => p.feeder);
+    if (pathLengthKm(upstream) >= MIN_PATH_KM) uniform.push({path: upstream, feeder});
     trunks.push({
       landingPointId: properties.id,
       landingPointName: properties.name,
       lineId: parents[0]!,
       path: downstream,
       lengthKm: pathLengthKm(downstream),
-      flowMcmd: flowById.get(properties.id) ?? null,
-      gassled,
+      flowMcmd: valueById.get(properties.id) ?? null,
+      feeder,
     });
   }
   for (const part of parts) {
     if (part.downstream && !used.has(part) && pathLengthKm(part.points) >= MIN_PATH_KM) {
-      uniform.push({path: part.points, gassled: part.gassled});
+      uniform.push({path: part.points, feeder: part.feeder});
     }
   }
   return {trunks, uniform};
@@ -212,7 +217,7 @@ export function planParticles(network: NetworkFile, flows: FlowsFile): ParticleP
 export interface Trip {
   path: Position[];
   timestamps: number[];
-  gassled: boolean;
+  feeder: boolean;
 }
 
 /** One TripsLayer: paths sharing one spacing. */
@@ -232,7 +237,7 @@ export function tripSet(id: string, paths: ParticlePath[], spacingKm: number, tr
     Array.from({length: copiesOf(m.distances) + 1}, (_, k) => ({
       path: m.path,
       timestamps: m.distances.map((d) => d + (slots - k) * spacingKm),
-      gassled: m.gassled,
+      feeder: m.feeder,
     })),
   );
   return {id, spacingKm, slots, trips};
@@ -253,20 +258,25 @@ export const trunkSpacingKm = (flowMcmd: number, uniformSpacingKm: number = PART
 export const tripCount = (sets: TripSet[]): number => sets.reduce((sum, set) => sum + set.trips.length, 0);
 
 /**
- * The trip sets to draw: one for every uniform path, one per final trunk with a flow. A trunk with no flow value
- * (null) shows direction only, like any other line; a trunk with zero flow gets no particles, because nothing
- * flowed. If the total would pass the cap, every spacing is stretched by the same factor, which keeps the trunks'
- * densities in proportion.
+ * The trip sets to draw: one for the uniform trunk paths, one (sparser) for the feeders, one per final trunk with a
+ * value. A trunk with no value (null) shows direction only, like any other line; a trunk with zero gets no particles,
+ * because nothing flows. If the total would pass the cap, every spacing is stretched by the same factor, which keeps
+ * the trunks' densities in proportion.
  */
 export function buildTripSets(plan: ParticlePlan, maxTrips: number = PARTICLES.maxTrips): TripSet[] {
   const build = (stretch: number) => {
     const uniformSpacing = PARTICLES.spacingKm * stretch;
-    const directionOnly = plan.trunks.filter((t) => t.flowMcmd === null).map((t) => ({path: t.path, gassled: t.gassled}));
-    const sets = [tripSet('particles-uniform', [...plan.uniform, ...directionOnly], uniformSpacing, PARTICLES.trailKm)];
+    const directionOnly = plan.trunks.filter((t) => t.flowMcmd === null).map((t) => ({path: t.path, feeder: t.feeder}));
+    const paths = [...plan.uniform, ...directionOnly];
+    const sets = [tripSet('particles-uniform', paths.filter((p) => !p.feeder), uniformSpacing, PARTICLES.trailKm)];
+    const feeders = paths.filter((p) => p.feeder);
+    if (feeders.length) {
+      sets.push(tripSet('particles-feeder', feeders, uniformSpacing * PARTICLES.feederSpacingFactor, PARTICLES.trailKm));
+    }
     for (const trunk of plan.trunks) {
       if (trunk.flowMcmd === null || trunk.flowMcmd <= 0) continue;
       const spacing = trunkSpacingKm(trunk.flowMcmd, uniformSpacing);
-      sets.push(tripSet(`particles-${trunk.landingPointId}`, [{path: trunk.path, gassled: trunk.gassled}], spacing, PARTICLES.trailKm));
+      sets.push(tripSet(`particles-${trunk.landingPointId}`, [{path: trunk.path, feeder: trunk.feeder}], spacing, PARTICLES.trailKm));
     }
     return sets;
   };

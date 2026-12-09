@@ -477,6 +477,34 @@ def pipeline_gassled(topology: Topology) -> dict[str, bool]:
     return {pid: links[0].gassled == "true" for pid, links in pipeline_rows(topology).items()}
 
 
+# The map's hierarchy (Phase 2.5): which pipelines are drawn as trunks. The group and the two named lines are
+# topology ids; the rule itself is in pipeline_tiers.
+TRUNK_GROUP = "gassled-area-d"
+TRUNK_NAMED = ("polarled", "langeled-north")
+
+
+def pipeline_tiers(
+    topology: Topology, group: str = TRUNK_GROUP, named: Sequence[str] = TRUNK_NAMED
+) -> dict[str, str]:
+    """"trunk" or "feeder" for every pipeline node: what the map draws bright and wide, or thin and faint.
+
+    Trunk = a member of `group` (Gassled area D, the dry-gas export system), the last pipeline of a row that ends
+    at a landing point (the line that lands the gas), or one of `named` (Polarled and Langeled North: the main
+    lines from the Norwegian Sea, which are not last in a landing row). Feeder = every other pipeline: the lines
+    from fields to plants, hubs and trunks. A rule on the rows, not a list, so a new row places its line itself.
+    """
+    trunks = set(named)
+    for link in topology.links:
+        if link.relation == "member_of" and link.to_id == group and link.from_type == "pipeline":
+            trunks.add(link.from_id)
+        if link.to_type == "landing_point" and link.via:
+            last = topology.nodes.get(link.via[-1])
+            if last is not None and last.type == "pipeline":
+                trunks.add(last.id)
+    return {node.id: "trunk" if node.id in trunks else "feeder"
+            for node in topology.nodes.values() if node.type == "pipeline"}
+
+
 def _check_gassled(topology: Topology) -> list[str]:
     """A pipeline is either in Gassled or not: all rows that use it give the same `gassled`."""
     violations = []
@@ -993,7 +1021,7 @@ def orient_pipelines(topology: Topology, built: _Built) -> dict[str, Orientation
 def _feature(node: Node, geometry: dict[str, Any] | None, *, source: str, country: str | None = None,
              members: list[str] | None = None, part_of: str | None = None, quality: str | None = None,
              feature_id: str | None = None, name: str | None = None, gassled: bool | None = None,
-             status: str | None = None, direction: str | None = None) -> dict[str, Any]:
+             status: str | None = None, direction: str | None = None, tier: str | None = None) -> dict[str, Any]:
     if quality is None:
         quality = "none" if node.geometry == "none" else "schematic" if node.geometry == "schematic" else "sodir"
     return {
@@ -1012,6 +1040,7 @@ def _feature(node: Node, geometry: dict[str, Any] | None, *, source: str, countr
             "gassled": gassled,
             "status": status,
             "direction": direction,
+            "tier": tier,
         },
     }
 
@@ -1027,6 +1056,7 @@ def build_features(
             violations.append(f"{node_id}: points.yaml country {country} differs from Sodir's facility nation code "
                               f"{built.nation[node_id]}")
     gassled = pipeline_gassled(topology)
+    tiers = pipeline_tiers(topology)
     orientation = orient_pipelines(topology, built)
     members: dict[str, list[str]] = defaultdict(list)
     for link in topology.links:
@@ -1059,14 +1089,14 @@ def build_features(
             geometry = ({"type": "LineString", "coordinates": parts[0]} if node.geometry == "schematic"
                         else {"type": "MultiLineString", "coordinates": parts})
             features.append(_feature(node, geometry, source=built.source[node.id], gassled=gassled.get(node.id),
-                                     direction=turn.direction))
+                                     direction=turn.direction, tier=tiers[node.id]))
         # A node without geometry here already has a violation from _raw_geometry.
     for gap in link_gaps(topology, built):
         pipeline, node = topology.nodes[gap.pipeline_id], topology.nodes[gap.node_id]
         features.append(_feature(
             pipeline, {"type": "LineString", "coordinates": _round(gap.line)}, feature_id=gap.id,
             name=f"{pipeline.name} to {node.name} (schematic link)", quality="schematic", part_of=pipeline.id,
-            gassled=gassled.get(pipeline.id), direction=gap.direction,
+            gassled=gassled.get(pipeline.id), direction=gap.direction, tier=tiers[pipeline.id],
             source=(f"Schematic: straight line between the Sodir end of {pipeline.id} and {node.id}, "
                     f"{gap.km:.1f} km apart; the segment between them is not in Sodir"),
         ))
@@ -1209,6 +1239,9 @@ def describe(topology: Topology, network: NetworkFile, size_bytes: int, layers: 
                  f"as_of {network.as_of.isoformat()}")
     by_direction = Counter(f.properties.direction for f in network.features if f.properties.type == "pipeline")
     lines.append(f"Pipeline direction (pipelines and links): {dict(sorted(by_direction.items()))}")
+    tiers = pipeline_tiers(topology)
+    for tier in ("trunk", "feeder"):
+        lines.append(f"Pipeline tier {tier}: " + ", ".join(sorted(pid for pid, t in tiers.items() if t == tier)))
     unknown = [f.properties.id for f in network.features if f.properties.direction == "unknown"]
     if layers is not None:
         orientation = orient_pipelines(topology, _raw_geometry(topology, layers)[0])

@@ -7,9 +7,9 @@ import {prepareMapData} from './map/layers';
 import {buildRings, dismissedList, inForceList, upcomingPlanned} from './map/outages';
 import {Headline} from './ui/Headline';
 import {Legend} from './ui/Legend';
-import {Attribution} from './ui/Attribution';
+import {Credits} from './ui/Credits';
 import {ErrorPanel} from './ui/ErrorPanel';
-import {Freshness, NorwayPanel, OutagesPanel, StoragePanel} from './ui/panels/Panels';
+import {Freshness, NorwayPanel, OutagesPanel, PricePanel, StoragePanel} from './ui/panels/Panels';
 import {REDUCED_MOTION, SMALL_SCREEN, useMediaQuery, useNow} from './ui/hooks';
 
 /** The app is in exactly one of these three states. */
@@ -96,11 +96,14 @@ function Site({data, onRenderError}: {data: SiteData; onRenderError: (message: s
           focus={focus}
           onRenderError={onRenderError}
         />
-        <Headline flows={data.flows} meta={data.meta} />
       </div>
-      <aside className="panels">
-        <NorwayPanel flows={data.flows} meta={data.meta} />
-        <StoragePanel storage={data.storage} meta={data.meta} />
+      {/* Top left: what the map shows today, then how to read it. */}
+      <div className="overlay-left">
+        <Headline nominations={data.nominations} flows={data.flows} />
+        <Legend />
+      </div>
+      <aside className="panels" aria-label="Data panels">
+        <NorwayPanel nominations={data.nominations} flows={data.flows} meta={data.meta} />
         <OutagesPanel
           asOf={data.outages.as_of}
           meta={data.meta}
@@ -114,11 +117,12 @@ function Site({data, onRenderError}: {data: SiteData; onRenderError: (message: s
           unplaced={outages.unplaced}
           onSelect={flyTo}
         />
+        <StoragePanel storage={data.storage} meta={data.meta} />
+        {data.prices && <PricePanel prices={data.prices} />}
         <Freshness meta={data.meta} />
       </aside>
       <div className="corner">
-        <Legend particles={!smallScreen && !reducedMotion} />
-        <Attribution meta={data.meta} />
+        <Credits meta={data.meta} />
       </div>
     </div>
   );

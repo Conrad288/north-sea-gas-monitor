@@ -5,7 +5,7 @@
 // build, an HTML error page served instead of JSON, or a contract changed on one side only. They check only the
 // fields the site reads, and say in plain words what is wrong, so the error panel can show it instead of a
 // blank globe.
-import type {BaseGeoFile, FlowsFile, MetaFile, NetworkFile, OutagesFile, StorageFile} from '../types/contracts';
+import type {BaseGeoFile, FlowsFile, MetaFile, NetworkFile, NominationsFile, OutagesFile, PricesFile, StorageFile} from '../types/contracts';
 
 // ------------------------------------------------------------------------------------------------------------
 // Shape checks: each returns a list of problems; an empty list means the file is usable.
@@ -76,10 +76,12 @@ export function checkMeta(data: unknown): string[] {
   if (!isObject(data.datasets)) return ['datasets: missing or not an object'];
   const p: string[] = [];
   // Absent until the first daily run; the "pipeline checked" line is left out then.
-  if ('checked_at' in data && !orNull(isString)(data.checked_at)) {
-    p.push(`checked_at: should be a timestamp string or null, got ${JSON.stringify(data.checked_at)}`);
+  for (const key of ['checked_at', 'outages_checked_at']) {
+    if (key in data && !orNull(isString)(data[key])) {
+      p.push(`${key}: should be a timestamp string or null, got ${JSON.stringify(data[key])}`);
+    }
   }
-  for (const id of ['flows', 'network', 'outages', 'storage']) {
+  for (const id of ['flows', 'network', 'nominations', 'outages', 'storage']) {
     const entry = data.datasets[id];
     if (!isObject(entry)) {
       p.push(`datasets.${id}: missing`);
@@ -94,6 +96,51 @@ export function checkMeta(data: unknown): string[] {
   // GIE's terms require "Data: GIE (Gas Infrastructure Europe) AGSI+" wherever its data appears: no credit, no panel.
   const storage = data.datasets.storage;
   if (isObject(storage)) expectField(p, 'datasets.storage.', storage, 'credit', isString, 'the GIE credit text');
+  // Optional datasets: checked when listed. The price label ("... via Yahoo Finance (TTF=F), unofficial") goes
+  // wherever the price appears.
+  const prices = data.datasets.prices;
+  if (prices !== undefined) {
+    if (!isObject(prices)) p.push('datasets.prices: should be an object');
+    else for (const key of ['as_of', 'source_url', 'credit']) expectField(p, 'datasets.prices.', prices, key, isString, 'a string');
+  }
+  return firstFew(p);
+}
+
+/** nominations.json (pydantic NominationsFile): the headline, the dots, the labels and the Norway panel's table. */
+export function checkNominations(data: unknown): string[] {
+  if (!isObject(data)) return ['is not a JSON object'];
+  const p: string[] = [];
+  for (const key of ['as_of', 'updated_at', 'gas_day']) expectField(p, '', data, key, isString, 'a string');
+  expectField(p, '', data, 'ncs_total_mcmd', isNumber, 'a number (mcm/d)');
+  expectField(p, '', data, 'norway_total_mcmd', isNumber, 'a number (mcm/d)');
+  if (!Array.isArray(data.exits) || data.exits.length === 0) return firstFew([...p, 'exits: missing, empty or not a list']);
+  data.exits.forEach((exit: unknown, i) => {
+    if (!isObject(exit)) return void p.push(`exits[${i}]: not an object`);
+    const path = `exits[${i}] (${String(exit.id)}).`;
+    expectField(p, path, exit, 'id', isString, 'a string');
+    expectField(p, path, exit, 'kind', oneOf('landing_point', 'segal', 'other'), 'landing_point | segal | other');
+    expectField(p, path, exit, 'name', isString, 'a string');
+    expectField(p, path, exit, 'nomination_mcmd', isNumber, 'a number (mcm/d)');
+    expectField(p, path, exit, 'in_norway_total', isBoolean, 'true or false');
+    expectField(p, path, exit, 'note', orNull(isString), 'a string or null');
+  });
+  return firstFew(p);
+}
+
+/** prices.json (pydantic PricesFile): the TTF panel. Optional: fetched only when meta.json lists it. */
+export function checkPrices(data: unknown): string[] {
+  if (!isObject(data)) return ['is not a JSON object'];
+  const p: string[] = [];
+  expectField(p, '', data, 'as_of', isString, 'a timestamp string');
+  expectField(p, '', data, 'label', isString, 'the source label');
+  expectField(p, '', data, 'unit', oneOf('EUR/MWh'), '"EUR/MWh"');
+  if (!Array.isArray(data.series) || data.series.length === 0) return firstFew([...p, 'series: missing, empty or not a list']);
+  data.series.forEach((point: unknown, i) => {
+    if (!isObject(point)) return void p.push(`series[${i}]: not an object`);
+    expectField(p, `series[${i}].`, point, 'date', isString, 'a date string');
+    expectField(p, `series[${i}].`, point, 'close', isNumber, 'a number (EUR/MWh)');
+    expectField(p, `series[${i}].`, point, 'is_roll_day', isBoolean, 'true or false');
+  });
   return firstFew(p);
 }
 
@@ -119,6 +166,7 @@ export function checkNetwork(data: unknown): string[] {
     expectField(p, path, props, 'status', orNull(isString), 'a string or null');
     expectField(p, path, props, 'part_of', orNull(isString), 'a string or null');
     expectField(p, path, props, 'direction', orNull(oneOf('downstream', 'unknown')), 'downstream, unknown or null');
+    expectField(p, path, props, 'tier', orNull(oneOf('trunk', 'feeder')), 'trunk, feeder or null');
     const geometry = feature.geometry;
     if (geometry !== null) {
       if (!isObject(geometry) || !oneOf(...GEOMETRY_TYPES)(geometry.type) || !Array.isArray(geometry.coordinates)) {
@@ -190,8 +238,11 @@ export interface SiteData {
   flows: FlowsFile;
   meta: MetaFile;
   network: NetworkFile;
+  nominations: NominationsFile;
   outages: OutagesFile;
   storage: StorageFile;
+  /** Optional: null when meta.json does not list a "prices" dataset (the TTF panel is then left out). */
+  prices: PricesFile | null;
   /** The world at 1:50m with the North Sea box cut out. */
   land50m: BaseGeoFile;
   /** The North Sea box at 1:10m. */
@@ -218,6 +269,7 @@ const FILES = {
   flows: {path: 'data/flows.json', check: checkFlows},
   meta: {path: 'data/meta.json', check: checkMeta},
   network: {path: 'data/network.geojson', check: checkNetwork},
+  nominations: {path: 'data/nominations.json', check: checkNominations},
   outages: {path: 'data/outages.json', check: checkOutages},
   storage: {path: 'data/storage.json', check: checkStorage},
   land50m: {path: 'geo/land-50m.geojson', check: checkBaseGeo},
@@ -245,13 +297,29 @@ async function fetchChecked(path: string, check: (data: unknown) => string[]): P
   return problems.length ? {file: path, problems} : {data};
 }
 
-/** Load every file the site needs, in parallel. Throws DataLoadError listing every file that failed. */
+/**
+ * Optional files, by meta.json dataset id. One is fetched only when meta.json lists its dataset: meta.json is the
+ * index of what was published, so the site never asks for a file that is not there (a 404 would be a console error).
+ * Once listed, the file must load and pass its check like any other.
+ */
+const OPTIONAL = {
+  prices: {path: 'data/prices.json', check: checkPrices},
+} as const;
+
+/** Load every file the site needs, in parallel, then the optional ones meta.json lists. Throws DataLoadError. */
 export async function loadSiteData(): Promise<SiteData> {
   const keys = Object.keys(FILES) as (keyof typeof FILES)[];
   const results = await Promise.all(keys.map((key) => fetchChecked(FILES[key].path, FILES[key].check)));
   const failed = results.filter((r): r is FileProblem => 'problems' in r);
   if (failed.length) throw new DataLoadError(failed);
-  const byKey = Object.fromEntries(keys.map((key, i) => [key, (results[i] as {data: unknown}).data]));
+  const byKey: Record<string, unknown> = Object.fromEntries(keys.map((key, i) => [key, (results[i] as {data: unknown}).data]));
+  const listed = (byKey.meta as MetaFile).datasets;
+  const optional = (Object.keys(OPTIONAL) as (keyof typeof OPTIONAL)[]).filter((key) => key in listed);
+  const extra = await Promise.all(optional.map((key) => fetchChecked(OPTIONAL[key].path, OPTIONAL[key].check)));
+  const failedExtra = extra.filter((r): r is FileProblem => 'problems' in r);
+  if (failedExtra.length) throw new DataLoadError(failedExtra);
+  for (const key of Object.keys(OPTIONAL)) byKey[key] = null;
+  optional.forEach((key, i) => (byKey[key] = (extra[i] as {data: unknown}).data));
   // The checks above passed, so the cast says what we have verified (the fields the site reads); the rest of
   // each file is as the pipeline's pydantic models wrote it.
   return byKey as unknown as SiteData;

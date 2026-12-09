@@ -9,22 +9,25 @@ import {
   ringLayer,
   ringLineColor,
   trunkOf,
+  facilityLabels,
   fieldFillColor,
   joinLandingPoints,
   landingPointLabel,
   landingPointRadius,
   pipelineColor,
   pipelineDash,
+  pipelineWidth,
   prepareMapData,
   splitNetwork,
 } from './layers';
-import {COLORS, GLOBE_DOT_SCALE, RADII, RINGS, SCHEMATIC_DASH, SOLID} from './style';
+import {COLORS, FACILITY_LABELS, GLOBE_DOT_SCALE, LABEL_LEFT, RADII, RINGS, SCHEMATIC_DASH, SOLID, WIDTHS} from './style';
 import {buildRings} from './outages';
-import {NOW, flows, land, network, outages} from '../test/fixtures';
+import {NOW, flows, land, network, nominations, outages} from '../test/fixtures';
+import {realNetwork} from '../test/realData';
 
 const ids = (features: {properties: {id: string}}[]) => features.map((f) => f.properties.id);
 const byId = (id: string) => network.features.find((f) => f.properties.id === id)!.properties;
-const mapData = prepareMapData({land50m: land, land10mNorthSea: land, network, flows});
+const mapData = prepareMapData({land50m: land, land10mNorthSea: land, network, flows, nominations});
 
 describe('splitNetwork', () => {
   it('sends each feature type to its own layer group, and draws no group', () => {
@@ -41,7 +44,8 @@ describe('buildLayers', () => {
   it('stacks the layers bottom to top, each with its own features', () => {
     const layers = buildLayers(mapData, true);
     expect(layers.map((l) => l.id)).toEqual([
-      'ocean', 'land-0', 'land-1', 'coastline', 'fields', 'pipelines', 'facilities', 'landing-points', 'landing-labels',
+      'ocean', 'land-0', 'land-1', 'coastline', 'fields', 'pipelines', 'facilities', 'landing-points', 'facility-labels',
+      'landing-labels',
     ]);
     // Particles go just above the pipelines, outage rings above the landing-point dots and under their labels.
     const {rings} = buildRings(outages.records, NOW, mapData.anchors, mapData.names, false);
@@ -50,8 +54,9 @@ describe('buildLayers', () => {
       rings: [ringLayer(rings), pulseLayer(rings, 0.5)],
     });
     expect(withOverlays.map((l) => l.id)).toEqual([
-      'ocean', 'land-0', 'land-1', 'coastline', 'fields', 'pipelines', 'particles-uniform', 'facilities',
-      'landing-points', 'outage-rings', 'outage-pulse', 'landing-labels',
+      // FLAGS is the only line into St Fergus in the fixture, so St Fergus's nomination sets its particle density.
+      'ocean', 'land-0', 'land-1', 'coastline', 'fields', 'pipelines', 'particles-uniform', 'particles-st-fergus',
+      'facilities', 'landing-points', 'outage-rings', 'outage-pulse', 'facility-labels', 'landing-labels',
     ]);
     const data = (id: string) => layers.find((l) => l.id === id)!.props.data as {properties?: {id: string}; id?: string}[];
     expect(data('fields').map((f) => f.properties!.id)).toEqual(['troll', 'heimdal']);
@@ -69,6 +74,8 @@ describe('buildLayers', () => {
     const find = (zoomedIn: boolean, id: string) => buildLayers(mapData, zoomedIn).find((l) => l.id === id)!;
     expect(find(false, 'landing-labels').props.visible).toBe(false);
     expect(find(true, 'landing-labels').props.visible).toBe(true);
+    expect(find(false, 'facility-labels').props.visible).toBe(false);
+    expect(find(true, 'facility-labels').props.visible).toBe(true);
     expect(find(false, 'landing-points').props).toMatchObject({radiusScale: GLOBE_DOT_SCALE});
     expect(find(true, 'landing-points').props).toMatchObject({radiusScale: 1});
   });
@@ -81,11 +88,26 @@ describe('buildLayers', () => {
   });
 });
 
-describe('pipeline style', () => {
-  it('draws routes outside Gassled dimmer', () => {
-    expect(pipelineColor(byId('statpipe'))).toEqual(COLORS.pipeline);
-    expect(pipelineColor(byId('flags'))).toEqual(COLORS.pipelineOutsideGassled);
-    expect(COLORS.pipelineOutsideGassled[3]).toBeLessThan(COLORS.pipeline[3]);
+describe('pipeline style (the hierarchy)', () => {
+  it('draws trunks bright and about twice as wide, feeders thin and faint', () => {
+    expect(pipelineColor(byId('statpipe'))).toEqual(COLORS.pipelineTrunk);
+    expect(pipelineColor(byId('flags'))).toEqual(COLORS.pipelineFeeder);
+    expect(COLORS.pipelineFeeder[3]).toBeLessThan(COLORS.pipelineTrunk[3] / 2);
+    expect(pipelineWidth(byId('statpipe'))).toBe(WIDTHS.pipelineTrunk);
+    expect(pipelineWidth(byId('flags'))).toBe(WIDTHS.pipelineFeeder);
+    expect(WIDTHS.pipelineTrunk / WIDTHS.pipelineFeeder).toBeGreaterThanOrEqual(1.8);
+    expect(WIDTHS.pipelineTrunk / WIDTHS.pipelineFeeder).toBeLessThanOrEqual(2.5);
+  });
+
+  it('draws a line without a tier as a feeder: quiet, never promoted', () => {
+    expect(pipelineColor({...byId('statpipe'), tier: null})).toEqual(COLORS.pipelineFeeder);
+  });
+
+  it('gives every pipeline of the real network a tier', () => {
+    const pipelines = realNetwork().features.filter((f) => f.properties.type === 'pipeline');
+    expect(pipelines.every((f) => f.properties.tier === 'trunk' || f.properties.tier === 'feeder')).toBe(true);
+    const tier = (id: string) => pipelines.find((f) => f.properties.id === id)!.properties.tier;
+    expect([tier('europipe-ii'), tier('polarled'), tier('langeled-north'), tier('troll-gassror')]).toEqual(['trunk', 'trunk', 'trunk', 'feeder']);
   });
 
   it('dashes schematic lines and only those', () => {
@@ -152,21 +174,67 @@ describe('landingPointRadius', () => {
 });
 
 describe('joinLandingPoints', () => {
-  const points = joinLandingPoints(splitNetwork(network).landingPoints, flows);
+  const points = joinLandingPoints(splitNetwork(network).landingPoints, nominations, flows);
   const point = (id: string) => points.find((p) => p.id === id)!;
 
-  it('attaches the flow of the latest gas day', () => {
-    expect(point('dornum')).toMatchObject({flowMcmd: 67.4, status: 'Provisional', inNorwayTotal: true, gasDay: '2026-12-07'});
-    expect(landingPointLabel(point('dornum'))).toBe('Dornum  67.4 mcm/d');
+  it("sizes and labels the dot with today's nomination, and keeps the latest measured flow beside it", () => {
+    expect(point('dornum')).toMatchObject({
+      todayMcmd: 70.1,
+      todayGasDay: '2026-12-09',
+      measuredMcmd: 67.4,
+      measuredStatus: 'Provisional',
+      measuredGasDay: '2026-12-07',
+      inNorwayTotal: true,
+    });
+    expect(landingPointLabel(point('dornum'))).toBe('Dornum  70.1 mcm/d');
   });
 
-  it('keeps a null flow as no data, never zero', () => {
-    expect(point('st-fergus')).toMatchObject({flowMcmd: null, inNorwayTotal: false, note: 'Includes UK-sector gas.'});
-    expect(landingPointLabel(point('st-fergus'))).toBe('St. Fergus  no data');
+  it('keeps a null measured flow as no data, never zero, and carries both notes', () => {
+    expect(point('st-fergus')).toMatchObject({todayMcmd: 3.8, measuredMcmd: null, inNorwayTotal: false});
+    expect(point('st-fergus')).toMatchObject({todayNote: 'Vesterled only.', measuredNote: 'Includes UK-sector gas.'});
+    expect(landingPointLabel(point('st-fergus'))).toBe('St. Fergus  3.8 mcm/d');
   });
 
-  it('shows a point missing from flows.json as no data', () => {
-    expect(point('easington')).toMatchObject({flowMcmd: null, status: null, inNorwayTotal: false});
+  it('shows a point missing from a file as no data for that file', () => {
+    expect(point('easington')).toMatchObject({todayMcmd: 40, measuredMcmd: null, measuredStatus: null, inNorwayTotal: true});
+    const none = joinLandingPoints(splitNetwork(network).landingPoints, {...nominations, exits: []}, flows);
+    expect(none.find((p) => p.id === 'dornum')).toMatchObject({todayMcmd: null, measuredMcmd: 67.4});
+    expect(landingPointLabel(none.find((p) => p.id === 'dornum')!)).toBe('Dornum  no data');
+  });
+});
+
+describe('labels', () => {
+  it('labels exactly the six plants and hubs of the design, and no field', () => {
+    expect(FACILITY_LABELS.map((l) => l.text)).toEqual([
+      'Kollsnes', 'Kårstø', 'Nyhamna', 'Sleipner', 'Draupner', 'Melkøya (Hammerfest LNG)',
+    ]);
+    const ids = new Set(FACILITY_LABELS.map((l) => l.id));
+    expect(realNetwork().features.some((f) => f.properties.type === 'field' && ids.has(f.properties.id))).toBe(false);
+  });
+
+  it('places every label on a feature of the real network (one label for Draupner S and E)', () => {
+    const placed = facilityLabels(splitNetwork(realNetwork()).facilities);
+    expect(placed.map((l) => l.id)).toEqual(FACILITY_LABELS.map((l) => l.id));
+    expect(placed.filter((l) => l.text === 'Draupner')).toHaveLength(1);
+  });
+
+  it("puts St Fergus's label left of its dot, clear of Sleipner and Draupner", () => {
+    expect([...LABEL_LEFT]).toEqual(['st-fergus']);
+    type LabelProps = {getTextAnchor: (p: unknown) => string; getPixelOffset: (p: unknown) => [number, number]};
+    const labels = buildLayers(mapData, true).find((l) => l.id === 'landing-labels')!.props as unknown as LabelProps;
+    const stFergus = mapData.landingPoints.find((p) => p.id === 'st-fergus')!;
+    const dornum = mapData.landingPoints.find((p) => p.id === 'dornum')!;
+    expect([labels.getTextAnchor(stFergus), labels.getTextAnchor(dornum)]).toEqual(['end', 'start']);
+    expect(labels.getPixelOffset(stFergus)[0]).toBeLessThan(0);
+  });
+
+  it('puts Sleipner and Draupner, 38 km apart, on opposite sides', () => {
+    const side = (id: string) => FACILITY_LABELS.find((l) => l.id === id)!.side;
+    expect([side('sleipner-a'), side('draupner-s')]).toEqual(['left', 'right']);
+  });
+
+  it('places only the labels whose feature exists in the fixture (Kårstø, Draupner)', () => {
+    expect(mapData.facilityLabels.map((l) => l.id)).toEqual(['kaarstoe', 'draupner-s']);
   });
 });
 

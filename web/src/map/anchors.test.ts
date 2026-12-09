@@ -20,6 +20,7 @@ const feature = (id: string, geometry: NetworkFeature['geometry'], members: stri
     gassled: null,
     status: null,
     direction: null,
+    tier: null,
   },
 });
 const square = (lon: number, lat: number, size: number): Position[][] => [

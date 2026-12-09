@@ -621,6 +621,9 @@ NetworkNodeType = Literal["field", "plant", "pipeline", "landing_point", "group"
 GeometryQuality = Literal["sodir", "schematic", "none"]
 # Whether a pipeline's coordinates run the way the gas moves (see NetworkFeatureProperties.direction).
 PipelineDirection = Literal["downstream", "unknown"]
+# The map's hierarchy (Phase 2.5): a trunk is a main export line, a feeder brings gas from fields to plants or trunks.
+# pipeline/transform/topology.py, pipeline_tiers, has the rule.
+PipelineTier = Literal["trunk", "feeder"]
 # A topology id ("europipe-ii", the same id as in pipeline/config/topology.csv), or a schematic link that
 # completes a pipeline to a node, written "<pipeline id>--<node id>" ("europipe-i--emden").
 NetworkId = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*(--[a-z0-9]+(-[a-z0-9]+)*)?$")]
@@ -698,6 +701,9 @@ class NetworkFeatureProperties(BaseModel):
     # disagree, or a part is not oriented by any row), and the coordinates are as Sodir/the schematic gives them.
     # pipeline/transform/topology.py, orient_pipelines, has the rule.
     direction: PipelineDirection | None
+    # Pipelines only (links take their pipeline's): "trunk" = a main export line (Gassled area D, a line ending at
+    # a landing point, Polarled, Langeled North); "feeder" = every other line. Drawn brighter and wider vs thin.
+    tier: PipelineTier | None
 
     @model_validator(mode="after")
     def _fields_match_type(self) -> NetworkFeatureProperties:
@@ -705,6 +711,8 @@ class NetworkFeatureProperties(BaseModel):
             raise ValueError(f"{self.id}: gassled is set for pipelines and only for them")
         if (self.direction is not None) != (self.type == "pipeline"):
             raise ValueError(f"{self.id}: direction is set for pipelines and only for them")
+        if (self.tier is not None) != (self.type == "pipeline"):
+            raise ValueError(f"{self.id}: tier is set for pipelines and only for them")
         if (self.status is not None) != (self.type == "field"):
             raise ValueError(f"{self.id}: status is set for fields and only for them")
         if (self.country is not None) != (self.type == "landing_point"):

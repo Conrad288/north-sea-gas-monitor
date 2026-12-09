@@ -163,6 +163,46 @@ def test_turning_changes_the_order_of_the_points_never_their_values(tmp_path: Pa
         assert [sorted(part) for part in parts] == [sorted(part) for part in topology.simplified_parts(built, pipeline_id)]
 
 
+# ---------------------------------------------------------------------------------------------------
+# Map hierarchy (Phase 2.5): trunk or feeder, from the rows
+# ---------------------------------------------------------------------------------------------------
+
+
+def test_lines_ending_at_a_landing_point_are_trunks_and_links_take_their_pipelines_tier(tmp_path: Path) -> None:
+    by_id = {f.properties.id: f.properties.tier for f in build(tmp_path).features}
+    # line-b, line-c and line-e are last in a row to a landing point; line-a feeds a plant, line-d a group.
+    assert {pid: by_id[pid] for pid in ("line-a", "line-b", "line-c", "line-d", "line-e")} == {
+        "line-a": "feeder", "line-b": "trunk", "line-c": "trunk", "line-d": "feeder", "line-e": "trunk"}
+    assert by_id["line-b--alpha-point"] == "trunk"  # the schematic link of line-b
+    assert all(by_id[i] is None for i in ("delta-field", "gamma-plant", "theta-hub", "alpha-point", "eta-group"))
+
+
+def test_group_members_and_named_lines_are_trunks(tmp_path: Path) -> None:
+    rows = syn.TOPOLOGY_CSV + ("line-a,pipeline,eta-group,group,,member_of,SYNTHETIC: a text,"
+                               "https://example.invalid/synthetic/8,documented,,true\n")
+    model = load(tmp_path, topology=rows)
+    assert topology.pipeline_tiers(model, group="eta-group", named=())["line-a"] == "trunk"
+    assert topology.pipeline_tiers(model, group="other-group", named=())["line-a"] == "feeder"
+    assert topology.pipeline_tiers(load(tmp_path), named=("line-d",))["line-d"] == "trunk"
+
+
+def test_committed_config_tiers() -> None:
+    """The real tier list (docs/design.md, "Hierarchy"): area D, the lines that land gas, Polarled."""
+    tiers = topology.pipeline_tiers(topology.load_topology())
+    trunks = sorted(pid for pid, tier in tiers.items() if tier == "trunk")
+    assert trunks == [
+        "baltic-pipe", "europipe-dornum-emden", "europipe-i", "europipe-ii", "flags", "franpipe", "fuka",
+        "langeled-north", "langeled-south", "norpipe-gas", "oseberg-gasstransport", "polarled", "statpipe-dry-gas",
+        "vesterled", "zeepipe-i", "zeepipe-iia", "zeepipe-iib",
+    ]
+    assert sorted(pid for pid, tier in tiers.items() if tier == "feeder") == [
+        "aasgard-transport", "gina-krog-gasseksport", "gina-krog-gassimport", "gjoea-gassror",
+        "heidrun-gasstransport", "johan-sverdrup-gassror", "kvitebjoern-gassror", "martin-linge-gassror",
+        "norne-gasstransport", "ormen-lange-pipelines", "skarv-gassror", "snoehvit-gassror", "statpipe-rich-gas",
+        "tampen-link", "troll-gassror", "troll-to-area-g", "visund-gas",
+    ]
+
+
 def test_member_of_rows_orient_nothing_and_say_why(tmp_path: Path) -> None:
     model = load(tmp_path)
     built, _ = topology._raw_geometry(model, syn.layers())
@@ -551,19 +591,27 @@ def test_meta_merge_keeps_the_other_datasets(tmp_path: Path) -> None:
 
 def test_network_models_reject_inconsistent_properties() -> None:
     base = dict(id="x", type="plant", name="X", country=None, geometry_quality="sodir", source="s", source_url="u",
-                members=None, part_of=None, gassled=None, status=None, direction=None)
+                members=None, part_of=None, gassled=None, status=None, direction=None, tier=None)
     NetworkFeatureProperties.model_validate(base)
     NetworkFeatureProperties.model_validate({**base, "type": "hub"})
-    NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "gassled": False, "direction": "unknown"})
+    pipe = {**base, "type": "pipeline", "gassled": False, "direction": "unknown", "tier": "feeder"}
+    NetworkFeatureProperties.model_validate(pipe)
+    with pytest.raises(ValidationError, match="tier is set for pipelines"):
+        NetworkFeatureProperties.model_validate({**pipe, "tier": None})
+    with pytest.raises(ValidationError, match="tier is set for pipelines"):
+        NetworkFeatureProperties.model_validate({**base, "tier": "trunk"})
+    with pytest.raises(ValidationError):
+        NetworkFeatureProperties.model_validate({**pipe, "tier": "main"})
     NetworkFeatureProperties.model_validate({**base, "type": "field", "status": "Shut down"})
     with pytest.raises(ValidationError, match="gassled is set for pipelines"):
-        NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "direction": "downstream"})
+        NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "direction": "downstream", "tier": "trunk"})
     with pytest.raises(ValidationError, match="direction is set for pipelines"):
-        NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "gassled": True})
+        NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "gassled": True, "tier": "trunk"})
     with pytest.raises(ValidationError, match="direction is set for pipelines"):
         NetworkFeatureProperties.model_validate({**base, "direction": "downstream"})
     with pytest.raises(ValidationError):
-        NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "gassled": True, "direction": "upstream"})
+        NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "gassled": True, "direction": "upstream",
+                                                 "tier": "trunk"})
     with pytest.raises(ValidationError, match="status is set for fields"):
         NetworkFeatureProperties.model_validate({**base, "type": "field"})
     for change in ({"country": "DE"}, {"members": []}, {"geometry_quality": "none"}, {"part_of": "y"},

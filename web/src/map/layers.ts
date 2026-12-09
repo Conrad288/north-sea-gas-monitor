@@ -23,13 +23,30 @@ import type {
   NetworkFeatureProperties,
   NetworkFile,
   NetworkGeometry,
+  NominationsFile,
   Position,
 } from '../types/contracts';
 import {formatMcmd} from '../format';
 import {anchorsById} from './anchors';
 import {ringRadius, type Ring} from './outages';
 import {buildTripSets, loopTime, parentId, planParticles, type FinalTrunk, type Trip, type TripSet} from './particles';
-import {COLORS, GLOBE_DOT_SCALE, LABEL_NUDGE, MONO_FONT, PARTICLES, RADII, RINGS, SCHEMATIC_DASH, SOLID, WIDTHS, type RGBA} from './style';
+import {
+  COLORS,
+  FACILITY_LABELS,
+  GLOBE_DOT_SCALE,
+  LABEL_LEFT,
+  LABEL_NUDGE,
+  MONO_FONT,
+  PARTICLES,
+  RADII,
+  RINGS,
+  SANS_FONT,
+  SCHEMATIC_DASH,
+  SOLID,
+  WIDTHS,
+  type FacilityLabel,
+  type RGBA,
+} from './style';
 
 /** A network feature with a geometry (every type but groups). */
 export type DrawableFeature = NetworkFeature & {geometry: NetworkGeometry};
@@ -66,42 +83,80 @@ export function splitNetwork(network: NetworkFile): NetworkParts {
   return parts;
 }
 
-/** A landing point as the map shows it: its place from network.geojson, its flow from flows.json. */
+/**
+ * A landing point as the map shows it: its place from network.geojson, today's nomination from nominations.json
+ * (the dot and the label) and the latest measured flow from flows.json (the tooltip, next to it).
+ */
 export interface LandingPointView {
   id: string;
   name: string;
   country: string | null;
   position: Position;
-  /** mcm/d on `gasDay`; null when flows.json has no value (or no entry) for this point. */
-  flowMcmd: number | null;
-  status: FlowStatus | null;
+  /** Today's Gassco nomination, mcm/d: the dot's size and the label. Null when the feed has none for this point. */
+  todayMcmd: number | null;
+  /** The gas day in progress the nomination is for. */
+  todayGasDay: GasDay;
+  /** nominations.json's note for this exit (e.g. St Fergus: Vesterled only). */
+  todayNote: string | null;
+  /** ENTSOG's measured flow on its latest gas day, mcm/d; null when flows.json has no value (or no entry). */
+  measuredMcmd: number | null;
+  measuredStatus: FlowStatus | null;
+  measuredGasDay: GasDay;
+  /** flows.json's note for this point (e.g. St Fergus: includes UK-sector gas). */
+  measuredNote: string | null;
+  /** One of the six points of the Norway totals (points.yaml). */
   inNorwayTotal: boolean;
-  note: string | null;
-  gasDay: GasDay;
 }
 
+/** mcm/d per landing-point id: today's nominations, the values the dots, labels and particles show. */
+export const nominationValues = (nominations: NominationsFile): Map<string, number | null> =>
+  new Map(nominations.exits.filter((e) => e.kind === 'landing_point').map((e) => [e.id, e.nomination_mcmd]));
+
 /**
- * Join each landing point in the network to its flow on the latest gas day, by id (the ids of points.yaml are used
- * on both sides). A point with no entry in flows.json is shown as "no data", never as zero.
+ * Join each landing point in the network to today's nomination and to its latest measured flow, by id (the ids of
+ * points.yaml are used everywhere). A point missing from a file is shown as "no data" for it, never as zero.
  */
-export function joinLandingPoints(landingPoints: DrawableFeature[], flows: FlowsFile): LandingPointView[] {
-  const byId = new Map(flows.points.map((point) => [point.landing_point_id, point]));
+export function joinLandingPoints(
+  landingPoints: DrawableFeature[],
+  nominations: NominationsFile,
+  flows: FlowsFile,
+): LandingPointView[] {
+  const nominated = new Map(nominations.exits.filter((e) => e.kind === 'landing_point').map((e) => [e.id, e]));
+  const measured = new Map(flows.points.map((point) => [point.landing_point_id, point]));
   return landingPoints
     .filter((feature) => feature.geometry.type === 'Point')
     .map((feature) => {
-      const flow = byId.get(feature.properties.id);
+      const today = nominated.get(feature.properties.id);
+      const flow = measured.get(feature.properties.id);
       return {
         id: feature.properties.id,
         name: feature.properties.name,
         country: feature.properties.country,
         position: feature.geometry.coordinates as Position,
-        flowMcmd: flow?.flow_mcmd ?? null,
-        status: flow?.status ?? null,
-        inNorwayTotal: flow?.in_norway_total ?? false,
-        note: flow?.note ?? null,
-        gasDay: flows.latest_gas_day,
+        todayMcmd: today?.nomination_mcmd ?? null,
+        todayGasDay: nominations.gas_day,
+        todayNote: today?.note ?? null,
+        measuredMcmd: flow?.flow_mcmd ?? null,
+        measuredStatus: flow?.status ?? null,
+        measuredGasDay: flows.latest_gas_day,
+        measuredNote: flow?.note ?? null,
+        inNorwayTotal: today?.in_norway_total ?? flow?.in_norway_total ?? false,
       };
     });
+}
+
+/** A plant or hub label placed on the map (style.ts FACILITY_LABELS). */
+export interface FacilityLabelView extends FacilityLabel {
+  position: Position;
+}
+
+/** The facility labels whose feature is in the network, at that feature's point. */
+export function facilityLabels(facilities: DrawableFeature[], labels: FacilityLabel[] = FACILITY_LABELS): FacilityLabelView[] {
+  const at = new Map(facilities.filter((f) => f.geometry.type === 'Point').map((f) => [f.properties.id, f.geometry.coordinates as Position]));
+  return labels.flatMap((label) => {
+    const position = at.get(label.id);
+    return position ? [{...label, position}] : [];
+  });
 }
 
 /** Every ring (outer boundaries and holes) of a Polygon or MultiPolygon. */
@@ -147,6 +202,7 @@ export interface MapData {
   coastline: Position[][];
   network: NetworkParts;
   landingPoints: LandingPointView[];
+  facilityLabels: FacilityLabelView[];
   /** Where an outage ring sits, per feature id (anchors.ts). */
   anchors: Map<string, Position>;
   /** Feature names by id, for ring tooltips and the outage list. */
@@ -162,17 +218,19 @@ export interface MapInput {
   land10mNorthSea: BaseGeoFile;
   network: NetworkFile;
   flows: FlowsFile;
+  nominations: NominationsFile;
 }
 
-export function prepareMapData({land50m, land10mNorthSea, network, flows}: MapInput): MapData {
+export function prepareMapData({land50m, land10mNorthSea, network, flows, nominations}: MapInput): MapData {
   const parts = splitNetwork(network);
   const land = [land50m, land10mNorthSea];
-  const particles = planParticles(network, flows);
+  const particles = planParticles(network, nominationValues(nominations));
   return {
     land,
     coastline: land.flatMap(coastlinePaths),
     network: parts,
-    landingPoints: joinLandingPoints(parts.landingPoints, flows),
+    landingPoints: joinLandingPoints(parts.landingPoints, nominations, flows),
+    facilityLabels: facilityLabels(parts.facilities),
     anchors: anchorsById(network),
     names: new Map(network.features.map((f) => [f.properties.id, f.properties.name])),
     tripSets: buildTripSets(particles),
@@ -187,9 +245,13 @@ export const trunkOf = (map: MapData, p: NetworkFeatureProperties): FinalTrunk |
 // Styling rules (exported so the tests can check them without drawing anything)
 // ------------------------------------------------------------------------------------------------------------
 
-/** Pipelines outside Gassled (the UK systems) are drawn dimmer. */
-export const pipelineColor = (p: NetworkFeatureProperties): RGBA =>
-  p.gassled === false ? COLORS.pipelineOutsideGassled : COLORS.pipeline;
+/**
+ * The hierarchy (docs/design.md, "Hierarchy"): trunks (main export lines) bright and about twice as wide, feeders
+ * (field lines) thin and faint. A line without a tier is drawn as a feeder: quiet, never promoted.
+ */
+const isTrunk = (p: NetworkFeatureProperties) => p.tier === 'trunk';
+export const pipelineColor = (p: NetworkFeatureProperties): RGBA => (isTrunk(p) ? COLORS.pipelineTrunk : COLORS.pipelineFeeder);
+export const pipelineWidth = (p: NetworkFeatureProperties): number => (isTrunk(p) ? WIDTHS.pipelineTrunk : WIDTHS.pipelineFeeder);
 
 /** Schematic lines are dashed, so a drawn-in segment is not mistaken for a surveyed track. */
 export const pipelineDash = (p: NetworkFeatureProperties): [number, number] =>
@@ -210,9 +272,9 @@ export function landingPointRadius(flowMcmd: number | null): number {
   return Math.max(RADII.landingPointMin, Math.sqrt(Math.max(flowMcmd, 0)) * RADII.landingPointPerSqrtMcmd);
 }
 
-/** Label next to a landing point: its name and the flow, or "no data". */
+/** Label next to a landing point: its name and today's nomination, or "no data". */
 export const landingPointLabel = (lp: LandingPointView): string =>
-  lp.flowMcmd === null ? `${lp.name}  no data` : `${lp.name}  ${formatMcmd(lp.flowMcmd)} mcm/d`;
+  lp.todayMcmd === null ? `${lp.name}  no data` : `${lp.name}  ${formatMcmd(lp.todayMcmd)} mcm/d`;
 
 // ------------------------------------------------------------------------------------------------------------
 // Step 2: the layers, bottom to top
@@ -265,7 +327,7 @@ export const pipelineLayer = (pipelines: DrawableFeature[]) =>
     stroked: true,
     getLineColor: (f) => pipelineColor(f.properties),
     lineWidthUnits: 'pixels',
-    getLineWidth: WIDTHS.pipeline,
+    getLineWidth: (f) => pipelineWidth(f.properties),
     lineCapRounded: true,
     lineJointRounded: true,
     // PathStyleExtension adds the dash props to the path sub-layer; [0, 0] means solid.
@@ -295,14 +357,14 @@ export const landingPointLayer = (landingPoints: LandingPointView[], zoomedIn: b
     data: landingPoints,
     getPosition: (lp) => lp.position,
     radiusUnits: 'pixels',
-    getRadius: (lp) => landingPointRadius(lp.flowMcmd),
+    getRadius: (lp) => landingPointRadius(lp.todayMcmd),
     // One multiplier for the whole layer (no accessor re-run): smaller dots on the whole globe.
     radiusScale: zoomedIn ? 1 : GLOBE_DOT_SCALE,
-    getFillColor: (lp) => (lp.flowMcmd === null ? COLORS.landingPointNoData : COLORS.landingPointFill),
+    getFillColor: (lp) => (lp.todayMcmd === null ? COLORS.landingPointNoData : COLORS.landingPointFill),
     stroked: true,
     lineWidthUnits: 'pixels',
     getLineWidth: 1,
-    getLineColor: (lp) => (lp.flowMcmd === null ? COLORS.landingPointNoData : COLORS.landingPoint),
+    getLineColor: (lp) => (lp.todayMcmd === null ? COLORS.landingPointNoData : COLORS.landingPoint),
     pickable: true,
     autoHighlight: true,
     highlightColor: COLORS.highlight,
@@ -315,12 +377,12 @@ export const landingLabelLayer = (landingPoints: LandingPointView[], visible: bo
     visible,
     getPosition: (lp) => lp.position,
     getText: landingPointLabel,
-    // Start just right of the dot, nudged up or down where two points sit close together.
-    getPixelOffset: (lp) => [landingPointRadius(lp.flowMcmd) + 5, LABEL_NUDGE[lp.id] ?? 0],
-    getTextAnchor: 'start',
+    // Just right of the dot (left for LABEL_LEFT), nudged up or down where two points sit close together.
+    getPixelOffset: (lp) => [(LABEL_LEFT.has(lp.id) ? -1 : 1) * (landingPointRadius(lp.todayMcmd) + 5), LABEL_NUDGE[lp.id] ?? 0],
+    getTextAnchor: (lp) => (LABEL_LEFT.has(lp.id) ? 'end' : 'start'),
     getAlignmentBaseline: 'center',
     getSize: 12,
-    getColor: (lp) => (lp.flowMcmd === null ? COLORS.labelNoData : COLORS.label),
+    getColor: (lp) => (lp.todayMcmd === null ? COLORS.labelNoData : COLORS.label),
     fontFamily: MONO_FONT,
     // Build the font atlas from the characters actually used. TextLayer draws the glyphs itself on a canvas
     // with the system font: no glyph or font file is downloaded.
@@ -328,6 +390,29 @@ export const landingLabelLayer = (landingPoints: LandingPointView[], visible: bo
     background: true,
     getBackgroundColor: COLORS.labelBackground,
     backgroundPadding: [4, 2],
+  });
+
+/**
+ * Quiet labels for the plants and hubs (style.ts FACILITY_LABELS): smaller, sans-serif and a step down the grey
+ * ramp from the landing-point labels, which carry the numbers. Shown with the landing-point labels (zoomed in).
+ */
+export const facilityLabelLayer = (labels: FacilityLabelView[], visible: boolean) =>
+  new TextLayer<FacilityLabelView>({
+    id: 'facility-labels',
+    data: labels,
+    visible,
+    getPosition: (label) => label.position,
+    getText: (label) => label.text,
+    getPixelOffset: (label) => [label.side === 'right' ? RADII.facility + 4 : -(RADII.facility + 4), label.nudge],
+    getTextAnchor: (label) => (label.side === 'right' ? 'start' : 'end'),
+    getAlignmentBaseline: 'center',
+    getSize: 11,
+    getColor: COLORS.facilityLabel,
+    fontFamily: SANS_FONT,
+    characterSet: 'auto',
+    background: true,
+    getBackgroundColor: COLORS.labelBackground,
+    backgroundPadding: [3, 1],
   });
 
 /** Ring colours: unplanned bright, planned dim, dismissed faint (style.ts COLORS). */
@@ -385,9 +470,9 @@ export const particleLayer = (set: TripSet, seconds: number) =>
     data: set.trips,
     getPath: (trip) => trip.path,
     getTimestamps: (trip) => trip.timestamps,
-    getColor: (trip) => (trip.gassled ? COLORS.particle : COLORS.particleOutsideGassled),
+    getColor: (trip) => (trip.feeder ? COLORS.particleFeeder : COLORS.particle),
     widthUnits: 'pixels',
-    getWidth: PARTICLES.widthPx,
+    getWidth: (trip) => (trip.feeder ? PARTICLES.feederWidthPx : PARTICLES.widthPx),
     capRounded: true,
     jointRounded: true,
     fadeTrail: true,
@@ -416,6 +501,7 @@ export function buildLayers(map: MapData, zoomedIn: boolean, overlays: Overlays 
     facilityLayer(map.network.facilities),
     landingPointLayer(map.landingPoints, zoomedIn),
     ...overlays.rings,
+    facilityLabelLayer(map.facilityLabels, zoomedIn),
     landingLabelLayer(map.landingPoints, zoomedIn),
   ];
 }

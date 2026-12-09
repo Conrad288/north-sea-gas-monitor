@@ -1,11 +1,23 @@
-// The three panels beside the map: Norway exports, EU storage, outages. Each shows its source and as-of time
-// (meta.json). On a phone they stack under the map; each can be collapsed to its one-line summary.
+// The panels beside the map: Norway exports, outages, EU storage and the TTF price. Each shows its source and
+// as-of time (meta.json). On a phone they stack under the map; each can be collapsed to its one-line summary.
 import type {ReactNode} from 'react';
-import type {FlowsFile, MetaFile, Outage, StorageFile} from '../../types/contracts';
-import {formatMcmd, formatPct, formatTwh, formatUtc, formatUtcMs} from '../../format';
+import type {FlowsFile, MetaFile, NominationsFile, Outage, PricesFile, StorageFile} from '../../types/contracts';
+import {
+  formatEur,
+  formatMcmd,
+  formatOsloTime,
+  formatPct,
+  formatShortUtc,
+  formatSigned,
+  formatTwh,
+  formatUtc,
+  formatUtcMs,
+} from '../../format';
 import {Sparkline, StorageChart} from '../charts/Charts';
 import {lastTwelveMonths, storageSentence} from './storage';
-import {ageHours, isStale, UPCOMING_DAYS} from '../../map/outages';
+import {dayChange, lastDays} from './prices';
+import {ageHours, isCheckOverdue, UPCOMING_DAYS} from '../../map/outages';
+import {Definition} from '../Definition';
 
 interface PanelProps {
   title: string;
@@ -18,7 +30,7 @@ interface PanelProps {
 
 function Panel({title, summary, source, children}: PanelProps) {
   return (
-    <section className="panel">
+    <section className="panel" aria-label={title}>
       {/* <details>/<summary>: the browser's own collapsible box; click the title line to fold it. */}
       <details open>
         <summary>
@@ -40,23 +52,106 @@ const AsOf = ({timestamp}: {timestamp: string | undefined}) =>
   ) : null;
 
 // ------------------------------------------------------------------------------------------------------------
+// Norway exports: today's nominations (Gassco) and the measured flow (ENTSOG)
+// ------------------------------------------------------------------------------------------------------------
 
-export function NorwayPanel({flows, meta}: {flows: FlowsFile; meta: MetaFile}) {
-  const included = flows.points.filter((p) => p.in_norway_total).length;
+/** One row of the by-exit table: today's nomination and, for a landing point, its latest measured flow. */
+export interface ExitRow {
+  id: string;
+  name: string;
+  today: number;
+  /** null: no measured value (SEGAL and "other" have no ENTSOG point; a point may have no value that day). */
+  measured: number | null;
+  /** nominations.json's note (e.g. St Fergus: Vesterled only, not comparable with ENTSOG), shown on the name. */
+  note: string | null;
+}
+
+/** The table rows, in nominations.json's order (the six points, St Fergus, then SEGAL and other). */
+export function exitRows(nominations: NominationsFile, flows: FlowsFile): ExitRow[] {
+  const measured = new Map(flows.points.map((p) => [p.landing_point_id, p.flow_mcmd]));
+  return nominations.exits.map((exit) => ({
+    id: exit.id,
+    name: exit.name,
+    today: exit.nomination_mcmd,
+    measured: exit.kind === 'landing_point' ? (measured.get(exit.id) ?? null) : null,
+    note: exit.note,
+  }));
+}
+
+interface NorwayPanelProps {
+  nominations: NominationsFile;
+  flows: FlowsFile;
+  meta: MetaFile;
+}
+
+export function NorwayPanel({nominations, flows, meta}: NorwayPanelProps) {
+  const rows = exitRows(nominations, flows);
+  const measuredDay = flows.latest_gas_day.slice(5);
   return (
     <Panel
       title="Norway exports"
-      summary={<span className="num">{formatMcmd(flows.norway_total_mcmd)} mcm/d</span>}
-      source={<>Source: ENTSOG<AsOf timestamp={meta.datasets.flows?.as_of} /></>}
+      summary={<><span className="num">{formatMcmd(nominations.ncs_total_mcmd)}</span> mcm/d today</>}
+      source={
+        <>
+          Nominations: Gassco, updated <span className="num">{formatOsloTime(nominations.updated_at)}</span>
+          {' · '}Measured: ENTSOG<AsOf timestamp={meta.datasets.flows?.as_of} />
+        </>
+      }
     >
-      <p className="panel-detail">
-        Gas day <span className="num">{flows.latest_gas_day}</span> · sum of {included} landing points
+      <p className="panel-lead">
+        Nominated for gas day <span className="num">{nominations.gas_day}</span>:{' '}
+        <span className="num">{formatMcmd(nominations.ncs_total_mcmd)}</span> mcm/d, all exits.
       </p>
-      <Sparkline days={flows.history.map((d) => d.gas_day)} values={flows.history.map((d) => d.norway_total_mcmd)} />
+      <p className="panel-detail">
+        Measured: <span className="num">{formatMcmd(flows.norway_total_mcmd)}</span> mcm/d on gas day{' '}
+        <span className="num">{flows.latest_gas_day}</span> at the six landing points; the same six are nominated at{' '}
+        <span className="num">{formatMcmd(nominations.norway_total_mcmd)}</span> today.
+      </p>
+      <Sparkline
+        days={flows.history.map((d) => d.gas_day)}
+        values={flows.history.map((d) => d.norway_total_mcmd)}
+        format={formatMcmd}
+        unit="mcm/d"
+        caption="Measured (six points), last 90 gas days, mcm/d"
+        label="Norway exports measured by ENTSOG at the six landing points"
+      />
+      <table className="exit-table">
+        <caption>By exit, mcm/d</caption>
+        <thead>
+          <tr>
+            <th scope="col">Exit</th>
+            <th scope="col">Today</th>
+            <th scope="col">Measured {measuredDay}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <th scope="row">{row.note ? <Definition term={row.name}>{row.note}</Definition> : row.name}</th>
+              <td className="num">{formatMcmd(row.today)}</td>
+              <td className="num">{row.measured === null ? '–' : formatMcmd(row.measured)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Six landing points</th>
+            <td className="num">{formatMcmd(nominations.norway_total_mcmd)}</td>
+            <td className="num">{formatMcmd(flows.norway_total_mcmd)}</td>
+          </tr>
+          <tr>
+            <th scope="row">All exits (Gassco sum)</th>
+            <td className="num">{formatMcmd(nominations.ncs_total_mcmd)}</td>
+            <td className="num">–</td>
+          </tr>
+        </tfoot>
+      </table>
     </Panel>
   );
 }
 
+// ------------------------------------------------------------------------------------------------------------
+// EU storage
 // ------------------------------------------------------------------------------------------------------------
 
 export function StoragePanel({storage, meta}: {storage: StorageFile; meta: MetaFile}) {
@@ -66,7 +161,7 @@ export function StoragePanel({storage, meta}: {storage: StorageFile; meta: MetaF
   return (
     <Panel
       title="EU gas storage"
-      summary={<span className="num">{formatPct(latest.eu_pct)} full</span>}
+      summary={<><span className="num">{formatPct(latest.eu_pct)}</span> full</>}
       // GIE's terms: this credit wherever AGSI+ data appears. The text comes from meta.json (checked in load.ts).
       source={<>{entry?.credit}<AsOf timestamp={entry?.as_of} /></>}
     >
@@ -80,6 +175,47 @@ export function StoragePanel({storage, meta}: {storage: StorageFile; meta: MetaF
   );
 }
 
+// ------------------------------------------------------------------------------------------------------------
+// TTF price (optional: only when prices.json is published)
+// ------------------------------------------------------------------------------------------------------------
+
+export function PricePanel({prices}: {prices: PricesFile}) {
+  const change = dayChange(prices.series);
+  const window = lastDays(prices.series);
+  const last = prices.series.at(-1)!;
+  const marks = window.flatMap((p, i) => (p.is_roll_day ? [i] : []));
+  return (
+    <Panel
+      title="TTF gas price"
+      summary={<><span className="num">{formatEur(last.close)}</span> EUR/MWh</>}
+      source={<>{prices.label} · close of <span className="num">{last.date}</span></>}
+    >
+      <p className="panel-lead">
+        <span className="num">{formatEur(last.close)}</span> EUR/MWh on <span className="num">{last.date}</span>
+        {change && (
+          <>
+            , <span className="num">{formatSigned(change.change)}</span> (<span className="num">{formatSigned(change.pct, 1)}%</span>)
+            on the day{change.acrossRoll && <span className="provisional"> · across a contract roll</span>}
+          </>
+        )}
+      </p>
+      <p className="panel-detail">Europe's benchmark wholesale gas price, euros per megawatt-hour.</p>
+      <Sparkline
+        days={window.map((p) => p.date)}
+        values={window.map((p) => p.close)}
+        format={formatEur}
+        unit="EUR/MWh"
+        caption="Closes, last 90 days, EUR/MWh"
+        label="TTF front-month closes"
+        marks={marks}
+        markLabel="roll day: new front-month contract"
+      />
+    </Panel>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// Outages
 // ------------------------------------------------------------------------------------------------------------
 
 /** A small ring in the outage's tint, the same key as on the map. */
@@ -98,19 +234,35 @@ interface OutageRowProps {
 
 /** One outage: a button, because clicking it flies the map to the asset. */
 function OutageRow({outage, name, when, onSelect}: OutageRowProps) {
+  const type = outage.status === 'Dismissed' ? 'Dismissed' : outage.type === 'unplanned' ? 'Unplanned' : 'Planned';
   return (
     <li>
-      <button type="button" className={`outage-row ${outage.status === 'Dismissed' ? 'dismissed' : ''}`} onClick={onSelect} title={`Show ${name} on the map`}>
+      <button
+        type="button"
+        className={`outage-row ${outage.status === 'Dismissed' ? 'dismissed' : ''}`}
+        onClick={onSelect}
+        aria-label={`${name}, ${type}, ${formatMcmd(outage.volume_mcmd)} mcm/d, ${when}. Show on the map.`}
+      >
         <RingKey outage={outage} />
         <span className="outage-name">
           {name}
-          <span className="outage-type">{outage.status === 'Dismissed' ? 'Dismissed' : outage.type === 'unplanned' ? 'Unplanned' : 'Planned'}</span>
+          <span className="outage-type">{type}</span>
         </span>
         <span className="num outage-volume">{formatMcmd(outage.volume_mcmd)}</span>
         <span className="num outage-when">{when}</span>
       </button>
     </li>
   );
+}
+
+/** The line under the outage title: when Gassco last published, and a warning only if our check is overdue. */
+export function outageFreshness(asOf: string, checkedAt: string | null | undefined, now: number) {
+  const last = `Last Gassco message: ${formatShortUtc(asOf)}. Gassco publishes only when something changes.`;
+  if (!isCheckOverdue(checkedAt, now)) return {last, warning: null};
+  const warning = checkedAt
+    ? `Outage check overdue: last successful check ${ageHours(checkedAt, now)} h ago (${formatShortUtc(checkedAt)}). The list may be out of date.`
+    : 'No record of the last outage check: the list may be out of date.';
+  return {last, warning};
 }
 
 interface OutagesPanelProps {
@@ -137,6 +289,7 @@ export function OutagesPanel(props: OutagesPanelProps) {
     <OutageRow key={o.id} outage={o} name={nameOf(o)} when={when} onSelect={() => onSelect(o.topology_id)} />
   );
   const nowTime = formatUtcMs(now).slice(11);
+  const freshness = outageFreshness(asOf, meta.outages_checked_at, now);
   return (
     <Panel
       title="Outages"
@@ -147,14 +300,12 @@ export function OutagesPanel(props: OutagesPanelProps) {
       }
       source={<>Source: Gassco UMM / ACER REMIT<AsOf timestamp={meta.datasets.outages?.as_of ?? asOf} /></>}
     >
-      {isStale(asOf, now) && (
-        <p className="panel-warning">
-          Newest message is {ageHours(asOf, now)} h old (published {formatUtc(asOf)}): the feed may be behind.
-        </p>
-      )}
+      <p className="panel-detail">{freshness.last}</p>
+      {freshness.warning && <p className="panel-warning" role="status">{freshness.warning}</p>}
       <h3>
         {/* "Now" is the reader's own clock: say so, next to the time it read. */}
-        In force now <span className="num" title="Your computer's clock">{nowTime} (your clock)</span>
+        <span>In force now</span>
+        <span className="num" title="Your computer's clock">{nowTime}, your clock</span>
         <span className="column-head">mcm/d · until</span>
       </h3>
       {inForce.length ? (
@@ -163,7 +314,7 @@ export function OutagesPanel(props: OutagesPanelProps) {
         <p className="panel-empty">None in force.</p>
       )}
       <h3>
-        Planned, starting in the next {UPCOMING_DAYS} days
+        <span>Planned, starting in the next {UPCOMING_DAYS} days</span>
         <span className="column-head">mcm/d · from</span>
       </h3>
       {upcoming.length ? (

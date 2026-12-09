@@ -2,10 +2,11 @@
 // every outage has a place on the map, and the final trunks are the ones docs/design.md names. Read-only.
 // If the pipeline changes these files in a way that breaks a rule, the test fails before the site does.
 import {readFileSync} from 'node:fs';
-import type {FlowsFile, NetworkFile, OutagesFile} from '../types/contracts';
+import type {FlowsFile, NetworkFile, NominationsFile, OutagesFile} from '../types/contracts';
 
 const read = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../../../data/public/${name}`, import.meta.url), 'utf8')) as T;
 
 export const realNetwork = (): NetworkFile => read<NetworkFile>('network.geojson');
 export const realOutages = (): OutagesFile => read<OutagesFile>('outages.json');
 export const realFlows = (): FlowsFile => read<FlowsFile>('flows.json');
+export const realNominations = (): NominationsFile => read<NominationsFile>('nominations.json');

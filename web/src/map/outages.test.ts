@@ -6,7 +6,8 @@ import {
   dismissedList,
   inForceList,
   isInForce,
-  isStale,
+  isCheckOverdue,
+  CHECK_OVERDUE_HOURS,
   ringRadius,
   upcomingPlanned,
 } from './outages';
@@ -57,11 +58,23 @@ describe('dismissed and upcoming', () => {
   });
 });
 
-describe('stale feed', () => {
-  it('flags a feed whose newest message is more than 48 h old', () => {
-    expect(isStale('2026-12-07T12:00:00Z', NOW)).toBe(false); // exactly 48 h
-    expect(isStale('2026-12-07T11:59:00Z', NOW)).toBe(true);
+describe('outage check overdue (meta.json outages_checked_at)', () => {
+  it('warns only when the last check is MORE than 3 h old: exactly 3 h is fine', () => {
+    expect(isCheckOverdue('2026-12-09T09:00:00Z', NOW)).toBe(false); // exactly 3 h before NOW (12:00)
+    expect(isCheckOverdue('2026-12-09T08:59:59.999Z', NOW)).toBe(true); // 3 h and 1 ms
+    expect(isCheckOverdue('2026-12-09T11:59:00Z', NOW)).toBe(false);
+    expect(CHECK_OVERDUE_HOURS).toBe(3);
+  });
+
+  it('never warns because the newest Gassco message is old: that is normal (Gassco publishes on change)', () => {
+    // NOW is 53 h after the fixture's 2026-12-07 06:52 message; only the check time decides.
+    expect(isCheckOverdue('2026-12-09T11:00:00Z', NOW)).toBe(false);
     expect(ageHours('2026-12-07T06:52:31.003Z', NOW)).toBe(53);
+  });
+
+  it('warns when there is no record of a check', () => {
+    expect(isCheckOverdue(null, NOW)).toBe(true);
+    expect(isCheckOverdue(undefined, NOW)).toBe(true);
   });
 });
 

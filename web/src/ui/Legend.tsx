@@ -1,33 +1,28 @@
-// The tiny legend: one line per visual rule on the map, each with a small sample drawn like the map draws it.
+// The legend: four plain lines, one per thing a first-time reader needs to read the map. The finer points (dashed =
+// drawn, not surveyed; routes outside Gassled; what the particles mean) are in the tooltips and the methods
+// (docs/design.md, "Legend").
 
-/** `particles`: false on a phone and under reduced motion, where none are drawn, so the line is left out. */
-export function Legend({particles}: {particles: boolean}) {
+export function Legend() {
   return (
-    <section className="legend" aria-label="Legend">
+    <section className="legend" aria-label="Map legend">
+      <div>
+        <svg viewBox="0 0 16 12" aria-hidden="true"><line className="lg-line trunk" x1="1" y1="6" x2="15" y2="6" /></svg>
+        Bright lines: main export pipelines
+      </div>
+      <div>
+        <svg viewBox="0 0 16 12" aria-hidden="true"><line className="lg-line feeder" x1="1" y1="6" x2="15" y2="6" /></svg>
+        Faint lines: field pipelines
+      </div>
       <div>
         <svg viewBox="0 0 16 12" aria-hidden="true"><circle className="lg-dot" cx="8" cy="6" r="4.5" /></svg>
-        dot size = landing-point flow
+        Dot size: gas flowing in today
       </div>
       <div>
         <svg viewBox="0 0 16 12" aria-hidden="true">
           <circle className="lg-ring planned" cx="5" cy="6" r="3.5" />
           <circle className="lg-ring unplanned" cx="11" cy="6" r="4.5" />
         </svg>
-        ring size = unavailable mcm/d (planned dim, unplanned bright)
-      </div>
-      {particles && (
-        <div>
-          <svg viewBox="0 0 16 12" aria-hidden="true"><line className="lg-particle" x1="2" y1="6" x2="14" y2="6" /></svg>
-          particle density on final trunks = landing-point flow; elsewhere direction only
-        </div>
-      )}
-      <div>
-        <svg viewBox="0 0 16 12" aria-hidden="true"><line className="lg-line dashed" x1="1" y1="6" x2="15" y2="6" /></svg>
-        dashed = drawn, not surveyed
-      </div>
-      <div>
-        <svg viewBox="0 0 16 12" aria-hidden="true"><line className="lg-line dim" x1="1" y1="6" x2="15" y2="6" /></svg>
-        dim lines = outside Gassled
+        Orange ring: capacity offline (bigger = more)
       </div>
     </section>
   );

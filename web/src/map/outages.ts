@@ -2,14 +2,20 @@
 // Pure functions of (outages.json, the anchors, "now"), tested in outages.test.ts.
 //
 // "Now" is the reader's clock (Date.now() in the app), because "in force" means "right now". outages.json's own
-// as_of (the newest message in the source) is shown next to it, and a feed older than 48 h is flagged.
+// as_of (the newest message in the source) is shown next to it. Gassco publishes only when something changes, so an
+// old newest message is normal; what is flagged is the pipeline not having checked the feed for 3 h
+// (meta.json outages_checked_at, isCheckOverdue).
 import type {Outage, Position} from '../types/contracts';
 import {RINGS} from './style';
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
-/** A feed whose newest message is older than this is flagged in the panel. */
-export const STALE_AFTER_HOURS = 48;
+/**
+ * The outage panel warns when the hourly job's last successful outage check (meta.json outages_checked_at) is older
+ * than this. The job runs hourly; a run that changes nothing refreshes the time only every 6 h
+ * (pipeline/transform/publish.py, OUTAGES_CHECK_REFRESH): docs/design.md, "Freshness", says why both numbers.
+ */
+export const CHECK_OVERDUE_HOURS = 3;
 /** The panel lists planned outages that start within this many days. */
 export const UPCOMING_DAYS = 7;
 
@@ -48,11 +54,15 @@ export function upcomingPlanned(records: Outage[], now: number, days = UPCOMING_
     .sort((a, b) => time(a.start) - time(b.start) || a.id.localeCompare(b.id));
 }
 
-/** True when the feed's newest message (outages.json as_of) is more than 48 hours before now. */
-export const isStale = (asOf: string, now: number): boolean => now - time(asOf) > STALE_AFTER_HOURS * HOUR_MS;
+/**
+ * True when the last outage check is MORE than 3 h before now (exactly 3 h is not overdue), or when meta.json has
+ * no record of one: then nobody can say the list is current.
+ */
+export const isCheckOverdue = (checkedAt: string | null | undefined, now: number): boolean =>
+  !checkedAt || now - time(checkedAt) > CHECK_OVERDUE_HOURS * HOUR_MS;
 
-/** Whole hours between as_of and now, for "newest message 50 h ago". */
-export const ageHours = (asOf: string, now: number): number => Math.floor((now - time(asOf)) / HOUR_MS);
+/** Whole hours between a time and now, for "last checked 5 h ago". */
+export const ageHours = (since: string, now: number): number => Math.floor((now - time(since)) / HOUR_MS);
 
 // ------------------------------------------------------------------------------------------------------------
 // Rings

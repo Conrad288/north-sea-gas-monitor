@@ -4,32 +4,36 @@ import {joinLandingPoints, splitNetwork} from '../map/layers';
 import {anchorsById} from '../map/anchors';
 import {buildRings} from '../map/outages';
 import type {FinalTrunk} from '../map/particles';
-import {NOW, flows, network, outages} from '../test/fixtures';
+import {NOW, flows, network, nominations, outages} from '../test/fixtures';
 
 const feature = (id: string) => ({kind: 'feature' as const, properties: network.features.find((f) => f.properties.id === id)!.properties});
-const landingPoints = joinLandingPoints(splitNetwork(network).landingPoints, flows);
+const landingPoints = joinLandingPoints(splitNetwork(network).landingPoints, nominations, flows);
 const landingPoint = (id: string) => ({kind: 'landing_point' as const, point: landingPoints.find((p) => p.id === id)!});
 
 describe('tooltipContent', () => {
-  it('says a pipeline is outside Gassled and drawn, not surveyed', () => {
+  it('says what the legend leaves out: field pipeline, outside Gassled, dashed = drawn, not surveyed', () => {
     expect(tooltipContent(feature('flags'))).toEqual({
       title: 'FLAGS (UK)',
-      lines: ['Pipeline', 'Outside Gassled (UK system)', 'Schematic: drawn, not surveyed'],
+      lines: ['Field pipeline', 'Outside Gassled (UK system)', 'Dashed: drawn, not surveyed'],
     });
   });
 
-  it('says a surveyed Gassled pipeline is a Gassled route, with no schematic line', () => {
-    expect(tooltipContent(feature('statpipe')).lines).toEqual(['Pipeline', 'Gassled route']);
+  it('says a surveyed Gassled trunk is a main export pipeline on a Gassled route, with no dashed line', () => {
+    expect(tooltipContent(feature('statpipe')).lines).toEqual(['Main export pipeline', 'Gassled route']);
   });
 
   it("gives a field's status as Sodir publishes it", () => {
     expect(tooltipContent(feature('heimdal')).lines).toEqual(['Gas field', 'Status: Shut down']);
   });
 
-  it('gives a landing point its flow, gas day and status', () => {
+  it("gives a landing point today's nomination and the latest measured flow, each with gas day and source", () => {
     expect(tooltipContent(landingPoint('dornum'))).toEqual({
       title: 'Dornum',
-      lines: ['Landing point, DE', '67.4 mcm/d on gas day 2026-12-07 (provisional)'],
+      lines: [
+        'Landing point, DE',
+        'Nominated today: 70.1 mcm/d (gas day 2026-12-09, Gassco)',
+        'Measured: 67.4 mcm/d on gas day 2026-12-07 (ENTSOG, provisional)',
+      ],
       note: undefined,
     });
   });
@@ -37,10 +41,10 @@ describe('tooltipContent', () => {
   it('says what the particles on a final trunk mean, and that a line of unknown direction has none', () => {
     const trunk: FinalTrunk = {
       landingPointId: 'dornum', landingPointName: 'Dornum', lineId: 'statpipe', path: [], lengthKm: 262.7,
-      flowMcmd: 67.4, gassled: true,
+      flowMcmd: 70.1, feeder: false,
     };
     expect(tooltipContent({...feature('statpipe'), trunk}).lines).toEqual([
-      'Pipeline', 'Gassled route', 'Last 263 km into Dornum: particle density = its flow (67.4 mcm/d)',
+      'Main export pipeline', 'Gassled route', "Last 263 km into Dornum: particle density = today's nomination (70.1 mcm/d)",
     ]);
     const unknown = {kind: 'feature' as const, properties: {...feature('statpipe').properties, direction: 'unknown' as const}};
     expect(tooltipContent(unknown).lines).toContain('Flow direction not known: no particles');
@@ -85,11 +89,16 @@ describe('tooltipContent', () => {
     expect(content.items![0]!.heading).toBe('Planned · 4.0 mcm/d unavailable · Dismissed');
   });
 
-  it('says when a point is not in the Norway total, why (the note), and when it has no data', () => {
+  it('says when a point is not in the Norway total, why (both notes), and when it has no measured data', () => {
     expect(tooltipContent(landingPoint('st-fergus'))).toEqual({
       title: 'St. Fergus',
-      lines: ['Landing point, GB', 'No data for gas day 2026-12-07', 'Not in the Norway total'],
-      note: 'Includes UK-sector gas.',
+      lines: [
+        'Landing point, GB',
+        'Nominated today: 3.8 mcm/d (gas day 2026-12-09, Gassco)',
+        'Measured: no data for gas day 2026-12-07',
+        'Not in the Norway total',
+      ],
+      note: 'Nomination: Vesterled only. Measured: Includes UK-sector gas.',
     });
   });
 });

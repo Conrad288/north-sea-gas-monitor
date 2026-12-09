@@ -8,11 +8,11 @@ const GAS: [number, number, number] = [77, 208, 225];
 const gas = (alpha: number): RGBA => [...GAS, alpha];
 
 export const COLORS = {
-  /** Outside the globe (space). Also the page background in styles.css. */
-  space: [7, 9, 12, 255] as RGBA,
-  ocean: [14, 18, 24, 255] as RGBA,
-  land: [35, 39, 46, 255] as RGBA,
-  coastline: [74, 81, 92, 255] as RGBA,
+  /** Outside the globe (space): near-black blue. Also the page background in styles.css (--space). */
+  space: [6, 10, 17, 255] as RGBA,
+  ocean: [10, 16, 25, 255] as RGBA,
+  land: [24, 32, 44, 255] as RGBA,
+  coastline: [62, 74, 90, 255] as RGBA,
 
   fieldFill: gas(30),
   fieldLine: gas(110),
@@ -20,9 +20,10 @@ export const COLORS = {
   fieldFillShutDown: gas(10),
   fieldLineShutDown: gas(45),
 
-  pipeline: gas(225),
-  /** Routes outside Gassled (gassled: false, the UK systems): visibly dimmer. */
-  pipelineOutsideGassled: gas(95),
+  /** Main export lines (network.geojson tier "trunk"): bright. */
+  pipelineTrunk: gas(235),
+  /** Field lines (tier "feeder"): faint, so the trunks read first. */
+  pipelineFeeder: gas(95),
 
   landingPoint: gas(235),
   /** Dot fill at partial opacity, so overlapping dots (Dornum and Emden) and the pipes under them stay visible. */
@@ -32,10 +33,13 @@ export const COLORS = {
   /** Plants and hubs: neutral, so the eye goes to the gas first. */
   facility: [196, 202, 210, 230] as RGBA,
 
-  label: [214, 219, 225, 255] as RGBA,
-  labelNoData: [140, 146, 155, 255] as RGBA,
-  /** Behind each label, so it stays readable where it crosses a pipeline. */
-  labelBackground: [7, 9, 12, 170] as RGBA,
+  /** Landing-point labels (--text in styles.css). */
+  label: [230, 235, 241, 255] as RGBA,
+  labelNoData: [143, 153, 167, 255] as RGBA,
+  /** Plant and hub labels: quieter than the landing points (--text-2 in styles.css, a step down the grey ramp). */
+  facilityLabel: [170, 180, 193, 255] as RGBA,
+  /** Behind each label, so it stays readable where it crosses a pipeline (contrast: docs/design.md, "Palette"). */
+  labelBackground: [6, 10, 17, 199] as RGBA,
   /** Hover highlight (deck.gl autoHighlight). */
   highlight: [255, 255, 255, 90] as RGBA,
 
@@ -44,30 +48,34 @@ export const COLORS = {
    * they disappear into it). Dimmer on routes outside Gassled, like the lines under them.
    */
   particle: [214, 250, 255, 255] as RGBA,
-  particleOutsideGassled: [214, 250, 255, 120] as RGBA,
+  /** On feeders: dimmer, like the line under them. */
+  particleFeeder: [214, 250, 255, 110] as RGBA,
 
-  // Outages: one warning hue (amber/orange) in two tints, checked for colour-blind separation (docs/design.md).
-  /** Planned outage ring: dim amber #a8662c. */
-  ringPlanned: [168, 102, 44, 255] as RGBA,
-  ringPlannedFill: [168, 102, 44, 40] as RGBA,
-  /** Unplanned outage ring: bright orange #ff8f2e. */
-  ringUnplanned: [255, 143, 46, 255] as RGBA,
-  ringUnplannedFill: [255, 143, 46, 60] as RGBA,
+  // Outages: one warning hue (amber) in two tints, checked for colour-blind separation (docs/design.md). The words
+  // "Planned" / "Unplanned" go with them in every list and tooltip, so colour is never the only signal.
+  /** Planned outage ring: muted amber #c08a4c (--planned). */
+  ringPlanned: [192, 138, 76, 255] as RGBA,
+  ringPlannedFill: [192, 138, 76, 40] as RGBA,
+  /** Unplanned outage ring: bright amber #ffa23a (--unplanned). */
+  ringUnplanned: [255, 162, 58, 255] as RGBA,
+  ringUnplannedFill: [255, 162, 58, 64] as RGBA,
   /** A dismissed message (shown only with the toggle): faint, so it never reads as in force. */
-  ringDismissed: [168, 102, 44, 110] as RGBA,
-  ringDismissedFill: [168, 102, 44, 12] as RGBA,
+  ringDismissed: [192, 138, 76, 110] as RGBA,
+  ringDismissedFill: [192, 138, 76, 12] as RGBA,
 };
 
 /** Line widths in screen pixels, so they stay thin at every zoom. */
 export const WIDTHS = {
   coastline: 0.6,
   fieldOutline: 0.8,
-  pipeline: 1.4,
+  /** About twice the feeders: the eye follows the export system first (docs/design.md, "Hierarchy"). */
+  pipelineTrunk: 2.4,
+  pipelineFeeder: 1.1,
 };
 
 /**
- * Dash pattern for schematic lines: [dash, gap] in deck.gl's default dash unit, HALF the line width. With a 1.4 px
- * line, [6, 4] draws 4.2 px dashes with 2.8 px gaps.
+ * Dash pattern for schematic lines: [dash, gap] in deck.gl's default dash unit, the line width (dashJustified).
+ * On a 2.4 px trunk, [6, 4] draws dashes of about 7 px with 5 px gaps; on a 1.1 px feeder, 3 px with 2 px gaps.
  */
 export const SCHEMATIC_DASH: [number, number] = [6, 4];
 /** [0, 0] means "no dash" for deck.gl's PathStyleExtension. */
@@ -117,10 +125,15 @@ export const PARTICLES = {
   /** Cap on the number of trips (copies of paths) handed to the GPU; spacing stretches to stay under it. */
   maxTrips: 600,
   widthPx: 2.6,
+  /** Feeders: particles this many times further apart (fewer), thinner and dimmer (COLORS.particleFeeder). */
+  feederSpacingFactor: 2.5,
+  feederWidthPx: 1.6,
 };
 
 /** Monospace for numbers; system fonts only, no font is downloaded (no third-party calls). */
 export const MONO_FONT = 'ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace';
+/** System sans for words (the plant labels), as in styles.css --sans. */
+export const SANS_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
 /**
  * From this zoom on, landing points get their labels and full-size dots. On the whole globe the labels would pile up
@@ -135,6 +148,36 @@ export const GLOBE_DOT_SCALE = 0.5;
  * is 30 km north of Emden, Zeebrugge 60 km north-east of Dunkerque. Without them the labels touch.
  */
 export const LABEL_NUDGE: Record<string, number> = {dornum: -7, emden: 7, zeebrugge: -7, dunkerque: 7};
+/**
+ * Landing points whose label goes LEFT of the dot: St Fergus, whose label to the right would run into the Sleipner
+ * and Draupner labels (seen on the default-view screenshot, data/raw/reports/phase-2.5/).
+ */
+export const LABEL_LEFT = new Set(['st-fergus']);
+
+/** A quiet label for a plant or hub: where it sits (the feature whose point it takes) and which side it goes on. */
+export interface FacilityLabel {
+  /** network.geojson feature id. */
+  id: string;
+  text: string;
+  /** 'right': the label starts right of the dot; 'left': it ends left of it. */
+  side: 'left' | 'right';
+  /** Vertical nudge in pixels (+ is down). */
+  nudge: number;
+}
+
+/**
+ * The plants and hubs that get a label (docs/design.md, "Hierarchy"). Fields get none: their name is on hover.
+ * Draupner S and E sit 100 m apart: one label, "Draupner". Sleipner is 38 km west of Draupner, so their labels go
+ * on opposite sides (checked for overlap on the default-view screenshot, data/raw/reports/phase-2.5/).
+ */
+export const FACILITY_LABELS: FacilityLabel[] = [
+  {id: 'kollsnes', text: 'Kollsnes', side: 'left', nudge: 0},
+  {id: 'kaarstoe', text: 'Kårstø', side: 'right', nudge: 0},
+  {id: 'nyhamna', text: 'Nyhamna', side: 'right', nudge: 0},
+  {id: 'sleipner-a', text: 'Sleipner', side: 'left', nudge: -2},
+  {id: 'draupner-s', text: 'Draupner', side: 'right', nudge: 4},
+  {id: 'hammerfest-lng', text: 'Melkøya (Hammerfest LNG)', side: 'right', nudge: 0},
+];
 
 // ------------------------------------------------------------------------------------------------------------
 // Camera

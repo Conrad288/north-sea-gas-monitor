@@ -2,9 +2,9 @@ import {describe, expect, it} from 'vitest';
 import {buildTripSets, isParticleLine, loopTime, planParticles, tripCount, tripSet, trunkSpacingKm} from './particles';
 import {haversineKm, pathLengthKm} from './geometry';
 import {PARTICLES} from './style';
-import type {FlowsFile, NetworkFeature, NetworkFeatureProperties, NetworkFile, Position} from '../types/contracts';
-import {flows as fixtureFlows} from '../test/fixtures';
-import {realFlows, realNetwork} from '../test/realData';
+import type {NetworkFeature, NetworkFeatureProperties, NetworkFile, Position} from '../types/contracts';
+import {nominationValues} from './layers';
+import {realNetwork, realNominations} from '../test/realData';
 
 const props = (id: string, type: NetworkFeatureProperties['type'], extra: Partial<NetworkFeatureProperties> = {}) => ({
   id,
@@ -19,6 +19,7 @@ const props = (id: string, type: NetworkFeatureProperties['type'], extra: Partia
   gassled: type === 'pipeline' ? true : null,
   status: null,
   direction: type === 'pipeline' ? ('downstream' as const) : null,
+  tier: type === 'pipeline' ? ('trunk' as const) : null,
   ...extra,
 });
 const point = (id: string, coordinates: Position): NetworkFeature => ({
@@ -37,7 +38,7 @@ const line = (id: string, coordinates: Position[], extra: Partial<NetworkFeature
  * - "trunk" (with its schematic link "trunk--a") is the only line ending at landing point A;
  * - "branch" leaves the trunk at [10, 56.5] and is the only line ending at B: gas leaves the trunk there;
  * - "crossing" passes the trunk at [10, 57]: its first part ends there and its second starts there;
- * - "feeder" ends at the trunk's head [10, 58];
+ * - "feeder" (tier feeder) ends at the trunk's head [10, 58];
  * - C has two lines ending at it; "mystery" (direction unknown) is the only line at D.
  */
 const testNetwork: NetworkFile = {
@@ -57,20 +58,15 @@ const testNetwork: NetworkFile = {
       geometry: {type: 'MultiLineString', coordinates: [[[8, 57], [10, 57]], [[10, 57], [12, 57.2]]]},
       properties: props('crossing', 'pipeline'),
     },
-    line('feeder', [[9, 58.5], [10, 58]]),
+    line('feeder', [[9, 58.5], [10, 58]], {tier: 'feeder'}),
     line('c1', [[4, 56], [5, 55]]),
     line('c2', [[6, 56], [5, 55]], {gassled: false}),
     line('mystery', [[19, 61], [20, 60]], {direction: 'unknown'}),
   ],
 };
-const testFlows: FlowsFile = {
-  ...fixtureFlows,
-  points: [
-    {landing_point_id: 'a', name: 'A', country: 'DE', flow_mcmd: 100, status: 'Confirmed', in_norway_total: true, note: null},
-    {landing_point_id: 'b', name: 'B', country: 'DK', flow_mcmd: null, status: null, in_norway_total: true, note: null},
-  ],
-};
-const plan = planParticles(testNetwork, testFlows);
+/** mcm/d per landing point (the app passes today's nominations): A has a value, B none. */
+const testValues = new Map<string, number | null>([['a', 100], ['b', null]]);
+const plan = planParticles(testNetwork, testValues);
 const near = (p: Position, q: Position) => haversineKm(p, q) < 0.01;
 
 describe('which lines get particles', () => {
@@ -119,15 +115,23 @@ describe('density', () => {
 
   it('gives each flow-scaled trunk its own trip set; a trunk with no flow value shows direction only', () => {
     const sets = buildTripSets(plan);
-    expect(sets.map((s) => s.id)).toEqual(['particles-uniform', 'particles-a']);
-    expect(sets[1]!.spacingKm).toBe(trunkSpacingKm(100));
+    expect(sets.map((s) => s.id)).toEqual(['particles-uniform', 'particles-feeder', 'particles-a']);
+    expect(sets[2]!.spacingKm).toBe(trunkSpacingKm(100));
     // B's trunk (flow null) is among the uniform paths.
     expect(sets[0]!.trips.some((t) => near(t.path[0]!, [10, 56.5]) && near(t.path.at(-1)!, [12, 56.5]))).toBe(true);
   });
 
   it('draws nothing on a trunk with zero flow', () => {
-    const zero = {...testFlows, points: testFlows.points.map((p) => ({...p, flow_mcmd: 0}))};
-    expect(buildTripSets(planParticles(testNetwork, zero)).map((s) => s.id)).toEqual(['particles-uniform']);
+    const zero = new Map<string, number | null>([['a', 0], ['b', 0]]);
+    expect(buildTripSets(planParticles(testNetwork, zero)).map((s) => s.id)).toEqual(['particles-uniform', 'particles-feeder']);
+  });
+
+  it('gives feeders fewer particles than trunks, in a set of their own (drawn thinner and dimmer)', () => {
+    const [uniform, feeder] = buildTripSets(plan);
+    expect(feeder!.spacingKm).toBe(uniform!.spacingKm * PARTICLES.feederSpacingFactor);
+    expect(feeder!.trips.every((t) => t.feeder)).toBe(true);
+    expect(uniform!.trips.some((t) => t.feeder)).toBe(false);
+    expect(feeder!.trips.some((t) => near(t.path[0]!, [9, 58.5]))).toBe(true);
   });
 
   it('stretches every spacing by the same factor to stay under the trip cap', () => {
@@ -141,7 +145,7 @@ describe('density', () => {
 describe('trip timing', () => {
   const path: Position[] = [[0, 60], [0, 62]]; // about 222 km
   const length = pathLengthKm(path);
-  const set = tripSet('t', [{path, gassled: true}], 100, 40);
+  const set = tripSet('t', [{path, feeder: false}], 100, 40);
   /** Where each copy's head is: km along the path (negative = not entered yet, past the length = gone). */
   const allHeads = (seconds: number) => set.trips.map((trip) => loopTime(set, seconds) - trip.timestamps[0]!);
   /** The heads of the particles on the path or with their trail still on it, rounded to a metre, sorted. */
@@ -169,7 +173,7 @@ describe('trip timing', () => {
 });
 
 describe('on the real network.geojson', () => {
-  const real = planParticles(realNetwork(), realFlows());
+  const real = planParticles(realNetwork(), nominationValues(realNominations()));
   const byPoint = new Map(real.trunks.map((t) => [t.landingPointId, t]));
 
   it('finds the five single trunks of docs/design.md, and none at Emden or St Fergus', () => {

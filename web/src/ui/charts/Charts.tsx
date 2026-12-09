@@ -1,10 +1,11 @@
-// The two small charts, as plain SVG: the Norway 90-day sparkline and EU storage against its 5-year band.
+// The small charts, as plain SVG: a 90-day sparkline (Norway measured flow, TTF closes) and EU storage against its
+// 5-year band.
 // The maths (scales, paths with gaps) is in paths.ts. Both charts have a crosshair: move the pointer over the chart,
 // or focus it (Tab) and use the arrow keys, and the readout line above it shows that day's values.
 import {useState, type KeyboardEvent, type PointerEvent, type ReactNode} from 'react';
 import type {StoragePoint} from '../../types/contracts';
 import {bandPath, extent, linear, linePath, nearestIndex, type Series} from './paths';
-import {formatMcmd, formatPct} from '../../format';
+import {formatPct} from '../../format';
 
 /** Chart width in SVG units = the panel's inner width in pixels, so 1 unit = 1 px and strokes stay crisp. */
 const WIDTH = 292;
@@ -41,17 +42,28 @@ const EndDot = ({cx, cy, className}: {cx: number; cy: number; className: string}
 );
 
 // ------------------------------------------------------------------------------------------------------------
-// Norway exports: 90-day sparkline
+// Sparkline: one series over its own range (Norway measured flow, TTF closes)
 // ------------------------------------------------------------------------------------------------------------
 
 interface SparklineProps {
   days: string[];
   values: Series;
+  /** Number format for the axis and the readout, e.g. formatMcmd. */
+  format: (value: number) => string;
+  /** "mcm/d", "EUR/MWh". */
+  unit: string;
+  /** The readout line when nothing is hovered, e.g. "Measured, last 90 gas days, mcm/d". */
+  caption: string;
+  /** What the chart is, for screen readers: "Norway exports measured by ENTSOG". */
+  label: string;
+  /** Indices to mark with a small tick under the line (TTF roll days), and what a mark means. */
+  marks?: number[];
+  markLabel?: string;
 }
 
-export function Sparkline({days, values}: SparklineProps) {
-  const height = 52;
-  const pad = {top: 6, right: 8, bottom: 6, left: 44};
+export function Sparkline({days, values, format, unit, caption, label, marks = [], markLabel}: SparklineProps) {
+  const height = 54;
+  const pad = {top: 6, right: 8, bottom: 8, left: 44};
   const [low, high] = extent(values) ?? [0, 1];
   // The y range is the data's own range (a sparkline shows the shape); the min and max are written on the axis.
   const x = linear([0, Math.max(values.length - 1, 1)], [pad.left, WIDTH - pad.right]);
@@ -68,17 +80,21 @@ export function Sparkline({days, values}: SparklineProps) {
         {shown !== null ? (
           <>
             <span className="num">{days[shown]}</span> ·{' '}
-            {values[shown] === null ? 'no data' : <span className="num">{formatMcmd(values[shown]!)} mcm/d</span>}
+            {values[shown] === null ? 'no data' : <span className="num">{format(values[shown]!)} {unit}</span>}
+            {marks.includes(shown) && markLabel && <> · {markLabel}</>}
           </>
         ) : (
-          <>Last {values.length} gas days, mcm/d</>
+          <>{caption}</>
         )}
       </Readout>
-      <svg viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label={`Norway exports, last ${values.length} gas days, from ${formatMcmd(low)} to ${formatMcmd(high)} mcm/d`} {...svgProps}>
+      <svg viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label={`${label}, last ${values.length} days, from ${format(low)} to ${format(high)} ${unit}`} {...svgProps}>
         <line className="chart-grid" x1={pad.left} x2={WIDTH - pad.right} y1={y(high)} y2={y(high)} />
         <line className="chart-grid" x1={pad.left} x2={WIDTH - pad.right} y1={y(low)} y2={y(low)} />
-        <text className="chart-tick" x={pad.left - 6} y={y(high)} dy="0.35em" textAnchor="end">{formatMcmd(high)}</text>
-        <text className="chart-tick" x={pad.left - 6} y={y(low)} dy="0.35em" textAnchor="end">{formatMcmd(low)}</text>
+        <text className="chart-tick" x={pad.left - 6} y={y(high)} dy="0.35em" textAnchor="end">{format(high)}</text>
+        <text className="chart-tick" x={pad.left - 6} y={y(low)} dy="0.35em" textAnchor="end">{format(low)}</text>
+        {marks.map((i) => (
+          <line key={i} className="chart-mark" x1={x(i)} x2={x(i)} y1={height - pad.bottom + 2} y2={height} />
+        ))}
         <path className="chart-line chart-gas" d={d} />
         {dots.map(([cx, cy]) => (
           <circle key={cx} className="chart-gas-fill" cx={cx} cy={cy} r={1.5} />
@@ -91,6 +107,11 @@ export function Sparkline({days, values}: SparklineProps) {
         <span>{days[0]}</span>
         <span>{days.at(-1)}</span>
       </div>
+      {marks.length > 0 && markLabel && (
+        <div className="chart-legend">
+          <span><i className="key-mark" />{markLabel}</span>
+        </div>
+      )}
     </figure>
   );
 }

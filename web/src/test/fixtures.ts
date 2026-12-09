@@ -1,6 +1,17 @@
 // Small hand-made data for the tests: a few features of each kind, not the live files. The live files change every
 // day (the Actions bot); fixtures keep the tests about the code, not about today's data.
-import type {BaseGeoFile, FlowsFile, MetaFile, NetworkFeature, NetworkFile, Outage, OutagesFile, StorageFile} from '../types/contracts';
+import type {
+  BaseGeoFile,
+  FlowsFile,
+  MetaFile,
+  NetworkFeature,
+  NetworkFile,
+  NominationsFile,
+  Outage,
+  OutagesFile,
+  PricesFile,
+  StorageFile,
+} from '../types/contracts';
 
 const props = (overrides: Partial<NetworkFeature['properties']> & Pick<NetworkFeature['properties'], 'id' | 'type' | 'name'>) => ({
   country: null,
@@ -12,6 +23,7 @@ const props = (overrides: Partial<NetworkFeature['properties']> & Pick<NetworkFe
   gassled: null,
   status: null,
   direction: null,
+  tier: null,
   ...overrides,
 });
 
@@ -27,12 +39,12 @@ export const network: NetworkFile = {
     {
       type: 'Feature',
       geometry: {type: 'MultiLineString', coordinates: [[[2, 60], [4, 58]]]},
-      properties: props({id: 'statpipe', type: 'pipeline', name: 'Statpipe', gassled: true, direction: 'downstream'}),
+      properties: props({id: 'statpipe', type: 'pipeline', name: 'Statpipe', gassled: true, direction: 'downstream', tier: 'trunk'}),
     },
     {
       type: 'Feature',
       geometry: {type: 'LineString', coordinates: [[1, 61], [-1.85, 57.55]]},
-      properties: props({id: 'flags', type: 'pipeline', name: 'FLAGS (UK)', gassled: false, geometry_quality: 'schematic', direction: 'downstream'}),
+      properties: props({id: 'flags', type: 'pipeline', name: 'FLAGS (UK)', gassled: false, geometry_quality: 'schematic', direction: 'downstream', tier: 'feeder'}),
     },
     {type: 'Feature', geometry: {type: 'Point', coordinates: [5.3, 59.3]}, properties: props({id: 'kaarstoe', type: 'plant', name: 'Kårstø'})},
     {type: 'Feature', geometry: {type: 'Point', coordinates: [2.3, 58.2]}, properties: props({id: 'draupner-s', type: 'hub', name: 'Draupner S'})},
@@ -67,14 +79,63 @@ export const flows: FlowsFile = {
   history: [{gas_day: '2026-12-07', norway_total_mcmd: 67.4, points: {dornum: 67.4, 'st-fergus': null}}],
 };
 
+/**
+ * Today's nominations: Dornum and Easington in the Norway total, St Fergus outside it (Vesterled only), SEGAL and
+ * "other". Emden has no entry here, so its dot would show "no data". Sums: six points 110.1, all exits 125.3.
+ */
+export const nominations: NominationsFile = {
+  generated_at: '2026-12-09T15:17:27Z',
+  as_of: '2026-12-09T15:13:10Z',
+  source: 'Gassco',
+  unit: 'mcm/d',
+  gas_day: '2026-12-09',
+  updated_at: '2026-12-09T15:13:10Z',
+  exits: [
+    {id: 'dornum', kind: 'landing_point', name: 'Dornum', gassco_name: 'Exit Nomination Dornum (MSm3)', country: 'DE', nomination_mcmd: 70.1, in_norway_total: true, note: null},
+    {id: 'easington', kind: 'landing_point', name: 'Easington', gassco_name: 'Exit Nomination Easington (MSm3)', country: 'GB', nomination_mcmd: 40, in_norway_total: true, note: null},
+    {id: 'st-fergus', kind: 'landing_point', name: 'St. Fergus', gassco_name: 'Exit Nomination St.Fergus (MSm3)', country: 'GB', nomination_mcmd: 3.8, in_norway_total: false, note: 'Vesterled only.'},
+    {id: 'segal', kind: 'segal', name: 'Fields delivering into SEGAL', gassco_name: 'Fields Delivering into SEGAL (MSm3)', country: null, nomination_mcmd: 10.7, in_norway_total: false, note: null},
+    {id: 'other', kind: 'other', name: 'Other exit nominations', gassco_name: 'Other Exit Nominations (MSm3)', country: null, nomination_mcmd: 0.7, in_norway_total: false, note: null},
+  ],
+  ncs_total_mcmd: 125.3,
+  norway_total_mcmd: 110.1,
+};
+
+/**
+ * TTF closes: one row more than 90 days before the last (outside the sparkline), then a roll on Mon 2026-11-30
+ * (the December contract expired on Fri 2026-11-27), and the last close 2026-12-08, down 1.23 from 2026-12-07.
+ */
+export const prices: PricesFile = {
+  generated_at: '2026-12-09T07:00:00Z',
+  as_of: '2026-12-08T00:00:00Z',
+  source: 'Yahoo Finance TTF=F',
+  label: 'TTF front-month, ICE Endex, via Yahoo Finance (TTF=F), end-of-day, unofficial',
+  unit: 'EUR/MWh',
+  series: [
+    {date: '2026-09-08', close: 35.5, is_roll_day: false},
+    {date: '2026-11-27', close: 30.5, is_roll_day: false},
+    {date: '2026-11-30', close: 32, is_roll_day: true},
+    {date: '2026-12-07', close: 80.67, is_roll_day: false},
+    {date: '2026-12-08', close: 79.44, is_roll_day: false},
+  ],
+};
+
 export const meta: MetaFile = {
   generated_at: '2026-12-09T07:04:55Z',
   checked_at: '2026-12-09T07:09:11Z',
+  outages_checked_at: '2026-12-09T11:00:00Z',
   datasets: {
     flows: {name: 'Norwegian pipeline exports', as_of: '2026-12-08T05:00:00Z', source_url: 'https://transparency.entsog.eu'},
     network: {name: 'Network', as_of: '2026-10-27T23:00:00Z', source_url: 'https://factmaps.sodir.no', credit: 'Contains data under the NLOD.'},
+    nominations: {name: 'Norwegian exit nominations, gas day in progress', as_of: '2026-12-09T15:13:10Z', source_url: 'https://umm.gassco.no/realTimeAtom.xml'},
     outages: {name: 'Norwegian gas outages (UMM)', as_of: '2026-12-09T06:00:00Z', source_url: 'https://umm.gassco.no'},
     storage: {name: 'EU gas storage', as_of: '2026-12-08T05:00:00Z', source_url: 'https://agsi.gie.eu', credit: 'Data: GIE (Gas Infrastructure Europe) AGSI+'},
+    prices: {
+      name: 'TTF front-month gas price',
+      as_of: '2026-12-08T00:00:00Z',
+      source_url: 'https://finance.yahoo.com/quote/TTF%3DF/',
+      credit: 'TTF front-month, ICE Endex, via Yahoo Finance (TTF=F), end-of-day, unofficial',
+    },
   },
 };
 

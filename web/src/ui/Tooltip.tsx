@@ -31,9 +31,9 @@ function particleLine(p: NetworkFeatureProperties, trunk: FinalTrunk | undefined
   if (p.direction === 'unknown') return 'Flow direction not known: no particles';
   if (!trunk) return null;
   const stretch = `Last ${Math.round(trunk.lengthKm)} km into ${trunk.landingPointName}`;
-  if (trunk.flowMcmd === null) return `${stretch}: no flow value, particles show direction only`;
-  if (trunk.flowMcmd <= 0) return `${stretch}: no flow on the latest gas day, so no particles`;
-  return `${stretch}: particle density = its flow (${formatMcmd(trunk.flowMcmd)} mcm/d)`;
+  if (trunk.flowMcmd === null) return `${stretch}: no nomination today, particles show direction only`;
+  if (trunk.flowMcmd <= 0) return `${stretch}: nothing nominated today, so no particles`;
+  return `${stretch}: particle density = today's nomination (${formatMcmd(trunk.flowMcmd)} mcm/d)`;
 }
 
 function featureContent(p: NetworkFeatureProperties, trunk: FinalTrunk | undefined): TooltipContent {
@@ -45,8 +45,12 @@ function featureContent(p: NetworkFeatureProperties, trunk: FinalTrunk | undefin
     case 'hub':
       return {title: p.name, lines: ['Hub: a platform where gas changes pipeline']};
     case 'pipeline': {
-      const lines = ['Pipeline', p.gassled === false ? 'Outside Gassled (UK system)' : 'Gassled route'];
-      if (p.geometry_quality === 'schematic') lines.push('Schematic: drawn, not surveyed');
+      // The finer points the legend leaves out (docs/design.md, "Legend") are said here, on the line itself.
+      const lines = [
+        p.tier === 'trunk' ? 'Main export pipeline' : 'Field pipeline',
+        p.gassled === false ? 'Outside Gassled (UK system)' : 'Gassled route',
+      ];
+      if (p.geometry_quality === 'schematic') lines.push('Dashed: drawn, not surveyed');
       const particles = particleLine(p, trunk);
       if (particles) lines.push(particles);
       return {title: p.name, lines};
@@ -57,16 +61,23 @@ function featureContent(p: NetworkFeatureProperties, trunk: FinalTrunk | undefin
   }
 }
 
+/** Today's nomination (the dot) and the latest measured flow, each with its gas day and source. */
 function landingPointContent(lp: LandingPointView): TooltipContent {
   const lines = [`Landing point${lp.country ? `, ${lp.country}` : ''}`];
-  if (lp.flowMcmd === null) {
-    lines.push(`No data for gas day ${lp.gasDay}`);
+  lines.push(
+    lp.todayMcmd === null
+      ? `Nominated today: no value (gas day ${lp.todayGasDay})`
+      : `Nominated today: ${formatMcmd(lp.todayMcmd)} mcm/d (gas day ${lp.todayGasDay}, Gassco)`,
+  );
+  if (lp.measuredMcmd === null) {
+    lines.push(`Measured: no data for gas day ${lp.measuredGasDay}`);
   } else {
-    const provisional = lp.status === 'Provisional' ? ' (provisional)' : '';
-    lines.push(`${formatMcmd(lp.flowMcmd)} mcm/d on gas day ${lp.gasDay}${provisional}`);
+    const provisional = lp.measuredStatus === 'Provisional' ? ', provisional' : '';
+    lines.push(`Measured: ${formatMcmd(lp.measuredMcmd)} mcm/d on gas day ${lp.measuredGasDay} (ENTSOG${provisional})`);
   }
   if (!lp.inNorwayTotal) lines.push('Not in the Norway total');
-  return {title: lp.name, lines, note: lp.note ?? undefined};
+  const notes = [lp.todayNote && `Nomination: ${lp.todayNote}`, lp.measuredNote && `Measured: ${lp.measuredNote}`].filter(Boolean);
+  return {title: lp.name, lines, note: notes.length ? notes.join(' ') : undefined};
 }
 
 /** "2026-12-01 05:00 → 2027-01-01 05:00 UTC": dates and times as stored. */
