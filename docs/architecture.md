@@ -26,8 +26,8 @@ north-sea-gas-monitor/
 │   ├── raw/                  # gitignored cache
 │   └── public/               # JSON the site reads
 ├── notebooks/                # exploration, event-study write-up
-├── web/                      # React + Vite + TypeScript + deck.gl
-│   └── src/{components,layers,lib}
+├── web/                      # React + Vite + TypeScript + deck.gl (docs/frontend.md)
+│   └── src/{data,map,ui,types}
 └── .github/workflows/        # ci.yml, hourly.yml, daily.yml, deploy.yml
 ```
 
@@ -56,7 +56,7 @@ are UTC, ISO 8601 with a `Z`.
 | Analysis | statsmodels, notebooks | Robust standard errors and readable output |
 | Scheduling | GitHub Actions cron | Free; secrets stored in Actions |
 | Frontend | React + Vite + TypeScript | TypeScript catches generated-code mistakes before I do |
-| 3D map | deck.gl on MapLibre GL: 3D globe, self-hosted land/coastline layer (no third-party tiles; see docs/design.md) | PathLayer / TripsLayer for animated pipeline flow, ColumnLayer for storage, ScatterplotLayer / IconLayer for fields, outages and tankers |
+| 3D map | deck.gl GlobeView, no MapLibre (the 2.2 spike in docs/design.md says why): 3D globe, self-hosted Natural Earth land (`web/public/geo/`, no third-party tiles) | PathLayer / TripsLayer for animated pipeline flow, ColumnLayer for storage, ScatterplotLayer / IconLayer for fields, outages and tankers |
 | Charts | ECharts | Storage band, event-study plot, simulator output |
 | Hosting | GitHub Pages or Vercel | Free static hosting |
 
@@ -67,7 +67,7 @@ the committed JSON.
 
 | Workflow | When (cron in UTC) | Oslo time | Runs | Secret |
 |----------|--------------------|-----------|------|--------|
-| `ci.yml` | every push and pull request to `main` | | `pip install -e ".[dev]"`, `pytest` | none |
+| `ci.yml` | every push and pull request to `main` | | job `test`: `pip install -e ".[dev]"`, `pytest`; job `web` (in `web/`): `npm ci`, `npm run typecheck`, `npm run test`, `npm run build` | none |
 | `hourly.yml` | `23 * * * *`, minute 23 of every hour | hh:23 all year | `python -m pipeline.run --job hourly` (outages) | none |
 | `daily.yml` | `41 22 * * *` | 23:41 in winter (CET), 00:41 in summer (CEST) | `python -m pipeline.run --job daily` (storage, flows) | `GIE_API_KEY`, in the job step's env only |
 

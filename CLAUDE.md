@@ -5,11 +5,13 @@ EU storage tracker, event study of TTF reactions to unplanned outages, shock sim
 Portfolio project for commodity-trading interviews: correctness and clarity beat features.
 
 ## Current phase
-Phase 1: pipeline skeleton (see docs/plan.md)
+Phase 2: map, outages and storage (see docs/plan.md). Step 2.2 done: the network on a 3D globe in web/
+(docs/frontend.md); next 2.3 (flow particles, outage rings, panels) and 2.4 (deploy).
 
 ## Architecture
 - pipeline/ (Python 3.12): sources/ fetch + cache -> transform/ -> analysis/ -> writes data/public/*.json
-- web/ (React + Vite + TypeScript + deck.gl + MapLibre + ECharts): reads ONLY data/public/*.json
+- web/ (React + Vite + TypeScript + deck.gl GlobeView, no MapLibre: see docs/design.md "Technical spike"; ECharts
+  later): reads ONLY data/public/*.json (copied in by web/scripts/copy-data.mjs) and its own web/public/geo/
 - .github/workflows/: hourly.yml (outages), daily.yml (flows, storage), deploy.yml
 
 ## Commands
@@ -17,6 +19,7 @@ Phase 1: pipeline skeleton (see docs/plan.md)
 - Tests: pytest pipeline/tests
 - Frontend dev: cd web && npm run dev
 - Frontend build: cd web && npm run build
+- Frontend checks: cd web && npm run typecheck && npm run test (Node LTS, version in web/.nvmrc)
 
 ## Rules
 - Never hardcode or commit API keys. Read them from env vars: GIE_API_KEY, AISSTREAM_API_KEY.

@@ -32,3 +32,34 @@ jobs:
 
       - name: Run tests
         run: pytest
+
+  # The site in web/: type check, unit tests (fixtures only, no network) and a production build. The build runs
+  # web/scripts/copy-data.mjs first, so it also fails if data/public/ is missing a file the site needs.
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false # read-only job: no token left in the git config
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install exact dependencies from package-lock.json
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build

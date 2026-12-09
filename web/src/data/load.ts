@@ -1,0 +1,197 @@
+// Loads the site's static files and checks their shape before anything is drawn.
+//
+// The pipeline already validates every file with pydantic before writing it, so these checks are not a second
+// contract. They catch what can still go wrong between the pipeline and the browser: a file missing from the
+// build, an HTML error page served instead of JSON, or a contract changed on one side only. They check only the
+// fields the site reads, and say in plain words what is wrong, so the error panel can show it instead of a
+// blank globe.
+import type {BaseGeoFile, FlowsFile, MetaFile, NetworkFile} from '../types/contracts';
+
+// ------------------------------------------------------------------------------------------------------------
+// Shape checks: each returns a list of problems; an empty list means the file is usable.
+// ------------------------------------------------------------------------------------------------------------
+
+type Check = (value: unknown) => boolean;
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+const isString: Check = (v) => typeof v === 'string';
+const isNumber: Check = (v) => typeof v === 'number' && Number.isFinite(v);
+const isBoolean: Check = (v) => typeof v === 'boolean';
+const orNull = (check: Check): Check => (v) => v === null || check(v);
+const oneOf = (...allowed: string[]): Check => (v) => typeof v === 'string' && allowed.includes(v);
+
+/** Adds "<path>: <what>" to problems if obj[key] fails the check. */
+function expectField(problems: string[], path: string, obj: Record<string, unknown>, key: string, check: Check, what: string) {
+  if (!(key in obj)) problems.push(`${path}${key}: missing`);
+  else if (!check(obj[key])) problems.push(`${path}${key}: should be ${what}, got ${JSON.stringify(obj[key])}`);
+}
+
+// A malformed file can fail on every one of hundreds of features; the first few say enough.
+const MAX_PROBLEMS = 8;
+const firstFew = (problems: string[]) =>
+  problems.length > MAX_PROBLEMS
+    ? [...problems.slice(0, MAX_PROBLEMS), `... and ${problems.length - MAX_PROBLEMS} more`]
+    : problems;
+
+/** flows.json (pydantic FlowsFile): the fields the headline, dots, labels and tooltips use. */
+export function checkFlows(data: unknown): string[] {
+  if (!isObject(data)) return ['is not a JSON object'];
+  const p: string[] = [];
+  expectField(p, '', data, 'as_of', isString, 'a timestamp string');
+  expectField(p, '', data, 'latest_gas_day', isString, 'a date string');
+  expectField(p, '', data, 'norway_total_mcmd', isNumber, 'a number (mcm/d)');
+  if (!Array.isArray(data.points)) {
+    p.push('points: missing or not a list');
+  } else {
+    data.points.forEach((point: unknown, i) => {
+      const path = `points[${i}].`;
+      if (!isObject(point)) return void p.push(`points[${i}]: not an object`);
+      expectField(p, path, point, 'landing_point_id', isString, 'a string');
+      expectField(p, path, point, 'name', isString, 'a string');
+      expectField(p, path, point, 'country', isString, 'a country code');
+      // null is allowed: a point outside the Norway total can have no value on the latest gas day.
+      expectField(p, path, point, 'flow_mcmd', orNull(isNumber), 'a number (mcm/d) or null');
+      expectField(p, path, point, 'status', orNull(oneOf('Confirmed', 'Provisional')), '"Confirmed", "Provisional" or null');
+      expectField(p, path, point, 'in_norway_total', isBoolean, 'true or false');
+      expectField(p, path, point, 'note', orNull(isString), 'a string or null');
+    });
+  }
+  return firstFew(p);
+}
+
+/** meta.json (pydantic MetaFile): the flows as-of time and the network's licence credit. */
+export function checkMeta(data: unknown): string[] {
+  if (!isObject(data)) return ['is not a JSON object'];
+  if (!isObject(data.datasets)) return ['datasets: missing or not an object'];
+  const p: string[] = [];
+  for (const id of ['flows', 'network']) {
+    const entry = data.datasets[id];
+    if (!isObject(entry)) {
+      p.push(`datasets.${id}: missing`);
+      continue;
+    }
+    expectField(p, `datasets.${id}.`, entry, 'as_of', isString, 'a timestamp string');
+    expectField(p, `datasets.${id}.`, entry, 'source_url', isString, 'a URL string');
+  }
+  // Sodir's licence (NLOD) requires the credit wherever the network is shown: no credit, no map.
+  const network = data.datasets.network;
+  if (isObject(network)) expectField(p, 'datasets.network.', network, 'credit', isString, 'the licence credit text');
+  return firstFew(p);
+}
+
+const NODE_TYPES = ['field', 'plant', 'pipeline', 'landing_point', 'group', 'hub'];
+const GEOMETRY_TYPES = ['Point', 'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'];
+
+/** network.geojson (pydantic NetworkFile): every feature's properties the layers and tooltips read. */
+export function checkNetwork(data: unknown): string[] {
+  if (!isObject(data)) return ['is not a JSON object'];
+  const p: string[] = [];
+  expectField(p, '', data, 'type', oneOf('FeatureCollection'), '"FeatureCollection"');
+  if (!Array.isArray(data.features)) return firstFew([...p, 'features: missing or not a list']);
+  data.features.forEach((feature: unknown, i) => {
+    if (!isObject(feature)) return void p.push(`features[${i}]: not an object`);
+    const props = feature.properties;
+    if (!isObject(props)) return void p.push(`features[${i}].properties: missing`);
+    const path = `features[${i}] (${String(props.id)}).`;
+    expectField(p, path, props, 'id', isString, 'a string');
+    expectField(p, path, props, 'type', oneOf(...NODE_TYPES), NODE_TYPES.join(' | '));
+    expectField(p, path, props, 'name', isString, 'a string');
+    expectField(p, path, props, 'geometry_quality', oneOf('sodir', 'schematic', 'none'), 'sodir | schematic | none');
+    expectField(p, path, props, 'gassled', orNull(isBoolean), 'true, false or null');
+    expectField(p, path, props, 'status', orNull(isString), 'a string or null');
+    expectField(p, path, props, 'part_of', orNull(isString), 'a string or null');
+    const geometry = feature.geometry;
+    if (geometry !== null) {
+      if (!isObject(geometry) || !oneOf(...GEOMETRY_TYPES)(geometry.type) || !Array.isArray(geometry.coordinates)) {
+        p.push(`${path}geometry: should be null or a GeoJSON ${GEOMETRY_TYPES.join(' | ')}`);
+      }
+    }
+  });
+  return firstFew(p);
+}
+
+/** A Natural Earth land file (web/scripts/build-geo.mjs): a FeatureCollection, and its cut lines if it has any. */
+export function checkBaseGeo(data: unknown): string[] {
+  if (!isObject(data) || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+    return ['is not a GeoJSON FeatureCollection'];
+  }
+  if ('cuts' in data) {
+    const cuts = data.cuts;
+    const numbers = (v: unknown) => Array.isArray(v) && v.every((n) => isNumber(n));
+    if (!isObject(cuts) || !numbers(cuts.lon) || !numbers(cuts.lat)) {
+      return ['cuts: should be {lon: [numbers], lat: [numbers]}'];
+    }
+  }
+  return [];
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// Fetching
+// ------------------------------------------------------------------------------------------------------------
+
+export interface SiteData {
+  flows: FlowsFile;
+  meta: MetaFile;
+  network: NetworkFile;
+  /** The world at 1:50m with the North Sea box cut out. */
+  land50m: BaseGeoFile;
+  /** The North Sea box at 1:10m. */
+  land10mNorthSea: BaseGeoFile;
+}
+
+/** One file that could not be used, and why. */
+export interface FileProblem {
+  file: string;
+  problems: string[];
+}
+
+/** Thrown by loadSiteData when any file is missing or malformed; the error panel lists every problem. */
+export class DataLoadError extends Error {
+  constructor(readonly files: FileProblem[]) {
+    super(files.map((f) => `${f.file}: ${f.problems.join('; ')}`).join('\n'));
+    this.name = 'DataLoadError';
+  }
+}
+
+// Paths under web/public/. BASE_URL is Vite's `base` ("/" locally, "/north-sea-gas-monitor/" on GitHub Pages),
+// so the same code works under any sub-path.
+const FILES = {
+  flows: {path: 'data/flows.json', check: checkFlows},
+  meta: {path: 'data/meta.json', check: checkMeta},
+  network: {path: 'data/network.geojson', check: checkNetwork},
+  land50m: {path: 'geo/land-50m.geojson', check: checkBaseGeo},
+  land10mNorthSea: {path: 'geo/land-10m-north-sea.geojson', check: checkBaseGeo},
+} as const;
+
+/** Fetch one file and run its check. Resolves to the parsed JSON or to the problems found. */
+async function fetchChecked(path: string, check: (data: unknown) => string[]): Promise<{data: unknown} | FileProblem> {
+  const url = `${import.meta.env.BASE_URL}${path}`;
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    return {file: path, problems: [`could not be fetched (${String(error)})`]};
+  }
+  if (!response.ok) return {file: path, problems: [`HTTP ${response.status} for ${url}`]};
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    // A dev server answers a missing file with its index.html, which is not JSON.
+    return {file: path, problems: ['is not valid JSON (the file may be missing and an HTML page served instead)']};
+  }
+  const problems = check(data);
+  return problems.length ? {file: path, problems} : {data};
+}
+
+/** Load every file the site needs, in parallel. Throws DataLoadError listing every file that failed. */
+export async function loadSiteData(): Promise<SiteData> {
+  const keys = Object.keys(FILES) as (keyof typeof FILES)[];
+  const results = await Promise.all(keys.map((key) => fetchChecked(FILES[key].path, FILES[key].check)));
+  const failed = results.filter((r): r is FileProblem => 'problems' in r);
+  if (failed.length) throw new DataLoadError(failed);
+  const byKey = Object.fromEntries(keys.map((key, i) => [key, (results[i] as {data: unknown}).data]));
+  // The checks above passed, so the cast says what we have verified (the fields the site reads); the rest of
+  // each file is as the pipeline's pydantic models wrote it.
+  return byKey as unknown as SiteData;
+}

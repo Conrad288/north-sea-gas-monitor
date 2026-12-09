@@ -1,0 +1,154 @@
+// TypeScript mirrors of the public JSON contracts. The definition is the pydantic models in pipeline/models.py
+// (and the table in docs/architecture.md); each type names its pydantic class. Change them together (CLAUDE.md).
+//
+// Types only exist at compile time: they say what the code expects, they do not check the files. The check at
+// load time is in src/data/load.ts.
+
+/** A UTC timestamp, ISO 8601 with a "Z", e.g. "2026-12-08T05:00:00Z" (pydantic `UtcDatetime`). */
+export type UtcDatetime = string;
+/** A gas day, written as its start date, e.g. "2026-12-07" (pydantic `GasDay`). Runs 06:00-06:00 CET. */
+export type GasDay = string;
+
+// ------------------------------------------------------------------------------------------------------------
+// meta.json
+// ------------------------------------------------------------------------------------------------------------
+
+/** pydantic `DatasetMeta`: one dataset's entry in meta.json. */
+export interface DatasetMeta {
+  name: string;
+  as_of: UtcDatetime;
+  source_url: string;
+  history_source_url?: string | null;
+  /** Attribution the source requires; left out of the file when there is none. */
+  credit?: string | null;
+}
+
+/** pydantic `MetaFile`: data/public/meta.json. */
+export interface MetaFile {
+  generated_at: UtcDatetime;
+  /** Last daily-job run in which a dataset succeeded; absent until the first such run. */
+  checked_at?: UtcDatetime | null;
+  /** Keyed by dataset id: "outages", "storage", "flows", "network". */
+  datasets: Record<string, DatasetMeta>;
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// flows.json
+// ------------------------------------------------------------------------------------------------------------
+
+/** pydantic `FlowStatus` (ENTSOG flowStatus). Provisional values may be revised. */
+export type FlowStatus = 'Confirmed' | 'Provisional';
+
+/** pydantic `Conversion`: mcm/d = kWh/d / kwh_per_m3 / 1,000,000. */
+export interface Conversion {
+  kwh_per_m3: number;
+  reference: string;
+  source_url: string;
+}
+
+/** pydantic `LandingPointFlow`: one landing point on the latest gas day. */
+export interface LandingPointFlow {
+  landing_point_id: string;
+  name: string;
+  /** ISO 3166-1 alpha-2 of the receiving country (GB, not UK). */
+  country: string;
+  /** mcm/d; null only for a point outside the Norway total with no value on the latest gas day. */
+  flow_mcmd: number | null;
+  status: FlowStatus | null;
+  in_norway_total: boolean;
+  note: string | null;
+}
+
+/** pydantic `FlowDay`: one gas day of the 90-day history. */
+export interface FlowDay {
+  gas_day: GasDay;
+  norway_total_mcmd: number | null;
+  points: Record<string, number | null>;
+}
+
+/** pydantic `FlowsFile`: data/public/flows.json. Flow per LANDING POINT (ENTSOG), not per pipeline. */
+export interface FlowsFile {
+  generated_at: UtcDatetime;
+  as_of: UtcDatetime;
+  source: 'ENTSOG Transparency Platform';
+  unit: 'mcm/d';
+  conversion: Conversion;
+  latest_gas_day: GasDay;
+  /** Sum of the points with in_norway_total on latest_gas_day. */
+  norway_total_mcmd: number;
+  points: LandingPointFlow[];
+  history: FlowDay[];
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// network.geojson
+// ------------------------------------------------------------------------------------------------------------
+
+/** pydantic `NetworkNodeType`. A hub is a platform where gas changes pipeline (Draupner S/E). */
+export type NetworkNodeType = 'field' | 'plant' | 'pipeline' | 'landing_point' | 'group' | 'hub';
+/** pydantic `GeometryQuality`: "schematic" is a straight line standing in for a segment Sodir does not have. */
+export type GeometryQuality = 'sodir' | 'schematic' | 'none';
+
+/** pydantic `Position`: [longitude, latitude], WGS 84. */
+export type Position = [number, number];
+
+/** pydantic `PointGeometry` | `LineStringGeometry` | ... (`NetworkGeometry`). */
+export type NetworkGeometry =
+  | {type: 'Point'; coordinates: Position}
+  | {type: 'LineString'; coordinates: Position[]}
+  | {type: 'MultiLineString'; coordinates: Position[][]}
+  | {type: 'Polygon'; coordinates: Position[][]}
+  | {type: 'MultiPolygon'; coordinates: Position[][][]};
+
+/**
+ * pydantic `NetworkFeatureProperties`. Every key is always present, null where it does not apply.
+ * (A `type`, not an `interface`: only a type alias fits GeoJSON's `{[key: string]: any}` properties, which deck.gl's
+ * GeoJsonLayer expects.)
+ */
+export type NetworkFeatureProperties = {
+  id: string;
+  type: NetworkNodeType;
+  name: string;
+  /** Landing points only. */
+  country: string | null;
+  geometry_quality: GeometryQuality;
+  source: string;
+  source_url: string;
+  /** Groups only. */
+  members: string[] | null;
+  /** Schematic links only: the pipeline the link completes. */
+  part_of: string | null;
+  /** Pipelines only: false for routes outside Gassled (FLAGS, FUKA into SEGAL). */
+  gassled: boolean | null;
+  /** Fields only: Sodir's activity status as published, e.g. "Producing", "Shut down". */
+  status: string | null;
+};
+
+/** pydantic `NetworkFeature`. Groups have a null geometry. */
+export interface NetworkFeature {
+  type: 'Feature';
+  geometry: NetworkGeometry | null;
+  properties: NetworkFeatureProperties;
+}
+
+/** pydantic `NetworkFile`: data/public/network.geojson, a FeatureCollection with two foreign members. */
+export interface NetworkFile {
+  type: 'FeatureCollection';
+  generated_at: UtcDatetime;
+  as_of: UtcDatetime;
+  features: NetworkFeature[];
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// Natural Earth base layer (web/public/geo/, not a pipeline contract)
+// ------------------------------------------------------------------------------------------------------------
+
+/**
+ * A land file (web/scripts/build-geo.mjs): a FeatureCollection of polygons, properties emptied, plus `cuts`, the
+ * lines along which the land was cut. Edges along a cut are not coast, so the coastline skips them.
+ */
+export interface BaseGeoFile {
+  type: 'FeatureCollection';
+  cuts?: {lon: number[]; lat: number[]};
+  features: {type: 'Feature'; properties: Record<string, never>; geometry: NetworkGeometry}[];
+}

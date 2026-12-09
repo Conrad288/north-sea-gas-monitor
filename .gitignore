@@ -23,3 +23,7 @@ __pycache__/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Frontend build copies (web/scripts/copy-data.mjs) and build output
+web/public/data/
+web/dist/
