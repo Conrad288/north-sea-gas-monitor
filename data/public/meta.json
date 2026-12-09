@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T16:33:29Z",
-  "checked_at": "2026-12-08T15:43:10Z",
+  "generated_at": "2026-12-09T07:04:55Z",
+  "checked_at": "2026-12-09T07:09:11Z",
   "datasets": {
     "outages": {
       "name": "Norwegian gas outages (UMM)",
@@ -10,7 +10,7 @@
     },
     "storage": {
       "name": "EU gas storage",
-      "as_of": "2026-12-07T05:00:00Z",
+      "as_of": "2026-12-08T05:00:00Z",
       "source_url": "https://agsi.gie.eu",
       "credit": "Data: GIE (Gas Infrastructure Europe) AGSI+"
     },
