@@ -13,9 +13,10 @@ describe('outageFreshness (the line under the outage title)', () => {
     });
   });
 
-  it('warns once the last outage check is more than 3 h old, or unknown', () => {
-    expect(outageFreshness(asOf, '2026-12-09T07:00:00Z', NOW).warning).toBe(
-      'Outage check overdue: last successful check 5 h ago (9 Dec 07:00 UTC). The list may be out of date.',
+  it('warns once the last outage check is more than 7 h old, or unknown', () => {
+    expect(outageFreshness(asOf, '2026-12-09T05:00:00Z', NOW).warning).toBeNull(); // exactly 7 h
+    expect(outageFreshness(asOf, '2026-12-09T04:00:00Z', NOW).warning).toBe(
+      'Outage check overdue: last successful check 8 h ago (9 Dec 04:00 UTC). The list may be out of date.',
     );
     expect(outageFreshness(asOf, null, NOW).warning).toBe('No record of the last outage check: the list may be out of date.');
   });

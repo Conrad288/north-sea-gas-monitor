@@ -103,8 +103,9 @@ def run_hourly() -> None:
 
     outages_checked_at records the last run in which the outage step succeeded, so the site can tell "Gassco
     published nothing" from "the pipeline stopped checking". It is written whenever this run changed a file anyway
-    (it then rides on a commit the run makes regardless), and otherwise only when it is 6 hours old
-    (publish.OUTAGES_CHECK_REFRESH), so a run that changes nothing else commits at most once every 6 hours.
+    (it then rides on a commit the run makes regardless), and otherwise only when it is 6 hours old, less a
+    10-minute slack for runs that start a few seconds early (publish.OUTAGES_CHECK_REFRESH, OUTAGES_CHECK_SLACK), so
+    a run that changes nothing else commits at most once every six hourly runs. The site warns past 7 h.
     """
     failed = []
     changed = False

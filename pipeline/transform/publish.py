@@ -22,9 +22,9 @@ gets at least one commit a day (GitHub disables scheduled workflows in a public 
 without activity). Writing a dataset entry keeps the `checked_at` already in the file.
 
 The hourly job's version is `outages_checked_at` (mark_outages_checked): it is set after every run in which the
-outage step succeeded, but a run that changed nothing else leaves it alone until it is OUTAGES_CHECK_REFRESH old.
-So a run that commits anyway (new nominations, a new UMM) carries the fresh time for free, and a run that would
-otherwise commit nothing commits at most once every 6 hours.
+outage step succeeded, but a run that changed nothing else leaves it alone until it is OUTAGES_CHECK_REFRESH old
+(less OUTAGES_CHECK_SLACK). So a run that commits anyway (new nominations, a new UMM) carries the fresh time for
+free, and a run that would otherwise commit nothing commits at most once every six hourly runs.
 
 nominations.json compares on its values, not its times: Gassco moves the feed's <updated> every 5 minutes, so a
 run that sees the same gas day and the same values writes nothing (publish_nominations).
@@ -109,8 +109,13 @@ PRICES_SOURCE_URL = "https://finance.yahoo.com/quote/TTF%3DF/"
 PRICES_CREDIT = PRICES_LABEL
 
 # A run whose outage step succeeded but that changed nothing else refreshes outages_checked_at only once the stored
-# value is this old: at most 4 extra commits a day in a quiet stretch (the site warns past 3 h; see run_hourly).
+# value is this old: at most 4 extra commits a day in a quiet stretch. The site warns past 7 h (web/src/map/outages.ts,
+# CHECK_OVERDUE_HOURS): this refresh plus one hourly run, so a healthy quiet pipeline never trips it.
 OUTAGES_CHECK_REFRESH = timedelta(hours=6)
+# ... less this slack, because hourly runs do not start to the second: the stored times 2026-12-09T15:23:47Z and
+# 16:23:42Z are 5 s short of an hour. Without it the sixth run would often be a few seconds short of 6 h, the refresh
+# would slip to the seventh run, and the 7 h warning would show for the minutes that run takes to deploy.
+OUTAGES_CHECK_SLACK = timedelta(minutes=10)
 
 DataFile = OutagesFile | StorageFile | FlowsFile | NetworkFile | NominationsFile | PricesFile
 
@@ -278,7 +283,8 @@ def mark_outages_checked(
     `other_changes`: this run already changed a committed file (outages.json, nominations.json, meta.json, the UMM
     store or the nominations history), so the run commits anyway and the fresh time costs no extra commit: it is
     always written. Otherwise it is written only if the stored time is missing or at least OUTAGES_CHECK_REFRESH
-    old, so a quiet hour commits nothing. Whole seconds, UTC; everything else in meta.json is kept.
+    less OUTAGES_CHECK_SLACK old (5 h 50 min: the sixth hourly run, even one that starts a few seconds early), so a
+    quiet hour commits nothing. Whole seconds, UTC; everything else in meta.json is kept.
     """
     meta_path = (public_dir or PUBLIC_DIR) / META_FILENAME
     existing = _read_meta(meta_path)
@@ -286,9 +292,10 @@ def mark_outages_checked(
         raise FileNotFoundError(f"{meta_path} does not exist, so there is no outages entry to mark as checked")
     checked_at = checked_at.replace(microsecond=0)
     previous = existing.outages_checked_at
-    if not other_changes and previous is not None and checked_at - previous < OUTAGES_CHECK_REFRESH:
+    due = OUTAGES_CHECK_REFRESH - OUTAGES_CHECK_SLACK
+    if not other_changes and previous is not None and checked_at - previous < due:
         logger.info("%s outages_checked_at %s is less than %s old and nothing else changed: not rewritten",
-                    meta_path.name, format_utc(previous), OUTAGES_CHECK_REFRESH)
+                    meta_path.name, format_utc(previous), due)
         return False
     meta = MetaFile.model_validate({**existing.model_dump(), "outages_checked_at": checked_at})
     if meta == existing:

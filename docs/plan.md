@@ -55,8 +55,9 @@ Brief: `data/raw/prompts/phase-2.5-live-clear-for-everyone.md` (not committed). 
       accessibility 100
 - [x] Hooks for Phases 3 and 4: an empty "What happens to the price?" panel (only with `event_study.json`), a
       disabled "Simulate an outage" button
-- [ ] Open: the 3 h warning against the 6 h refresh in quiet stretches; Yahoo's redistribution terms (both in the
-      report)
+- [x] Outage warning past 7 h instead of 3 h, and a 10-minute slack on the 6 h refresh, so a healthy quiet pipeline
+      never trips it (docs/design.md "Freshness")
+- [ ] Open: Yahoo's redistribution terms for the TTF series (in the report)
 
 **Done when:** a trader can check every number in 30 seconds, and a student leaves having learned three things.
 

@@ -320,8 +320,8 @@ class MetaFile(BaseModel):
     checked_at: UtcDatetime | None = None
     # Last hourly run in which the outage step succeeded (the Gassco UMM feed was read and outages.json is
     # current), whole seconds. Written on every such run that commits anything anyway, and otherwise only once
-    # it is OUTAGES_CHECK_REFRESH (6 h) old, so a quiet hour does not commit (run.py, run_hourly;
-    # publish.mark_outages_checked). The daily job leaves it as it is. Absent until the first such run.
+    # it is OUTAGES_CHECK_REFRESH (6 h, less a 10-minute slack) old, so a quiet hour does not commit (run.py,
+    # run_hourly; publish.mark_outages_checked). The daily job leaves it as it is. Absent until the first such run.
     outages_checked_at: UtcDatetime | None = None
     datasets: dict[str, DatasetMeta]
 

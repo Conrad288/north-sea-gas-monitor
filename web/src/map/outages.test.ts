@@ -59,11 +59,18 @@ describe('dismissed and upcoming', () => {
 });
 
 describe('outage check overdue (meta.json outages_checked_at)', () => {
-  it('warns only when the last check is MORE than 3 h old: exactly 3 h is fine', () => {
-    expect(isCheckOverdue('2026-12-09T09:00:00Z', NOW)).toBe(false); // exactly 3 h before NOW (12:00)
-    expect(isCheckOverdue('2026-12-09T08:59:59.999Z', NOW)).toBe(true); // 3 h and 1 ms
+  it('warns only when the last check is MORE than 7 h old: exactly 7 h is fine', () => {
+    expect(isCheckOverdue('2026-12-09T05:00:00Z', NOW)).toBe(false); // exactly 7 h before NOW (12:00)
+    expect(isCheckOverdue('2026-12-09T04:59:59.999Z', NOW)).toBe(true); // 7 h and 1 ms
     expect(isCheckOverdue('2026-12-09T11:59:00Z', NOW)).toBe(false);
-    expect(CHECK_OVERDUE_HOURS).toBe(3);
+    expect(CHECK_OVERDUE_HOURS).toBe(7);
+  });
+
+  it('does not warn in a quiet stretch while the pipeline is healthy: 6 h and the deploy are under 7 h', () => {
+    // The pipeline refreshes a quiet check time on the sixth hourly run (publish.py); the site then serves it a
+    // few minutes later. Just before that deploy lands, the time on the site is 6 h and a few minutes old.
+    expect(isCheckOverdue('2026-12-09T05:55:00Z', NOW)).toBe(false); // 6 h 5 min
+    expect(isCheckOverdue('2026-12-09T06:00:00Z', NOW)).toBe(false); // 6 h
   });
 
   it('never warns because the newest Gassco message is old: that is normal (Gassco publishes on change)', () => {

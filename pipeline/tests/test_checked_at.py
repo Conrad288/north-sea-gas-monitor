@@ -142,7 +142,7 @@ def test_hourly_job_keeps_checked_at_and_never_sets_it(
 
 # --- outages_checked_at: the hourly job's own "still checking" time ---------------------------------------
 # Rule (publish.mark_outages_checked): set after every hourly run whose outage step succeeded if that run changed a
-# file anyway; otherwise only once the stored time is OUTAGES_CHECK_REFRESH (6 h) old.
+# file anyway; otherwise only once the stored time is OUTAGES_CHECK_REFRESH (6 h) less OUTAGES_CHECK_SLACK (10 min) old.
 
 
 def outages_checked(tmp_path: Path) -> str | None:
@@ -160,16 +160,29 @@ def test_hourly_job_sets_outages_checked_at_and_a_quiet_hour_leaves_it(
     assert public_files(tmp_path) == before  # nothing changed and it is 1 h old: no write, no commit
 
 
-def test_a_quiet_run_refreshes_it_once_it_is_6_hours_old(
+def test_a_quiet_run_refreshes_it_once_it_is_6_hours_old_less_the_slack(
     offline_gassco, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    assert publish.OUTAGES_CHECK_REFRESH - publish.OUTAGES_CHECK_SLACK == timedelta(hours=5, minutes=50)
     assert run.main(["--job", "hourly"]) == 0
-    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + publish.OUTAGES_CHECK_REFRESH - timedelta(seconds=1))
+    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + timedelta(hours=5, minutes=49, seconds=59))
     assert run.main(["--job", "hourly"]) == 0
-    assert outages_checked(tmp_path) == CHECKED_NOW_JSON  # 5:59:59 old: kept
-    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + publish.OUTAGES_CHECK_REFRESH)
+    assert outages_checked(tmp_path) == CHECKED_NOW_JSON  # the fifth hourly run, early as it may be: kept
+    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + timedelta(hours=5, minutes=50))
     assert run.main(["--job", "hourly"]) == 0
-    assert outages_checked(tmp_path) == "2026-12-09T04:41:07Z"  # exactly 6 h: written
+    assert outages_checked(tmp_path) == "2026-12-09T04:31:07Z"  # 5 h 50 min: written
+
+
+def test_a_sixth_run_that_starts_a_few_seconds_early_still_refreshes(
+    offline_gassco, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # As on 2026-12-09: a check stored at 15:23:47, the next hourly run's at 16:23:42 (5 s early). The sixth run
+    # after it, 5 s short of 6 h, must refresh: otherwise the time stays put until the seventh run and the site's
+    # 7 h warning (web/src/map/outages.ts) shows while that run deploys.
+    assert run.main(["--job", "hourly"]) == 0
+    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + timedelta(hours=6) - timedelta(seconds=5))
+    assert run.main(["--job", "hourly"]) == 0
+    assert outages_checked(tmp_path) == "2026-12-09T04:41:02Z"
 
 
 def test_a_run_that_changes_nominations_also_moves_outages_checked_at(
@@ -192,9 +205,9 @@ def test_outages_checked_at_does_not_move_when_the_outage_step_fails(
 ) -> None:
     assert run.main(["--job", "hourly"]) == 0
     offline_gassco("gassco_f5_block_page.html")
-    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + timedelta(hours=7))
+    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + timedelta(hours=8))
     assert run.main(["--job", "hourly"]) == 1
-    assert outages_checked(tmp_path) == CHECKED_NOW_JSON  # 7 h old now: the site will warn, as it should
+    assert outages_checked(tmp_path) == CHECKED_NOW_JSON  # 8 h old now: past 7 h, the site warns, as it should
 
 
 def test_the_daily_job_keeps_outages_checked_at(

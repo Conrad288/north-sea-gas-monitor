@@ -3,7 +3,7 @@
 //
 // "Now" is the reader's clock (Date.now() in the app), because "in force" means "right now". outages.json's own
 // as_of (the newest message in the source) is shown next to it. Gassco publishes only when something changes, so an
-// old newest message is normal; what is flagged is the pipeline not having checked the feed for 3 h
+// old newest message is normal; what is flagged is the pipeline not having checked the feed for 7 h
 // (meta.json outages_checked_at, isCheckOverdue).
 import type {Outage, Position} from '../types/contracts';
 import {RINGS} from './style';
@@ -12,10 +12,12 @@ const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 /**
  * The outage panel warns when the hourly job's last successful outage check (meta.json outages_checked_at) is older
- * than this. The job runs hourly; a run that changes nothing refreshes the time only every 6 h
- * (pipeline/transform/publish.py, OUTAGES_CHECK_REFRESH): docs/design.md, "Freshness", says why both numbers.
+ * than this. The job runs hourly; a run that changes nothing refreshes the time only on the sixth hourly run
+ * (pipeline/transform/publish.py, OUTAGES_CHECK_REFRESH less OUTAGES_CHECK_SLACK), so in a quiet stretch a healthy
+ * pipeline's time is up to 6 h old plus the minutes a run takes to deploy. 7 h = that refresh plus one hourly run:
+ * the warning means at least one check was missed. docs/design.md, "Freshness", says why.
  */
-export const CHECK_OVERDUE_HOURS = 3;
+export const CHECK_OVERDUE_HOURS = 7;
 /** The panel lists planned outages that start within this many days. */
 export const UPCOMING_DAYS = 7;
 
@@ -55,7 +57,7 @@ export function upcomingPlanned(records: Outage[], now: number, days = UPCOMING_
 }
 
 /**
- * True when the last outage check is MORE than 3 h before now (exactly 3 h is not overdue), or when meta.json has
+ * True when the last outage check is MORE than 7 h before now (exactly 7 h is not overdue), or when meta.json has
  * no record of one: then nobody can say the list is current.
  */
 export const isCheckOverdue = (checkedAt: string | null | undefined, now: number): boolean =>

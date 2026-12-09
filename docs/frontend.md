@@ -335,7 +335,7 @@ five named in docs/design.md.
 - `src/ui/headlineText.test.ts`: the headline leads with Gassco's NCS sum, its gas day and the Oslo update time
   (summer time too); the measured line; the definition gives the like-for-like six-point figure.
 - `src/ui/panels/panels.test.ts`: the outage freshness line (no warning while checks are recent; a warning after
-  3 h or with no record); the per-exit table; the Sources & credits lines.
+  7 h or with no record); the per-exit table; the Sources & credits lines.
 - `src/ui/panels/prices.test.ts`: the TTF day change in EUR/MWh and %, the roll-day flag, the sign, the 90-day window.
 - `src/ui/panels/plain.test.ts`: the Simple view's sentences (Norway; no, one or several outages; storage below,
   above, level, no average; the price, without a % change across a roll).
