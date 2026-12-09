@@ -1,0 +1,100 @@
+# Build the site in web/ and publish it on GitHub Pages: https://conrad288.github.io/north-sea-gas-monitor/
+# Runs when the site's code changes, by hand, and after each data job that succeeded, so the site shows the data the
+# bots just committed. docs/architecture.md, "Automation", has the whole chain.
+# No secrets: the site is built from the committed data/public/ files, and deploy-pages uses the run's own token.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**"]
+  workflow_dispatch:
+  # A data job's own push starts no workflow (GITHUB_TOKEN pushes never do), so the data jobs' completion does.
+  workflow_run:
+    workflows: ["Hourly outages", "Daily storage and flows"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read # check out the repository
+  pages: write # publish to GitHub Pages
+  id-token: write # deploy-pages proves to Pages that the artifact comes from this workflow
+
+# One deployment at a time; a newer run (newer data or code) replaces one still in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    # After a data job, only if it succeeded.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      deploy: ${{ steps.changed.outputs.deploy }}
+    steps:
+      - uses: "actions/checkout@v7"
+        with:
+          ref: main
+          persist-credentials: false # nothing is pushed: no token left in the git config
+
+      # A data job that found nothing new commits nothing: main is still at the commit the job ran on, and the live
+      # site already shows it. Then skip the build and the deployment.
+      - name: Check whether the data job committed anything
+        id: changed
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DATA_RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          head_sha=$(git rev-parse HEAD)
+          if [ "$EVENT_NAME" = "workflow_run" ] && [ "$head_sha" = "$DATA_RUN_SHA" ]; then
+            echo "main is still at $head_sha, the commit the data job ran on: nothing new to deploy"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Deploying main at $head_sha"
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: "actions/setup-node@v7"
+        if: steps.changed.outputs.deploy == 'true'
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install exact dependencies from package-lock.json
+        if: steps.changed.outputs.deploy == 'true'
+        working-directory: web
+        run: npm ci
+
+      # The site is served under /north-sea-gas-monitor/ (web/vite.config.ts reads BASE_PATH). The build first copies
+      # data/public/ into the site (web/scripts/copy-data.mjs) and fails if a file the site needs is missing.
+      - name: Build the site
+        if: steps.changed.outputs.deploy == 'true'
+        working-directory: web
+        env:
+          BASE_PATH: /north-sea-gas-monitor/
+        run: npm run build
+
+      - uses: "actions/upload-pages-artifact@v5"
+        if: steps.changed.outputs.deploy == 'true'
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    if: ${{ needs.build.outputs.deploy == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: "actions/deploy-pages@v5"

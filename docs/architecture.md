@@ -58,7 +58,7 @@ are UTC, ISO 8601 with a `Z`.
 | Frontend | React + Vite + TypeScript | TypeScript catches generated-code mistakes before I do |
 | 3D map | deck.gl GlobeView, no MapLibre (the 2.2 spike in docs/design.md says why): 3D globe, self-hosted Natural Earth land (`web/public/geo/`, no third-party tiles) | PathLayer / TripsLayer for animated pipeline flow, ColumnLayer for storage, ScatterplotLayer / IconLayer for fields, outages and tankers |
 | Charts | Hand-written SVG (2.3; ECharts tree-shaken was 186 kB gzip for two small charts, docs/design.md "Panels"). Revisit for the event-study plot and simulator output | Norway sparkline, storage band |
-| Hosting | GitHub Pages or Vercel | Free static hosting |
+| Hosting | GitHub Pages (2.4), https://conrad288.github.io/north-sea-gas-monitor/, built and published by `deploy.yml` | Free static hosting, deployed by the same Actions that write the data |
 
 ## Automation
 
@@ -70,6 +70,22 @@ the committed JSON.
 | `ci.yml` | every push and pull request to `main` | | job `test`: `pip install -e ".[dev]"`, `pytest`; job `web` (in `web/`): `npm ci`, `npm run typecheck`, `npm run test`, `npm run build` | none |
 | `hourly.yml` | `23 * * * *`, minute 23 of every hour | hh:23 all year | `python -m pipeline.run --job hourly` (outages) | none |
 | `daily.yml` | `41 22 * * *` | 23:41 in winter (CET), 00:41 in summer (CEST) | `python -m pipeline.run --job daily` (storage, flows) | `GIE_API_KEY`, in the job step's env only |
+| `deploy.yml` | a push to `main` touching `web/**`; by hand; when "Hourly outages" or "Daily storage and flows" completes successfully (`workflow_run`) | | in `web/`: `npm ci`, `npm run build` with `BASE_PATH=/north-sea-gas-monitor/`; `upload-pages-artifact` + `deploy-pages` | none (permissions `contents: read`, `pages: write`, `id-token: write`) |
+
+**The trigger chain:** cron-job.org → `hourly.yml` / `daily.yml` → `workflow_run` → `deploy.yml`.
+1. An external scheduler (cron-job.org) starts `hourly.yml` at hh:23 through GitHub's `workflow_dispatch` API;
+   the Actions log shows those runs at hh:23:11 every hour since 2026-12-09 09:23 UTC. GitHub's own `schedule`
+   stays as a backup and runs late under load (its 22:41 UTC daily run of 2026-12-08 started at 07:04 UTC the
+   next morning); the shared `data-writer` group keeps two runs from overlapping. The schedule and the token
+   live in cron-job.org, not in this repository. As of 2026-12-09 `daily.yml` runs on GitHub's `schedule` only.
+2. The data job runs the pipeline and commits `data/public/` (above).
+3. When "Hourly outages" or "Daily storage and flows" completes successfully, `workflow_run` starts
+   `deploy.yml`. It checks out `main`, rebuilds the site with the new JSON and publishes it. If the data job
+   committed nothing, `main` is still at the commit the job ran on (`github.event.workflow_run.head_sha`), and
+   the deploy skips the build. A data job that ends red (failed, or the quarantine grew) starts no deploy; the
+   next green one publishes whatever was committed meanwhile.
+4. Deploys share `concurrency: {group: pages, cancel-in-progress: true}`, so a newer one replaces one still
+   running.
 
 - **Why these times:** minute 23 instead of :00 because GitHub delays top-of-hour runs under load. The
   daily run comes after GIE's 23:00 CET update. Any run can still start late (see Gotchas).
@@ -83,7 +99,8 @@ the committed JSON.
   so they never run or push at the same time. GitHub keeps at most one run pending per group: a run
   queued behind a running one replaces an older pending run, which shows as cancelled.
 - **Bot commits don't trigger CI:** pushes made with the workflow's `GITHUB_TOKEN` start no other
-  workflow, so `ci.yml` runs only on human pushes. That is why the bot commits only data files.
+  workflow, so `ci.yml` runs only on human pushes. That is why the bot commits only data files, and why
+  `deploy.yml` listens for the data workflows' completion (`workflow_run`) instead of their pushes.
 - **How failures surface:** the job step may fail without stopping the workflow. The commit step always
   runs, so whatever succeeded is still committed: the pipeline never writes partial JSON, and the daily
   job writes each dataset that succeeded. Then a last step fails the run, which turns it red, and
@@ -99,8 +116,8 @@ the committed JSON.
   `meta.json` entry (with Sodir's NLOD credit). `scripts/build_topology_review.py` rebuilds the hand-check sheet
   `docs/topology-review.md`. If a new UMM `asset_name` appears, the job fails until the name is in
   `asset_aliases.csv`; the scheduled jobs are not affected.
-- **Run manually:** github.com → Actions → "Hourly outages" or "Daily storage and flows" → Run workflow
-  (branch `main`), or `gh workflow run hourly.yml` / `gh workflow run daily.yml`. Locally:
+- **Run manually:** github.com → Actions → "Hourly outages", "Daily storage and flows" or "Deploy site" → Run
+  workflow (branch `main`), or `gh workflow run hourly.yml` / `daily.yml` / `deploy.yml`. Locally:
   `python -m pipeline.run --job hourly|daily`, which reads `.env`. Pull before committing anything
   under `data/` from a laptop: the bot commits there every hour.
 
