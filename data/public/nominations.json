@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-09T15:17:27Z",
-  "as_of": "2026-12-09T15:13:10Z",
+  "generated_at": "2026-12-09T15:23:47Z",
+  "as_of": "2026-12-09T15:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-09",
-  "updated_at": "2026-12-09T15:13:10Z",
+  "updated_at": "2026-12-09T15:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -72,7 +72,7 @@
       "name": "St. Fergus",
       "gassco_name": "Exit Nomination St.Fergus (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 3.8,
+      "nomination_mcmd": 3.9,
       "in_norway_total": false,
       "note": "Gassco's St Fergus exit is Vesterled only (Norwegian gas); ENTSOG's St. Fergus entry also takes UK-sector gas, so the two are not comparable."
     },
@@ -97,6 +97,6 @@
       "note": "Field injection points and Norwegian exit points (Gassco, Principles for publication on umm.gassco.no). Not exported."
     }
   ],
-  "ncs_total_mcmd": 328.8,
+  "ncs_total_mcmd": 328.9,
   "norway_total_mcmd": 313.59
 }
