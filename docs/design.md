@@ -246,11 +246,12 @@ publishes only when something changes." and warns only when the pipeline itself 
 **The two numbers conflict in a quiet stretch.** A run that commits anyway (new nominations, a new message) carries a
 fresh time, so while nominations change at least every couple of hours the stored time is never more than about an
 hour old. But when neither outages nor nominations change for three hours, the stored time is refreshed only at
-6 h, and between 3 h and 6 h after the last commit the panel says checks may have stopped while the job is healthy.
+6 h, and between 3 h and 6 h after the last commit the panel says "Outage check overdue … The list may be out of
+date." while the job is healthy.
 That happens: on 2026-12-09 the Gassco nominations feed, sampled every 5 minutes from 14:58 to 16:48 UTC, changed a
 value in 2 of 22 intervals (by 0.1 mcm/d each), and in none after 15:33. Both numbers are the brief's; the ways out
 (warn past 7 h instead of 3 h, or refresh every 2 h at the cost of up to 12 commits a day) are an open question in
-the Phase 2.5 report. The warning only ever says "checks may have stopped", never that a figure is wrong.
+the Phase 2.5 report. The warning is about the check, not the figures: it says the list may be out of date.
 
 ## Simple and Trader
 A toggle at the top right, "Simple | Trader", remembered in `localStorage` (`nsgm.view-mode`; every read and write
