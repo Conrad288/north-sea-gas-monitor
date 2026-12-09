@@ -4,15 +4,20 @@ Direction for the Phase 2 map: a sleek, minimalist 3D globe in a dark "Bloomberg
 glance and pleasant to look at. This file records the brief and the design decisions. Phase 2.2 built the globe in
 `web/`, 2.3 the particles, outage rings, panels and legend; how the code works is in `docs/frontend.md`.
 
+Phase 2.5 ("live, clear for everyone") made the headline live and the map readable by someone who knows nothing about
+gas. Its decisions are in the sections after "The 30-second test": Headline, Hierarchy, Palette, Legend, Freshness,
+Simple and Trader, Tour, Glossary, Accessibility, and Hooks for Phases 3 and 4. Where an older paragraph above them
+describes 2.2 or 2.3, the 2.5 section is what the site does now.
+
 ## Look
 - Dark, minimal, terminal-like: a near-black background, muted grey land with thin coastlines.
 - One accent colour for gas flow. One warning colour for outages, in two tints: planned and unplanned.
-  Built: gas cyan `#4dd0e1` (particles a pale `#d6faff`, so they show on the cyan lines); outages dim amber
-  `#a8662c` (planned) and bright orange `#ff8f2e` (unplanned); the storage chart's 5-year average and range in a
-  neutral grey `#737b86`. The pairs were checked with a colour-vision validator (OKLab ΔE on the dark panel colour):
-  planned/unplanned ΔE 19.3 normal vision, 16.5 at worst under colour blindness; grey/cyan 23.7 and 21.2. Planned
-  and unplanned are also told apart in words (list, tooltip) and by the fill an unplanned ring has.
-- Monospace for numbers, a clean sans-serif for UI text.
+  Built in 2.3: gas cyan `#4dd0e1` (particles a pale `#d6faff`, so they show on the cyan lines), outages in dim
+  amber and bright orange, the storage chart's 5-year average and range in a neutral grey `#737b86`. 2.5 moved the
+  outage tints to `#c08a4c` / `#ffa23a` and rechecked every colour: "Palette" below.
+- Monospace for numbers, a clean sans-serif for UI text. 2.5: one type scale (20 / 14 / 12 / 11 px; Simple view one
+  step bigger), system fonts only (nothing is downloaded), tabular numerals, spacing 4 / 8 / 12 / 16 px, panel
+  titles in small caps.
 - No clutter: labels only for landing points, and on hover.
 
 ## Globe
@@ -35,11 +40,14 @@ glance and pleasant to look at. This file records the brief and the design decis
 - Routes outside Gassled (`gassled: false`: FLAGS, FUKA into SEGAL) visibly dimmer.
 - Schematic lines (`geometry_quality: "schematic"`) may be styled apart (e.g. dashed), so drawn-in segments are
   not mistaken for surveyed tracks. (2.2: dashed.)
+- 2.5: two tiers, trunks bright and wide, feeders thin and faint ("Hierarchy").
 
 **What the flow data can and cannot say.** `flows.json` has one measured flow per LANDING POINT (ENTSOG's entry
 points, converted to mcm/d), not per pipeline. So the map shows flow only where it is measured: in 2.2 each landing
 point's dot is sized by `flow_mcmd` on `latest_gas_day` (radius ∝ √flow, so the dot's area is proportional to the
-flow), labelled with its name and the flow in mcm/d, and grey with "no data" when `flow_mcmd` is null. Pipelines get
+flow), labelled with its name and the flow in mcm/d, and grey with "no data" when `flow_mcmd` is null. (Since 2.5
+the dots, labels and trunk particles use today's Gassco nomination at the point instead, and the tooltip adds the
+latest measured flow with its gas day: "Headline". The limit is the same: one number per landing point.) Pipelines get
 one uniform style, and no per-pipeline number is shown anywhere, because none is in the data. Step 2.3 could give a
 flow to the **final trunk into a point**, and only where exactly one trunk ends there (checked against
 network.geojson 2026-12-09): Dornum ← Europipe II, Zeebrugge ← Zeepipe I, Dunkerque ← Franpipe, Easington ← Langeled,
@@ -64,12 +72,13 @@ landing-point flow; elsewhere direction only", and a trunk's tooltip names its s
 
 ## Outages (`data/public/outages.json`)
 - Pulsing rings at the affected asset (joined through `pipeline/config/asset_aliases.csv`), radius scaled to
-  `volume_mcmd`; unplanned brighter than planned.
+  `volume_mcmd`; unplanned brighter than planned (2.5: and twice as thick, "Palette").
 - Dismissed outages hidden by default, with a toggle to show them.
 
 Built in 2.3:
 - **In force now** = status Active and start ≤ now < end, with "now" the reader's clock. The panel shows that time
-  ("your clock") and the feed's own as-of; if the newest message is more than 48 h old it says so.
+  ("your clock") and the feed's own as-of; if the newest message is more than 48 h old it says so. (2.5 replaced
+  that warning: "Freshness".)
 - **Where**: each outage's `topology_id` gets one anchor: a point itself; a field the centroid of its largest
   polygon; a pipeline the vertex nearest the middle of its longest part (on the line, away from its end plants); a
   group the mean of its members.
@@ -105,10 +114,22 @@ site's 352 kB gzip, for two charts, plus its own styling and tooltip system to b
 SVG also makes the "null is a gap, not zero" rule a tested pure function (`paths.ts`) instead of a library option.
 If later phases need many chart types (the event study, the shock simulator), ECharts is worth another look then.
 
-## Small screens (below 768 px)
+2.5 added a fourth panel, **TTF gas price**: the last close in EUR/MWh with its date and day change (flagged "across
+a contract roll" when the two closes are different front-month contracts; the Simple view then leaves the change
+out), a 90-day sparkline with roll days marked by a small tick, one plain sentence ("Europe's benchmark wholesale gas price, euros per megawatt-hour"), and the source
+label meta.json gives (Yahoo Finance TTF=F, unofficial). The Norway exports panel now leads with today's
+nominations, then the 90-day measured sparkline; the Trader view adds the per-exit table (nominated today, latest
+measured). The outage panel's top line is in "Freshness". The column order: Norway exports, outages, EU storage,
+TTF.
+
+## Mobile (below 768 px)
 Panels stack under the map (the map takes the top 62 % of the screen), legend and credits follow, the page
 scrolls. No particles (they would cost battery for little at that size); rings still pulse; a tap shows a tooltip;
 an outage row still flies the map to its asset (and scrolls back up to it).
+
+2.5: the Simple / Trader toggle and "Take the tour" sit in a row above the map instead of floating on it; the tour
+card is a sheet along the bottom of the screen, so the map above it stays visible while the camera moves; "View as
+table" stays at the map's bottom left. Screenshots: `data/raw/reports/phase-2.5/c-mobile-*.png`.
 
 ## The 30-second test
 A stranger must understand it in 30 seconds:
@@ -116,9 +137,183 @@ A stranger must understand it in 30 seconds:
 - a tiny legend for line width and ring size;
 - tooltips in plain words.
 
-The legend (2.3, top left under the headline) has five lines: dot size = landing-point flow; ring size =
+The legend (2.3, top left under the headline) had five lines: dot size = landing-point flow; ring size =
 unavailable mcm/d (planned dim, unplanned bright); particle density on final trunks = landing-point flow, elsewhere
-direction only; dashed = drawn, not surveyed; dim lines = outside Gassled.
+direction only; dashed = drawn, not surveyed; dim lines = outside Gassled. 2.5 cut it to four plain lines
+("Legend") and added the Simple view, a guided tour and a glossary for the reader who has never seen a gas map.
+
+## Headline
+One live number, and one measured number said apart from it (`src/ui/headlineText.ts`):
+
+- **Today:** "Norway → Europe gas today: 328.9 mcm/d", then "(Gassco nominations, gas day 2026-12-09, updated 16:13
+  Oslo)". The number is Gassco's "Sum Exit Nominations NCS" as published (`nominations.json` `ncs_total_mcmd`): what
+  shippers have scheduled to leave the Norwegian shelf on the gas day in progress, at every exit (the six landing
+  points of the Norway total, St Fergus/Vesterled, SEGAL and "other"). Gassco updates it every 5 minutes; the hourly
+  job copies it at hh:23.
+- **Measured:** under it, smaller: "Measured (ENTSOG): 320.9 mcm/d on gas day 2026-12-08": the physical flow at the
+  six landing points of the Norway total (`flows.json`), a day or two behind.
+
+Why both: a number that says "today" can only be a nomination, because ENTSOG's measured flow for a gas day comes
+after the day ends. A nomination is a schedule, not metered gas, so the measured figure stays on screen with its own
+gas day. The two cover different exits, so the headline's definition (the "Gassco nominations" button) says what
+each counts and gives the like-for-like figure: today's nominations at the same six points (`norway_total_mcmd`).
+The Simple view says the same in words: "(million cubic metres a day, scheduled by shippers; updated 16:13 Oslo
+time)", and leaves the measured flow to the Norway panel's chart ("What actually flowed, last 90 days").
+
+The landing-point dots, labels and trunk particles use today's nomination at each point; the tooltip gives the
+nomination and the latest measured flow with its gas day.
+
+## Hierarchy
+At the default North Sea view 2.3 drew every pipeline with the same weight: a tangle. 2.5 gives every pipeline a `tier`
+(`network.geojson`, written by the topology job): **trunk** = a member of `gassled-area-d` (Lovdata Area D, the
+dry-gas export system), a line ending at a landing point, Polarled or Langeled North; **feeder** = everything else
+(field tie-ins, rich-gas lines). The list: `data/raw/reports/phase-2.5/topology-tier.txt` (17 trunks, 17 feeders).
+
+| | Trunk | Feeder |
+|---|---|---|
+| Line | cyan at alpha 235, 2.4 px | cyan at alpha 95, 1.1 px |
+| Particles | as in 2.3 (density on final trunks, direction elsewhere) | 2.5× further apart, 1.6 px, dimmer |
+
+Labels: landing points (name and today's mcm/d, from zoom 3.2) in the primary text colour; the six plants and hubs
+a stranger needs in a quieter grey and without a number: Kårstø, Kollsnes, Nyhamna, Draupner, Sleipner, Melkøya
+(Hammerfest LNG). Sleipner and Draupner, 38 km apart, take opposite sides; St Fergus's label goes left of its dot so
+it misses them (checked on `b-desktop-northsea.png`). Fields have no label; their name is on hover.
+
+## Palette
+One near-black blue for the background, one cyan for gas, one amber for outages in two tints, one grey ramp for
+text (`src/styles.css` `:root`, `src/map/style.ts` COLORS):
+
+| Role | Colour |
+|---|---|
+| Space, page background | `#060a11` |
+| Ocean / land | `#0a1019` / `#18202c` |
+| Panels | `#080c13` at 90 % |
+| Text: primary / secondary / tertiary | `#e6ebf1` / `#b3bcc8` / `#8f99a7` |
+| Gas (lines, dots, headline number, links) | `#4dd0e1`; particles `#d6faff` |
+| Planned outage / unplanned outage | `#c08a4c` / `#ffa23a` |
+| Reference lines (5-year average and range) | `#737b86` |
+
+**Contrast** (WCAG 2.x, the background alpha-composited as drawn; AA is 4.5:1 for body text, 3:1 for large text;
+script and full table: `data/raw/reports/phase-2.5/contrast.txt`):
+
+| Text | On | Ratio |
+|---|---|---|
+| Primary `#e6ebf1` | panel over land / land / space | 16.1 / 13.7 / 16.5 |
+| Secondary `#b3bcc8` | panel over land / land | 10.1 / 8.5 |
+| Tertiary `#8f99a7` | panel over land / land | 6.7 / 5.7 |
+| Cyan `#4dd0e1` | panel over land / land | 10.5 / 8.9 |
+| Landing-point label `#e6ebf1` | its label background, over land / over a trunk | 16.0 / 11.2 |
+| No-data label `#8f99a7` | label background over land / over a trunk | 6.7 / 4.7 |
+| Plant label `#aab4c1` | label background over land / over a trunk | 9.2 / 6.4 |
+| Primary on the unplanned warning tint | panel over land | 13.9 |
+| Tour "Next" `#061018` | cyan button | 10.4 |
+| Pressed view toggle `#e6ebf1` | cyan 14 % over the panel | 12.6 |
+
+Every text colour passes AA; the lowest is a no-data map label where it crosses a bright trunk (4.7:1).
+
+**Colour blindness** (Machado et al. 2009 simulation at full severity, CIE76 ΔE, where about 2.3 is just noticeable;
+`data/raw/reports/phase-2.5/c-colour-blindness.txt`, screenshots `c-cvd-*.png`): gas against either outage tint
+stays ΔE 58 or more under deuteranopia and protanopia (cyan turns lavender-grey, amber turns yellow); the storage
+line against its 5-year average ΔE 28 or more; planned against unplanned ΔE 26.7 to 30.1, but only 1.4 to 1.5:1 in
+luminance, so colour is never the only signal: an unplanned ring is twice as thick (3 px against 1.5) and filled, and
+every list row and tooltip says "Planned" or "Unplanned" in words. The pressed Simple / Trader button has an
+underline bar as well as its tint.
+
+## Legend
+Four lines in plain words, top left under the headline (`src/ui/Legend.tsx`):
+- "Bright lines: main export pipelines"
+- "Faint lines: field pipelines"
+- "Dot size: gas flowing in today"
+- "Orange ring: capacity offline (bigger = more; thick = unplanned)"
+
+The finer points of 2.3's legend moved to where they apply: a pipeline's tooltip says when its line is drawn
+(schematic, dashed) rather than surveyed, when the route is outside Gassled, and what its particles mean (flow on a
+final trunk, direction elsewhere).
+
+## Freshness
+Gassco publishes an outage message only when something changes, and about a quarter of 2026's days had none, so an
+old newest message is normal and says nothing about the site. 2.3's warning ("Newest message is 55 h old … the feed
+may be behind") fired on quiet days. The outage panel now says "Last Gassco message: 7 Dec 06:52 UTC. Gassco
+publishes only when something changes." and warns only when the pipeline itself stopped checking:
+
+- The hourly job records its last successful outage check in `meta.json` `outages_checked_at`.
+- **6 h:** a run that changes no other file writes it only when the stored time is 6 hours old
+  (`publish.OUTAGES_CHECK_REFRESH`); a run that commits anyway (a new message, new nominations) writes it every time.
+  Without that, every hourly run would commit a new timestamp: 24 commits a day of nothing, and 24 deploys.
+- **3 h:** the panel warns when `outages_checked_at` is more than 3 hours old (`src/map/outages.ts`
+  CHECK_OVERDUE_HOURS), or missing.
+
+**The two numbers conflict in a quiet stretch.** A run that commits anyway (new nominations, a new message) carries a
+fresh time, so while nominations change at least every couple of hours the stored time is never more than about an
+hour old. But when neither outages nor nominations change for three hours, the stored time is refreshed only at
+6 h, and between 3 h and 6 h after the last commit the panel says checks may have stopped while the job is healthy.
+That happens: on 2026-12-09 the Gassco nominations feed, sampled every 5 minutes from 14:58 to 16:48 UTC, changed a
+value in 2 of 22 intervals (by 0.1 mcm/d each), and in none after 15:33. Both numbers are the brief's; the ways out
+(warn past 7 h instead of 3 h, or refresh every 2 h at the cost of up to 12 commits a day) are an open question in
+the Phase 2.5 report. The warning only ever says "checks may have stopped", never that a figure is wrong.
+
+## Simple and Trader
+A toggle at the top right, "Simple | Trader", remembered in `localStorage` (`nsgm.view-mode`; every read and write
+inside try/catch, so a browser that blocks storage gets Simple on every visit and no error). Simple is the default.
+The data is the same in both; only wording and density change.
+
+| | Simple | Trader |
+|---|---|---|
+| Type | one step bigger: 24 / 16 / 14 / 12 px | 20 / 14 / 12 / 11 px |
+| Headline | the number, "million cubic metres a day, scheduled by shippers", the update time | adds the gas day and the measured line, with glossary terms |
+| Each panel | leads with one plain sentence (`src/ui/panels/plain.ts`), e.g. "Europe's gas stores are 60.1% full, below the 5-year average for the date." | the dense figures: TWh, percentage points against the 5-year band, gas days, per-exit table, day change |
+| Outages | name, type, mcm/d | adds the until / from dates, your clock, the dismissed toggle |
+| Units | in words where they appear | symbols, with glossary terms |
+
+A "homes heated" comparison for mcm/d was left out: the brief allowed it only with a citable source for the
+conversion, and none was found that fits a per-day figure without assumptions of our own.
+
+## Tour
+Four short cards that move the camera, shown on a first visit and afterwards from "Take the tour" (top right). Text
+in `src/content/tour.ts`, logic in `src/ui/tour/tourSteps.ts` (pure, tested), the card in `src/ui/tour/Tour.tsx`:
+
+1. "Norway is Europe's largest gas supplier by pipeline": the North Sea view; today's nominations total. (The title
+   is the brief's wording; the card makes no share claim of its own.)
+2. "Gas flows to 7 landing points": the camera fits the landing points; today's nominations summed by country.
+3. "When a field or plant goes offline": the camera flies to the first outage in force in the panel's order
+   (unplanned first, then by volume) that the map can place; one line on planned against unplanned. With nothing in
+   force the card says so and the camera stays.
+4. "Why traders care": the Europe view; EU storage against its 5-year average, the last TTF close with its date, and
+   "Less gas than usual going into storage ahead of winter usually means higher prices." It closes with "This site
+   shows what has been published. It makes no forecast."
+
+It waits for the opening fly-in to finish (3 s; at once under reduced motion, where every camera move is a cut).
+Skip, Back, Next and Done are buttons; Right and Left arrows step, Escape skips; the card is a non-modal dialog that
+takes focus and announces each step, and closing it returns focus to "Take the tour". Seen once, it is remembered
+(`nsgm.tour-seen`); with storage blocked it starts on every visit, which is better than never.
+
+## Glossary
+Ten terms in `src/content/glossary.ts`: mcm/d, TWh, gas day, TTF, UMM / outage message, planned vs unplanned,
+Gassled, landing point, nomination vs measured flow, storage 5-year band. Where a term appears in a panel it has a
+dotted underline (`src/ui/Term.tsx`); hovering, focusing or clicking it shows the definition under it, and Escape
+closes it. The "Glossary" button at the bottom right lists all ten. A definition taken from a regulation or an
+operator names it: the gas day (Regulation (EU) 2017/459, Article 3), outage messages (REMIT, Regulation (EU)
+1227/2011, Article 4), TWh as GIE AGSI+ publishes it. Definitions are one to three sentences.
+
+## Accessibility
+- Landmarks: a skip link, the header (headline and legend), `main` (the map section and the panels), and a footer
+  (Glossary, Sources & credits). Every panel title is a heading.
+- Keyboard: every control is a button with a visible focus ring (2 px cyan outline); outage rows are buttons that fly
+  the map to the asset, named by their visible text plus "Show on the map".
+- The map has a visually hidden summary (`src/ui/mapSummary.ts`: today's nomination at each landing point, the
+  outages in force), tied to the map by `aria-describedby`, and a "View as table" button that opens the same data
+  as two tables.
+- Colour is never the only signal ("Palette"). Reduced motion: camera moves are cuts, and there are no particles
+  and no pulse.
+- Lighthouse accessibility (12.8.2, headless): 100 on desktop and on mobile, no failing audit; its ten manual checks
+  are listed in the Phase 2.5 report.
+
+## Hooks for Phases 3 and 4
+Two placeholders, with no numbers in them:
+- "What happens to the price?": an empty panel, shown only when `meta.json` lists `event_study` (so the site never
+  asks for a file that does not exist). Phase 3 fills it with the event study's estimate and its uncertainty.
+- "Simulate an outage": a disabled button in the outage panel (`aria-disabled`, so it stays focusable) whose note,
+  on hover and focus, says "Coming soon: switch off a field or pipeline and see storage and price effects". Phase 4.
 
 ## Performance
 Smooth on a laptop; a simple fallback on mobile.

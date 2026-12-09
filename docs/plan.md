@@ -38,6 +38,28 @@ before leaving for Canada if exams allow, phases 3–5 during the exchange.
 
 **Done when:** a stranger can open the link and understand it in 30 seconds.
 
+## Phase 2.5: live, and clear for everyone (2026-12-09)
+
+Brief: `data/raw/prompts/phase-2.5-live-clear-for-everyone.md` (not committed). Report:
+`data/raw/reports/phase-2.5-live-clear-for-everyone.md`.
+
+- [x] Same-day Gassco exit nominations (`nominations.json`, hourly) and TTF front-month closes (`prices.json`,
+      daily, labelled unofficial)
+- [x] Live headline from today's nominations, with the measured ENTSOG figure shown separately (docs/design.md "Headline")
+- [x] Outage freshness: "Gassco publishes only when something changes"; warn only when the pipeline stopped checking
+      (`outages_checked_at`, docs/design.md "Freshness")
+- [x] Map hierarchy: trunk and feeder tiers, quiet plant and hub labels; new palette and type scale, every text
+      colour WCAG AA; a four-line legend; "Sources & credits"; TTF panel
+- [x] Simple / Trader views, a four-card guided tour, a ten-term glossary (docs/frontend.md "Changing the words")
+- [x] Accessibility: landmarks, keyboard, map summary and "View as table", colour never the only signal; Lighthouse
+      accessibility 100
+- [x] Hooks for Phases 3 and 4: an empty "What happens to the price?" panel (only with `event_study.json`), a
+      disabled "Simulate an outage" button
+- [ ] Open: the 3 h warning against the 6 h refresh in quiet stretches; Yahoo's redistribution terms (both in the
+      report)
+
+**Done when:** a trader can check every number in 30 seconds, and a student leaves having learned three things.
+
 ## Phase 3: event study (weeks 5–7)
 
 - [ ] Historical outages parsed and hand-checked

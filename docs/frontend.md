@@ -1,12 +1,14 @@
 # The site (`web/`): how it works
 
-A React + TypeScript page that draws the Norwegian gas network on a 3D globe with deck.gl: the latest measured flow
-at each landing point, flow particles, rings for outages in force now, and three panels (Norway exports, EU storage,
-outages). It reads only static files: the pipeline's JSON (copied in at build time) and a Natural Earth land layer
+A React + TypeScript page that draws the Norwegian gas network on a 3D globe with deck.gl: today's nominated flow
+at each landing point, flow particles, rings for outages in force now, and four panels (Norway exports, outages, EU
+storage, TTF price). It reads only static files: the pipeline's JSON (copied in at build time) and a Natural Earth land layer
 committed in `web/public/geo/`. No API is called from the browser.
 
-Built in 2.2 (the globe, network, flows, headline, tooltips, credits) and 2.3 (particles, rings, panels, legend,
-phone layout).
+Built in 2.2 (the globe, network, flows, headline, tooltips, credits), 2.3 (particles, rings, panels, legend,
+phone layout) and 2.5 (the live headline, trunk and feeder tiers, the new look, the TTF panel, Sources & credits;
+then the Simple / Trader views, the guided tour, the glossary and the accessibility work). Why each looks the way
+it does: `docs/design.md`.
 
 ## Run it
 
@@ -28,7 +30,8 @@ pipeline/ (Python, GitHub Actions)
    │ writes, validated by pydantic (pipeline/models.py)
    ▼
 data/public/flows.json, meta.json, network.geojson,          committed: the source of truth
-            outages.json, storage.json
+            nominations.json, outages.json, storage.json
+            prices.json, event_study.json (optional)
    │ npm run dev | build  →  "predev" / "prebuild"  →  scripts/copy-data.mjs
    ▼
 web/public/data/*.json                                        gitignored build copy
@@ -36,7 +39,8 @@ web/public/geo/land-*.geojson                                 Natural Earth, com
    │ served by Vite at <base>data/... and <base>geo/...
    ▼
 src/data/load.ts      fetch every file → check its shape → SiteData
-   │                  (a missing or malformed file → DataLoadError → <ErrorPanel/>)
+   │                  (a missing or malformed file → DataLoadError → <ErrorPanel/>; an optional file is
+   │                  fetched only when meta.json lists it, and is null otherwise)
    ▼
 src/App.tsx           state {status: 'ready', data}  →  <Site>: prepareMapData(data) once (layers.ts), the
    │                  outage lists and rings for "now" (outages.ts), the panels
@@ -60,13 +64,13 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `.nvmrc` | The Node major version CI uses (26, the current LTS). |
 | `tsconfig.json` | TypeScript settings: `strict`, plus `noUncheckedIndexedAccess` (an array lookup may be `undefined`). |
 | `vite.config.ts` | Vite: the React plugin, `base` from `BASE_PATH`, the chunk-size warning limit. |
-| `scripts/copy-data.mjs` | Copies `data/public/*.json` and `network.geojson` into `web/public/data/`; fails if one of the five files the site reads is missing. |
+| `scripts/copy-data.mjs` | Copies `data/public/*.json` and `network.geojson` into `web/public/data/`; fails if one of the six files the site needs is missing (flows, meta, network, nominations, outages, storage). `prices.json` and `event_study.json` are optional. |
 | `scripts/build-geo.mjs` | One-off: builds `public/geo/` from Natural Earth downloads. Not part of the build. |
 | `public/geo/` | The land files and `SOURCE.md` (URLs, version, checksums, what was changed and why). |
 | `src/main.tsx` | Mounts `<App/>` into the page. |
-| `src/App.tsx` | Loads the data once; shows "Loading", the error panel, or `<Site>`: map, headline, legend, panels, credits. `<Site>` holds the page's state (now, the dismissed toggle, the fly-to target). |
-| `src/data/load.ts` | Fetches each file and checks the fields the site reads; lists every problem it finds. |
-| `src/types/contracts.ts` | TypeScript copies of the pydantic models (FlowsFile, OutagesFile, StorageFile, MetaFile, NetworkFile). Compile-time only. |
+| `src/App.tsx` | Loads the data once; shows "Loading", the error panel, or `<Site>`: skip link, toolbar (view toggle, tour button), header (headline, legend), `main` (map, panels), footer (Glossary, Sources & credits). `<Site>` holds the page's state (now, the dismissed toggle, the camera target, the view, the tour card). |
+| `src/data/load.ts` | Fetches each file and checks the fields the site reads; lists every problem it finds. Optional datasets (prices, event_study) are fetched only when meta.json lists them, so a missing one is no 404. |
+| `src/types/contracts.ts` | TypeScript copies of the pydantic models (FlowsFile, NominationsFile, OutagesFile, StorageFile, PricesFile, MetaFile, NetworkFile). Compile-time only. |
 | `src/format.ts` | Number and time formats: `67.4` mcm/d, `60.1%`, `680.6 TWh`, `2026-12-08 05:00 UTC`, `2026-12-08 06:00 Oslo`. |
 | `src/map/style.ts` | Every colour, width, radius, ring and particle setting, camera position, and `northSeaView()` (fits the view to the map area). |
 | `src/map/layers.ts` | Pure functions: data → deck.gl layers. Sorts the network, joins flows, traces coastlines; ring, pulse and particle layers. |
@@ -74,22 +78,67 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/map/anchors.ts` | Where an outage ring sits for each feature id (point, field centroid, line middle, group mean). |
 | `src/map/outages.ts` | Which outages are in force now, the panel lists, the 48 h staleness check, and the rings (summed per asset). |
 | `src/map/particles.ts` | Which lines get particles, the final-trunk rule, and the TripsLayer timestamps. |
-| `src/map/camera.ts` | Camera targets centred in the part of the map the panels leave free; the zoom for "fly to an outage". |
+| `src/map/camera.ts` | Camera targets centred in the part of the map the panels leave free; the zoom for "fly to an outage"; `FocusTarget` (a position, the North Sea, the landing points, Europe) for the tour. |
 | `src/map/GlobeMap.tsx` | The deck.gl component: GlobeView, the two fly-tos, zoom switch, animation clock, hover/tap → tooltip. |
-| `src/ui/Headline.tsx` | "Norway → Europe gas: 316.8 mcm/d on gas day ..." with source and as-of. |
-| `src/ui/Legend.tsx` | The tiny legend: dot size, ring size, particles, dashed, dim. |
-| `src/ui/panels/Panels.tsx` | The three panels and the "pipeline checked" line. Each panel shows its source and as-of. |
+| `src/ui/Headline.tsx` | "Norway → Europe gas today: 328.9 mcm/d" with its source, gas day and update time; the measured line under it (Trader). |
+| `src/ui/headlineText.ts` | The headline's words and its definition, from nominations.json and flows.json. Pure. |
+| `src/ui/Legend.tsx` | The legend: four plain lines (bright lines, faint lines, dot size, orange ring). |
+| `src/ui/Definition.tsx` | A word with a dotted underline that shows a note on hover, focus and click (the headline's definition, exit notes, the disabled "Simulate an outage"). |
+| `src/ui/Term.tsx` | `<Term id="gas-day">gas day</Term>`: a Definition whose text comes from the glossary, with its source. |
+| `src/ui/Glossary.tsx` | The "Glossary" button and dialog listing every term. |
+| `src/ui/Credits.tsx` | The "Sources & credits" button and dialog: every dataset's name, source link, as-of and credit from meta.json (Sodir's NLOD text, GIE's credit, the Yahoo label), plus Natural Earth. |
+| `src/ui/ViewToggle.tsx` | The "Simple / Trader" buttons (`aria-pressed`). |
+| `src/ui/viewMode.ts` | `useViewMode()`: the view, read from and saved to localStorage (`nsgm.view-mode`); Simple when there is nothing to read. |
+| `src/ui/storage.ts` | `readKey` / `writeKey`: localStorage with every access in try/catch (private windows and blocked storage throw). |
+| `src/ui/tour/tourSteps.ts` | The tour's cards filled from today's data, its step logic and the "seen" flag. Pure. |
+| `src/ui/tour/Tour.tsx` | The tour card: Skip, Back, Next / Done, arrow keys and Escape. |
+| `src/ui/mapSummary.ts` | What the map shows, as rows and sentences: landing points (nominated today, latest measured) and outages in force. Pure. |
+| `src/ui/MapTable.tsx` | The visually hidden map summary (`#map-summary`, the map's `aria-describedby`) and the "View as table" dialog. |
+| `src/content/glossary.ts` | The glossary's words: ten terms, their definitions and sources. Text only. |
+| `src/content/tour.ts` | The tour's words: titles, sentences with {placeholders}, button labels. Text only. |
+| `src/content/countries.ts` | Country names for ISO codes ("GB" → "UK"). |
+| `src/ui/panels/Panels.tsx` | The four panels (Norway exports, outages, EU storage, TTF), the "pipeline checked" line and the empty "What happens to the price?" panel (only when meta.json lists event_study). Each panel shows its source and as-of; Simple and Trader differ only here and in the headline. |
+| `src/ui/panels/plain.ts` | The Simple view's lead sentence for each panel. Pure. |
+| `src/ui/panels/prices.ts` | The TTF day change (EUR/MWh and %, flagged across a contract roll) and the 90-day window. |
 | `src/ui/panels/storage.ts` | The storage sentence ("60.1% full, 19.8 pts below the 5-year average.") and the 12-month window. |
 | `src/ui/charts/Charts.tsx` | The two SVG charts (sparkline, storage band) with their crosshair. |
 | `src/ui/charts/paths.ts` | Chart maths: scales, line paths with gaps for nulls, the band shape. |
 | `src/ui/hooks.ts` | `useAnimationClock`, `useMediaQuery` (phone width, reduced motion), `useNow` (the clock, each minute). |
 | `src/ui/Tooltip.tsx` | `tooltipContent()` (plain-words text for what is under the mouse) and the floating box. |
-| `src/ui/Attribution.tsx` | Sodir's licence credit (from meta.json), "Land: Natural Earth", and the data sources. |
 | `src/ui/ErrorPanel.tsx` | Lists which file failed and why, instead of a blank globe. |
-| `src/styles.css` | The one stylesheet: dark theme, system fonts, panel and legend positions, the phone layout. |
+| `src/styles.css` | The one stylesheet: the palette and type scale (`:root`; Simple one step bigger), panel and legend positions, dialogs, the tour card, the phone layout. |
 | `src/test/fixtures.ts` | Small hand-made data for the tests, including one outage per in-force rule. |
 | `src/test/realData.ts` | Reads the real `data/public/` files for the few tests that must hold on today's data. |
 | `src/**/*.test.ts` | The unit tests (below). |
+
+## Changing the words
+
+The tour and the glossary are text files: change the words there and nothing else needs to change. Then run
+`npm run typecheck && npm run test` (they catch the mistakes below) and look at the page with `npm run dev`.
+
+**Tour** (`src/content/tour.ts`, `TOUR_TEXT`): one entry per card (`network`, `landing`, `outage` and `noOutage`,
+`traders`), each a `title` and a `body` list (one paragraph per string), plus the button labels and "Step {step} of
+{count}".
+- Words in `{braces}` are filled from today's data. The comment above each card lists the ones it can use (e.g.
+  `{today}`, `{byCountry}`, `{volume}`). A placeholder that is not on the list would show as written, and
+  `tourSteps.test.ts` fails ("has four cards, every placeholder filled").
+- To add a placeholder, give it a value in `buildTourSteps` (`src/ui/tour/tourSteps.ts`): that is a code change.
+- Keep the claims to what the site's data shows or a cited source. No forecasts (the last card says so).
+- Adding or removing a card is a code change too: `buildTourSteps` and its test.
+
+**Glossary** (`src/content/glossary.ts`, `GLOSSARY`): one entry per term.
+- `term` is how the Glossary dialog lists it; `aliases` are other spellings, for `glossaryLookup`; `definition`
+  is one to three short sentences (the test wants 20 to 400 characters); `source` names the regulation or operator
+  when the definition is theirs, and is shown under it.
+- The key (`'gas-day'`, `ttf`, ...) is what the page uses: `<Term id="gas-day">gas day</Term>`. Renaming a key
+  breaks the build until every `<Term id>` using it is changed, which is the point. A new entry shows in the
+  Glossary dialog at once; to underline it in a panel, wrap the word in `<Term>` there.
+- `glossary.test.ts` checks that the ten promised terms exist, that no alias belongs to two terms, and that the gas
+  day and outage messages cite their regulations.
+
+**Other words.** The Simple view's panel sentences are in `src/ui/panels/plain.ts`, the headline's in
+`src/ui/headlineText.ts`, the legend's in `src/ui/Legend.tsx`; those are code with tests (`plain.test.ts`,
+`headlineText.test.ts`), so a change there may need the test's expected sentence changed with it.
 
 ## Why deck.gl's GlobeView and not MapLibre (the 2.2 spike)
 
@@ -115,7 +164,10 @@ The state that exists:
 | `App` | `state`: loading / error / ready | once, when `loadSiteData()` finishes (or fails) | swaps "Loading" for the site or the error panel |
 | `Site` | `now` (`useNow`) | every minute | which outages are "in force now"; the rings and lists are recomputed |
 | `Site` | `showDismissed` | the "Show dismissed" checkbox | dismissed rings and rows appear, dimmed |
-| `Site` | `focus` | a click on an outage row | GlobeMap flies to that asset |
+| `Site` | `focus` | a click on an outage row; a tour card | GlobeMap flies to that asset (or the tour card's view) |
+| `Site` | `mode` (`useViewMode`) | the Simple / Trader buttons | the headline and panels re-render in that view; saved to localStorage |
+| `Site` | `tourStep` | first visit (after the opening flight), "Take the tour", Next / Back / Skip | the tour card shows that step and the camera moves to it |
+| `Definition` | `open` | hover, focus, click, Escape | its note shows or hides |
 | `Site` | `smallScreen`, `reducedMotion` (`useMediaQuery`) | the window crosses 768 px; the OS motion setting changes | phone layout, no particles; no animation at all |
 | `GlobeMap` | `initialViewState` | 0.5 s after the globe appears; on each `focus` | deck.gl starts a fly-to (or jumps, under reduced motion) |
 | `GlobeMap` | `zoomedIn` | when the zoom crosses 3.2 (either way) | labels on/off, dot size, particles on/off |
@@ -280,6 +332,22 @@ five named in docs/design.md.
 - `src/ui/Tooltip.test.ts`: the plain-words text for pipelines (trunk and unknown-direction lines included), fields,
   landing points and rings (UTC and Oslo times, last update, UMM id, "Dismissed").
 - `src/map/style.test.ts`: the North Sea view zooms out for smaller map areas, and keeps its zoom beside the panels.
+- `src/ui/headlineText.test.ts`: the headline leads with Gassco's NCS sum, its gas day and the Oslo update time
+  (summer time too); the measured line; the definition gives the like-for-like six-point figure.
+- `src/ui/panels/panels.test.ts`: the outage freshness line (no warning while checks are recent; a warning after
+  3 h or with no record); the per-exit table; the Sources & credits lines.
+- `src/ui/panels/prices.test.ts`: the TTF day change in EUR/MWh and %, the roll-day flag, the sign, the 90-day window.
+- `src/ui/panels/plain.test.ts`: the Simple view's sentences (Norway; no, one or several outages; storage below,
+  above, level, no average; the price, without a % change across a roll).
+- `src/ui/viewMode.test.ts`: Simple on a first visit; the choice remembered; an unknown value; no storage at all, a
+  store that throws on read and write, no `window`: Simple, and no error.
+- `src/ui/tour/tourSteps.test.ts`: four cards with every placeholder filled; each card's numbers and camera; card 3
+  with nothing in force, and skipping an outage the map cannot place; card 4 without prices; Next, Back and the
+  ends; auto-start on a first visit only, and every visit when storage throws.
+- `src/content/glossary.test.ts`: the ten terms; lookup by id, term or alias in any case; unknown words; length and
+  unique aliases; the gas-day and REMIT sources.
+- `src/ui/mapSummary.test.ts`: every landing point, largest nomination first, with country and measured flow; the
+  outages in force in the panel's order with their type in words; the screen-reader sentences; "none in force".
 
 ## How to debug
 
@@ -347,6 +415,12 @@ Development only (not in the built site):
 No UI framework, state library or CSS framework.
 
 ## Bundle size
+
+`npm run build` (Phase 2.5): JavaScript 1,261 kB raw, 361 kB gzip (354.2 kB main chunk + 6.6 kB WebGL chunk); CSS
+13.4 kB (3.5 kB gzip). 2.5 added 9 kB gzip over 2.3: the nominations and price panels, Sources & credits, the
+view toggle, the tour, the glossary and the map table. The limit is still 600 kB gzip.
+
+Earlier:
 
 `npm run build` (Phase 2.3): JavaScript 1,231 kB raw, 352 kB gzip (345.4 kB main chunk + 6.6 kB WebGL chunk),
 almost all of it deck.gl and luma.gl; the limit is 600 kB gzip. Phase 2.2 was 336 kB: 2.3 added the panels, charts,
