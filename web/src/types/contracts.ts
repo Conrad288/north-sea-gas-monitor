@@ -121,6 +121,50 @@ export interface OutagesFile {
 }
 
 // ------------------------------------------------------------------------------------------------------------
+// storage.json
+// ------------------------------------------------------------------------------------------------------------
+
+/** pydantic `StorageStatus`, GIE AGSI+: E estimated (still revised), C confirmed, N no data. */
+export type StorageStatus = 'E' | 'C' | 'N';
+
+/**
+ * pydantic `StoragePoint`: one gas day of the EU series. The band is EU % full on the same day in the 5 previous
+ * calendar years; all three band values are null when one of those years has no value for that day.
+ */
+export interface StoragePoint {
+  date: GasDay;
+  /** Gas in storage, TWh. */
+  eu_twh: number;
+  /** % of working gas volume. */
+  eu_pct: number;
+  avg5y_pct: number | null;
+  min5y_pct: number | null;
+  max5y_pct: number | null;
+  status: StorageStatus;
+}
+
+/** pydantic `CountryStorage`: one member state's latest gas day with data. */
+export interface CountryStorage {
+  country: string;
+  name: string;
+  date: GasDay;
+  twh: number;
+  pct: number;
+  status: StorageStatus;
+}
+
+/** pydantic `StorageFile`: data/public/storage.json. GIE requires its credit wherever this data appears. */
+export interface StorageFile {
+  generated_at: UtcDatetime;
+  /** End of the latest gas day in the series, UTC. */
+  as_of: UtcDatetime;
+  source: 'GIE AGSI+';
+  /** Consecutive gas days, oldest first. */
+  series: StoragePoint[];
+  by_country: CountryStorage[];
+}
+
+// ------------------------------------------------------------------------------------------------------------
 // network.geojson
 // ------------------------------------------------------------------------------------------------------------
 

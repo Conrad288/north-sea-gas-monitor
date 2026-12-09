@@ -9,7 +9,7 @@ import {copyFileSync, existsSync, mkdirSync, readdirSync, rmSync} from 'node:fs'
 const SOURCE = new URL('../../data/public/', import.meta.url);
 const TARGET = new URL('../public/data/', import.meta.url);
 // The files the site fetches today (src/data/load.ts). Missing one of these stops the build.
-const REQUIRED = ['flows.json', 'meta.json', 'network.geojson'];
+const REQUIRED = ['flows.json', 'meta.json', 'network.geojson', 'outages.json', 'storage.json'];
 
 if (!existsSync(SOURCE)) {
   console.error(`copy-data: ${SOURCE.pathname} not found; run from the repository's web/ folder`);

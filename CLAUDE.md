@@ -10,8 +10,9 @@ Phase 2: map, outages and storage (see docs/plan.md). Step 2.2 done: the network
 
 ## Architecture
 - pipeline/ (Python 3.12): sources/ fetch + cache -> transform/ -> analysis/ -> writes data/public/*.json
-- web/ (React + Vite + TypeScript + deck.gl GlobeView, no MapLibre: see docs/design.md "Technical spike"; ECharts
-  later): reads ONLY data/public/*.json (copied in by web/scripts/copy-data.mjs) and its own web/public/geo/
+- web/ (React + Vite + TypeScript + deck.gl GlobeView, no MapLibre: see docs/design.md "Technical spike"; charts are
+  hand-written SVG, see docs/design.md "Panels"): reads ONLY data/public/*.json (copied in by web/scripts/copy-data.mjs)
+  and its own web/public/geo/
 - .github/workflows/: hourly.yml (outages), daily.yml (flows, storage), deploy.yml
 
 ## Commands

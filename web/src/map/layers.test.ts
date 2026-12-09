@@ -3,6 +3,12 @@ import {PathStyleExtension} from '@deck.gl/extensions';
 import {
   buildLayers,
   coastlinePaths,
+  particleLayer,
+  pulseLayer,
+  ringFillColor,
+  ringLayer,
+  ringLineColor,
+  trunkOf,
   fieldFillColor,
   joinLandingPoints,
   landingPointLabel,
@@ -12,8 +18,9 @@ import {
   prepareMapData,
   splitNetwork,
 } from './layers';
-import {COLORS, GLOBE_DOT_SCALE, RADII, SCHEMATIC_DASH, SOLID} from './style';
-import {flows, land, network} from '../test/fixtures';
+import {COLORS, GLOBE_DOT_SCALE, RADII, RINGS, SCHEMATIC_DASH, SOLID} from './style';
+import {buildRings} from './outages';
+import {NOW, flows, land, network, outages} from '../test/fixtures';
 
 const ids = (features: {properties: {id: string}}[]) => features.map((f) => f.properties.id);
 const byId = (id: string) => network.features.find((f) => f.properties.id === id)!.properties;
@@ -35,6 +42,16 @@ describe('buildLayers', () => {
     const layers = buildLayers(mapData, true);
     expect(layers.map((l) => l.id)).toEqual([
       'ocean', 'land-0', 'land-1', 'coastline', 'fields', 'pipelines', 'facilities', 'landing-points', 'landing-labels',
+    ]);
+    // Particles go just above the pipelines, outage rings above the landing-point dots and under their labels.
+    const {rings} = buildRings(outages.records, NOW, mapData.anchors, mapData.names, false);
+    const withOverlays = buildLayers(mapData, true, {
+      particles: mapData.tripSets.map((set) => particleLayer(set, 0)),
+      rings: [ringLayer(rings), pulseLayer(rings, 0.5)],
+    });
+    expect(withOverlays.map((l) => l.id)).toEqual([
+      'ocean', 'land-0', 'land-1', 'coastline', 'fields', 'pipelines', 'particles-uniform', 'facilities',
+      'landing-points', 'outage-rings', 'outage-pulse', 'landing-labels',
     ]);
     const data = (id: string) => layers.find((l) => l.id === id)!.props.data as {properties?: {id: string}; id?: string}[];
     expect(data('fields').map((f) => f.properties!.id)).toEqual(['troll', 'heimdal']);
@@ -74,6 +91,41 @@ describe('pipeline style', () => {
   it('dashes schematic lines and only those', () => {
     expect(pipelineDash(byId('flags'))).toEqual(SCHEMATIC_DASH);
     expect(pipelineDash(byId('statpipe'))).toEqual(SOLID);
+  });
+});
+
+describe('outage rings', () => {
+  const {rings} = buildRings(outages.records, NOW, mapData.anchors, mapData.names, true);
+  const ring = (id: string, dismissed = false) => rings.find((r) => r.topologyId === id && r.dismissed === dismissed)!;
+
+  it('draws unplanned bright, planned dim and dismissed faint, in one warning hue', () => {
+    expect(ringLineColor(ring('troll'))).toEqual(COLORS.ringUnplanned); // one of its two outages is unplanned
+    expect(ringLineColor(ring('kaarstoe'))).toEqual(COLORS.ringPlanned);
+    expect(ringLineColor(ring('statpipe', true))).toEqual(COLORS.ringDismissed);
+    expect(COLORS.ringDismissed[3]).toBeLessThan(COLORS.ringPlanned[3]);
+    expect(ringFillColor(ring('statpipe', true))[3]).toBeLessThan(ringFillColor(ring('kaarstoe'))[3]);
+  });
+
+  it('pulses by growing and fading the whole layer, not by changing its data', () => {
+    const start = pulseLayer(rings, 0);
+    const middle = pulseLayer(rings, 0.5);
+    expect(middle.props.data).toBe(start.props.data);
+    expect(middle.props.radiusScale).toBeCloseTo(1 + RINGS.pulseGrowth / 2);
+    expect(middle.props.opacity).toBeLessThan(start.props.opacity);
+  });
+});
+
+describe('particles in the map data', () => {
+  it('moves only currentTime between frames: the trips stay the same array', () => {
+    const [set] = mapData.tripSets;
+    const first = particleLayer(set!, 0);
+    const later = particleLayer(set!, 1);
+    expect(later.props.data).toBe(first.props.data);
+    expect(later.props.currentTime).not.toBe(first.props.currentTime);
+  });
+
+  it('knows no final trunk in the fixture network (its landing points have no line ending at them)', () => {
+    expect(trunkOf(mapData, byId('statpipe'))).toBeUndefined();
   });
 });
 

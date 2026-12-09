@@ -1,6 +1,6 @@
 // Small hand-made data for the tests: a few features of each kind, not the live files. The live files change every
 // day (the Actions bot); fixtures keep the tests about the code, not about today's data.
-import type {BaseGeoFile, FlowsFile, MetaFile, NetworkFeature, NetworkFile} from '../types/contracts';
+import type {BaseGeoFile, FlowsFile, MetaFile, NetworkFeature, NetworkFile, Outage, OutagesFile, StorageFile} from '../types/contracts';
 
 const props = (overrides: Partial<NetworkFeature['properties']> & Pick<NetworkFeature['properties'], 'id' | 'type' | 'name'>) => ({
   country: null,
@@ -69,10 +69,63 @@ export const flows: FlowsFile = {
 
 export const meta: MetaFile = {
   generated_at: '2026-12-09T07:04:55Z',
+  checked_at: '2026-12-09T07:09:11Z',
   datasets: {
     flows: {name: 'Norwegian pipeline exports', as_of: '2026-12-08T05:00:00Z', source_url: 'https://transparency.entsog.eu'},
     network: {name: 'Network', as_of: '2026-10-27T23:00:00Z', source_url: 'https://factmaps.sodir.no', credit: 'Contains data under the NLOD.'},
+    outages: {name: 'Norwegian gas outages (UMM)', as_of: '2026-12-09T06:00:00Z', source_url: 'https://umm.gassco.no'},
+    storage: {name: 'EU gas storage', as_of: '2026-12-08T05:00:00Z', source_url: 'https://agsi.gie.eu', credit: 'Data: GIE (Gas Infrastructure Europe) AGSI+'},
   },
+};
+
+/** "Now" for the outage tests: the browser clock in the app, fixed here. */
+export const NOW = Date.parse('2026-12-09T12:00:00Z');
+
+const outage = (overrides: Partial<Outage> & Pick<Outage, 'id' | 'topology_id' | 'start' | 'end'>): Outage => ({
+  asset_id: overrides.topology_id,
+  asset_name: overrides.topology_id,
+  type: 'planned',
+  volume_mcmd: 5,
+  published_at: '2026-11-01T08:00:00Z',
+  updated_at: '2026-11-02T08:00:00Z',
+  status: 'Active',
+  incident_id: overrides.id,
+  ...overrides,
+});
+
+/**
+ * One outage per rule the site applies (src/map/outages.ts), around NOW = 2026-12-09 12:00 UTC:
+ * two at Troll in force (summed into one ring), the start and end boundaries at Kårstø, a dismissed one, an
+ * inactive one, a group (Gassled area D), and planned starts inside and outside the next 7 days.
+ */
+export const outages: OutagesFile = {
+  generated_at: '2026-12-09T06:10:00Z',
+  as_of: '2026-12-09T06:00:00Z',
+  records: [
+    outage({id: 'troll-planned', topology_id: 'troll', asset_name: 'Troll', start: '2026-12-01T05:00:00Z', end: '2026-12-20T05:00:00Z', volume_mcmd: 10}),
+    outage({id: 'troll-unplanned', topology_id: 'troll', asset_name: 'Troll', type: 'unplanned', start: '2026-12-09T08:00:00Z', end: '2026-12-10T08:00:00Z', volume_mcmd: 6}),
+    outage({id: 'starts-now', topology_id: 'kaarstoe', asset_name: 'Kaarstoe', start: '2026-12-09T12:00:00Z', end: '2026-12-11T12:00:00Z', volume_mcmd: 20}),
+    outage({id: 'ended-now', topology_id: 'kaarstoe', asset_name: 'Kaarstoe', start: '2026-12-08T12:00:00Z', end: '2026-12-09T12:00:00Z', volume_mcmd: 30}),
+    outage({id: 'dismissed', topology_id: 'statpipe', asset_name: 'Statpipe', status: 'Dismissed', start: '2026-12-09T00:00:00Z', end: '2026-12-12T00:00:00Z', volume_mcmd: 4}),
+    outage({id: 'inactive', topology_id: 'heimdal', asset_name: 'Heimdal', status: 'Inactive', start: '2026-12-01T00:00:00Z', end: '2026-12-31T00:00:00Z'}),
+    outage({id: 'group', topology_id: 'gassled-area-d', asset_name: 'Area D', type: 'unplanned', start: '2026-12-09T10:00:00Z', end: '2026-12-09T18:00:00Z', volume_mcmd: 2}),
+    outage({id: 'in-3-days', topology_id: 'dornum', asset_name: 'Dornum', start: '2026-12-12T05:00:00Z', end: '2026-12-13T05:00:00Z', volume_mcmd: 8}),
+    outage({id: 'in-8-days', topology_id: 'dornum', asset_name: 'Dornum', start: '2026-12-17T12:00:01Z', end: '2026-12-18T05:00:00Z'}),
+    outage({id: 'unplanned-later', topology_id: 'easington', asset_name: 'Easington', type: 'unplanned', start: '2026-12-10T05:00:00Z', end: '2026-12-11T05:00:00Z'}),
+  ],
+};
+
+/** Three gas days: a day with no 5-year band (a year missing), then two full ones, the last still estimated (E). */
+export const storage: StorageFile = {
+  generated_at: '2026-12-08T07:00:00Z',
+  as_of: '2026-12-08T05:00:00Z',
+  source: 'GIE AGSI+',
+  series: [
+    {date: '2026-12-05', eu_twh: 690, eu_pct: 61, avg5y_pct: null, min5y_pct: null, max5y_pct: null, status: 'C'},
+    {date: '2026-12-06', eu_twh: 685, eu_pct: 60.6, avg5y_pct: 80.3, min5y_pct: 64.1, max5y_pct: 91.9, status: 'C'},
+    {date: '2026-12-07', eu_twh: 680.6481, eu_pct: 60.11, avg5y_pct: 79.95, min5y_pct: 63.9, max5y_pct: 91.48, status: 'E'},
+  ],
+  by_country: [{country: 'DE', name: 'Germany', date: '2026-12-07', twh: 170, pct: 68, status: 'E'}],
 };
 
 /**

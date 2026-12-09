@@ -5,7 +5,7 @@
 // build, an HTML error page served instead of JSON, or a contract changed on one side only. They check only the
 // fields the site reads, and say in plain words what is wrong, so the error panel can show it instead of a
 // blank globe.
-import type {BaseGeoFile, FlowsFile, MetaFile, NetworkFile} from '../types/contracts';
+import type {BaseGeoFile, FlowsFile, MetaFile, NetworkFile, OutagesFile, StorageFile} from '../types/contracts';
 
 // ------------------------------------------------------------------------------------------------------------
 // Shape checks: each returns a list of problems; an empty list means the file is usable.
@@ -56,15 +56,30 @@ export function checkFlows(data: unknown): string[] {
       expectField(p, path, point, 'note', orNull(isString), 'a string or null');
     });
   }
+  // The 90-day history drives the sparkline. A null total is a gap in the line, never a zero.
+  if (!Array.isArray(data.history)) {
+    p.push('history: missing or not a list');
+  } else {
+    data.history.forEach((day: unknown, i) => {
+      const path = `history[${i}].`;
+      if (!isObject(day)) return void p.push(`history[${i}]: not an object`);
+      expectField(p, path, day, 'gas_day', isString, 'a date string');
+      expectField(p, path, day, 'norway_total_mcmd', orNull(isNumber), 'a number (mcm/d) or null');
+    });
+  }
   return firstFew(p);
 }
 
-/** meta.json (pydantic MetaFile): the flows as-of time and the network's licence credit. */
+/** meta.json (pydantic MetaFile): every panel's source and as-of time, and the credits the sources require. */
 export function checkMeta(data: unknown): string[] {
   if (!isObject(data)) return ['is not a JSON object'];
   if (!isObject(data.datasets)) return ['datasets: missing or not an object'];
   const p: string[] = [];
-  for (const id of ['flows', 'network']) {
+  // Absent until the first daily run; the "pipeline checked" line is left out then.
+  if ('checked_at' in data && !orNull(isString)(data.checked_at)) {
+    p.push(`checked_at: should be a timestamp string or null, got ${JSON.stringify(data.checked_at)}`);
+  }
+  for (const id of ['flows', 'network', 'outages', 'storage']) {
     const entry = data.datasets[id];
     if (!isObject(entry)) {
       p.push(`datasets.${id}: missing`);
@@ -76,6 +91,9 @@ export function checkMeta(data: unknown): string[] {
   // Sodir's licence (NLOD) requires the credit wherever the network is shown: no credit, no map.
   const network = data.datasets.network;
   if (isObject(network)) expectField(p, 'datasets.network.', network, 'credit', isString, 'the licence credit text');
+  // GIE's terms require "Data: GIE (Gas Infrastructure Europe) AGSI+" wherever its data appears: no credit, no panel.
+  const storage = data.datasets.storage;
+  if (isObject(storage)) expectField(p, 'datasets.storage.', storage, 'credit', isString, 'the GIE credit text');
   return firstFew(p);
 }
 
@@ -100,12 +118,51 @@ export function checkNetwork(data: unknown): string[] {
     expectField(p, path, props, 'gassled', orNull(isBoolean), 'true, false or null');
     expectField(p, path, props, 'status', orNull(isString), 'a string or null');
     expectField(p, path, props, 'part_of', orNull(isString), 'a string or null');
+    expectField(p, path, props, 'direction', orNull(oneOf('downstream', 'unknown')), 'downstream, unknown or null');
     const geometry = feature.geometry;
     if (geometry !== null) {
       if (!isObject(geometry) || !oneOf(...GEOMETRY_TYPES)(geometry.type) || !Array.isArray(geometry.coordinates)) {
         p.push(`${path}geometry: should be null or a GeoJSON ${GEOMETRY_TYPES.join(' | ')}`);
       }
     }
+  });
+  return firstFew(p);
+}
+
+/** outages.json (pydantic OutagesFile): every field the rings, the outage panel and the ring tooltip read. */
+export function checkOutages(data: unknown): string[] {
+  if (!isObject(data)) return ['is not a JSON object'];
+  const p: string[] = [];
+  expectField(p, '', data, 'as_of', isString, 'a timestamp string');
+  if (!Array.isArray(data.records)) return firstFew([...p, 'records: missing or not a list']);
+  data.records.forEach((record: unknown, i) => {
+    if (!isObject(record)) return void p.push(`records[${i}]: not an object`);
+    const path = `records[${i}] (${String(record.id)}).`;
+    for (const key of ['id', 'topology_id', 'asset_name', 'start', 'end', 'published_at', 'updated_at']) {
+      expectField(p, path, record, key, isString, 'a string');
+    }
+    expectField(p, path, record, 'type', oneOf('planned', 'unplanned'), 'planned | unplanned');
+    expectField(p, path, record, 'volume_mcmd', isNumber, 'a number (mcm/d)');
+    expectField(p, path, record, 'status', oneOf('Active', 'Dismissed', 'Inactive'), 'Active | Dismissed | Inactive');
+  });
+  return firstFew(p);
+}
+
+/** storage.json (pydantic StorageFile): the series the storage chart and sentence read. */
+export function checkStorage(data: unknown): string[] {
+  if (!isObject(data)) return ['is not a JSON object'];
+  const p: string[] = [];
+  expectField(p, '', data, 'as_of', isString, 'a timestamp string');
+  expectField(p, '', data, 'source', oneOf('GIE AGSI+'), '"GIE AGSI+"');
+  if (!Array.isArray(data.series) || data.series.length === 0) return firstFew([...p, 'series: missing, empty or not a list']);
+  data.series.forEach((point: unknown, i) => {
+    if (!isObject(point)) return void p.push(`series[${i}]: not an object`);
+    const path = `series[${i}].`;
+    expectField(p, path, point, 'date', isString, 'a date string');
+    expectField(p, path, point, 'eu_twh', isNumber, 'a number (TWh)');
+    expectField(p, path, point, 'eu_pct', isNumber, 'a number (% full)');
+    for (const key of ['avg5y_pct', 'min5y_pct', 'max5y_pct']) expectField(p, path, point, key, orNull(isNumber), 'a number or null');
+    expectField(p, path, point, 'status', oneOf('E', 'C', 'N'), 'E | C | N');
   });
   return firstFew(p);
 }
@@ -133,6 +190,8 @@ export interface SiteData {
   flows: FlowsFile;
   meta: MetaFile;
   network: NetworkFile;
+  outages: OutagesFile;
+  storage: StorageFile;
   /** The world at 1:50m with the North Sea box cut out. */
   land50m: BaseGeoFile;
   /** The North Sea box at 1:10m. */
@@ -159,6 +218,8 @@ const FILES = {
   flows: {path: 'data/flows.json', check: checkFlows},
   meta: {path: 'data/meta.json', check: checkMeta},
   network: {path: 'data/network.geojson', check: checkNetwork},
+  outages: {path: 'data/outages.json', check: checkOutages},
+  storage: {path: 'data/storage.json', check: checkStorage},
   land50m: {path: 'geo/land-50m.geojson', check: checkBaseGeo},
   land10mNorthSea: {path: 'geo/land-10m-north-sea.geojson', check: checkBaseGeo},
 } as const;

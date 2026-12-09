@@ -57,7 +57,7 @@ are UTC, ISO 8601 with a `Z`.
 | Scheduling | GitHub Actions cron | Free; secrets stored in Actions |
 | Frontend | React + Vite + TypeScript | TypeScript catches generated-code mistakes before I do |
 | 3D map | deck.gl GlobeView, no MapLibre (the 2.2 spike in docs/design.md says why): 3D globe, self-hosted Natural Earth land (`web/public/geo/`, no third-party tiles) | PathLayer / TripsLayer for animated pipeline flow, ColumnLayer for storage, ScatterplotLayer / IconLayer for fields, outages and tankers |
-| Charts | ECharts | Storage band, event-study plot, simulator output |
+| Charts | Hand-written SVG (2.3; ECharts tree-shaken was 186 kB gzip for two small charts, docs/design.md "Panels"). Revisit for the event-study plot and simulator output | Norway sparkline, storage band |
 | Hosting | GitHub Pages or Vercel | Free static hosting |
 
 ## Automation

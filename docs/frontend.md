@@ -1,11 +1,12 @@
 # The site (`web/`): how it works
 
-A React + TypeScript page that draws the Norwegian gas network on a 3D globe with deck.gl, and shows the latest
-measured flow at each landing point. It reads only static files: the pipeline's JSON (copied in at build time) and a
-Natural Earth land layer committed in `web/public/geo/`. No API is called from the browser.
+A React + TypeScript page that draws the Norwegian gas network on a 3D globe with deck.gl: the latest measured flow
+at each landing point, flow particles, rings for outages in force now, and three panels (Norway exports, EU storage,
+outages). It reads only static files: the pipeline's JSON (copied in at build time) and a Natural Earth land layer
+committed in `web/public/geo/`. No API is called from the browser.
 
-Phase 2.2 scope: the globe, the network, flows at landing points, a headline, tooltips, credits. Not yet: flow
-particles, outage rings, panels (2.3), deployment (2.4).
+Built in 2.2 (the globe, network, flows, headline, tooltips, credits) and 2.3 (particles, rings, panels, legend,
+phone layout).
 
 ## Run it
 
@@ -26,7 +27,8 @@ npm run preview     # serves web/dist/ at http://localhost:4173
 pipeline/ (Python, GitHub Actions)
    │ writes, validated by pydantic (pipeline/models.py)
    ▼
-data/public/flows.json, meta.json, network.geojson, ...      committed: the source of truth
+data/public/flows.json, meta.json, network.geojson,          committed: the source of truth
+            outages.json, storage.json
    │ npm run dev | build  →  "predev" / "prebuild"  →  scripts/copy-data.mjs
    ▼
 web/public/data/*.json                                        gitignored build copy
@@ -36,11 +38,12 @@ web/public/geo/land-*.geojson                                 Natural Earth, com
 src/data/load.ts      fetch every file → check its shape → SiteData
    │                  (a missing or malformed file → DataLoadError → <ErrorPanel/>)
    ▼
-src/App.tsx           state {status: 'ready', data}
+src/App.tsx           state {status: 'ready', data}  →  <Site>: prepareMapData(data) once (layers.ts), the
+   │                  outage lists and rings for "now" (outages.ts), the panels
    │ props
    ▼
-src/map/GlobeMap.tsx  prepareMapData(data) once → buildLayers(mapData, zoomedIn)   (src/map/layers.ts)
-   │ layers prop
+src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/map/layers.ts)
+   │ layers prop      (rebuilt every animation frame while something moves: see "The animation loop")
    ▼
 <DeckGL views={GlobeView}>  →  deck.gl  →  luma.gl  →  WebGL2  →  the canvas on screen
 ```
@@ -57,23 +60,35 @@ src/map/GlobeMap.tsx  prepareMapData(data) once → buildLayers(mapData, zoomedI
 | `.nvmrc` | The Node major version CI uses (26, the current LTS). |
 | `tsconfig.json` | TypeScript settings: `strict`, plus `noUncheckedIndexedAccess` (an array lookup may be `undefined`). |
 | `vite.config.ts` | Vite: the React plugin, `base` from `BASE_PATH`, the chunk-size warning limit. |
-| `scripts/copy-data.mjs` | Copies `data/public/*.json` and `network.geojson` into `web/public/data/`; fails if a needed file is missing. |
+| `scripts/copy-data.mjs` | Copies `data/public/*.json` and `network.geojson` into `web/public/data/`; fails if one of the five files the site reads is missing. |
 | `scripts/build-geo.mjs` | One-off: builds `public/geo/` from Natural Earth downloads. Not part of the build. |
 | `public/geo/` | The land files and `SOURCE.md` (URLs, version, checksums, what was changed and why). |
 | `src/main.tsx` | Mounts `<App/>` into the page. |
-| `src/App.tsx` | Loads the data once; shows "Loading", the error panel, or the globe with headline and credits. |
+| `src/App.tsx` | Loads the data once; shows "Loading", the error panel, or `<Site>`: map, headline, legend, panels, credits. `<Site>` holds the page's state (now, the dismissed toggle, the fly-to target). |
 | `src/data/load.ts` | Fetches each file and checks the fields the site reads; lists every problem it finds. |
-| `src/types/contracts.ts` | TypeScript copies of the pydantic models (FlowsFile, MetaFile, NetworkFile...). Compile-time only. |
-| `src/format.ts` | Number and time formats: `67.4` mcm/d, `2026-12-08 05:00 UTC`. |
-| `src/map/style.ts` | Every colour, width, radius and camera position, and `northSeaView()` (fits the view to the window). |
-| `src/map/layers.ts` | Pure functions: data → deck.gl layers. Sorts the network, joins flows, traces coastlines. |
-| `src/map/GlobeMap.tsx` | The deck.gl component: GlobeView, the fly-to, zoom switch, hover → tooltip. |
+| `src/types/contracts.ts` | TypeScript copies of the pydantic models (FlowsFile, OutagesFile, StorageFile, MetaFile, NetworkFile). Compile-time only. |
+| `src/format.ts` | Number and time formats: `67.4` mcm/d, `60.1%`, `680.6 TWh`, `2026-12-08 05:00 UTC`, `2026-12-08 06:00 Oslo`. |
+| `src/map/style.ts` | Every colour, width, radius, ring and particle setting, camera position, and `northSeaView()` (fits the view to the map area). |
+| `src/map/layers.ts` | Pure functions: data → deck.gl layers. Sorts the network, joins flows, traces coastlines; ring, pulse and particle layers. |
+| `src/map/geometry.ts` | Distances in km on the sphere, line parts, point-to-segment distance. Used by anchors and particles. |
+| `src/map/anchors.ts` | Where an outage ring sits for each feature id (point, field centroid, line middle, group mean). |
+| `src/map/outages.ts` | Which outages are in force now, the panel lists, the 48 h staleness check, and the rings (summed per asset). |
+| `src/map/particles.ts` | Which lines get particles, the final-trunk rule, and the TripsLayer timestamps. |
+| `src/map/camera.ts` | Camera targets centred in the part of the map the panels leave free; the zoom for "fly to an outage". |
+| `src/map/GlobeMap.tsx` | The deck.gl component: GlobeView, the two fly-tos, zoom switch, animation clock, hover/tap → tooltip. |
 | `src/ui/Headline.tsx` | "Norway → Europe gas: 316.8 mcm/d on gas day ..." with source and as-of. |
+| `src/ui/Legend.tsx` | The tiny legend: dot size, ring size, particles, dashed, dim. |
+| `src/ui/panels/Panels.tsx` | The three panels and the "pipeline checked" line. Each panel shows its source and as-of. |
+| `src/ui/panels/storage.ts` | The storage sentence ("60.1% full, 19.8 pts below the 5-year average.") and the 12-month window. |
+| `src/ui/charts/Charts.tsx` | The two SVG charts (sparkline, storage band) with their crosshair. |
+| `src/ui/charts/paths.ts` | Chart maths: scales, line paths with gaps for nulls, the band shape. |
+| `src/ui/hooks.ts` | `useAnimationClock`, `useMediaQuery` (phone width, reduced motion), `useNow` (the clock, each minute). |
 | `src/ui/Tooltip.tsx` | `tooltipContent()` (plain-words text for what is under the mouse) and the floating box. |
-| `src/ui/Attribution.tsx` | Sodir's licence credit (from meta.json), "Land: Natural Earth", "Flows: ENTSOG". |
+| `src/ui/Attribution.tsx` | Sodir's licence credit (from meta.json), "Land: Natural Earth", and the data sources. |
 | `src/ui/ErrorPanel.tsx` | Lists which file failed and why, instead of a blank globe. |
-| `src/styles.css` | The one stylesheet: dark theme, system fonts, panel positions. |
-| `src/test/fixtures.ts` | Small hand-made data for the tests. |
+| `src/styles.css` | The one stylesheet: dark theme, system fonts, panel and legend positions, the phone layout. |
+| `src/test/fixtures.ts` | Small hand-made data for the tests, including one outage per in-force rule. |
+| `src/test/realData.ts` | Reads the real `data/public/` files for the few tests that must hold on today's data. |
 | `src/**/*.test.ts` | The unit tests (below). |
 
 ## Why deck.gl's GlobeView and not MapLibre (the 2.2 spike)
@@ -97,23 +112,99 @@ The state that exists:
 
 | Where | State | Changes when | Effect |
 |-------|-------|--------------|--------|
-| `App` | `state`: loading / error / ready | once, when `loadSiteData()` finishes (or fails) | swaps "Loading" for the globe or the error panel |
-| `GlobeMap` | `initialViewState` | once, 0.5 s after the globe appears | deck.gl starts the fly-to |
-| `GlobeMap` | `zoomedIn` | when the zoom crosses 3.2 (either way) | labels on/off, dot size |
-| `GlobeMap` | `hover` | when the mouse moves over the map | the tooltip moves or changes |
-| `GlobeMap` | `reducedMotion` | never (read once) | no fly-to if the user asked for less motion |
+| `App` | `state`: loading / error / ready | once, when `loadSiteData()` finishes (or fails) | swaps "Loading" for the site or the error panel |
+| `Site` | `now` (`useNow`) | every minute | which outages are "in force now"; the rings and lists are recomputed |
+| `Site` | `showDismissed` | the "Show dismissed" checkbox | dismissed rings and rows appear, dimmed |
+| `Site` | `focus` | a click on an outage row | GlobeMap flies to that asset |
+| `Site` | `smallScreen`, `reducedMotion` (`useMediaQuery`) | the window crosses 768 px; the OS motion setting changes | phone layout, no particles; no animation at all |
+| `GlobeMap` | `initialViewState` | 0.5 s after the globe appears; on each `focus` | deck.gl starts a fly-to (or jumps, under reduced motion) |
+| `GlobeMap` | `zoomedIn` | when the zoom crosses 3.2 (either way) | labels on/off, dot size, particles on/off |
+| `GlobeMap` | `hover` | when the mouse moves over the map (or a tap, on a phone) | the tooltip moves or changes |
+| `GlobeMap` | `seconds` (`useAnimationClock`) | every screen refresh, while particles or a pulse are shown | particles move, rings pulse |
 
-What does NOT re-render React: dragging and zooming the globe, and every frame of the fly-to. deck.gl owns the camera
+What does NOT re-render React: dragging and zooming the globe, and every frame of a fly-to. deck.gl owns the camera
 after `initialViewState` and redraws the canvas itself. `onViewStateChange` runs on every camera move, but it only
 calls `setZoomedIn(true/false)`, and React skips the re-render when the new value equals the old one.
 
-`useMemo` keeps work from repeating: `prepareMapData(data)` (sorting 86 features, tracing thousands of coastline
-paths) runs once per data load, and `buildLayers(mapData, zoomedIn)` only when `zoomedIn` flips. A hover re-renders
-`GlobeMap`, but it hands deck.gl the very same `layers` array, so deck.gl has nothing to update.
+What DOES re-render on every frame: `GlobeMap`, while the animation clock runs. That is on purpose and cheap; see the
+next section.
 
-`useEffect` runs code after a render: in `App` the fetch (once, `[]`), in `GlobeMap` the fly-to timer. Both return a
-cleanup function. In development, React's StrictMode mounts each component twice on purpose to catch missing cleanups;
-the cleanups make that harmless (the first timer is cancelled, the first fetch result is ignored).
+`useMemo` keeps work from repeating: `prepareMapData(data)` (sorting 86 features, tracing thousands of coastline
+paths, anchors, planning the particle trips) runs once per data load, in `Site`. The outage lists and rings only
+when `now`, the data or the toggle change.
+
+`useEffect` runs code after a render: in `App` the fetch (once, `[]`); in `GlobeMap` the first fly-to (once) and the
+fly-to on `focus`; in the hooks, the animation frames, the media-query listeners and the minute timer. Each returns a
+cleanup function. In development, React's StrictMode mounts each component twice on purpose to catch missing
+cleanups; the cleanups make that harmless (the first timer is cancelled, the first fetch result is ignored).
+
+## The animation loop
+
+Two things move: the flow particles and the pulse around each outage ring. Both are driven by one number, `seconds`,
+from `useAnimationClock` (`src/ui/hooks.ts`):
+
+1. `requestAnimationFrame(tick)` asks the browser to call `tick` before the next screen refresh (60 times a second
+   on most screens). `tick` adds the time since the last frame to a running total (`useRef`, so it survives
+   re-renders), calls `setSeconds(total)`, and asks for the next frame.
+2. `setSeconds` re-renders `GlobeMap`. Its `useMemo` rebuilds the layer list with the new `seconds`: each particle
+   layer gets `currentTime = loopTime(set, seconds)`, the pulse layer gets `radiusScale` and `opacity` from
+   `phase = (seconds / 2.8) % 1`.
+3. deck.gl compares each new layer with the old one of the same `id`. The `data` arrays are the same objects as last
+   frame (made once in `prepareMapData`), so nothing is re-uploaded to the GPU: only those few numbers change, as
+   shader uniforms. The GPU redraws.
+
+When it stops:
+- **Tab hidden.** A `visibilitychange` listener cancels the next frame when `document.hidden` turns true, and asks
+  for one again when the tab is back. A gap between frames is counted as at most 0.1 s, so nothing jumps on return.
+- **Nothing to animate.** The clock runs only if particles are shown (wide screen, zoomed in past 3.2, no reduced
+  motion) or at least one in-force ring is pulsing (no reduced motion).
+- **Reduced motion** (`prefers-reduced-motion: reduce`): no clock at all, so no particles and no pulse; the rings
+  are drawn still, and the map opens straight on the North Sea.
+
+## How the outage rings are built
+
+`src/map/outages.ts` and `src/map/anchors.ts`, run in `Site` whenever `now` or the toggle changes:
+
+1. **In force now**: `status === 'Active'` and `start <= now < end` (`now` = the reader's clock). An outage starting
+   this very millisecond is in force; one ending this millisecond is not. Dismissed ones (withdrawn by the operator)
+   are only shown with the toggle, and only if their window covers now; Inactive ones never.
+2. **Where**: each outage has a `topology_id` (a `network.geojson` feature id). `anchorsById` gives every feature a
+   point: a point is itself; a field the centroid of its largest polygon; a pipeline the vertex nearest the middle
+   of its longest part; a group (e.g. "Sleipner") the mean of its members' anchors.
+3. **One ring per asset**: outages at the same `topology_id` are summed (`totalMcmd`). A ring is bright orange if
+   any of them is unplanned, dim amber otherwise; dismissed ones form their own faint ring.
+4. **Size**: radius = 3 px × √(total mcm/d), at least 5 px, so the ring's area is proportional to the volume (like
+   the landing-point dots).
+5. **Drawn** by two ScatterplotLayers in `layers.ts`: `outage-rings` (outline plus a faint fill, so the whole disc is
+   hoverable) and `outage-pulse` (the same rings, growing to 1.8× and fading every 2.8 s).
+
+If an outage's `topology_id` has no anchor (it never should: a test checks every id in the real outages.json),
+`buildRings` lists it in `unplaced` and the panel says so, instead of dropping it silently.
+
+## How the particles are built
+
+`src/map/particles.ts`, run once per data load (`prepareMapData`). The rules and why are in docs/design.md,
+"What the flow data can and cannot say"; here is how the code does it.
+
+1. **Eligible lines**: pipelines and links with `direction: "downstream"` (their coordinates run with the gas).
+   `unknown` lines (tampen-link, gjoea-gassror today) get none.
+2. **Final trunks**: for each landing point, the lines whose last vertex is within 1 km of it, counting a link as its
+   pipeline (`part_of`). Exactly one → that line is the point's final trunk (Dornum, Zeebrugge, Dunkerque, Easington,
+   Nybro). Two or more (Emden, St Fergus) → none.
+3. **Where the trunk's flow starts**: walk the trunk upstream through its own parts, then look for other lines'
+   ends within 1 km of it. The most downstream one starts the flow-scaled stretch, except at the trunk's head and at
+   pass-throughs (a point where one line ends and another starts: a route crossing or continuing past the trunk).
+   Today that cuts Europipe II at the Nybro tee: 262.7 km into Dornum. The other four trunks are scaled along their
+   whole length.
+4. **Trip sets**: the uniform set (all other downstream paths, 120 km apart) and one set per trunk with a flow
+   (spacing = 120 km × 50 / flow, so density ∝ flow; at least 30 km). Today: 174 trips in total (cap 600).
+5. **Timestamps**: each path is repeated K + 1 times, copy k shifted by k × spacing; a timestamp is a distance in km.
+   `loopTime` turns `seconds` into `currentTime`, the same 60 km/s on every layer, wrapping every `spacing` km with
+   no jump. The comment above `tripSet` in particles.ts has the formula.
+6. **Drawn** by one deck.gl `TripsLayer` per set (from `@deck.gl/geo-layers`): it draws each path only around
+   `currentTime`, with a 40 km fading tail. On the globe it works like any PathLayer (checked on screenshots).
+
+Particles are off on phones (`< 768 px`) and under reduced motion, and only drawn when zoomed in past 3.2.
 
 ## How deck.gl layers work
 
@@ -146,8 +237,10 @@ new GeoJsonLayer<NetworkFeatureProperties, DashProps>({
 
 `pipelineColor(f.properties)` runs once per pipeline when the layer is first built, and never again, because
 `pipelines` is the same array on every rebuild (`prepareMapData` made it once). That is also why there are no
-`updateTriggers` yet: every accessor reads only its own feature and constants. They will be needed in 2.3: if, say,
-`getLineColor` depended on a selected outage, deck.gl would not notice the selection changing unless the layer said
+`updateTriggers`: every accessor reads only its own element and constants. The rings follow the same rule: when
+they change (a new minute, the dismissed toggle), `buildRings` returns a NEW array, so deck.gl re-runs their
+accessors anyway. `updateTriggers` would be needed only if an accessor read something outside its element, e.g.
+`getLineColor` depending on a selected outage: deck.gl would not notice the selection changing unless the layer said
 `updateTriggers: {getLineColor: selectedOutageId}`.
 
 On the globe, positions are `[longitude, latitude]` as in the GeoJSON; `GlobeView` projects them onto a sphere and
@@ -156,24 +249,37 @@ splits polygons along a 10° grid so they curve with it (the faint seams noted i
 ## What is drawn, bottom to top
 
 `buildLayers` in `layers.ts`: ocean sphere → land (1:50m world, 1:10m North Sea) → coastline → fields (faint;
-"Shut down" dimmer) → pipelines (dimmer outside Gassled, dashed where schematic) → plants and hubs (small grey
-dots) → landing points (dot area ∝ flow; grey with "no data" if null) → landing-point labels (from zoom 3.2).
-Flow is shown only at landing points, where ENTSOG measures it; see docs/design.md, "What the flow data can and
-cannot say".
+"Shut down" dimmer) → pipelines (dimmer outside Gassled, dashed where schematic) → flow particles (one TripsLayer
+per trip set) → plants and hubs (small grey dots) → landing points (dot area ∝ flow; grey with "no data" if null) →
+outage rings and their pulse → landing-point labels (from zoom 3.2). Flow numbers are shown only at landing points,
+where ENTSOG measures them; see docs/design.md, "What the flow data can and cannot say".
 
 ## Tests (`npm run test`)
 
-On fixtures (`src/test/fixtures.ts`), never the live files:
+Mostly on fixtures (`src/test/fixtures.ts`). A few tests read the real `data/public/` files (`src/test/realData.ts`),
+because the rule they check must hold for today's data: every outage has an anchor, and the final trunks are the
+five named in docs/design.md.
 
-- `src/data/load.test.ts`: the shape checks accept good files, name a missing field, accept a null flow, reject a
-  wrong type, a non-object, an unknown feature type, a malformed geometry, a missing licence credit, bad cut lines,
-  and cap the list of problems.
-- `src/map/layers.test.ts`: features go to the right layer and groups to none; layer order; the same data arrays on
-  every rebuild; labels hidden and dots halved on the whole globe; dashing turned on; `gassled: false` dimmer;
-  schematic dashed; shut-down fields dimmer; dot radius grows with √flow, has a floor and a no-data size; flows join
-  by id, null stays "no data"; coastlines skip cut edges.
-- `src/ui/Tooltip.test.ts`: the plain-words tooltip text for pipelines, fields and landing points.
-- `src/map/style.test.ts`: the North Sea view zooms out for smaller windows.
+- `src/data/load.test.ts`: the shape checks accept good files, name a missing field, accept a null flow and a null
+  history total, reject a wrong type, a non-object, an unknown feature type or direction, a malformed geometry, a
+  missing Sodir or GIE credit, a bad outage status, an empty storage series, bad cut lines, and cap the problems.
+- `src/map/anchors.test.ts`: point, polygon centroid, largest part of a multipolygon, line middle vertex, group mean
+  (groups of groups, unknown members, a group containing itself); every topology_id in the real outages.json.
+- `src/map/outages.test.ts`: in force at the start, not at the end (to the millisecond); Dismissed and Inactive never
+  in force; unplanned first, then by volume; the 7-day window; the 48 h staleness; rings summed per asset, on groups,
+  dismissed apart; unplaced ids reported; ring area ∝ volume (two outages of 8 = one of 16); the floor.
+- `src/map/particles.test.ts`: only `downstream` lines; the single-trunk rule (not at two lines, not at an unknown
+  line); the cut at the last branch, past pass-throughs and the head; density ∝ flow; no particles at zero flow; the
+  cap; same speed everywhere; even spacing and a seamless loop; the five real trunks and Dornum's start at the tee.
+- `src/map/layers.test.ts`: features go to the right layer and groups to none; layer order, with particles and
+  rings; the same data arrays on every rebuild and every frame; labels hidden and dots halved on the whole globe;
+  dashing; `gassled: false` dimmer; schematic dashed; shut-down fields dimmer; ring colours; the pulse changes only
+  layer-wide numbers; dot radius grows with √flow; flows join by id; coastlines skip cut edges.
+- `src/ui/charts/paths.test.ts`: a null is a gap in the sparkline, never zero; a lone value is a dot; the band; scales.
+- `src/ui/panels/storage.test.ts`: the storage sentence (below, above, level, no average); the 12-month window.
+- `src/ui/Tooltip.test.ts`: the plain-words text for pipelines (trunk and unknown-direction lines included), fields,
+  landing points and rings (UTC and Oslo times, last update, UMM id, "Dismissed").
+- `src/map/style.test.ts`: the North Sea view zooms out for smaller map areas, and keeps its zoom beside the panels.
 
 ## How to debug
 
@@ -195,6 +301,21 @@ The three most likely failures:
 If a layer is missing but there is no error: check its `data` in a test (`layers.test.ts` builds every layer from
 fixtures), and that it is in `buildLayers`' list.
 
+**Rings and particles.**
+
+| Symptom | Likely cause | Check |
+|---------|--------------|-------|
+| No rings, but the panel lists outages in force | The rings layer got an empty list, or the outages have no anchor | The panel shows "Not on the map (no place for): ..." if an id has no anchor; `npm run test` runs the real-file anchor test. |
+| The panel says "None in force" but you expected some | "Now" is your computer's clock; or the outage is Dismissed/Inactive | The time next to "In force now"; the outage's `status`, `start`, `end` in `data/public/outages.json`. |
+| A ring in the wrong place | The anchor rule for that geometry (a field's largest polygon, a line's middle vertex) | `anchorsById(network).get('<id>')` in a test, or read the feature in `network.geojson`. |
+| No particles | Phone width, reduced motion, or zoomed out past 3.2 (all on purpose) | Zoom in; in DevTools → Rendering, set "prefers-reduced-motion" to "no-preference". |
+| Particles on a line where you expect none (or none where you expect them) | The line's `direction` in `network.geojson` | `downstream` gets particles, `unknown` none; the pipeline sets it (`pipeline/transform/topology.py`). |
+| Particles do not move, or jump | The animation clock is stopped (hidden tab) or `currentTime` is wrong | The pipeline tooltip says which stretch is a final trunk; the timing tests in `particles.test.ts`. |
+| The page is slow | Software WebGL (no GPU): every animated frame redraws the whole globe | `chrome://gpu`. With hardware WebGL the page runs at 60 frames a second; with SwiftShader, about 1. |
+
+To see the particle plan for the live data, run a test that prints `planParticles(realNetwork(), realFlows())`
+(`src/test/realData.ts` reads the files).
+
 ## Dependencies
 
 Runtime (shipped to the browser):
@@ -206,9 +327,12 @@ Runtime (shipped to the browser):
 | `@deck.gl/layers` | The layer types used: `GeoJsonLayer`, `PathLayer`, `ScatterplotLayer`, `SolidPolygonLayer`, `TextLayer`. |
 | `@deck.gl/extensions` | `PathStyleExtension`, for the dashed schematic lines. |
 | `@deck.gl/react` | The `<DeckGL>` React component, so deck.gl is driven by props like any component. |
+| `@deck.gl/geo-layers` | `TripsLayer`, for the flow particles. Only that layer is used; the rest of the package is tree-shaken away (+1 kB gzip). |
 
 npm also installs what these need, e.g. `@luma.gl/*` (deck.gl's WebGL layer), `@loaders.gl/*`, and
-`@deck.gl/widgets` (a peer of `@deck.gl/react`, unused here). All are locked in `package-lock.json`.
+`@deck.gl/widgets` (a peer of `@deck.gl/react`, unused here), and `@deck.gl/mesh-layers`, `h3-js` and more
+`@loaders.gl/*` packages (needed by `@deck.gl/geo-layers`, unused here, not in the bundle). All are locked in
+`package-lock.json`. The charts are plain SVG written by hand: no chart library (docs/design.md, "Panels").
 
 Development only (not in the built site):
 
@@ -224,5 +348,7 @@ No UI framework, state library or CSS framework.
 
 ## Bundle size
 
-`npm run build` (Phase 2.2): JavaScript 1,182 kB raw, 336 kB gzip, almost all of it deck.gl and luma.gl. The land
-files add 1.59 MB raw (`public/geo/`, fetched once at load); the data files about 0.5 MB.
+`npm run build` (Phase 2.3): JavaScript 1,231 kB raw, 352 kB gzip (345.4 kB main chunk + 6.6 kB WebGL chunk),
+almost all of it deck.gl and luma.gl; the limit is 600 kB gzip. Phase 2.2 was 336 kB: 2.3 added the panels, charts,
+rings and TripsLayer for 16 kB gzip. CSS 7.4 kB (2.3 kB gzip). The land files add 1.59 MB raw (`public/geo/`,
+fetched once at load); the data files about 0.6 MB.

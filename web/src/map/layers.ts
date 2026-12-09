@@ -3,13 +3,16 @@
 //
 // Two steps, for a reason:
 // 1. prepareMapData(): sort, join and derive the arrays each layer draws. Run ONCE per data load.
-// 2. buildLayers(): wrap those arrays in deck.gl layers. Run whenever a display switch changes (zoomedIn).
+// 2. buildLayers(): wrap those arrays in deck.gl layers. Run whenever a display switch changes (zoomedIn), and on
+//    every animation frame for the particles and the ring pulse, whose per-frame change is one number (the
+//    layer's currentTime, radiusScale or opacity), not their data.
 // A deck.gl layer is a description, not a drawing: `new PathLayer({...})` is cheap. deck.gl matches new layers to
 // old ones by `id` and re-uploads data to the GPU only when a layer's `data` is a different object (or an
 // `updateTriggers` entry changed). Step 1 gives every layer the SAME array objects on each rebuild, so step 2
 // costs nothing on the GPU.
 import {GeoJsonLayer, PathLayer, ScatterplotLayer, SolidPolygonLayer, TextLayer} from '@deck.gl/layers';
 import {PathStyleExtension} from '@deck.gl/extensions';
+import {TripsLayer} from '@deck.gl/geo-layers';
 import type {Layer} from '@deck.gl/core';
 import type {
   BaseGeoFile,
@@ -23,7 +26,10 @@ import type {
   Position,
 } from '../types/contracts';
 import {formatMcmd} from '../format';
-import {COLORS, GLOBE_DOT_SCALE, LABEL_NUDGE, MONO_FONT, RADII, SCHEMATIC_DASH, SOLID, WIDTHS, type RGBA} from './style';
+import {anchorsById} from './anchors';
+import {ringRadius, type Ring} from './outages';
+import {buildTripSets, loopTime, parentId, planParticles, type FinalTrunk, type Trip, type TripSet} from './particles';
+import {COLORS, GLOBE_DOT_SCALE, LABEL_NUDGE, MONO_FONT, PARTICLES, RADII, RINGS, SCHEMATIC_DASH, SOLID, WIDTHS, type RGBA} from './style';
 
 /** A network feature with a geometry (every type but groups). */
 export type DrawableFeature = NetworkFeature & {geometry: NetworkGeometry};
@@ -141,6 +147,14 @@ export interface MapData {
   coastline: Position[][];
   network: NetworkParts;
   landingPoints: LandingPointView[];
+  /** Where an outage ring sits, per feature id (anchors.ts). */
+  anchors: Map<string, Position>;
+  /** Feature names by id, for ring tooltips and the outage list. */
+  names: Map<string, string>;
+  /** The particle trips, one set per spacing (particles.ts). */
+  tripSets: TripSet[];
+  /** The final trunks, by pipeline id, for the pipeline tooltip ("particle density = Dornum's flow"). */
+  trunkByLine: Map<string, FinalTrunk>;
 }
 
 export interface MapInput {
@@ -153,13 +167,21 @@ export interface MapInput {
 export function prepareMapData({land50m, land10mNorthSea, network, flows}: MapInput): MapData {
   const parts = splitNetwork(network);
   const land = [land50m, land10mNorthSea];
+  const particles = planParticles(network, flows);
   return {
     land,
     coastline: land.flatMap(coastlinePaths),
     network: parts,
     landingPoints: joinLandingPoints(parts.landingPoints, flows),
+    anchors: anchorsById(network),
+    names: new Map(network.features.map((f) => [f.properties.id, f.properties.name])),
+    tripSets: buildTripSets(particles),
+    trunkByLine: new Map(particles.trunks.map((t) => [t.lineId, t])),
   };
 }
+
+/** The final trunk a pipeline feature (or its schematic link) belongs to, if any. */
+export const trunkOf = (map: MapData, p: NetworkFeatureProperties): FinalTrunk | undefined => map.trunkByLine.get(parentId(p));
 
 // ------------------------------------------------------------------------------------------------------------
 // Styling rules (exported so the tests can check them without drawing anything)
@@ -308,19 +330,92 @@ export const landingLabelLayer = (landingPoints: LandingPointView[], visible: bo
     backgroundPadding: [4, 2],
   });
 
+/** Ring colours: unplanned bright, planned dim, dismissed faint (style.ts COLORS). */
+export const ringLineColor = (ring: Ring): RGBA =>
+  ring.dismissed ? COLORS.ringDismissed : ring.unplanned ? COLORS.ringUnplanned : COLORS.ringPlanned;
+export const ringFillColor = (ring: Ring): RGBA =>
+  ring.dismissed ? COLORS.ringDismissedFill : ring.unplanned ? COLORS.ringUnplannedFill : COLORS.ringPlannedFill;
+
+/**
+ * Outage rings: one per asset, area proportional to the unavailable mcm/d. A faint fill makes the whole disc
+ * hoverable, not just its 1.5 px outline.
+ */
+export const ringLayer = (rings: Ring[]) =>
+  new ScatterplotLayer<Ring>({
+    id: 'outage-rings',
+    data: rings,
+    getPosition: (ring) => ring.position,
+    radiusUnits: 'pixels',
+    getRadius: (ring) => ringRadius(ring.totalMcmd),
+    filled: true,
+    getFillColor: ringFillColor,
+    stroked: true,
+    lineWidthUnits: 'pixels',
+    getLineWidth: RINGS.lineWidth,
+    getLineColor: ringLineColor,
+    pickable: true,
+    autoHighlight: true,
+    highlightColor: COLORS.highlight,
+  });
+
+/**
+ * The pulse: a copy of the in-force rings that grows and fades once per RINGS.pulseSeconds. `phase` runs 0 -> 1.
+ * Only radiusScale and opacity change per frame: both are layer-wide numbers, so no data is re-uploaded.
+ */
+export const pulseLayer = (rings: Ring[], phase: number) =>
+  new ScatterplotLayer<Ring>({
+    id: 'outage-pulse',
+    data: rings,
+    getPosition: (ring) => ring.position,
+    radiusUnits: 'pixels',
+    getRadius: (ring) => ringRadius(ring.totalMcmd),
+    radiusScale: 1 + RINGS.pulseGrowth * phase,
+    opacity: 0.9 * (1 - phase),
+    filled: false,
+    stroked: true,
+    lineWidthUnits: 'pixels',
+    getLineWidth: 1,
+    getLineColor: ringLineColor,
+  });
+
+/** One TripsLayer per trip set: the same paths each frame, only `currentTime` moves (particles.ts explains it). */
+export const particleLayer = (set: TripSet, seconds: number) =>
+  new TripsLayer<Trip>({
+    id: set.id,
+    data: set.trips,
+    getPath: (trip) => trip.path,
+    getTimestamps: (trip) => trip.timestamps,
+    getColor: (trip) => (trip.gassled ? COLORS.particle : COLORS.particleOutsideGassled),
+    widthUnits: 'pixels',
+    getWidth: PARTICLES.widthPx,
+    capRounded: true,
+    jointRounded: true,
+    fadeTrail: true,
+    trailLength: PARTICLES.trailKm,
+    currentTime: loopTime(set, seconds),
+  });
+
+/** Layers that are only there sometimes: particles (above the pipelines) and outage rings (above the dots). */
+export interface Overlays {
+  particles: Layer[];
+  rings: Layer[];
+}
+
 /**
  * Every layer of the map, bottom to top: later layers draw over earlier ones.
  * `zoomedIn`: past style.ts DETAIL_ZOOM, landing points get labels and full-size dots.
  */
-export function buildLayers(map: MapData, zoomedIn: boolean): Layer[] {
+export function buildLayers(map: MapData, zoomedIn: boolean, overlays: Overlays = {particles: [], rings: []}): Layer[] {
   return [
     oceanLayer(),
     ...map.land.map(landLayer),
     coastlineLayer(map.coastline),
     fieldLayer(map.network.fields),
     pipelineLayer(map.network.pipelines),
+    ...overlays.particles,
     facilityLayer(map.network.facilities),
     landingPointLayer(map.landingPoints, zoomedIn),
+    ...overlays.rings,
     landingLabelLayer(map.landingPoints, zoomedIn),
   ];
 }

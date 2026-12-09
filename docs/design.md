@@ -1,12 +1,17 @@
 # Map design (Phase 2)
 
-Direction for the Phase 2 map (step 2.2): a sleek, minimalist 3D globe in a dark "Bloomberg terminal" style,
-understood at a glance and pleasant to look at. This file records the brief. Phase 2.2 built the first globe in
-`web/`; how it works is in `docs/frontend.md`.
+Direction for the Phase 2 map: a sleek, minimalist 3D globe in a dark "Bloomberg terminal" style, understood at a
+glance and pleasant to look at. This file records the brief and the design decisions. Phase 2.2 built the globe in
+`web/`, 2.3 the particles, outage rings, panels and legend; how the code works is in `docs/frontend.md`.
 
 ## Look
 - Dark, minimal, terminal-like: a near-black background, muted grey land with thin coastlines.
 - One accent colour for gas flow. One warning colour for outages, in two tints: planned and unplanned.
+  Built: gas cyan `#4dd0e1` (particles a pale `#d6faff`, so they show on the cyan lines); outages dim amber
+  `#a8662c` (planned) and bright orange `#ff8f2e` (unplanned); the storage chart's 5-year average and range in a
+  neutral grey `#737b86`. The pairs were checked with a colour-vision validator (OKLab ΔE on the dark panel colour):
+  planned/unplanned ΔE 19.3 normal vision, 16.5 at worst under colour blindness; grey/cyan 23.7 and 21.2. Planned
+  and unplanned are also told apart in words (list, tooltip) and by the fill an unplanned ring has.
 - Monospace for numbers, a clean sans-serif for UI text.
 - No clutter: labels only for landing points, and on hover.
 
@@ -44,10 +49,36 @@ Norpipe and the Europipe I onshore line from Dornum, and flows.json has one Emde
 Emden series by German operator, not by pipeline), so a split needs a source that gives it. St. Fergus cannot either:
 Vesterled, FLAGS and FUKA all end there, and its flow includes UK-sector gas.
 
+**The particles (2.3) follow exactly that.** Particles run only on lines with `direction: "downstream"` (the
+pipeline oriented them from topology.csv; `unknown` lines get none). They move at one speed (60 km/s) and, by
+default, one density (one per 120 km): that says direction, nothing else. On a final trunk the density is
+proportional to the landing point's flow on the latest gas day (spacing = 120 km × 50 mcm/d ÷ flow), and only on
+the stretch below the last place where gas can join or leave it. The code finds the five trunks from
+network.geojson alone (a line's last vertex within 1 km of the point; a schematic link counts as its pipeline) and
+cuts each at the most downstream other line end within 1 km of it, ignoring the trunk's head and pass-throughs
+(Europipe I comes ashore at the Dornum landfall and continues to Emden; Zeepipe I's two Sodir segments meet where it
+crosses Franpipe). Result on today's data: Dornum 262.7 km from the Nybro tee (67.4 mcm/d, a particle every 89 km),
+Zeebrugge 810.2 km (43.5, every 138 km), Dunkerque 848.5 km (45.2, every 133 km), Easington 545.3 km (73.4, every
+82 km), Nybro 109.1 km (22.7, every 264 km). The legend says it in one line: "particle density on final trunks =
+landing-point flow; elsewhere direction only", and a trunk's tooltip names its stretch and flow.
+
 ## Outages (`data/public/outages.json`)
 - Pulsing rings at the affected asset (joined through `pipeline/config/asset_aliases.csv`), radius scaled to
   `volume_mcmd`; unplanned brighter than planned.
 - Dismissed outages hidden by default, with a toggle to show them.
+
+Built in 2.3:
+- **In force now** = status Active and start ≤ now < end, with "now" the reader's clock. The panel shows that time
+  ("your clock") and the feed's own as-of; if the newest message is more than 48 h old it says so.
+- **Where**: each outage's `topology_id` gets one anchor: a point itself; a field the centroid of its largest
+  polygon; a pipeline the vertex nearest the middle of its longest part (on the line, away from its end plants); a
+  group the mean of its members.
+- **Size**: one ring per asset, radius 3 px × √(sum of mcm/d) (area ∝ volume, like the landing-point dots). Several
+  outages at one asset make one ring; its tooltip lists each (planned/unplanned, mcm/d, start → end in UTC and Oslo
+  time, last update, UMM id).
+- **Pulse**: the ring's copy grows to 1.8× and fades every 2.8 s: slow, and none under reduced motion.
+- **Dismissed** (with the toggle): only those whose window covers now, as faint rings and dimmed rows, "Dismissed"
+  in the tooltip.
 
 ## Panels
 Few, flat or subtle glass overlays:
@@ -58,14 +89,44 @@ Few, flat or subtle glass overlays:
 Every panel shows its source and as-of time (`meta.json`); GIE is credited wherever AGSI+ data appears, and
 Sodir's NLOD credit (`meta.json` → `network.credit`) is shown with the map.
 
+Built in 2.3: a column on the right (320 px), each panel a `<details>` box that folds to its one-line summary; the
+source line stays visible when folded, so GIE's credit is always next to its figure. Norway exports: the total and
+a 90-day sparkline, a null day a gap (never zero). EU storage: one sentence ("60.1% full, 19.8 pts below the 5-year
+average."), TWh, "provisional" when GIE's status is E, and the last 12 months against the 5-year range (shaded) and
+average (line) on a fixed 0–100 % scale. Outages: in force now (unplanned first, then by volume) and planned starts
+in the next 7 days; each row flies the map to its asset. A "Pipeline checked" line (meta.json `checked_at`) closes
+the column. The camera centres the network in the part of the map the panels leave free.
+
+**Charts: hand-written SVG, not ECharts.** Two small charts (a 90-point line and a 365-point line with a band)
+need only a scale, a path and a crosshair: `src/ui/charts/` is about 240 lines of code and 55 of tests. ECharts,
+even tree-shaken to a line chart (line series, grid, tooltip, legend, SVG renderer), is 537 kB raw and 186 kB gzip
+(measured 2026-12-09: echarts 6.1.0 bundled and minified with esbuild): more than half again on top of the whole
+site's 352 kB gzip, for two charts, plus its own styling and tooltip system to bend to the site's look. Hand-written
+SVG also makes the "null is a gap, not zero" rule a tested pure function (`paths.ts`) instead of a library option.
+If later phases need many chart types (the event study, the shock simulator), ECharts is worth another look then.
+
+## Small screens (below 768 px)
+Panels stack under the map (the map takes the top 62 % of the screen), legend and credits follow, the page
+scrolls. No particles (they would cost battery for little at that size); rings still pulse; a tap shows a tooltip;
+an outage row still flies the map to its asset (and scrolls back up to it).
+
 ## The 30-second test
 A stranger must understand it in 30 seconds:
 - a one-line headline;
 - a tiny legend for line width and ring size;
 - tooltips in plain words.
 
+The legend (2.3, top left under the headline) has five lines: dot size = landing-point flow; ring size =
+unavailable mcm/d (planned dim, unplanned bright); particle density on final trunks = landing-point flow, elsewhere
+direction only; dashed = drawn, not surveyed; dim lines = outside Gassled.
+
 ## Performance
 Smooth on a laptop; a simple fallback on mobile.
+
+2.3: 60 frames a second with hardware WebGL (measured in headless Chromium on the D3D11 backend). Each animated
+frame changes only uniforms (particle time, pulse size and opacity), no buffers. The animation stops when the tab
+is hidden and never runs under reduced motion. Without a GPU (software WebGL) every frame redraws the whole globe
+and the page manages about 1 frame a second; that is the price of animating at all, and such machines are rare.
 
 ## Reference style
 An "Atlas" globe site Conrad will link (TBD), plus the Bloomberg-terminal look.

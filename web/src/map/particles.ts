@@ -1,0 +1,280 @@
+// Flow particles: which lines get them, how dense, and the timestamps deck.gl's TripsLayer animates.
+// Pure functions, tested in particles.test.ts (on fixtures and on the real network.geojson).
+//
+// What the particles may claim (docs/design.md, "What the flow data can and cannot say"): flows.json measures gas
+// per LANDING POINT, not per pipeline. So:
+// - Particles run only on lines whose direction is known (network.geojson `direction: "downstream"`: every part's
+//   coordinates run the way the gas moves). Lines with "unknown" direction get none.
+// - Everywhere, particles move at one speed and, by default, one density: they show direction only.
+// - The exception is the FINAL TRUNK into a landing point where exactly one line ends (Dornum, Zeebrugge,
+//   Dunkerque, Easington, Nybro; not Emden, where two end, nor St Fergus, where three do). That point's measured
+//   flow must have come down that trunk, so there the density is proportional to it. "Final" means downstream of
+//   the last place where gas can join or leave the trunk: Europipe II carries Dornum's flow only below the tee
+//   where the Baltic Pipe branches off to Nybro; above it, it also carries Nybro's.
+import type {FlowsFile, NetworkFeatureProperties, NetworkFile, Position} from '../types/contracts';
+import {cumulativeKm, haversineKm, interpolate, lineParts, pathLengthKm, pointToSegmentKm} from './geometry';
+import {PARTICLES} from './style';
+
+/**
+ * Two line ends closer than this are taken to meet; a line end this close to a landing point ends there. The same
+ * 1 km the pipeline uses to orient lines (pipeline/transform/topology.py, ORIENT_MARGIN_KM).
+ */
+export const END_TOLERANCE_KM = 1;
+/** Paths shorter than this get no particles: the near-zero stubs Sodir's geometry has at some risers. */
+const MIN_PATH_KM = 1;
+
+/** A line feature's id for "which pipeline is this": a schematic link (`part_of`) counts as its pipeline. */
+export const parentId = (p: NetworkFeatureProperties): string => p.part_of ?? p.id;
+
+/** Particles only on pipelines (and links) whose direction is known. */
+export const isParticleLine = (p: NetworkFeatureProperties): boolean => p.type === 'pipeline' && p.direction === 'downstream';
+
+/** One part of one line feature, as drawn. */
+interface LinePart {
+  featureId: string;
+  parent: string;
+  points: Position[];
+  downstream: boolean;
+  gassled: boolean;
+}
+
+function lineFeatureParts(network: NetworkFile): LinePart[] {
+  return network.features
+    .filter((f) => f.properties.type === 'pipeline')
+    .flatMap((f) =>
+      lineParts(f.geometry)
+        .filter((points) => points.length >= 2)
+        .map((points) => ({
+          featureId: f.properties.id,
+          parent: parentId(f.properties),
+          points,
+          downstream: isParticleLine(f.properties),
+          gassled: f.properties.gassled !== false,
+        })),
+    );
+}
+
+/**
+ * The lines (by parent id) that end at a position: the last vertex of one of their parts within 1 km. For a line
+ * whose direction is unknown either end counts, since we cannot tell which end is downstream.
+ */
+export function parentsEndingAt(parts: LinePart[], position: Position): string[] {
+  const near = (p: Position) => haversineKm(p, position) <= END_TOLERANCE_KM;
+  const ending = parts.filter((part) => near(part.points.at(-1)!) || (!part.downstream && near(part.points[0]!)));
+  return [...new Set(ending.map((part) => part.parent))].sort();
+}
+
+/** A line end close to the trunk: where gas could join (an `end`) or leave (a `start`) it. */
+interface Junction {
+  kind: 'start' | 'end';
+  point: Position;
+  /** Distance along the trunk from its upstream end, km. */
+  alongKm: number;
+}
+
+/** Where `point` lies along `path` (km from its start), if it is within 1 km of the path. */
+function alongPath(path: Position[], distances: number[], point: Position): number | null {
+  let best: {km: number; along: number} | null = null;
+  for (let i = 1; i < path.length; i++) {
+    const {km, t} = pointToSegmentKm(point, path[i - 1]!, path[i]!);
+    if (!best || km < best.km) best = {km, along: distances[i - 1]! + t * (distances[i]! - distances[i - 1]!)};
+  }
+  return best && best.km <= END_TOLERANCE_KM ? best.along : null;
+}
+
+/**
+ * The junctions that can change the trunk's flow, between its head and the landing point. Two kinds of meeting are
+ * left out, because no gas joins or leaves the trunk there:
+ * - at the trunk's head (its upstream end): that is where the trunk starts, so everything is downstream of it;
+ * - pass-throughs: a point where another line's part ends AND another line's part starts, i.e. another route
+ *   continuing past the trunk. Europipe I comes ashore at the Dornum landfall and goes on as the onshore line to
+ *   Emden; Zeepipe I's two Sodir segments meet where it crosses Franpipe.
+ */
+function flowJunctions(chain: Position[], distances: number[], others: LinePart[]): Junction[] {
+  const length = distances.at(-1)!;
+  const candidates: Junction[] = [];
+  for (const part of others) {
+    for (const [kind, point] of [['start', part.points[0]!], ['end', part.points.at(-1)!]] as const) {
+      const alongKm = alongPath(chain, distances, point);
+      if (alongKm !== null) candidates.push({kind, point, alongKm});
+    }
+  }
+  const passThrough = (j: Junction) =>
+    candidates.some((other) => other.kind !== j.kind && haversineKm(other.point, j.point) <= END_TOLERANCE_KM);
+  return candidates.filter(
+    (j) => j.alongKm > END_TOLERANCE_KM && j.alongKm < length - END_TOLERANCE_KM && !passThrough(j),
+  );
+}
+
+/** Split a path at a distance along it (km): the part before and the part after, sharing the cut point. */
+function splitPath(path: Position[], distances: number[], alongKm: number): [Position[], Position[]] {
+  const i = Math.max(0, distances.findIndex((d) => d >= alongKm) - 1);
+  const span = distances[i + 1]! - distances[i]!;
+  const t = span === 0 ? 0 : (alongKm - distances[i]!) / span;
+  // A cut exactly on a vertex is that vertex, not a duplicate of it.
+  if (t <= 0) return [path.slice(0, i + 1), path.slice(i)];
+  if (t >= 1) return [path.slice(0, i + 2), path.slice(i + 1)];
+  const cut = interpolate(path[i]!, path[i + 1]!, t);
+  return [[...path.slice(0, i + 1), cut], [cut, ...path.slice(i + 1)]];
+}
+
+/** The last stretch of a single trunk into a landing point, which carries that point's measured flow. */
+export interface FinalTrunk {
+  landingPointId: string;
+  landingPointName: string;
+  /** The pipeline (parent id) the trunk belongs to. */
+  lineId: string;
+  /** From the last junction (or the trunk's head) to the landing point, downstream. */
+  path: Position[];
+  lengthKm: number;
+  /** The landing point's flow on the latest gas day, mcm/d; null when flows.json has none. */
+  flowMcmd: number | null;
+  gassled: boolean;
+}
+
+export interface ParticlePath {
+  path: Position[];
+  gassled: boolean;
+}
+
+/** Which paths get particles: the final trunks (flow-scaled), and every other downstream path (uniform). */
+export interface ParticlePlan {
+  trunks: FinalTrunk[];
+  uniform: ParticlePath[];
+}
+
+export function planParticles(network: NetworkFile, flows: FlowsFile): ParticlePlan {
+  const parts = lineFeatureParts(network);
+  const flowById = new Map(flows.points.map((p) => [p.landing_point_id, p.flow_mcmd]));
+  const used = new Set<LinePart>();
+  const trunks: FinalTrunk[] = [];
+  const uniform: ParticlePath[] = [];
+
+  for (const feature of network.features) {
+    const {properties, geometry} = feature;
+    if (properties.type !== 'landing_point' || geometry?.type !== 'Point') continue;
+    const parents = parentsEndingAt(parts, geometry.coordinates);
+    if (parents.length !== 1) continue; // none, or several (Emden, St Fergus): their flow cannot be put on one line
+    const own = parts.filter((p) => p.parent === parents[0] && p.downstream && !used.has(p));
+    const last = own.find((p) => haversineKm(p.points.at(-1)!, geometry.coordinates) <= END_TOLERANCE_KM);
+    if (!last) continue; // the one line ending here has no known direction
+    // Walk upstream through the line's own parts (Sodir segments and schematic links), end to start.
+    const chainParts = [last];
+    let chain = [...last.points];
+    for (;;) {
+      const previous = own.find((p) => !chainParts.includes(p) && haversineKm(p.points.at(-1)!, chain[0]!) <= END_TOLERANCE_KM);
+      if (!previous) break;
+      chainParts.unshift(previous);
+      // Where the two parts share their joint vertex (a link starts where the Sodir line ends), keep it once.
+      const shared = haversineKm(previous.points.at(-1)!, chain[0]!) < 0.001;
+      chain = [...previous.points, ...(shared ? chain.slice(1) : chain)];
+    }
+    const distances = cumulativeKm(chain);
+    const others = parts.filter((p) => p.parent !== parents[0]);
+    const cutKm = Math.max(0, ...flowJunctions(chain, distances, others).map((j) => j.alongKm));
+    const [upstream, downstream] = cutKm > 0 ? splitPath(chain, distances, cutKm) : [[], chain];
+    for (const p of chainParts) used.add(p);
+    const gassled = chainParts.every((p) => p.gassled);
+    if (pathLengthKm(upstream) >= MIN_PATH_KM) uniform.push({path: upstream, gassled});
+    trunks.push({
+      landingPointId: properties.id,
+      landingPointName: properties.name,
+      lineId: parents[0]!,
+      path: downstream,
+      lengthKm: pathLengthKm(downstream),
+      flowMcmd: flowById.get(properties.id) ?? null,
+      gassled,
+    });
+  }
+  for (const part of parts) {
+    if (part.downstream && !used.has(part) && pathLengthKm(part.points) >= MIN_PATH_KM) {
+      uniform.push({path: part.points, gassled: part.gassled});
+    }
+  }
+  return {trunks, uniform};
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// Trips: the timestamps TripsLayer animates
+// ------------------------------------------------------------------------------------------------------------
+//
+// TripsLayer draws each path only where its timestamps lie in [currentTime - trailLength, currentTime], fading
+// towards the tail: a comet whose head is where timestamp = currentTime. Here a timestamp is a DISTANCE in km, so
+// the head moves 1 km per unit of currentTime, and currentTime = seconds * speed gives the same speed everywhere.
+//
+// For a train of particles S km apart, each path is repeated K + 1 times, copy k shifted by k * S:
+//     timestamp_i(k) = distance_i + (K_max - k) * S
+//     currentTime    = K_max * S + ((seconds * speed) mod S)
+// so copy k has its head at distance k * S + c (c = the mod term, 0 <= c < S). When c wraps from S back to 0,
+// copy k takes the place copy k + 1 had: the animation loops with no jump. K = ceil((L + trail) / S) copies are
+// enough for the last particle (and its trail) to leave a path of length L.
+
+export interface Trip {
+  path: Position[];
+  timestamps: number[];
+  gassled: boolean;
+}
+
+/** One TripsLayer: paths sharing one spacing. */
+export interface TripSet {
+  id: string;
+  spacingKm: number;
+  /** K_max above. */
+  slots: number;
+  trips: Trip[];
+}
+
+export function tripSet(id: string, paths: ParticlePath[], spacingKm: number, trailKm: number): TripSet {
+  const measured = paths.map((p) => ({...p, distances: cumulativeKm(p.path)}));
+  const copiesOf = (distances: number[]) => Math.ceil((distances.at(-1)! + trailKm) / spacingKm);
+  const slots = Math.max(0, ...measured.map((m) => copiesOf(m.distances)));
+  const trips = measured.flatMap((m) =>
+    Array.from({length: copiesOf(m.distances) + 1}, (_, k) => ({
+      path: m.path,
+      timestamps: m.distances.map((d) => d + (slots - k) * spacingKm),
+      gassled: m.gassled,
+    })),
+  );
+  return {id, spacingKm, slots, trips};
+}
+
+/** currentTime for a trip set after `seconds` of animation. */
+export const loopTime = (set: TripSet, seconds: number, speedKmPerSecond = PARTICLES.speedKmPerSecond): number =>
+  set.slots * set.spacingKm + ((seconds * speedKmPerSecond) % set.spacingKm);
+
+/**
+ * Spacing on a final trunk: proportional density, so spacing = uniform spacing * reference flow / flow. A trunk
+ * carrying the reference flow (50 mcm/d) looks like any other line; twice the flow, twice the particles per km.
+ * Floored so a very large flow does not become a solid line.
+ */
+export const trunkSpacingKm = (flowMcmd: number, uniformSpacingKm: number = PARTICLES.spacingKm): number =>
+  Math.max(PARTICLES.minSpacingKm, (uniformSpacingKm * PARTICLES.referenceFlowMcmd) / flowMcmd);
+
+export const tripCount = (sets: TripSet[]): number => sets.reduce((sum, set) => sum + set.trips.length, 0);
+
+/**
+ * The trip sets to draw: one for every uniform path, one per final trunk with a flow. A trunk with no flow value
+ * (null) shows direction only, like any other line; a trunk with zero flow gets no particles, because nothing
+ * flowed. If the total would pass the cap, every spacing is stretched by the same factor, which keeps the trunks'
+ * densities in proportion.
+ */
+export function buildTripSets(plan: ParticlePlan, maxTrips: number = PARTICLES.maxTrips): TripSet[] {
+  const build = (stretch: number) => {
+    const uniformSpacing = PARTICLES.spacingKm * stretch;
+    const directionOnly = plan.trunks.filter((t) => t.flowMcmd === null).map((t) => ({path: t.path, gassled: t.gassled}));
+    const sets = [tripSet('particles-uniform', [...plan.uniform, ...directionOnly], uniformSpacing, PARTICLES.trailKm)];
+    for (const trunk of plan.trunks) {
+      if (trunk.flowMcmd === null || trunk.flowMcmd <= 0) continue;
+      const spacing = trunkSpacingKm(trunk.flowMcmd, uniformSpacing);
+      sets.push(tripSet(`particles-${trunk.landingPointId}`, [{path: trunk.path, gassled: trunk.gassled}], spacing, PARTICLES.trailKm));
+    }
+    return sets;
+  };
+  let stretch = 1;
+  let sets = build(stretch);
+  for (let i = 0; i < 10 && tripCount(sets) > maxTrips; i++) {
+    stretch *= tripCount(sets) / maxTrips;
+    sets = build(stretch);
+  }
+  return sets;
+}
