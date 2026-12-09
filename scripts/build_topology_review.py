@@ -32,8 +32,12 @@ from pipeline.transform import topology  # noqa: E402
 
 REVIEW_PATH = REPO_ROOT / "docs" / "topology-review.md"
 
-# Answers to the 2.1 open questions (Conrad, phase 2.1b), applied to the config.
-RESOLVED = [
+GASSCO_2024 = "https://gassco.eu/wp-content/uploads/2024/12/Det-norske-gasstransportsystemet-2024.pdf"
+
+# Answers to open questions, applied to the config, per round: 2.1b answered the 2.1 questions (Conrad),
+# 2.1c the 2.1b ones (Conrad, after the 2026-12-09 pre-check).
+RESOLVED: dict[str, list[str]] = {}
+RESOLVED["2.1b"] = [
     "**Europipe II ends at Dornum.** Gassco: “Europipe II transports gas from Kårstø north of Stavanger to the "
     "Europipe Receiving Facilities (ERF) at Dornum in Germany.” [gassco.eu/en/transport-map](https://gassco.eu/en/transport-map/). "
     "Sodir's segment name “42\" Gas KÅRSTØ, EMDEN” disagrees; the operator wins (noted on the row).",
@@ -53,18 +57,37 @@ RESOLVED = [
     "at st-fergus; the new column `gassled` is false for them and goes into network.geojson.",
     "**Heimdal is kept** for the 2021–22 UMMs; field features now carry Sodir's `status` (Heimdal: “Shut down”).",
 ]
+RESOLVED["2.1c"] = [
+    "**Draupner: every stream that reaches Draupner S can go on through Draupner E; hubs named, onward paths added.** "
+    f"Gassco, “Det norske gasstransportsystemet 2024”, table “Capacity (MSm3/d)” ([PDF]({GASSCO_2024})): into "
+    "Draupner S 12.0 (Statpipe from Kårstø) + 55.0 (Zeepipe from Sleipner) + 35.0 (Statpipe Heimdal bypass), about "
+    "102 mcm/d, but only 32.4 can leave towards Ekofisk/Norpipe, so most crosses to Draupner E (which also takes 80.0 "
+    "from Zeepipe IIB) and leaves by Europipe I (48.0) or Franpipe (54.2). Lovdata Område D: Europipe I is “40″ "
+    "Draupner S via Draupner E”. Norsk Oljemuseum: Draupner is the hub for gas from Kårstø, Heimdal and Troll. "
+    "Eight new documented rows: nyhamna, sleipner-a, oseberg and heimdal each → dunkerque (Franpipe) and → emden "
+    "(Europipe I) via draupner-s → draupner-e, so e.g. an Ormen Lange outage now maps to Dunkerque too. "
+    "kollsnes → dunkerque now names draupner-e. The six rows Draupner S → Norpipe Y → Emden keep the hub implicit "
+    "(see Open questions). Kollsnes gets no row via Zeepipe IIA → Draupner S: it already reaches emden and "
+    "dunkerque through Zeepipe IIB → Draupner E. The capacities are on the draupner-s and draupner-e node notes. "
+    "Figures as checked in the 2026-12-09 pre-check; gassco.eu was not re-fetched in 2.1c.",
+    "**Snøhvit `gassled: false` confirmed:** Sodir lists SNØHVIT GASSRØR under the field, not GASSLED, and the gas "
+    "leaves Melkøya as LNG.",
+    "**`gassled` means the route, not the owner** (now in docs/architecture.md): true when the route exports through "
+    "Gassled (Gassco's system), so the Troll and Ormen Lange field lines are true because their gas exports through "
+    "Gassled.",
+    "**Statfjord stays inferred** in “Fields Delivering into SEGAL”, accepted: Gassco confirms the Tampen Link route "
+    "to FLAGS, not which fields the UMM group covers, and nothing better is published.",
+]
 
 # Points the sources do not settle; each is also in the note of the row it concerns where there is one.
 OPEN_QUESTIONS = [
-    "Draupner hubs are named only in the rows changed in 2.1b. Other rows pass Draupner S/E without naming them "
-    "(e.g. kollsnes → dunkerque via zeepipe-iib → franpipe, kollsnes → emden via … zeepipe-i → statpipe-dry-gas). "
-    "Name them in every row, or leave them implicit?",
-    "snoehvit → hammerfest-lng is set gassled false: Sodir lists SNØHVIT GASSRØR under SNØHVIT, not GASSLED, and the "
-    "gas leaves as LNG. Not one of the 2.1b answers; confirm.",
-    "`gassled` is per route, not per owner: Polarled, the Troll and Ormen Lange lines belong to other owners in Sodir, "
-    "but their gas is exported through Gassled, so they are true. Is that the meaning you want on the map?",
-    "Statfjord as a member of “Fields Delivering into SEGAL” stays inferred: Gassco confirms the Tampen Link route to "
-    "FLAGS, not which fields the UMM group covers.",
+    "Draupner S is not named in the six rows that go Draupner S → Norpipe Y → Emden (kollsnes, kaarstoe, nyhamna, "
+    "sleipner-a, oseberg, heimdal → emden via … statpipe-dry-gas → norpipe-gas): statpipe-dry-gas is one node for "
+    "the legs into Draupner S and the leg out to Norpipe Y, so the hub sits inside it. Naming it would repeat "
+    "statpipe-dry-gas or close a cycle (statpipe-dry-gas → draupner-s → statpipe-dry-gas), and the validator "
+    "refuses both; placing it at the Statpipe/Norpipe joint would put it 188 km from Norpipe's start. The paths "
+    "are complete without it. Split statpipe-dry-gas at Draupner S (a new pipeline node, new geometry), or leave "
+    "the hub implicit there?",
 ]
 
 
@@ -158,10 +181,10 @@ def build(model: topology.Topology, changed_rows: set[int] = frozenset(), change
         "Gassco's own UMM text); **inferred** = reasoning, explained in the note. `gassled: false` marks routes "
         "outside Gassled (shown dimmer on the map).",
         "",
-        "## Resolved questions (2.1b)",
+        "## Resolved questions",
         "",
-        *[f"{i}. {text}" for i, text in enumerate(RESOLVED, 1)],
-        "",
+        *[line for round_, answers in RESOLVED.items() for line in (
+            f"### {round_}", "", *[f"{i}. {text}" for i, text in enumerate(answers, 1)], "")],
         "## Open questions",
         "",
         *[f"- {q}" for q in OPEN_QUESTIONS],

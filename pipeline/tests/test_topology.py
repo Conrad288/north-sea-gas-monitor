@@ -344,11 +344,52 @@ def test_committed_config_applies_the_2_1b_answers() -> None:
     assert {"heimdal"} <= set(model.nodes)  # answer 6: kept; its status comes from Sodir at build time
 
 
+GASSCO_2024 = "https://gassco.eu/wp-content/uploads/2024/12/Det-norske-gasstransportsystemet-2024.pdf"
+
+
+def test_committed_config_applies_the_2_1c_answers() -> None:
+    """Every stream that reaches Draupner S can go on through Draupner E (Gassco 2024 capacities), so each such
+    source has a row to Franpipe/Dunkerque and to Europipe I/Emden; and the hub is named where Kollsnes passes it."""
+    model = topology.load_topology()
+    rows = {(lk.from_id, lk.to_id, lk.via): lk for lk in model.links}
+    hub_e = ("draupner-s", "draupner-e")
+    expected = {
+        ("nyhamna", "dunkerque"): ("langeled-north", "zeepipe-i", *hub_e, "franpipe"),
+        ("nyhamna", "emden"): ("langeled-north", "zeepipe-i", *hub_e, "europipe-i", "europipe-dornum-emden"),
+        ("sleipner-a", "dunkerque"): ("zeepipe-i", *hub_e, "franpipe"),
+        ("sleipner-a", "emden"): ("zeepipe-i", *hub_e, "europipe-i", "europipe-dornum-emden"),
+        ("oseberg", "dunkerque"): ("oseberg-gasstransport", "statpipe-dry-gas", *hub_e, "franpipe"),
+        ("oseberg", "emden"): ("oseberg-gasstransport", "statpipe-dry-gas", *hub_e, "europipe-i", "europipe-dornum-emden"),
+        ("heimdal", "dunkerque"): ("statpipe-dry-gas", *hub_e, "franpipe"),
+        ("heimdal", "emden"): ("statpipe-dry-gas", *hub_e, "europipe-i", "europipe-dornum-emden"),
+    }
+    for (source, point), via in expected.items():
+        row = rows[(source, point, via)]
+        assert (row.relation, row.confidence, row.gassled, row.source_url) == (
+            "gas_export", "documented", "true", GASSCO_2024), row.label()
+        assert "32.4" in row.note and "Gassco 2024" in row.note, row.label()
+
+    paths = topology.landing_paths(model)
+    for source in ("nyhamna", "sleipner-a", "oseberg", "heimdal"):
+        assert any(lk.from_id == source and "europipe-i" in lk.via for p in paths["emden"] for lk in p), source
+        assert any(lk.from_id == source for p in paths["dunkerque"] for lk in p), source
+    dunkerque_fields = {p[0].from_id for p in paths["dunkerque"]}
+    assert {"ormen-lange", "aasta-hansteen", "dvalin", "sleipner-oest", "sleipner-vest", "gina-krog", "oseberg",
+            "heimdal"} <= dunkerque_fields  # e.g. an Ormen Lange outage now reaches Dunkerque
+
+    kollsnes = rows[("kollsnes", "dunkerque", ("zeepipe-iib", "draupner-e", "franpipe"))]
+    assert kollsnes.confidence == "data" and "(hub named in 2.1c)" in kollsnes.note
+    # Kollsnes already reaches both through Zeepipe IIB -> Draupner E: no row via Zeepipe IIA -> Draupner S.
+    assert not [lk for lk in model.links if lk.from_id == "kollsnes" and {"zeepipe-iia", "draupner-s"} <= set(lk.via)]
+    assert "55.0" in model.nodes["draupner-s"].note and "54.2" in model.nodes["draupner-e"].note
+
+
 def test_committed_paths_come_from_whole_rows() -> None:
-    """kaarstoe -> statpipe-dry-gas -> europipe-i and zeepipe-i -> statpipe-dry-gas are both rows, but no row
-    sends Kollsnes gas through statpipe-dry-gas into Europipe I, so no path may join them."""
+    """zeepipe-i -> statpipe-dry-gas (the Norpipe rows) and statpipe-dry-gas -> draupner-s (the Kårstø rows) are
+    both in rows, but no row sends Zeepipe gas along Statpipe into the Draupner hub, so no path may join them."""
     paths = topology.landing_paths(topology.load_topology())
     printed = [topology.format_path(p) for point_paths in paths.values() for p in point_paths]
+    assert not [p for p in printed if "zeepipe-i -> statpipe-dry-gas -> draupner-s" in p]
     assert not [p for p in printed if "zeepipe-i -> statpipe-dry-gas -> europipe-i" in p]
     assert "ekofisk -> norpipe-gas -> emden  [data]" in printed
 
