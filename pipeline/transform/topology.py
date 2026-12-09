@@ -8,6 +8,11 @@ Inputs (all in pipeline/config/):
   with the pipelines in between (`via_pipeline_id`, upstream first, ";"-separated), the source of each link
   and its confidence: "data" (Sodir from/to facility attributes), "documented" (an official text: a Sodir
   fact page text, the Gassled tariff regulation on Lovdata) or "inferred" (explained in the note).
+  `gassled` ("true"/"false") says whether the route runs in Gassled, the system Gassco operates: "false" for the
+  routes through UK systems (FLAGS, FUKA into SEGAL at St Fergus) and other routes outside Gassled. Every pipeline
+  takes the value of the rows it is used in, which must agree, and carries it into network.geojson.
+  A via chain may also name a hub (a platform where gas changes pipeline, e.g. Draupner S/E), where a source
+  states that hop.
 - asset_aliases.csv: every asset_name the Gassco UMMs use -> a topology id, or the explicit id "unmapped".
 
 Relations, and which of them carry gas towards a landing point (the "flow" graph used for paths and cycles):
@@ -20,6 +25,9 @@ Relations, and which of them carry gas towards a landing point (the "flow" graph
 Why validation collects every violation before failing: the tables are checked by hand, and a run that stops
 at the first problem would make that a loop of one fix per run. validate() and check_features() return
 every violation; build() raises TopologyError listing all of them, and nothing is written.
+
+Field features carry Sodir's activity status (fldCurrentActivitySatus, e.g. "Producing", "Shut down") as
+`status`, read from the data, so a field such as Heimdal can stay in the map for old UMMs and be shown as shut down.
 
 Geometry: Sodir's records, simplified with Douglas-Peucker at SIMPLIFY_TOLERANCE_DEG (about Sodir's own
 +/-50 m detail level) and rounded to COORD_DECIMALS. Where a pipeline in Sodir ends more than LINK_GAP_KM from
@@ -55,11 +63,13 @@ ALIASES_PATH = CONFIG_DIR / "asset_aliases.csv"
 
 NODE_COLUMNS = ["id", "type", "name", "geometry", "sodir_ids", "source_url", "note"]
 TOPOLOGY_COLUMNS = ["from_id", "from_type", "to_id", "to_type", "via_pipeline_id", "relation", "source",
-                    "source_url", "confidence", "note"]
+                    "source_url", "confidence", "note", "gassled"]
 # The brief's three columns, plus confidence and source_url so an alias is checked like a topology row.
 ALIAS_COLUMNS = ["umm_asset_name", "topology_id", "note", "confidence", "source_url"]
 
-NODE_TYPES = ("field", "plant", "pipeline", "landing_point", "group")
+NODE_TYPES = ("field", "plant", "pipeline", "landing_point", "group", "hub")
+VIA_TYPES = ("pipeline", "hub")  # what a via chain may name
+GASSLED_VALUES = ("true", "false")
 RELATIONS = ("processing", "gas_export", "member_of", "gas_import")
 CONFIDENCES = ("data", "documented", "inferred")
 UNMAPPED = "unmapped"  # alias target for a UMM name that cannot be mapped with a source
@@ -71,6 +81,7 @@ GEOMETRY_BY_TYPE: dict[str, set[str]] = {
     "landing_point": {"sodir_facility"},
     "pipeline": {"sodir_pipeline", "schematic"},
     "group": {"none"},
+    "hub": {"sodir_facility"},
 }
 # Which node types each relation joins: (allowed from types, allowed to types).
 RELATION_TYPES: dict[str, tuple[set[str], set[str]]] = {
@@ -135,6 +146,7 @@ class Link:
     source_url: str
     confidence: str
     note: str
+    gassled: str  # "true" / "false" as written; validate() rejects anything else
     line: int
 
     @property
@@ -220,7 +232,7 @@ def load_topology(
         nodes.setdefault(node.id, node)
     links = [
         Link(row["from_id"], row["from_type"], row["to_id"], row["to_type"], _split(row["via_pipeline_id"]),
-             row["relation"], row["source"], row["source_url"], row["confidence"], row["note"], line)
+             row["relation"], row["source"], row["source_url"], row["confidence"], row["note"], row["gassled"], line)
         for line, row in _read_csv(topology_path or TOPOLOGY_PATH, TOPOLOGY_COLUMNS)
     ]
     aliases = [
@@ -278,6 +290,7 @@ def validate(
     violations += _check_landing_points(topology, landing_points)
     violations += _check_aliases(topology, umm_names)
     violations += _check_orphans(topology)
+    violations += _check_gassled(topology)
     violations += _check_flow_graph(topology)
     if layers is not None:
         violations += _check_citations(topology, layers)
@@ -324,12 +337,13 @@ def _check_schematic_refs(topology: Topology, node: Node) -> list[str]:
         kind, _, value = ref.partition(":")
         if kind == "facility" and value.isdigit():
             continue
-        if kind == "nearest" and position > 0:
+        first_of_two = position == 0 and node.sodir_ids[1].startswith("facility:")
+        if kind == "nearest" and (position > 0 or first_of_two):
             target = topology.nodes.get(value)
             if target is None or target.geometry != "sodir_pipeline":
                 violations.append(f"{where}: {ref!r} must name a pipeline with Sodir geometry")
             continue
-        violations.append(f"{where}: {ref!r} is not facility:<npdid> or (after the first point) nearest:<pipeline id>")
+        violations.append(f"{where}: {ref!r} is not facility:<npdid> or nearest:<pipeline id> (first only if a facility follows)")
     return violations
 
 
@@ -350,8 +364,10 @@ def _check_links(topology: Topology) -> list[str]:
             node = nodes.get(pipeline_id)
             if node is None:
                 violations.append(f"{where}: via {pipeline_id!r} is not in topology_nodes.csv")
-            elif node.type != "pipeline":
-                violations.append(f"{where}: via {pipeline_id!r} is a {node.type}, not a pipeline")
+            elif node.type not in VIA_TYPES:
+                violations.append(f"{where}: via {pipeline_id!r} is a {node.type}, not a pipeline or hub")
+        if link.gassled not in GASSLED_VALUES:
+            violations.append(f"{where}: gassled {link.gassled!r} is not one of {GASSLED_VALUES}")
         if len(set(link.chain)) != len(link.chain):
             violations.append(f"{where}: an id appears twice in the chain {list(link.chain)}")
         if link.relation not in RELATIONS:
@@ -424,13 +440,40 @@ def _check_aliases(topology: Topology, umm_names: set[str] | None) -> list[str]:
 
 
 def _check_orphans(topology: Topology) -> list[str]:
-    """Every pipeline sits inside some row's via chain, so it has an upstream and a downstream end."""
+    """Every pipeline and hub sits inside some row's via chain, so it has an upstream and a downstream end."""
     used = {pipeline_id for link in topology.links for pipeline_id in link.via}
     return [
-        f"pipeline {node.id!r} is in no row's via_pipeline_id, so nothing says what it connects (orphan)"
+        f"{node.type} {node.id!r} is in no row's via_pipeline_id, so nothing says what it connects (orphan)"
         for node in topology.nodes.values()
-        if node.type == "pipeline" and node.id not in used
+        if node.type in VIA_TYPES and node.id not in used
     ]
+
+
+def pipeline_rows(topology: Topology) -> dict[str, list[Link]]:
+    """The rows each pipeline is used in: in a via chain, or as the member of a group (Gassled area rows)."""
+    rows: dict[str, list[Link]] = defaultdict(list)
+    for link in topology.links:
+        for node_id in (*link.via, link.from_id):
+            node = topology.nodes.get(node_id)
+            if node is not None and node.type == "pipeline":
+                rows[node_id].append(link)
+    return rows
+
+
+def pipeline_gassled(topology: Topology) -> dict[str, bool]:
+    """Each pipeline's `gassled`, from the rows it is used in (validate() checks that they agree)."""
+    return {pid: links[0].gassled == "true" for pid, links in pipeline_rows(topology).items()}
+
+
+def _check_gassled(topology: Topology) -> list[str]:
+    """A pipeline is either in Gassled or not: all rows that use it give the same `gassled`."""
+    violations = []
+    for pipeline_id, links in pipeline_rows(topology).items():
+        values = {link.gassled for link in links}
+        if len(values) > 1:
+            lines = ", ".join(f"line {link.line} {link.gassled}" for link in links)
+            violations.append(f"pipeline {pipeline_id!r} has gassled true in some rows and false in others ({lines})")
+    return violations
 
 
 def flow_edges(topology: Topology) -> dict[str, set[str]]:
@@ -614,13 +657,14 @@ class _Built:
     source: dict[str, str]
     dates: list[int]  # Sodir "date updated" values (ms since epoch) of the records used
     nation: dict[str, str]  # facility nodes: Sodir's fclNationCode2 (ISO 3166-1 alpha-2)
+    status: dict[str, str | None]  # field nodes: Sodir's fldCurrentActivitySatus (sic), e.g. "Producing"
 
 
 def _raw_geometry(topology: Topology, layers: SodirLayers) -> tuple[_Built, list[str]]:
     facilities = _index(layers["facilities"], "fclNpdidFacility")
     fields = _index(layers["fields"], "fldNpdidField")
     pipelines = _index(layers["pipelines"], "pplNpdidPipeline")
-    built = _Built({}, {}, {}, {}, [], {})
+    built = _Built({}, {}, {}, {}, [], {}, {})
     violations: list[str] = []
 
     def one(index: dict[int, list[Mapping[str, Any]]], npdid: str, what: str, node_id: str) -> Mapping[str, Any] | None:
@@ -652,6 +696,7 @@ def _raw_geometry(topology: Topology, layers: SodirLayers) -> tuple[_Built, list
             record = one(fields, node.sodir_ids[0], "field", node.id)
             if record:
                 built.polygons[node.id] = _polygons(record["geometry"])
+                built.status[node.id] = record["properties"].get("fldCurrentActivitySatus")
                 built.source[node.id] = (f"Sodir FactMaps, Field by status (layer 502): {record['properties']['fldName']}"
                                          f", npdid {node.sodir_ids[0]}; simplified")
                 date(record, "fields")
@@ -671,6 +716,7 @@ def _raw_geometry(topology: Topology, layers: SodirLayers) -> tuple[_Built, list
             continue
         line: list[Point] = []
         described: list[str] = []
+        starts_on: str | None = None  # "nearest:<pipeline>" first: resolved from the point that follows
         for ref in node.sodir_ids:
             kind, _, value = ref.partition(":")
             if kind == "facility" and value.isdigit():
@@ -679,6 +725,11 @@ def _raw_geometry(topology: Topology, layers: SodirLayers) -> tuple[_Built, list
                     line.append(tuple(record["geometry"]["coordinates"][:2]))  # type: ignore[arg-type]
                     described.append(f"{record['properties']['fclName']} (Sodir facility {value})")
                     date(record, "facilities")
+                    if starts_on is not None and len(line) == 1:
+                        line.insert(0, nearest_on_line(line[0], built.lines[starts_on])[0])
+                        described.insert(0, f"the nearest point of {starts_on}")
+            elif kind == "nearest" and not line and value in built.lines:
+                starts_on = value
             elif kind == "nearest" and line and value in built.lines:
                 line.append(nearest_on_line(line[-1], built.lines[value])[0])
                 described.append(f"the nearest point of {value}")
@@ -731,11 +782,22 @@ def pipeline_joint_gaps(topology: Topology, built: _Built) -> list[tuple[str, st
     gaps = {}
     for link in topology.links:
         for a, b in zip(link.via, link.via[1:], strict=False):
-            if a in built.lines and b in built.lines:
-                km = min(_end_to_line_km(built.lines[a], built.lines[b]), _end_to_line_km(built.lines[b], built.lines[a]))
-                if km > LINK_GAP_KM:
-                    gaps[(a, b)] = km
+            km = _joint_km(built, a, b)
+            if km is not None and km > LINK_GAP_KM:
+                gaps[(a, b)] = km
     return [(a, b, km) for (a, b), km in gaps.items()]
+
+
+def _joint_km(built: _Built, a: str, b: str) -> float | None:
+    """How far apart two consecutive members of a via chain are: pipelines (lines) or hubs (points)."""
+    if a in built.lines and b in built.lines:
+        return min(_end_to_line_km(built.lines[a], built.lines[b]), _end_to_line_km(built.lines[b], built.lines[a]))
+    if a in built.points and b in built.points:
+        return km_between(built.points[a], built.points[b])
+    for hub, pipeline in ((a, b), (b, a)):
+        if hub in built.points and pipeline in built.lines:
+            return nearest_on_line(built.points[hub], built.lines[pipeline])[1]
+    return None
 
 
 def _end_to_line_km(ends_of: list[list[Point]], line: list[list[Point]]) -> float:
@@ -769,7 +831,8 @@ def nearest_on_line(p: Point, parts: Sequence[Sequence[Point]]) -> tuple[Point, 
 
 def _feature(node: Node, geometry: dict[str, Any] | None, *, source: str, country: str | None = None,
              members: list[str] | None = None, part_of: str | None = None, quality: str | None = None,
-             feature_id: str | None = None, name: str | None = None) -> dict[str, Any]:
+             feature_id: str | None = None, name: str | None = None, gassled: bool | None = None,
+             status: str | None = None) -> dict[str, Any]:
     if quality is None:
         quality = "none" if node.geometry == "none" else "schematic" if node.geometry == "schematic" else "sodir"
     return {
@@ -785,6 +848,8 @@ def _feature(node: Node, geometry: dict[str, Any] | None, *, source: str, countr
             "source_url": node.source_url,
             "members": members,
             "part_of": part_of,
+            "gassled": gassled,
+            "status": status,
         },
     }
 
@@ -799,6 +864,7 @@ def build_features(
         if node_id in built.nation and built.nation[node_id] != country:
             violations.append(f"{node_id}: points.yaml country {country} differs from Sodir's facility nation code "
                               f"{built.nation[node_id]}")
+    gassled = pipeline_gassled(topology)
     members: dict[str, list[str]] = defaultdict(list)
     for link in topology.links:
         if link.relation == "member_of":
@@ -818,7 +884,7 @@ def build_features(
                 continue
             geometry = ({"type": "Polygon", "coordinates": polygons[0]} if len(polygons) == 1
                         else {"type": "MultiPolygon", "coordinates": polygons})
-            features.append(_feature(node, geometry, source=built.source[node.id]))
+            features.append(_feature(node, geometry, source=built.source[node.id], status=built.status.get(node.id)))
         elif node.id in built.lines:
             parts = [line for line in map(_simplify_line, built.lines[node.id]) if line is not None]
             if not parts:
@@ -826,13 +892,14 @@ def build_features(
                 continue
             geometry = ({"type": "LineString", "coordinates": parts[0]} if node.geometry == "schematic"
                         else {"type": "MultiLineString", "coordinates": parts})
-            features.append(_feature(node, geometry, source=built.source[node.id]))
+            features.append(_feature(node, geometry, source=built.source[node.id], gassled=gassled.get(node.id)))
         # A node without geometry here already has a violation from _raw_geometry.
     for gap in link_gaps(topology, built):
         pipeline, node = topology.nodes[gap.pipeline_id], topology.nodes[gap.node_id]
         features.append(_feature(
             pipeline, {"type": "LineString", "coordinates": _round(gap.line)}, feature_id=gap.id,
             name=f"{pipeline.name} to {node.name} (schematic link)", quality="schematic", part_of=pipeline.id,
+            gassled=gassled.get(pipeline.id),
             source=(f"Schematic: straight line between the Sodir end of {pipeline.id} and {node.id}, "
                     f"{gap.km:.1f} km apart; the segment between them is not in Sodir"),
         ))
@@ -962,6 +1029,8 @@ def describe(topology: Topology, network: NetworkFile, size_bytes: int, layers: 
     reached = {path[0].from_id for point_paths in paths.values() for path in point_paths}
     stranded = [n.id for n in topology.nodes.values() if n.type == "field" and n.id not in reached]
     lines.append(f"Fields that reach no landing point: {', '.join(stranded) or '-'}")
+    lines.append("Rows outside Gassled (gassled false): " + (
+        "; ".join(lk.label() for lk in topology.links if lk.gassled == "false") or "none"))
     lines.append("Aliases (UMM asset name -> topology id, confidence):")
     lines += [f"  {a.umm_asset_name!r} -> {a.topology_id} ({a.confidence})" for a in topology.aliases]
     unmapped = [a.umm_asset_name for a in topology.aliases if a.topology_id == UNMAPPED]

@@ -94,6 +94,33 @@ def test_build_simplifies_and_takes_as_of_from_sodir_dates(tmp_path: Path) -> No
     assert network.generated_at == NOW
 
 
+def test_gassled_and_status_reach_the_features(tmp_path: Path) -> None:
+    by_id = {f.properties.id: f.properties for f in build(tmp_path).features}
+    assert by_id["line-d"].gassled is False  # its only row says gassled false
+    assert (by_id["line-b"].gassled, by_id["line-b--alpha-point"].gassled, by_id["line-e"].gassled) == (True, True, True)
+    assert by_id["theta-hub"].gassled is None and by_id["gamma-plant"].gassled is None
+    assert (by_id["delta-field"].status, by_id["zeta-field"].status) == ("Producing", "Shut down")  # from Sodir
+    assert by_id["alpha-point"].status is None and by_id["line-a"].status is None
+
+
+def test_a_hub_is_a_point_in_a_via_chain(tmp_path: Path) -> None:
+    by_id = {f.properties.id: f for f in build(tmp_path).features}
+    hub = by_id["theta-hub"]
+    assert (hub.properties.type, hub.geometry.type, hub.geometry.coordinates) == ("hub", "Point", (5.0, 57.5))
+    assert by_id["line-e"].geometry.coordinates == [(5.0, 57.5), (3.0, 54.0)]
+
+
+def test_a_schematic_line_can_start_on_a_pipeline(tmp_path: Path) -> None:
+    """nearest:<pipeline> first: the point of that pipeline nearest to the facility that follows."""
+    nodes = syn.NODES_CSV + "line-f,pipeline,Line F,schematic,nearest:line-b;facility:9002,https://example.invalid/f,x\n"
+    model = load(tmp_path, nodes=nodes)
+    features, _, problems = topology.build_features(model, syn.layers(), syn.LANDING_POINTS)
+    assert problems == []
+    line_f = next(f for f in features if f["properties"]["id"] == "line-f")
+    assert line_f["geometry"]["coordinates"] == [(5.0, 55.05), (3.0, 54.0)]  # line-b's southern end, then BETA
+    assert line_f["properties"]["source"].startswith("Schematic: straight line from the nearest point of line-b to BETA")
+
+
 def test_paths_per_landing_point(tmp_path: Path) -> None:
     paths = topology.landing_paths(load(tmp_path))
     assert sorted(topology.format_path(p) for p in paths["alpha-point"]) == [
@@ -101,14 +128,17 @@ def test_paths_per_landing_point(tmp_path: Path) -> None:
         "epsilon-field -> eta-group -> gamma-plant -> line-b -> alpha-point  [inferred, documented, data]",
         "zeta-field -> line-d -> eta-group -> gamma-plant -> line-b -> alpha-point  [documented, documented, data]",
     ]
-    assert len(paths["beta-point"]) == 3
+    assert len(paths["beta-point"]) == 6  # three routes to gamma-plant, two rows from it (line-c; line-b, hub, line-e)
+    assert ("delta-field -> line-a -> gamma-plant -> line-b -> theta-hub -> line-e -> beta-point  [data, documented]"
+            in [topology.format_path(p) for p in paths["beta-point"]])
 
 
 def test_describe_lists_inferred_rows_aliases_and_unmapped(tmp_path: Path) -> None:
     model = load(tmp_path)
     network = build(tmp_path)
     text = topology.describe(model, network, 1234, syn.layers())
-    assert "data 2, documented 3, inferred 1 (total 6)" in text
+    assert "data 2, documented 4, inferred 1 (total 7)" in text
+    assert "Rows outside Gassled (gassled false): topology.csv line 5: zeta-field -> eta-group via line-d" in text
     assert "epsilon-field -> eta-group (member_of)" in text
     assert "'Mystery Asset' -> unmapped (inferred)" in text
     assert "Unmapped: Mystery Asset" in text
@@ -182,13 +212,13 @@ def test_rule_every_row_has_both_ends(tmp_path: Path) -> None:
 def test_rule_flow_graph_is_acyclic(tmp_path: Path) -> None:
     # line-a reused in the export direction: gamma-plant -> line-a -> gamma-plant closes a loop.
     rows = syn.TOPOLOGY_CSV + ("gamma-plant,plant,alpha-point,landing_point,line-a,gas_export,SYNTHETIC: typo,"
-                               "https://example.invalid/synthetic/7,data,\n")
+                               "https://example.invalid/synthetic/8,data,,true\n")
     assert_violation(violations(tmp_path, topology=rows), "the flow graph has a cycle", "line-a -> gamma-plant -> line-a")
 
 
 def test_rule_nothing_flows_out_of_a_landing_point(tmp_path: Path) -> None:
     rows = syn.TOPOLOGY_CSV + ("alpha-point,landing_point,beta-point,landing_point,line-c,gas_export,SYNTHETIC,"
-                               "https://example.invalid/synthetic/8,data,\n")
+                               "https://example.invalid/synthetic/9,data,,true\n")
     assert_violation(violations(tmp_path, topology=rows), "landing point 'alpha-point' has outgoing flow")
 
 
@@ -206,6 +236,23 @@ def test_rule_ids_types_and_vocabulary(tmp_path: Path) -> None:
     assert_violation(violations(tmp_path, nodes=nodes), "'Gamma_Plant': id is not a lowercase ASCII slug")
     nodes = syn.NODES_CSV + "alpha-point,landing_point,Alpha Point,sodir_facility,9001,https://example.invalid/x,again\n"
     assert_violation(violations(tmp_path, nodes=nodes), "id 'alpha-point' is listed twice")
+
+
+def test_rule_gassled_is_true_or_false_and_agrees_per_pipeline(tmp_path: Path) -> None:
+    rows = syn.TOPOLOGY_CSV.replace("/synthetic/6,documented,,true", "/synthetic/6,documented,,yes")
+    assert_violation(violations(tmp_path, topology=rows), "gassled 'yes' is not one of")
+    rows = syn.TOPOLOGY_CSV.replace("/synthetic/5,data,,true", "/synthetic/5,data,,false")  # line-b: false and true
+    assert_violation(violations(tmp_path, topology=rows), "pipeline 'line-b' has gassled true in some rows and false")
+
+
+def test_rule_no_orphan_hub(tmp_path: Path) -> None:
+    nodes = syn.NODES_CSV + "iota-hub,hub,Iota,sodir_facility,9003,https://example.invalid/iota,SYNTHETIC\n"
+    assert_violation(violations(tmp_path, nodes=nodes), "hub 'iota-hub' is in no row's via_pipeline_id")
+
+
+def test_rule_schematic_starting_on_a_pipeline_needs_a_facility_next(tmp_path: Path) -> None:
+    nodes = syn.NODES_CSV.replace("facility:9004;facility:9002", "nearest:line-b;nearest:line-a")
+    assert_violation(violations(tmp_path, nodes=nodes), "'line-e'", "'nearest:line-b' is not facility:<npdid>")
 
 
 def test_rule_inferred_rows_explain_themselves(tmp_path: Path) -> None:
@@ -278,6 +325,25 @@ def test_hammerfest_spellings_map_to_one_id() -> None:
     assert aliases["Hammerfest"].confidence == "inferred" and aliases["Hammerfest"].note
 
 
+def test_committed_config_applies_the_2_1b_answers() -> None:
+    model = topology.load_topology()
+    rows = {(lk.from_id, lk.to_id, lk.via): lk for lk in model.links}
+    njord = [lk for lk in model.links if lk.from_id == "njord"]
+    assert [lk.via for lk in njord] == [("aasgard-transport",)]  # answer 3: on Åsgard Transport, not Draugen
+    assert "draugen-gasseksport" not in model.nodes
+    dunkerque = rows[("kaarstoe", "dunkerque", ("statpipe-dry-gas", "draupner-s", "draupner-e", "franpipe"))]
+    assert dunkerque.confidence == "documented" and "12.0" in dunkerque.note  # answer 4
+    europipe_ii = rows[("kaarstoe", "dornum", ("europipe-ii",))]
+    assert europipe_ii.source_url == "https://gassco.eu/en/transport-map/"  # answer 1
+    assert all(lk.via[-2:] == ("europipe-i", "europipe-dornum-emden") and lk.to_id == "emden"
+               for lk in model.links if "europipe-i" in lk.via)  # answer 2
+    outside = {(lk.from_id, lk.to_id) for lk in model.links if lk.gassled == "false"}  # answer 5
+    assert outside == {("statfjord", "fields-delivering-into-segal"), ("gjoea", "fields-delivering-into-segal"),
+                       ("vega", "fields-delivering-into-segal"), ("fields-delivering-into-segal", "st-fergus"),
+                       ("martin-linge", "st-fergus"), ("snoehvit", "hammerfest-lng")}
+    assert {"heimdal"} <= set(model.nodes)  # answer 6: kept; its status comes from Sodir at build time
+
+
 def test_committed_paths_come_from_whole_rows() -> None:
     """kaarstoe -> statpipe-dry-gas -> europipe-i and zeepipe-i -> statpipe-dry-gas are both rows, but no row
     sends Kollsnes gas through statpipe-dry-gas into Europipe I, so no path may join them."""
@@ -335,9 +401,17 @@ def test_meta_merge_keeps_the_other_datasets(tmp_path: Path) -> None:
 
 def test_network_models_reject_inconsistent_properties() -> None:
     base = dict(id="x", type="plant", name="X", country=None, geometry_quality="sodir", source="s", source_url="u",
-                members=None, part_of=None)
+                members=None, part_of=None, gassled=None, status=None)
     NetworkFeatureProperties.model_validate(base)
-    for change in ({"country": "DE"}, {"members": []}, {"geometry_quality": "none"}, {"part_of": "y"}):
+    NetworkFeatureProperties.model_validate({**base, "type": "hub"})
+    NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "gassled": False})
+    NetworkFeatureProperties.model_validate({**base, "type": "field", "status": "Shut down"})
+    with pytest.raises(ValidationError, match="gassled is set for pipelines"):
+        NetworkFeatureProperties.model_validate({**base, "type": "pipeline"})
+    with pytest.raises(ValidationError, match="status is set for fields"):
+        NetworkFeatureProperties.model_validate({**base, "type": "field"})
+    for change in ({"country": "DE"}, {"members": []}, {"geometry_quality": "none"}, {"part_of": "y"},
+                   {"gassled": True}, {"status": "Producing"}):
         with pytest.raises(ValidationError):
             NetworkFeatureProperties.model_validate({**base, **change})
     feature = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [5.0, 60.0]}, "properties": base}
@@ -441,7 +515,7 @@ def test_job_topology_writes_network_and_meta(offline_topology: syn.ConfigPaths,
     caplog.set_level(logging.INFO)
     assert run.main(["--job", "topology"]) == 0
     network = NetworkFile.model_validate_json((tmp_path / "public" / "network.geojson").read_bytes())
-    assert len(network.features) == 12
+    assert len(network.features) == 14  # 13 ids + the link line-b--alpha-point
     meta = MetaFile.model_validate_json((tmp_path / "public" / "meta.json").read_bytes())
     assert set(meta.datasets) == {"network"}
     assert "Unmapped: Mystery Asset" in caplog.text

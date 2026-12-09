@@ -11,6 +11,8 @@ kaarstoe,plant,Kårstø,sodir_facility,286169,https://factpages.sodir.no/facilit
 nyhamna,plant,Nyhamna,sodir_facility,364693,https://factpages.sodir.no/facility/pageview/fixed/all/364693,
 sleipner-a,plant,Sleipner A,sodir_facility,272365,https://factpages.sodir.no/facility/pageview/fixed/all/272365,Offshore platform (field SLEIPNER ØST) that processes Sleipner and Gina Krog gas
 hammerfest-lng,plant,Hammerfest LNG (Melkøya),sodir_facility,363441,https://factpages.sodir.no/facility/pageview/fixed/all/363441,LNG plant: exports by ship; no pipeline landing point
+draupner-s,hub,Draupner S,sodir_facility,271945,https://factpages.sodir.no/facility/pageview/fixed/all/271945,Riser platform; transport hub for Statpipe and Zeepipe gas (Norsk Oljemuseum)
+draupner-e,hub,Draupner E,sodir_facility,278357,https://factpages.sodir.no/facility/pageview/fixed/all/278357,"Riser platform, 0.1 km from Draupner S; start of Europipe I and Franpipe"
 troll,field,Troll,sodir_field,46437,https://factpages.sodir.no/field/pageview/all/46437,
 oseberg,field,Oseberg,sodir_field,43625,https://factpages.sodir.no/field/pageview/all/43625,
 gullfaks,field,Gullfaks,sodir_field,43686,https://factpages.sodir.no/field/pageview/all/43686,
@@ -29,7 +31,7 @@ heidrun,field,Heidrun,sodir_field,43771,https://factpages.sodir.no/field/pagevie
 martin-linge,field,Martin Linge,sodir_field,21675447,https://factpages.sodir.no/field/pageview/all/21675447,
 ekofisk,field,Ekofisk,sodir_field,43506,https://factpages.sodir.no/field/pageview/all/43506,
 johan-sverdrup,field,Johan Sverdrup,sodir_field,26376286,https://factpages.sodir.no/field/pageview/all/26376286,
-heimdal,field,Heimdal,sodir_field,43590,https://factpages.sodir.no/field/pageview/all/43590,Sodir status: Shut down; kept because UMMs of 2021-2022 name it
+heimdal,field,Heimdal,sodir_field,43590,https://factpages.sodir.no/field/pageview/all/43590,Kept because UMMs of 2021-2022 name it; its status (Shut down) comes from Sodir
 valhall,field,Valhall,sodir_field,43548,https://factpages.sodir.no/field/pageview/all/43548,
 snoehvit,field,Snøhvit,sodir_field,2053062,https://factpages.sodir.no/field/pageview/all/2053062,
 gjoea,field,Gjøa,sodir_field,4467574,https://factpages.sodir.no/field/pageview/all/4467574,
@@ -50,7 +52,6 @@ aasgard-transport,pipeline,Åsgard Transport,sodir_pipeline,307674,https://factp
 skarv-gassror,pipeline,Skarv Gassrør,sodir_pipeline,406393,https://factpages.sodir.no/tuf/pageview/pipeline/all/406393,
 norne-gasstransport,pipeline,Norne Gasstransport,sodir_pipeline,319132,https://factpages.sodir.no/tuf/pageview/tuf/1035984,
 heidrun-gasstransport,pipeline,Heidrun Gasstransport,sodir_pipeline,321852,https://factpages.sodir.no/tuf/pageview/tuf/1035969,
-draugen-gasseksport,pipeline,Draugen Gasseksport,sodir_pipeline,326068,https://factpages.sodir.no/tuf/pageview/tuf/1035952,
 polarled,pipeline,Polarled,sodir_pipeline,444927,https://factpages.sodir.no/tuf/pageview/tuf/17343422,
 ormen-lange-pipelines,pipeline,Ormen Lange PL-A and PL-B,sodir_pipeline,371254;371292,https://factpages.sodir.no/tuf/pageview/pipeline/all/371254,
 gina-krog-gasseksport,pipeline,Gina Krog Gasseksport,schematic,facility:443856;facility:272365,https://factpages.sodir.no/tuf/pageview/tuf/23412516,Sodir pipeline 444651 (GINA KROG -> SLEIPNER A) has no track: straight line between its from and to facilities
@@ -62,6 +63,7 @@ zeepipe-i,pipeline,Zeepipe I,sodir_pipeline,321002;310326;321036,https://factpag
 langeled-north,pipeline,Langeled (Nyhamna - Sleipner R),sodir_pipeline,369461,https://factpages.sodir.no/tuf/pageview/tuf/2450169,Split from Langeled at Sleipner R as in Lovdata Område D
 langeled-south,pipeline,Langeled (Sleipner R - Easington),sodir_pipeline,369498,https://factpages.sodir.no/tuf/pageview/tuf/2450169,Split from Langeled at Sleipner R as in Lovdata Område D
 europipe-i,pipeline,Europipe I,sodir_pipeline,326340;327394,https://factpages.sodir.no/tuf/pageview/tuf/124262,
+europipe-dornum-emden,pipeline,Europipe onshore line Dornum - Emden (to the Europipe Metering Station),schematic,nearest:europipe-i;facility:416479;facility:286141,https://gassco.eu/en/rorledningsnettverk/europipe/,"Gassco: 42-inch, 48 km, Dornum to the metering station at Emden. Not in Sodir: drawn from the end of Europipe I's Sodir track via Sodir's DORNUM facility to EMDEN"
 europipe-ii,pipeline,Europipe II,sodir_pipeline,323212,https://factpages.sodir.no/tuf/pageview/tuf/2454909,
 franpipe,pipeline,Franpipe,sodir_pipeline,326374,https://factpages.sodir.no/tuf/pageview/tuf/124202,
 statpipe-dry-gas,pipeline,"Statpipe, dry gas (Kårstø and Heimdal - Draupner S - Norpipe Y)",sodir_pipeline,323042;322464;326408,https://factpages.sodir.no/tuf/pageview/tuf/123940,Statpipe segments downstream of Kårstø

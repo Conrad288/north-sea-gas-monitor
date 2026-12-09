@@ -32,7 +32,7 @@ before leaving for Canada if exams allow, phases 3–5 during the exchange.
 
 - [ ] `topology.csv`: field → plant → pipeline → landing point, checked by hand
 - [ ] `network.geojson` from Sodir geometry
-- [ ] deck.gl 3D map with animated flows and outage markers
+- [ ] 3D globe map (style: docs/design.md) with animated flows and outage markers
 - [ ] Storage tracker chart; source and as-of on every panel
 - [ ] Deployed at a public URL
 

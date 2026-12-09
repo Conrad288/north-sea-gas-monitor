@@ -13,7 +13,7 @@ Phase 1: pipeline skeleton (see docs/plan.md)
 - .github/workflows/: hourly.yml (outages), daily.yml (flows, storage), deploy.yml
 
 ## Commands
-- Run pipeline: python -m pipeline.run --job hourly|daily
+- Run pipeline: python -m pipeline.run --job hourly|daily|topology
 - Tests: pytest pipeline/tests
 - Frontend dev: cd web && npm run dev
 - Frontend build: cd web && npm run build

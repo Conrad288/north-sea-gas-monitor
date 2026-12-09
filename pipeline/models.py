@@ -477,7 +477,8 @@ class FlowsFile(BaseModel):
 # network.geojson: fields, plants, pipelines and landing points (pipeline/transform/topology.py)
 # ---------------------------------------------------------------------------------------------------
 
-NetworkNodeType = Literal["field", "plant", "pipeline", "landing_point", "group"]
+# hub: a platform where gas changes pipeline (Draupner S, Draupner E); it processes nothing.
+NetworkNodeType = Literal["field", "plant", "pipeline", "landing_point", "group", "hub"]
 # "sodir": Sodir FactMaps geometry, simplified. "schematic": a straight line standing in for a segment Sodir
 # does not have (UK pipelines, onshore lines, a T-connection). "none": no geometry (groups).
 GeometryQuality = Literal["sodir", "schematic", "none"]
@@ -530,6 +531,7 @@ _GEOMETRY_TYPES: dict[str, set[str]] = {
     "landing_point": {"Point"},
     "pipeline": {"LineString", "MultiLineString"},
     "group": set(),
+    "hub": {"Point"},
 }
 
 
@@ -547,9 +549,18 @@ class NetworkFeatureProperties(BaseModel):
     source_url: str  # the page that cites the node (Sodir FactPages, Lovdata, Gassco UMM)
     members: list[NetworkId] | None  # groups only: the ids that are member_of the group in topology.csv
     part_of: NetworkId | None  # schematic links only: the pipeline the link completes
+    # Pipelines only (links too): does the pipeline's route run in Gassled, the system Gassco operates? False for
+    # the routes through UK systems (FLAGS, FUKA into SEGAL). From topology.csv's `gassled` column.
+    gassled: bool | None
+    # Fields only: Sodir's activity status as published (fldCurrentActivitySatus), e.g. "Producing", "Shut down".
+    status: str | None
 
     @model_validator(mode="after")
     def _fields_match_type(self) -> NetworkFeatureProperties:
+        if (self.gassled is not None) != (self.type == "pipeline"):
+            raise ValueError(f"{self.id}: gassled is set for pipelines and only for them")
+        if (self.status is not None) != (self.type == "field"):
+            raise ValueError(f"{self.id}: status is set for fields and only for them")
         if (self.country is not None) != (self.type == "landing_point"):
             raise ValueError(f"{self.id}: country is set for landing points and only for them")
         if (self.members is not None) != (self.type == "group"):

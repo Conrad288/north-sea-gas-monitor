@@ -4,7 +4,8 @@ The config is a tiny network with every kind of row the real one has:
 
     delta-field --line-a--> gamma-plant --line-b--> alpha-point   (line-b ends 5.6 km short: a schematic link)
     epsilon-field --member_of--> eta-group --processing--> gamma-plant --line-c (schematic)--> beta-point
-    zeta-field --line-d, member_of--> eta-group
+    zeta-field --line-d, member_of--> eta-group                     (gassled false: line-d is outside Gassled)
+    gamma-plant --line-b--> theta-hub --line-e (schematic)--> beta-point   (a hub in a via chain)
 
 The layers copy the layout of the real cache (data/raw/sodir/<key>.json, pipeline/sources/sodir.py): the
 attribute names are Sodir's, the values are not. write_config() writes the three CSV files with optional text
@@ -33,16 +34,19 @@ line-a,pipeline,Line A,sodir_pipeline,7001,https://factpages.sodir.no/tuf/pagevi
 line-b,pipeline,Line B,sodir_pipeline,7002,https://factpages.sodir.no/tuf/pageview/tuf/6001,SYNTHETIC
 line-c,pipeline,Line C,schematic,facility:9003;facility:9002,https://example.invalid/synthetic/line-c,SYNTHETIC
 line-d,pipeline,Line D,sodir_pipeline,7003,https://example.invalid/synthetic/line-d,SYNTHETIC
+theta-hub,hub,Theta Hub,sodir_facility,9004,https://example.invalid/synthetic/theta,SYNTHETIC platform on line-b
+line-e,pipeline,Line E,schematic,facility:9004;facility:9002,https://example.invalid/synthetic/line-e,SYNTHETIC
 """
 
 TOPOLOGY_CSV = """\
-from_id,from_type,to_id,to_type,via_pipeline_id,relation,source,source_url,confidence,note
-delta-field,field,gamma-plant,plant,line-a,processing,SYNTHETIC: Sodir from/to,https://example.invalid/synthetic/1,data,
-eta-group,group,gamma-plant,plant,,processing,SYNTHETIC: a text,https://example.invalid/synthetic/2,documented,
-epsilon-field,field,eta-group,group,,member_of,SYNTHETIC: a guess,https://example.invalid/synthetic/3,inferred,SYNTHETIC: assumed
-zeta-field,field,eta-group,group,line-d,member_of,SYNTHETIC: a text,https://example.invalid/synthetic/4,documented,
-gamma-plant,plant,alpha-point,landing_point,line-b,gas_export,SYNTHETIC: Sodir from/to,https://example.invalid/synthetic/5,data,
-gamma-plant,plant,beta-point,landing_point,line-c,gas_export,SYNTHETIC: a text,https://example.invalid/synthetic/6,documented,
+from_id,from_type,to_id,to_type,via_pipeline_id,relation,source,source_url,confidence,note,gassled
+delta-field,field,gamma-plant,plant,line-a,processing,SYNTHETIC: Sodir from/to,https://example.invalid/synthetic/1,data,,true
+eta-group,group,gamma-plant,plant,,processing,SYNTHETIC: a text,https://example.invalid/synthetic/2,documented,,true
+epsilon-field,field,eta-group,group,,member_of,SYNTHETIC: a guess,https://example.invalid/synthetic/3,inferred,SYNTHETIC: assumed,true
+zeta-field,field,eta-group,group,line-d,member_of,SYNTHETIC: a text,https://example.invalid/synthetic/4,documented,,false
+gamma-plant,plant,alpha-point,landing_point,line-b,gas_export,SYNTHETIC: Sodir from/to,https://example.invalid/synthetic/5,data,,true
+gamma-plant,plant,beta-point,landing_point,line-c,gas_export,SYNTHETIC: a text,https://example.invalid/synthetic/6,documented,,true
+gamma-plant,plant,beta-point,landing_point,line-b;theta-hub;line-e,gas_export,SYNTHETIC: a text,https://example.invalid/synthetic/7,documented,,true
 """
 
 ALIASES_CSV = """\
@@ -72,8 +76,10 @@ def _facility(npdid: int, name: str, lon: float, lat: float, nation: str) -> dic
             "geometry": {"type": "Point", "coordinates": [lon, lat]}}
 
 
-def _field(npdid: int, name: str, geometry: dict[str, Any]) -> dict[str, Any]:
-    return {"properties": {"OBJECTID": npdid, "fldNpdidField": npdid, "fldName": name, "fldDateUpdated": JAN_1_2026_MS},
+def _field(npdid: int, name: str, geometry: dict[str, Any], status: str = "Producing") -> dict[str, Any]:
+    # fldCurrentActivitySatus: Sodir's attribute name, misspelt as published.
+    return {"properties": {"OBJECTID": npdid, "fldNpdidField": npdid, "fldName": name, "fldDateUpdated": JAN_1_2026_MS,
+                           "fldCurrentActivitySatus": status},
             "geometry": geometry}
 
 
@@ -92,12 +98,13 @@ def layers() -> dict[str, list[dict[str, Any]]]:
             _facility(9001, "ALPHA", 5.0, 55.0, "DE"),
             _facility(9002, "BETA", 3.0, 54.0, "GB"),
             _facility(9003, "GAMMA", 5.0, 60.0, "NO"),
+            _facility(9004, "THETA", 5.0, 57.5, "NO"),  # on line-b
         ],
         "fields": [
             _field(8001, "DELTA", {"type": "Polygon", "coordinates": [_square(4.0, 60.5, 0.1)]}),
             _field(8002, "EPSILON", {"type": "MultiPolygon",
                                      "coordinates": [[_square(6.0, 60.0, 0.1)], [_square(6.3, 60.0, 0.05)]]}),
-            _field(8003, "ZETA", {"type": "Polygon", "coordinates": [_square(6.5, 61.5, 0.1)]}),
+            _field(8003, "ZETA", {"type": "Polygon", "coordinates": [_square(6.5, 61.5, 0.1)]}, status="Shut down"),
         ],
         "pipelines": [
             _pipeline(7001, {"type": "LineString", "coordinates": line_a}),
