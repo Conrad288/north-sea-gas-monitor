@@ -81,6 +81,46 @@ export interface FlowsFile {
 }
 
 // ------------------------------------------------------------------------------------------------------------
+// outages.json
+// ------------------------------------------------------------------------------------------------------------
+
+/** REMIT event status, as published (pydantic `Outage.status`). */
+export type OutageStatus = 'Active' | 'Dismissed' | 'Inactive';
+
+/** pydantic `Outage`: one UMM thread, as of its latest version. */
+export interface Outage {
+  /** UMM thread id, e.g. "2026-170-B". */
+  id: string;
+  /** Slug of the published asset name (one per spelling). Not the map id: use topology_id. */
+  asset_id: string;
+  /** The network.geojson feature id of the affected asset (pipeline/config/asset_aliases.csv). The map joins on it. */
+  topology_id: string;
+  /** As published, e.g. "Kaarstoe" (Gassco writes Norwegian letters in ASCII). */
+  asset_name: string;
+  type: 'planned' | 'unplanned';
+  /** Event start and end of the latest version, UTC. */
+  start: UtcDatetime;
+  end: UtcDatetime;
+  /** Unavailable capacity in mcm/d, always > 0. */
+  volume_mcmd: number;
+  /** Publication time of the thread's first version (when the market first heard). */
+  published_at: UtcDatetime;
+  /** Publication time of its latest version. */
+  updated_at: UtcDatetime;
+  status: OutageStatus;
+  /** Follow-up threads ("2026-170", "2026-170-B") share it. */
+  incident_id: string;
+}
+
+/** pydantic `OutagesFile`: data/public/outages.json. */
+export interface OutagesFile {
+  generated_at: UtcDatetime;
+  /** Newest publication time in the source data: how fresh the outage list is. */
+  as_of: UtcDatetime;
+  records: Outage[];
+}
+
+// ------------------------------------------------------------------------------------------------------------
 // network.geojson
 // ------------------------------------------------------------------------------------------------------------
 
@@ -122,7 +162,16 @@ export type NetworkFeatureProperties = {
   gassled: boolean | null;
   /** Fields only: Sodir's activity status as published, e.g. "Producing", "Shut down". */
   status: string | null;
+  /**
+   * Pipelines only (links too). "downstream": the coordinates of every part run the way the gas moves (first point
+   * upstream), so particles can follow them. "unknown": not oriented (rows disagree, or no row orients a part);
+   * the map draws no particles on it.
+   */
+  direction: PipelineDirection | null;
 };
+
+/** pydantic `PipelineDirection`. */
+export type PipelineDirection = 'downstream' | 'unknown';
 
 /** pydantic `NetworkFeature`. Groups have a null geometry. */
 export interface NetworkFeature {

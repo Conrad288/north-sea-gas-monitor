@@ -10,6 +10,7 @@ Each rule is one function and its docstring says why:
   rule 2  merge_sources         a message in both stores: the Atom row is kept and differences are logged
   rule 3  check_capacity        sign check; the published value stays in unavailable_capacity_raw
   rule 4  build_thread_table    one record per thread: news time from the first version, the rest from the latest
+  rule 5  map_topology_ids      every thread's asset -> its network.geojson id (pipeline/config/asset_aliases.csv)
   rule 6  select_outages        what outages.json holds: the last 90 days, without threads that are not outages
 
 build_threads() runs rules 1-4 on the committed files and returns the full thread table, every thread
@@ -33,6 +34,7 @@ import pandas as pd
 
 from pipeline.models import Outage, OutagesFile, UmmMessage, format_utc
 from pipeline.sources import acer, gassco
+from pipeline.transform import topology
 
 logger = logging.getLogger(__name__)
 
@@ -65,17 +67,20 @@ def utc_now() -> datetime:
 # ---------------------------------------------------------------------------------------------------
 
 
-def build_threads(acer_path: Path | None = None, atom_path: Path | None = None) -> pd.DataFrame:
-    """Rules 1-4 on both stores: one row per UMM thread, with every flag. Not filtered by date or flag.
+def build_threads(
+    acer_path: Path | None = None, atom_path: Path | None = None, aliases_path: Path | None = None
+) -> pd.DataFrame:
+    """Rules 1-5 on both stores: one row per UMM thread, with every flag. Not filtered by date or flag.
 
-    Columns: id, incident_id, asset_name, asset_id, type, start, end, volume_mcmd,
+    Columns: id, incident_id, asset_name, asset_id, topology_id, type, start, end, volume_mcmd,
     unavailable_capacity_raw, capacity_flag, sign_corrected, status, statuses_seen, published_at,
     updated_at, first_version, latest_version, n_messages, id_collision, event_type, reason, source.
     The first fields match models.Outage; the others are kept for analysis. first_version > 1 means the
     thread began before the ACER export window, so its published_at is the earliest version on file,
     not the market's first news.
 
-    Paths default to the committed files, read when called (tests point them elsewhere).
+    Paths default to the committed files, read when called (tests point them elsewhere); aliases_path is
+    pipeline/config/asset_aliases.csv by default.
     """
     acer_rows = load_store(acer_path or acer.HISTORY_PATH, acer_extras=True)
     atom_rows = load_store(atom_path or gassco.STORE_PATH, acer_extras=False)
@@ -88,7 +93,7 @@ def build_threads(acer_path: Path | None = None, atom_path: Path | None = None) 
     messages = check_capacity(merge_sources(acer_messages, atom_messages))
     threads = build_thread_table(messages)
     logger.info("Messages -> threads (rule 4): %d -> %d", len(messages), len(threads))
-    return threads
+    return map_topology_ids(threads, load_topology_ids(aliases_path))
 
 
 def build_outages_file(threads: pd.DataFrame, now: datetime) -> OutagesFile:
@@ -103,6 +108,14 @@ def build_outages_file(threads: pd.DataFrame, now: datetime) -> OutagesFile:
         raise ValueError(
             f"No outage records for a run at {format_utc(now)} ({len(threads)} threads in total); "
             "outages.json and meta.json are left as they are"
+        )
+    unplaced = selected.loc[selected["topology_id"] == topology.UNMAPPED, "asset_name"]
+    if not unplaced.empty:
+        # An outage the map cannot place would be silently missing from it. asset_aliases.csv allows "unmapped"
+        # for names no source places; none is used today, and an outage on one must stop the run until it is.
+        raise ValueError(
+            f"Outage(s) on assets mapped to {topology.UNMAPPED!r} in asset_aliases.csv: "
+            f"{sorted(set(unplaced))}; map them to a network.geojson id. outages.json is left as it is"
         )
     records = [_to_outage(row) for row in selected.to_dict("records")]
     return OutagesFile(generated_at=now, as_of=_py(threads["updated_at"].max()), records=records)
@@ -375,7 +388,7 @@ def build_thread_table(messages: pd.DataFrame) -> pd.DataFrame:
     thread is Troll, and its published_at is the earliest version 001 (the Heidrun message).
     Follow-up threads ("-A", "-B") stay separate records that share incident_id; merging an incident is
     an analysis choice (Phase 3), not done here.
-    asset_id is asset_slug(asset_name).
+    asset_id is asset_slug(asset_name); topology_id is added by rule 5 (map_topology_ids).
     """
     unknown = sorted(set(messages["unavailability_type"]) - set(TYPE_NAMES))
     if unknown:
@@ -416,6 +429,42 @@ def build_thread_table(messages: pd.DataFrame) -> pd.DataFrame:
         "source": latest["source"],
     })
     return threads.reset_index(drop=True)
+
+
+# ---------------------------------------------------------------------------------------------------
+# Rule 5: the network id of each thread's asset
+# ---------------------------------------------------------------------------------------------------
+
+
+def load_topology_ids(path: Path | None = None) -> dict[str, str]:
+    """asset_aliases.csv as {umm_asset_name: topology_id} (pipeline/transform/topology.py reads and checks it)."""
+    return {alias.umm_asset_name: alias.topology_id for alias in topology.load_aliases(path)}
+
+
+def map_topology_ids(threads: pd.DataFrame, topology_ids: dict[str, str]) -> pd.DataFrame:
+    """Rule 5: topology_id = the network.geojson id of the thread's asset, from asset_aliases.csv.
+
+    Why not asset_id: the slug of a published name matches a network id only by luck. "Gina Krog Import" slugs
+    to gina-krog-import, but the line is gina-krog-gassimport; "Hammerfest LNG - Melkoeya" slugs to
+    hammerfest-lng-melkoeya, but the plant is hammerfest-lng (and Gassco has used four spellings of it). The
+    hand-checked alias table is the join, and the site cannot read it (it reads only data/public/), so the
+    id travels in outages.json.
+
+    A thread whose asset name has no row in asset_aliases.csv raises, listing every such name: the hourly job
+    then fails loudly instead of publishing an outage the map cannot place. Add the name to asset_aliases.csv
+    (and run the topology job, which checks it) to fix it. An alias to "unmapped" is kept here (the thread
+    table is for analysis too); build_outages_file refuses it in outages.json.
+    """
+    missing = sorted(set(threads["asset_name"]) - set(topology_ids))
+    if missing:
+        raise ValueError(
+            f"UMM asset name(s) {missing} have no row in pipeline/config/asset_aliases.csv, so their outages "
+            "cannot be placed on the map; add them (then run python -m pipeline.run --job topology to check)"
+        )
+    mapped = threads.assign(topology_id=threads["asset_name"].map(topology_ids))
+    columns = list(threads.columns)
+    columns.insert(columns.index("asset_id") + 1, "topology_id")
+    return mapped[columns]
 
 
 def asset_slug(asset_name: str) -> str:
@@ -476,6 +525,7 @@ def _to_outage(row: dict[str, object]) -> Outage:
     return Outage(
         id=row["id"],
         asset_id=row["asset_id"],
+        topology_id=row["topology_id"],
         asset_name=row["asset_name"],
         type=row["type"],
         start=_py(row["start"]),

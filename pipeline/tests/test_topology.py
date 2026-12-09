@@ -121,6 +121,113 @@ def test_a_schematic_line_can_start_on_a_pipeline(tmp_path: Path) -> None:
     assert line_f["properties"]["source"].startswith("Schematic: straight line from the nearest point of line-b to BETA")
 
 
+# ---------------------------------------------------------------------------------------------------
+# Flow direction (Phase 2.3): each part turned to run with the gas, from the via chains
+# ---------------------------------------------------------------------------------------------------
+
+
+def directions(network: NetworkFile) -> dict[str, str | None]:
+    return {f.properties.id: f.properties.direction for f in network.features}
+
+
+def test_every_pipeline_and_link_has_a_direction_and_nothing_else_does(tmp_path: Path) -> None:
+    by_id = directions(build(tmp_path))
+    assert {k: v for k, v in by_id.items() if v is not None} == {
+        "line-a": "downstream", "line-b": "downstream", "line-c": "downstream", "line-e": "downstream",
+        "line-b--alpha-point": "downstream",
+        "line-d": "unknown",  # used only in a member_of row (zeta-field -> eta-group), which orients nothing
+    }
+    assert by_id["gamma-plant"] is None and by_id["eta-group"] is None and by_id["delta-field"] is None
+
+
+def test_a_line_stored_against_the_gas_is_reversed(tmp_path: Path) -> None:
+    data = syn.layers()
+    line_a = data["pipelines"][0]["geometry"]["coordinates"]
+    data["pipelines"][0]["geometry"]["coordinates"] = line_a[::-1]  # Sodir order: Gamma -> Delta
+    feature = next(f for f in build(tmp_path, data).features if f.properties.id == "line-a")
+    assert feature.geometry.coordinates == [[(4.0, 60.5), (5.0, 60.0)]]  # Delta (the field) first
+    assert feature.properties.direction == "downstream"
+
+
+def test_turning_changes_the_order_of_the_points_never_their_values(tmp_path: Path) -> None:
+    data = syn.layers()
+    for record in data["pipelines"]:
+        if record["geometry"] and record["geometry"]["type"] == "LineString":
+            record["geometry"]["coordinates"].reverse()
+    model = load(tmp_path)
+    built, _ = topology._raw_geometry(model, data)
+    by_id = {f.properties.id: f for f in topology.build_network(model, data, syn.LANDING_POINTS, NOW).features}
+    for pipeline_id in ("line-a", "line-b", "line-d"):
+        geometry = by_id[pipeline_id].geometry
+        parts = geometry.coordinates if geometry.type == "MultiLineString" else [geometry.coordinates]
+        assert [sorted(part) for part in parts] == [sorted(part) for part in topology.simplified_parts(built, pipeline_id)]
+
+
+def test_member_of_rows_orient_nothing_and_say_why(tmp_path: Path) -> None:
+    model = load(tmp_path)
+    built, _ = topology._raw_geometry(model, syn.layers())
+    line_d = topology.orient_pipelines(model, built)["line-d"]
+    assert line_d.direction == "unknown"
+    assert line_d.reverse == (False, False)  # left as Sodir has it
+    assert line_d.reason == ("no row orients part 1 of 2 (used in: member_of); "
+                             "no row orients part 2 of 2 (used in: member_of)")
+
+
+def test_rows_that_disagree_leave_the_line_unknown(tmp_path: Path) -> None:
+    # A gas_import row sending gas from gamma-plant back along line-a to delta-field: last -> first, against the
+    # processing row's first -> last.
+    rows = syn.TOPOLOGY_CSV + ("gamma-plant,plant,delta-field,field,line-a,gas_import,SYNTHETIC: a text,"
+                               "https://example.invalid/synthetic/8,documented,,true\n")
+    model = load(tmp_path, topology=rows)
+    assert topology.validate(model, syn.LANDING_POINTS, syn.UMM_NAMES, syn.layers()) == []
+    built, _ = topology._raw_geometry(model, syn.layers())
+    line_a = topology.orient_pipelines(model, built)["line-a"]
+    assert line_a.direction == "unknown"
+    assert line_a.reason == "rows disagree on part 1: topology.csv lines [2] read it first -> last, lines [9] last -> first"
+    assert directions(build(tmp_path, topology=rows))["line-a"] == "unknown"
+
+
+def test_a_gas_import_row_orients_its_line_towards_the_field(tmp_path: Path) -> None:
+    """Like gina-krog-gassimport: gas sent from a group (no geometry) to a field. Only the field side can vote."""
+    nodes = syn.NODES_CSV + "line-g,pipeline,Line G,schematic,facility:9003;facility:9004,https://example.invalid/g,x\n"
+    rows = syn.TOPOLOGY_CSV + ("eta-group,group,delta-field,field,line-g,gas_import,SYNTHETIC: a text,"
+                               "https://example.invalid/synthetic/8,documented,,true\n")
+    feature = next(f for f in build(tmp_path, nodes=nodes, topology=rows).features if f.properties.id == "line-g")
+    # Stored GAMMA (5.0, 60.0) -> THETA (5.0, 57.5); GAMMA is the end nearer Delta (4.0, 60.5), so it is downstream.
+    assert feature.geometry.coordinates == [(5.0, 57.5), (5.0, 60.0)]
+    assert feature.properties.direction == "downstream"
+
+
+def test_a_part_whose_ends_meet_has_no_direction_and_does_not_block_the_rest(tmp_path: Path) -> None:
+    data = syn.layers()
+    line_b = data["pipelines"][1]
+    stub = [[5.0, 57.5], [5.003, 57.503], [5.0, 57.5]]  # out and back about 0.4 km, as Sodir has on Åsgard
+    line_b["geometry"] = {"type": "MultiLineString", "coordinates": [line_b["geometry"]["coordinates"], stub]}
+    model = load(tmp_path)
+    built, _ = topology._raw_geometry(model, data)
+    turn = topology.orient_pipelines(model, built)["line-b"]
+    assert (turn.direction, turn.directionless, turn.reverse) == ("downstream", (2,), (False, False))
+    assert directions(build(tmp_path, data))["line-b"] == "downstream"
+
+
+def test_a_row_that_contradicts_itself_about_a_part_does_not_vote() -> None:
+    """The end nearer the previous node is also nearer the next one: the part is not between them in this row."""
+    built = topology._Built(points={"p": (0.0, 0.0), "n": (0.0, 0.1)}, lines={}, polygons={}, source={}, dates=[],
+                            nation={}, status={})
+    part = [(0.0, 0.05), (0.0, 5.0)]  # first end between p and n, last end far away from both
+    assert topology.part_vote(part, "p", "n", built) == 0
+    assert topology.part_vote(part, "p", "far", built) == 1  # "far" has no geometry: only p's side votes
+    assert topology.part_vote(part[::-1], "p", "far", built) == -1
+
+
+def test_distance_to_a_field_is_zero_inside_it() -> None:
+    square = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0), (0.0, 0.0)]
+    built = topology._Built(points={}, lines={}, polygons={"f": [[square]]}, source={}, dates=[], nation={}, status={})
+    assert topology.km_to_node((0.5, 0.5), "f", built) == 0.0
+    assert topology.km_to_node((2.0, 0.5), "f", built) == pytest.approx(111.2, abs=0.1)  # 1 degree east of the edge
+    assert topology.km_to_node((2.0, 0.5), "group-without-geometry", built) is None
+
+
 def test_paths_per_landing_point(tmp_path: Path) -> None:
     paths = topology.landing_paths(load(tmp_path))
     assert sorted(topology.format_path(p) for p in paths["alpha-point"]) == [
@@ -143,6 +250,8 @@ def test_describe_lists_inferred_rows_aliases_and_unmapped(tmp_path: Path) -> No
     assert "'Mystery Asset' -> unmapped (inferred)" in text
     assert "Unmapped: Mystery Asset" in text
     assert "line-b--alpha-point 5.6 km" in text
+    assert "Pipeline direction (pipelines and links): {'downstream': 5, 'unknown': 1}" in text
+    assert "unknown: line-d: no row orients part 1 of 2 (used in: member_of)" in text
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -442,13 +551,19 @@ def test_meta_merge_keeps_the_other_datasets(tmp_path: Path) -> None:
 
 def test_network_models_reject_inconsistent_properties() -> None:
     base = dict(id="x", type="plant", name="X", country=None, geometry_quality="sodir", source="s", source_url="u",
-                members=None, part_of=None, gassled=None, status=None)
+                members=None, part_of=None, gassled=None, status=None, direction=None)
     NetworkFeatureProperties.model_validate(base)
     NetworkFeatureProperties.model_validate({**base, "type": "hub"})
-    NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "gassled": False})
+    NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "gassled": False, "direction": "unknown"})
     NetworkFeatureProperties.model_validate({**base, "type": "field", "status": "Shut down"})
     with pytest.raises(ValidationError, match="gassled is set for pipelines"):
-        NetworkFeatureProperties.model_validate({**base, "type": "pipeline"})
+        NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "direction": "downstream"})
+    with pytest.raises(ValidationError, match="direction is set for pipelines"):
+        NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "gassled": True})
+    with pytest.raises(ValidationError, match="direction is set for pipelines"):
+        NetworkFeatureProperties.model_validate({**base, "direction": "downstream"})
+    with pytest.raises(ValidationError):
+        NetworkFeatureProperties.model_validate({**base, "type": "pipeline", "gassled": True, "direction": "upstream"})
     with pytest.raises(ValidationError, match="status is set for fields"):
         NetworkFeatureProperties.model_validate({**base, "type": "field"})
     for change in ({"country": "DE"}, {"members": []}, {"geometry_quality": "none"}, {"part_of": "y"},

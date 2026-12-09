@@ -252,8 +252,13 @@ class Outage(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     id: str  # UMM thread id, e.g. "2026-170-B"
-    # Slug of asset_name ("Aasta Hansteen" -> "aasta-hansteen"); joins to network.geojson in Phase 2.
+    # Slug of asset_name ("Aasta Hansteen" -> "aasta-hansteen"): stable per published spelling, kept for analysis
+    # and as a key; it is NOT the map id (two spellings of one asset get two slugs).
     asset_id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    # The network.geojson feature id of the affected asset, from pipeline/config/asset_aliases.csv
+    # (umm_asset_name -> topology_id): "Gina Krog Import" -> "gina-krog-gassimport", every Hammerfest spelling ->
+    # "hammerfest-lng". This, not asset_id, is what the site joins on.
+    topology_id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     asset_name: str  # as published, no spelling fixes
     type: Literal["planned", "unplanned"]
     start: UtcDatetime  # event start of the latest version
@@ -482,6 +487,8 @@ NetworkNodeType = Literal["field", "plant", "pipeline", "landing_point", "group"
 # "sodir": Sodir FactMaps geometry, simplified. "schematic": a straight line standing in for a segment Sodir
 # does not have (UK pipelines, onshore lines, a T-connection). "none": no geometry (groups).
 GeometryQuality = Literal["sodir", "schematic", "none"]
+# Whether a pipeline's coordinates run the way the gas moves (see NetworkFeatureProperties.direction).
+PipelineDirection = Literal["downstream", "unknown"]
 # A topology id ("europipe-ii", the same id as in pipeline/config/topology.csv), or a schematic link that
 # completes a pipeline to a node, written "<pipeline id>--<node id>" ("europipe-i--emden").
 NetworkId = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*(--[a-z0-9]+(-[a-z0-9]+)*)?$")]
@@ -554,11 +561,18 @@ class NetworkFeatureProperties(BaseModel):
     gassled: bool | None
     # Fields only: Sodir's activity status as published (fldCurrentActivitySatus), e.g. "Producing", "Shut down".
     status: str | None
+    # Pipelines only (links too): "downstream" = every part of the line is ordered the way the gas moves (first
+    # coordinate upstream), from the via chains in topology.csv; "unknown" = it could not be oriented (rows
+    # disagree, or a part is not oriented by any row), and the coordinates are as Sodir/the schematic gives them.
+    # pipeline/transform/topology.py, orient_pipelines, has the rule.
+    direction: PipelineDirection | None
 
     @model_validator(mode="after")
     def _fields_match_type(self) -> NetworkFeatureProperties:
         if (self.gassled is not None) != (self.type == "pipeline"):
             raise ValueError(f"{self.id}: gassled is set for pipelines and only for them")
+        if (self.direction is not None) != (self.type == "pipeline"):
+            raise ValueError(f"{self.id}: direction is set for pipelines and only for them")
         if (self.status is not None) != (self.type == "field"):
             raise ValueError(f"{self.id}: status is set for fields and only for them")
         if (self.country is not None) != (self.type == "landing_point"):

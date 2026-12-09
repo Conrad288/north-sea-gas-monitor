@@ -1,10 +1,11 @@
 {
-  "generated_at": "2026-12-08T12:19:24Z",
+  "generated_at": "2026-12-09T13:15:15Z",
   "as_of": "2026-12-07T06:52:31.003Z",
   "records": [
     {
       "id": "2026-92",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2026-07-04T04:00:00Z",
@@ -18,6 +19,7 @@
     {
       "id": "2026-259",
       "asset_id": "ormen-lange",
+      "topology_id": "ormen-lange",
       "asset_name": "Ormen Lange",
       "type": "planned",
       "start": "2026-07-13T04:00:00Z",
@@ -31,6 +33,7 @@
     {
       "id": "2026-106",
       "asset_id": "emden",
+      "topology_id": "emden",
       "asset_name": "Emden",
       "type": "planned",
       "start": "2026-08-03T04:00:00Z",
@@ -44,6 +47,7 @@
     {
       "id": "2026-14",
       "asset_id": "gina-krog-import",
+      "topology_id": "gina-krog-gassimport",
       "asset_name": "Gina Krog Import",
       "type": "planned",
       "start": "2026-08-28T04:00:00Z",
@@ -57,6 +61,7 @@
     {
       "id": "2026-52",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "planned",
       "start": "2026-08-28T04:00:00Z",
@@ -70,6 +75,7 @@
     {
       "id": "2026-6",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-09-03T04:00:00Z",
@@ -83,6 +89,7 @@
     {
       "id": "2026-115",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2026-09-04T04:00:00Z",
@@ -96,6 +103,7 @@
     {
       "id": "2026-20",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2026-09-06T04:00:00Z",
@@ -109,6 +117,7 @@
     {
       "id": "2026-303",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-09-08T04:00:00Z",
@@ -122,6 +131,7 @@
     {
       "id": "2026-310",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2026-09-08T04:00:00Z",
@@ -135,6 +145,7 @@
     {
       "id": "2026-31",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2026-09-10T04:00:00Z",
@@ -148,6 +159,7 @@
     {
       "id": "2026-304",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-09-12T04:00:00Z",
@@ -161,6 +173,7 @@
     {
       "id": "2026-313",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "unplanned",
       "start": "2026-09-13T12:57:00Z",
@@ -174,6 +187,7 @@
     {
       "id": "2026-314",
       "asset_id": "ormen-lange",
+      "topology_id": "ormen-lange",
       "asset_name": "Ormen Lange",
       "type": "unplanned",
       "start": "2026-09-14T04:00:00Z",
@@ -187,6 +201,7 @@
     {
       "id": "2026-41",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2026-09-15T04:00:00Z",
@@ -200,6 +215,7 @@
     {
       "id": "2026-315",
       "asset_id": "fields-delivering-into-segal",
+      "topology_id": "fields-delivering-into-segal",
       "asset_name": "Fields Delivering into SEGAL",
       "type": "unplanned",
       "start": "2026-09-15T13:31:00Z",
@@ -213,6 +229,7 @@
     {
       "id": "2026-126",
       "asset_id": "norne",
+      "topology_id": "norne",
       "asset_name": "Norne",
       "type": "planned",
       "start": "2026-09-16T04:00:00Z",
@@ -226,6 +243,7 @@
     {
       "id": "2026-21",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2026-09-16T04:00:00Z",
@@ -239,6 +257,7 @@
     {
       "id": "2026-316",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-09-16T04:00:00Z",
@@ -252,6 +271,7 @@
     {
       "id": "2026-42",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2026-09-16T04:00:00Z",
@@ -265,6 +285,7 @@
     {
       "id": "2026-317",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-09-17T04:00:00Z",
@@ -278,6 +299,7 @@
     {
       "id": "2026-292",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-09-18T04:00:00Z",
@@ -291,6 +313,7 @@
     {
       "id": "2026-318",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-09-18T04:00:00Z",
@@ -304,6 +327,7 @@
     {
       "id": "2026-323",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2026-09-18T04:00:00Z",
@@ -317,6 +341,7 @@
     {
       "id": "2026-132",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2026-09-21T04:00:00Z",
@@ -330,6 +355,7 @@
     {
       "id": "2026-52-A",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "unplanned",
       "start": "2026-09-21T04:00:00Z",
@@ -343,6 +369,7 @@
     {
       "id": "2026-94",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-09-21T04:00:00Z",
@@ -356,6 +383,7 @@
     {
       "id": "2026-111",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2026-09-22T04:00:00Z",
@@ -369,6 +397,7 @@
     {
       "id": "2026-129",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-09-22T04:00:00Z",
@@ -382,6 +411,7 @@
     {
       "id": "2026-217",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2026-09-22T04:00:00Z",
@@ -395,6 +425,7 @@
     {
       "id": "2026-23",
       "asset_id": "kristin",
+      "topology_id": "kristin",
       "asset_name": "Kristin",
       "type": "planned",
       "start": "2026-09-22T04:00:00Z",
@@ -408,6 +439,7 @@
     {
       "id": "2026-319",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2026-09-22T04:00:00Z",
@@ -421,6 +453,7 @@
     {
       "id": "2026-320",
       "asset_id": "skarv",
+      "topology_id": "skarv",
       "asset_name": "Skarv",
       "type": "planned",
       "start": "2026-09-22T04:00:00Z",
@@ -434,6 +467,7 @@
     {
       "id": "2026-108",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2026-09-23T04:00:00Z",
@@ -447,6 +481,7 @@
     {
       "id": "2026-117",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "planned",
       "start": "2026-09-23T04:00:00Z",
@@ -460,6 +495,7 @@
     {
       "id": "2026-133",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "planned",
       "start": "2026-09-23T04:00:00Z",
@@ -473,6 +509,7 @@
     {
       "id": "2026-32",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2026-09-23T04:00:00Z",
@@ -486,6 +523,7 @@
     {
       "id": "2026-33",
       "asset_id": "dornum",
+      "topology_id": "dornum",
       "asset_name": "Dornum",
       "type": "planned",
       "start": "2026-09-23T04:00:00Z",
@@ -499,6 +537,7 @@
     {
       "id": "2026-36",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2026-09-23T04:00:00Z",
@@ -512,6 +551,7 @@
     {
       "id": "2026-37",
       "asset_id": "nybro",
+      "topology_id": "nybro",
       "asset_name": "Nybro",
       "type": "planned",
       "start": "2026-09-23T04:00:00Z",
@@ -525,6 +565,7 @@
     {
       "id": "2026-51",
       "asset_id": "skarv",
+      "topology_id": "skarv",
       "asset_name": "Skarv",
       "type": "planned",
       "start": "2026-09-23T04:00:00Z",
@@ -538,6 +579,7 @@
     {
       "id": "2026-8",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-09-23T04:00:00Z",
@@ -551,6 +593,7 @@
     {
       "id": "2026-84",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-09-23T04:00:00Z",
@@ -564,6 +607,7 @@
     {
       "id": "2026-110",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2026-09-24T04:00:00Z",
@@ -577,6 +621,7 @@
     {
       "id": "2026-207",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2026-09-24T04:00:00Z",
@@ -590,6 +635,7 @@
     {
       "id": "2026-3",
       "asset_id": "aasta-hansteen",
+      "topology_id": "aasta-hansteen",
       "asset_name": "Aasta Hansteen",
       "type": "planned",
       "start": "2026-09-24T04:00:00Z",
@@ -603,6 +649,7 @@
     {
       "id": "2026-321",
       "asset_id": "skarv",
+      "topology_id": "skarv",
       "asset_name": "Skarv",
       "type": "planned",
       "start": "2026-09-24T04:00:00Z",
@@ -616,6 +663,7 @@
     {
       "id": "2026-322",
       "asset_id": "kristin",
+      "topology_id": "kristin",
       "asset_name": "Kristin",
       "type": "planned",
       "start": "2026-09-24T04:00:00Z",
@@ -629,6 +677,7 @@
     {
       "id": "2026-66",
       "asset_id": "zeebrugge",
+      "topology_id": "zeebrugge",
       "asset_name": "Zeebrugge",
       "type": "planned",
       "start": "2026-09-24T04:00:00Z",
@@ -642,6 +691,7 @@
     {
       "id": "2026-97",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2026-09-24T04:00:00Z",
@@ -655,6 +705,7 @@
     {
       "id": "2026-115-A",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2026-09-25T04:00:00Z",
@@ -668,6 +719,7 @@
     {
       "id": "2026-222",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2026-09-25T04:00:00Z",
@@ -681,6 +733,7 @@
     {
       "id": "2026-290",
       "asset_id": "aasta-hansteen",
+      "topology_id": "aasta-hansteen",
       "asset_name": "Aasta Hansteen",
       "type": "planned",
       "start": "2026-09-25T04:00:00Z",
@@ -694,6 +747,7 @@
     {
       "id": "2026-329",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "unplanned",
       "start": "2026-09-25T08:02:00Z",
@@ -707,6 +761,7 @@
     {
       "id": "2026-330",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2026-09-26T04:00:00Z",
@@ -720,6 +775,7 @@
     {
       "id": "2026-331",
       "asset_id": "aasta-hansteen",
+      "topology_id": "aasta-hansteen",
       "asset_name": "Aasta Hansteen",
       "type": "unplanned",
       "start": "2026-09-26T04:00:00Z",
@@ -733,6 +789,7 @@
     {
       "id": "2026-332",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "unplanned",
       "start": "2026-09-26T13:41:00Z",
@@ -746,6 +803,7 @@
     {
       "id": "2026-223",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2026-09-28T04:00:00Z",
@@ -759,6 +817,7 @@
     {
       "id": "2026-36-A",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2026-09-28T04:00:00Z",
@@ -772,6 +831,7 @@
     {
       "id": "2026-93",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2026-09-28T04:00:00Z",
@@ -785,6 +845,7 @@
     {
       "id": "2026-115-C",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2026-09-29T04:00:00Z",
@@ -798,6 +859,7 @@
     {
       "id": "2026-318-A",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-09-29T04:00:00Z",
@@ -811,6 +873,7 @@
     {
       "id": "2026-327",
       "asset_id": "skarv",
+      "topology_id": "skarv",
       "asset_name": "Skarv",
       "type": "planned",
       "start": "2026-09-29T04:00:00Z",
@@ -824,6 +887,7 @@
     {
       "id": "2026-333",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2026-09-29T04:00:00Z",
@@ -837,6 +901,7 @@
     {
       "id": "2026-6-A",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-09-29T04:00:00Z",
@@ -850,6 +915,7 @@
     {
       "id": "2026-318-B",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-09-30T04:00:00Z",
@@ -863,6 +929,7 @@
     {
       "id": "2026-334",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-09-30T07:13:00Z",
@@ -876,6 +943,7 @@
     {
       "id": "2026-335",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "unplanned",
       "start": "2026-09-30T11:03:00Z",
@@ -889,6 +957,7 @@
     {
       "id": "2026-2",
       "asset_id": "aasta-hansteen",
+      "topology_id": "aasta-hansteen",
       "asset_name": "Aasta Hansteen",
       "type": "planned",
       "start": "2026-10-01T04:00:00Z",
@@ -902,6 +971,7 @@
     {
       "id": "2026-43",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2026-10-01T04:00:00Z",
@@ -915,6 +985,7 @@
     {
       "id": "2026-336",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "unplanned",
       "start": "2026-10-02T04:00:00Z",
@@ -928,6 +999,7 @@
     {
       "id": "2026-337",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2026-10-03T04:00:00Z",
@@ -941,6 +1013,7 @@
     {
       "id": "2026-6-B",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-10-04T04:00:00Z",
@@ -954,6 +1027,7 @@
     {
       "id": "2026-326",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2026-10-05T04:00:00Z",
@@ -967,6 +1041,7 @@
     {
       "id": "2026-338",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "unplanned",
       "start": "2026-10-05T04:00:00Z",
@@ -980,6 +1055,7 @@
     {
       "id": "2026-339",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "unplanned",
       "start": "2026-10-06T05:57:00Z",
@@ -993,6 +1069,7 @@
     {
       "id": "2026-339-A",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "unplanned",
       "start": "2026-10-07T04:00:00Z",
@@ -1006,6 +1083,7 @@
     {
       "id": "2026-341",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "unplanned",
       "start": "2026-10-07T04:00:00Z",
@@ -1019,6 +1097,7 @@
     {
       "id": "2026-342",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "unplanned",
       "start": "2026-10-08T04:00:00Z",
@@ -1032,6 +1111,7 @@
     {
       "id": "2026-6-C",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-10-08T04:00:00Z",
@@ -1045,6 +1125,7 @@
     {
       "id": "2026-85",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2026-10-08T04:00:00Z",
@@ -1058,6 +1139,7 @@
     {
       "id": "2026-340",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "unplanned",
       "start": "2026-10-10T04:00:00Z",
@@ -1071,6 +1153,7 @@
     {
       "id": "2026-341-A",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "unplanned",
       "start": "2026-10-10T04:00:00Z",
@@ -1084,6 +1167,7 @@
     {
       "id": "2026-341-B",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "unplanned",
       "start": "2026-10-10T04:00:00Z",
@@ -1097,6 +1181,7 @@
     {
       "id": "2026-344",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "unplanned",
       "start": "2026-10-11T06:00:00Z",
@@ -1110,6 +1195,7 @@
     {
       "id": "2026-344-A",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "unplanned",
       "start": "2026-10-12T04:00:00Z",
@@ -1123,6 +1209,7 @@
     {
       "id": "2026-345",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "unplanned",
       "start": "2026-10-12T04:00:00Z",
@@ -1136,6 +1223,7 @@
     {
       "id": "2026-88",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-10-13T04:00:00Z",
@@ -1149,6 +1237,7 @@
     {
       "id": "2026-344-B",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "unplanned",
       "start": "2026-10-13T07:40:00Z",
@@ -1162,6 +1251,7 @@
     {
       "id": "2026-346",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "unplanned",
       "start": "2026-10-13T07:40:00Z",
@@ -1175,6 +1265,7 @@
     {
       "id": "2026-343",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-10-14T04:00:00Z",
@@ -1188,6 +1279,7 @@
     {
       "id": "2026-251",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-10-15T04:00:00Z",
@@ -1201,6 +1293,7 @@
     {
       "id": "2026-349",
       "asset_id": "kristin",
+      "topology_id": "kristin",
       "asset_name": "Kristin",
       "type": "unplanned",
       "start": "2026-10-15T07:30:00Z",
@@ -1214,6 +1307,7 @@
     {
       "id": "2026-351",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-10-16T11:00:00Z",
@@ -1227,6 +1321,7 @@
     {
       "id": "2026-351-A",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-10-17T04:00:00Z",
@@ -1240,6 +1335,7 @@
     {
       "id": "2026-347",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2026-10-18T04:00:00Z",
@@ -1253,6 +1349,7 @@
     {
       "id": "2026-222-A",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "unplanned",
       "start": "2026-10-19T04:00:00Z",
@@ -1266,6 +1363,7 @@
     {
       "id": "2026-348",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2026-10-19T04:00:00Z",
@@ -1279,6 +1377,7 @@
     {
       "id": "2026-352",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-10-19T08:40:00Z",
@@ -1292,6 +1391,7 @@
     {
       "id": "2026-252",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-10-21T04:00:00Z",
@@ -1305,6 +1405,7 @@
     {
       "id": "2026-252-A",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-10-22T04:00:00Z",
@@ -1318,6 +1419,7 @@
     {
       "id": "2026-49",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2026-10-22T04:00:00Z",
@@ -1331,6 +1433,7 @@
     {
       "id": "2026-222-B",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "unplanned",
       "start": "2026-10-22T06:32:00Z",
@@ -1344,6 +1447,7 @@
     {
       "id": "2026-252-B",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-10-23T04:00:00Z",
@@ -1357,6 +1461,7 @@
     {
       "id": "2026-350",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2026-10-23T04:00:00Z",
@@ -1370,6 +1475,7 @@
     {
       "id": "2026-252-C",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-10-24T04:00:00Z",
@@ -1383,6 +1489,7 @@
     {
       "id": "2026-350-A",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "unplanned",
       "start": "2026-10-24T04:00:00Z",
@@ -1396,6 +1503,7 @@
     {
       "id": "2026-350-B",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "unplanned",
       "start": "2026-10-25T05:00:00Z",
@@ -1409,6 +1517,7 @@
     {
       "id": "2026-353",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "unplanned",
       "start": "2026-10-25T13:35:00Z",
@@ -1422,6 +1531,7 @@
     {
       "id": "2026-354",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-10-25T17:26:00Z",
@@ -1435,6 +1545,7 @@
     {
       "id": "2026-350-C",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "unplanned",
       "start": "2026-10-26T05:00:00Z",
@@ -1448,6 +1559,7 @@
     {
       "id": "2026-355",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "unplanned",
       "start": "2026-10-26T08:45:00Z",
@@ -1461,6 +1573,7 @@
     {
       "id": "2026-293",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-10-27T05:00:00Z",
@@ -1474,6 +1587,7 @@
     {
       "id": "2026-356",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "unplanned",
       "start": "2026-10-27T05:00:00Z",
@@ -1487,6 +1601,7 @@
     {
       "id": "2026-355-A",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "unplanned",
       "start": "2026-10-27T05:55:00Z",
@@ -1500,6 +1615,7 @@
     {
       "id": "2026-357",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "unplanned",
       "start": "2026-10-27T06:00:00Z",
@@ -1513,6 +1629,7 @@
     {
       "id": "2026-358",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "unplanned",
       "start": "2026-10-27T06:36:00Z",
@@ -1526,6 +1643,7 @@
     {
       "id": "2026-356-A",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "unplanned",
       "start": "2026-10-28T05:00:00Z",
@@ -1539,6 +1657,7 @@
     {
       "id": "2026-357-A",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "unplanned",
       "start": "2026-10-28T05:00:00Z",
@@ -1552,6 +1671,7 @@
     {
       "id": "2026-359",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2026-10-30T05:00:00Z",
@@ -1565,6 +1685,7 @@
     {
       "id": "2026-358-A",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "unplanned",
       "start": "2026-10-31T05:00:00Z",
@@ -1578,6 +1699,7 @@
     {
       "id": "2026-225",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2026-11-01T05:00:00Z",
@@ -1591,6 +1713,7 @@
     {
       "id": "2026-358-B",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "unplanned",
       "start": "2026-11-01T05:00:00Z",
@@ -1604,6 +1727,7 @@
     {
       "id": "2026-362",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "unplanned",
       "start": "2026-11-01T09:25:00Z",
@@ -1617,6 +1741,7 @@
     {
       "id": "2026-226",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2026-11-02T05:00:00Z",
@@ -1630,6 +1755,7 @@
     {
       "id": "2026-358-C",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "unplanned",
       "start": "2026-11-02T05:00:00Z",
@@ -1643,6 +1769,7 @@
     {
       "id": "2026-363",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "unplanned",
       "start": "2026-11-02T05:00:00Z",
@@ -1656,6 +1783,7 @@
     {
       "id": "2026-360",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2026-11-03T05:00:00Z",
@@ -1669,6 +1797,7 @@
     {
       "id": "2026-364",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "unplanned",
       "start": "2026-11-03T05:00:00Z",
@@ -1682,6 +1811,7 @@
     {
       "id": "2026-358-D",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "unplanned",
       "start": "2026-11-04T05:00:00Z",
@@ -1695,6 +1825,7 @@
     {
       "id": "2026-365",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-11-04T05:00:00Z",
@@ -1708,6 +1839,7 @@
     {
       "id": "2026-69",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2026-11-04T05:00:00Z",
@@ -1721,6 +1853,7 @@
     {
       "id": "2026-366",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "unplanned",
       "start": "2026-11-04T11:53:00Z",
@@ -1734,6 +1867,7 @@
     {
       "id": "2026-358-E",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "unplanned",
       "start": "2026-11-05T05:00:00Z",
@@ -1747,6 +1881,7 @@
     {
       "id": "2026-361",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2026-11-05T05:00:00Z",
@@ -1760,6 +1895,7 @@
     {
       "id": "2026-366-A",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "unplanned",
       "start": "2026-11-05T05:00:00Z",
@@ -1773,6 +1909,7 @@
     {
       "id": "2026-325",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "planned",
       "start": "2026-11-06T05:00:00Z",
@@ -1786,6 +1923,7 @@
     {
       "id": "2026-368",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-11-11T05:00:00Z",
@@ -1799,6 +1937,7 @@
     {
       "id": "2026-369",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "unplanned",
       "start": "2026-11-11T05:00:00Z",
@@ -1812,6 +1951,7 @@
     {
       "id": "2026-370",
       "asset_id": "kristin",
+      "topology_id": "kristin",
       "asset_name": "Kristin",
       "type": "unplanned",
       "start": "2026-11-12T21:24:00Z",
@@ -1825,6 +1965,7 @@
     {
       "id": "2026-372",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-11-15T09:40:00Z",
@@ -1838,6 +1979,7 @@
     {
       "id": "2026-367",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "planned",
       "start": "2026-11-16T05:00:00Z",
@@ -1851,6 +1993,7 @@
     {
       "id": "2026-371",
       "asset_id": "kristin",
+      "topology_id": "kristin",
       "asset_name": "Kristin",
       "type": "planned",
       "start": "2026-11-16T05:00:00Z",
@@ -1864,6 +2007,7 @@
     {
       "id": "2026-374",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-11-17T15:15:00Z",
@@ -1877,6 +2021,7 @@
     {
       "id": "2026-375",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-11-19T05:00:00Z",
@@ -1890,6 +2035,7 @@
     {
       "id": "2026-376",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "unplanned",
       "start": "2026-11-19T05:00:00Z",
@@ -1903,6 +2049,7 @@
     {
       "id": "2026-377",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "unplanned",
       "start": "2026-11-20T08:40:00Z",
@@ -1916,6 +2063,7 @@
     {
       "id": "2026-375-A",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-11-21T05:00:00Z",
@@ -1929,6 +2077,7 @@
     {
       "id": "2026-377-A",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "unplanned",
       "start": "2026-11-21T05:00:00Z",
@@ -1942,6 +2091,7 @@
     {
       "id": "2026-375-B",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2026-11-21T12:28:00Z",
@@ -1955,6 +2105,7 @@
     {
       "id": "2026-378",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "unplanned",
       "start": "2026-11-22T05:00:00Z",
@@ -1968,6 +2119,7 @@
     {
       "id": "2026-170",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-11-24T05:00:00Z",
@@ -1981,6 +2133,7 @@
     {
       "id": "2026-379",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "unplanned",
       "start": "2026-11-24T05:00:00Z",
@@ -1994,6 +2147,7 @@
     {
       "id": "2026-170-A",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-11-25T05:00:00Z",
@@ -2007,6 +2161,7 @@
     {
       "id": "2026-380",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-11-26T05:00:00Z",
@@ -2020,6 +2175,7 @@
     {
       "id": "2026-381",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "unplanned",
       "start": "2026-11-26T05:00:00Z",
@@ -2033,6 +2189,7 @@
     {
       "id": "2026-170-B",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "unplanned",
       "start": "2026-11-27T05:00:00Z",
@@ -2046,6 +2203,7 @@
     {
       "id": "2026-382",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "unplanned",
       "start": "2026-11-27T08:45:00Z",
@@ -2059,6 +2217,7 @@
     {
       "id": "2026-109",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2026-12-01T05:00:00Z",
@@ -2072,6 +2231,7 @@
     {
       "id": "2026-65",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "planned",
       "start": "2026-12-01T05:00:00Z",
@@ -2085,6 +2245,7 @@
     {
       "id": "2026-7",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2026-12-01T05:00:00Z",
@@ -2098,6 +2259,7 @@
     {
       "id": "2026-383",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "unplanned",
       "start": "2026-12-02T11:40:00Z",
@@ -2111,6 +2273,7 @@
     {
       "id": "2026-373",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2026-12-08T05:00:00Z",
@@ -2124,6 +2287,7 @@
     {
       "id": "2026-384",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "planned",
       "start": "2026-12-12T05:00:00Z",
@@ -2137,6 +2301,7 @@
     {
       "id": "2027-59",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "planned",
       "start": "2027-01-13T05:00:00Z",
@@ -2150,6 +2315,7 @@
     {
       "id": "2027-116",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-01-20T05:00:00Z",
@@ -2163,6 +2329,7 @@
     {
       "id": "2027-36",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2027-02-01T05:00:00Z",
@@ -2176,6 +2343,7 @@
     {
       "id": "2027-75",
       "asset_id": "emden",
+      "topology_id": "emden",
       "asset_name": "Emden",
       "type": "planned",
       "start": "2027-02-02T05:00:00Z",
@@ -2189,6 +2357,7 @@
     {
       "id": "2027-83",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2027-02-15T05:00:00Z",
@@ -2202,6 +2371,7 @@
     {
       "id": "2027-27",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2027-02-27T05:00:00Z",
@@ -2215,6 +2385,7 @@
     {
       "id": "2027-74",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "planned",
       "start": "2027-03-01T05:00:00Z",
@@ -2228,6 +2399,7 @@
     {
       "id": "2027-100",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-03-02T05:00:00Z",
@@ -2241,6 +2413,7 @@
     {
       "id": "2027-78",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2027-03-02T05:00:00Z",
@@ -2254,6 +2427,7 @@
     {
       "id": "2027-37",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2027-03-08T05:00:00Z",
@@ -2267,6 +2441,7 @@
     {
       "id": "2027-32",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2027-03-11T05:00:00Z",
@@ -2280,6 +2455,7 @@
     {
       "id": "2027-66",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2027-03-11T05:00:00Z",
@@ -2293,6 +2469,7 @@
     {
       "id": "2027-73",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-03-13T05:00:00Z",
@@ -2306,6 +2483,7 @@
     {
       "id": "2027-122",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2027-03-22T05:00:00Z",
@@ -2319,6 +2497,7 @@
     {
       "id": "2027-80",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "planned",
       "start": "2027-03-24T05:00:00Z",
@@ -2332,6 +2511,7 @@
     {
       "id": "2027-21",
       "asset_id": "kristin",
+      "topology_id": "kristin",
       "asset_name": "Kristin",
       "type": "planned",
       "start": "2027-03-30T04:00:00Z",
@@ -2345,6 +2525,7 @@
     {
       "id": "2027-121",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2027-04-02T04:00:00Z",
@@ -2358,6 +2539,7 @@
     {
       "id": "2027-46",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2027-04-06T04:00:00Z",
@@ -2371,6 +2553,7 @@
     {
       "id": "2027-15",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2027-04-10T04:00:00Z",
@@ -2384,6 +2567,7 @@
     {
       "id": "2027-51",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-04-10T04:00:00Z",
@@ -2397,6 +2581,7 @@
     {
       "id": "2026-100",
       "asset_id": "emden",
+      "topology_id": "emden",
       "asset_name": "Emden",
       "type": "planned",
       "start": "2027-04-12T04:00:00Z",
@@ -2410,6 +2595,7 @@
     {
       "id": "2027-48",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2027-04-12T04:00:00Z",
@@ -2423,6 +2609,7 @@
     {
       "id": "2027-82",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "planned",
       "start": "2027-04-14T04:00:00Z",
@@ -2436,6 +2623,7 @@
     {
       "id": "2027-88",
       "asset_id": "kvitebjoern",
+      "topology_id": "kvitebjoern",
       "asset_name": "Kvitebjoern",
       "type": "planned",
       "start": "2027-04-14T04:00:00Z",
@@ -2449,6 +2637,7 @@
     {
       "id": "2027-105",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2027-04-15T04:00:00Z",
@@ -2462,6 +2651,7 @@
     {
       "id": "2027-26",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2027-04-24T04:00:00Z",
@@ -2475,6 +2665,7 @@
     {
       "id": "2027-108",
       "asset_id": "hammerfest-lng-melkoeya",
+      "topology_id": "hammerfest-lng",
       "asset_name": "Hammerfest LNG - Melkoeya",
       "type": "planned",
       "start": "2027-04-26T04:00:00Z",
@@ -2488,6 +2679,7 @@
     {
       "id": "2027-47",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2027-04-27T04:00:00Z",
@@ -2501,6 +2693,7 @@
     {
       "id": "2027-112",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "planned",
       "start": "2027-05-01T04:00:00Z",
@@ -2514,6 +2707,7 @@
     {
       "id": "2027-119",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "planned",
       "start": "2027-05-01T04:00:00Z",
@@ -2527,6 +2721,7 @@
     {
       "id": "2027-64",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "planned",
       "start": "2027-05-01T04:00:00Z",
@@ -2540,6 +2735,7 @@
     {
       "id": "2027-98",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "planned",
       "start": "2027-05-03T04:00:00Z",
@@ -2553,6 +2749,7 @@
     {
       "id": "2027-1",
       "asset_id": "aasta-hansteen",
+      "topology_id": "aasta-hansteen",
       "asset_name": "Aasta Hansteen",
       "type": "planned",
       "start": "2027-05-04T04:00:00Z",
@@ -2566,6 +2763,7 @@
     {
       "id": "2027-120",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "planned",
       "start": "2027-05-04T04:00:00Z",
@@ -2579,6 +2777,7 @@
     {
       "id": "2027-38",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2027-05-04T04:00:00Z",
@@ -2592,6 +2791,7 @@
     {
       "id": "2027-4",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-05-04T04:00:00Z",
@@ -2605,6 +2805,7 @@
     {
       "id": "2027-42",
       "asset_id": "ormen-lange",
+      "topology_id": "ormen-lange",
       "asset_name": "Ormen Lange",
       "type": "planned",
       "start": "2027-05-04T04:00:00Z",
@@ -2618,6 +2819,7 @@
     {
       "id": "2027-79",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2027-05-04T04:00:00Z",
@@ -2631,6 +2833,7 @@
     {
       "id": "2027-99",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "planned",
       "start": "2027-05-04T04:00:00Z",
@@ -2644,6 +2847,7 @@
     {
       "id": "2027-61",
       "asset_id": "zeebrugge",
+      "topology_id": "zeebrugge",
       "asset_name": "Zeebrugge",
       "type": "planned",
       "start": "2027-05-19T04:00:00Z",
@@ -2657,6 +2861,7 @@
     {
       "id": "2027-93",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "planned",
       "start": "2027-05-21T04:00:00Z",
@@ -2670,6 +2875,7 @@
     {
       "id": "2027-16",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2027-05-22T04:00:00Z",
@@ -2683,6 +2889,7 @@
     {
       "id": "2027-52",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-05-22T04:00:00Z",
@@ -2696,6 +2903,7 @@
     {
       "id": "2027-53",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-05-24T04:00:00Z",
@@ -2709,6 +2917,7 @@
     {
       "id": "2027-94",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-05-26T04:00:00Z",
@@ -2722,6 +2931,7 @@
     {
       "id": "2027-97",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "planned",
       "start": "2027-05-26T04:00:00Z",
@@ -2735,6 +2945,7 @@
     {
       "id": "2027-106",
       "asset_id": "dunkerque",
+      "topology_id": "dunkerque",
       "asset_name": "Dunkerque",
       "type": "planned",
       "start": "2027-05-27T04:00:00Z",
@@ -2748,6 +2959,7 @@
     {
       "id": "2027-10",
       "asset_id": "ekofisk",
+      "topology_id": "ekofisk",
       "asset_name": "Ekofisk",
       "type": "planned",
       "start": "2027-05-30T04:00:00Z",
@@ -2761,6 +2973,7 @@
     {
       "id": "2027-109",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2027-05-31T04:00:00Z",
@@ -2774,6 +2987,7 @@
     {
       "id": "2027-24",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2027-05-31T04:00:00Z",
@@ -2787,6 +3001,7 @@
     {
       "id": "2027-81",
       "asset_id": "fields-delivering-into-segal",
+      "topology_id": "fields-delivering-into-segal",
       "asset_name": "Fields Delivering into SEGAL",
       "type": "planned",
       "start": "2027-05-31T04:00:00Z",
@@ -2800,6 +3015,7 @@
     {
       "id": "2027-102",
       "asset_id": "aasta-hansteen",
+      "topology_id": "aasta-hansteen",
       "asset_name": "Aasta Hansteen",
       "type": "planned",
       "start": "2027-06-01T04:00:00Z",
@@ -2813,6 +3029,7 @@
     {
       "id": "2027-103",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-06-01T04:00:00Z",
@@ -2826,6 +3043,7 @@
     {
       "id": "2027-5",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-06-01T04:00:00Z",
@@ -2839,6 +3057,7 @@
     {
       "id": "2027-70",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2027-06-01T04:00:00Z",
@@ -2852,6 +3071,7 @@
     {
       "id": "2027-65",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2027-06-05T04:00:00Z",
@@ -2865,6 +3085,7 @@
     {
       "id": "2027-111",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2027-06-07T04:00:00Z",
@@ -2878,6 +3099,7 @@
     {
       "id": "2027-49",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2027-06-08T04:00:00Z",
@@ -2891,6 +3113,7 @@
     {
       "id": "2027-33",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2027-06-09T04:00:00Z",
@@ -2904,6 +3127,7 @@
     {
       "id": "2027-91",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2027-06-09T04:00:00Z",
@@ -2917,6 +3141,7 @@
     {
       "id": "2027-25",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2027-06-14T04:00:00Z",
@@ -2930,6 +3155,7 @@
     {
       "id": "2027-19",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2027-08-10T04:00:00Z",
@@ -2943,6 +3169,7 @@
     {
       "id": "2027-54",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-08-10T04:00:00Z",
@@ -2956,6 +3183,7 @@
     {
       "id": "2027-17",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2027-08-12T04:00:00Z",
@@ -2969,6 +3197,7 @@
     {
       "id": "2027-18",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2027-08-12T04:00:00Z",
@@ -2982,6 +3211,7 @@
     {
       "id": "2027-104",
       "asset_id": "easington",
+      "topology_id": "easington",
       "asset_name": "Easington",
       "type": "planned",
       "start": "2027-08-14T04:00:00Z",
@@ -2995,6 +3225,7 @@
     {
       "id": "2027-39",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2027-08-23T04:00:00Z",
@@ -3008,6 +3239,7 @@
     {
       "id": "2027-84",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "planned",
       "start": "2027-08-27T04:00:00Z",
@@ -3021,6 +3253,7 @@
     {
       "id": "2027-28",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2027-08-28T04:00:00Z",
@@ -3034,6 +3267,7 @@
     {
       "id": "2027-107",
       "asset_id": "gina-krog-import",
+      "topology_id": "gina-krog-gassimport",
       "asset_name": "Gina Krog Import",
       "type": "planned",
       "start": "2027-08-31T04:00:00Z",
@@ -3047,6 +3281,7 @@
     {
       "id": "2027-110",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "planned",
       "start": "2027-09-01T04:00:00Z",
@@ -3060,6 +3295,7 @@
     {
       "id": "2027-67",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2027-09-01T04:00:00Z",
@@ -3073,6 +3309,7 @@
     {
       "id": "2027-77",
       "asset_id": "dunkerque",
+      "topology_id": "dunkerque",
       "asset_name": "Dunkerque",
       "type": "planned",
       "start": "2027-09-01T04:00:00Z",
@@ -3086,6 +3323,7 @@
     {
       "id": "2027-85",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2027-09-01T04:00:00Z",
@@ -3099,6 +3337,7 @@
     {
       "id": "2027-89",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-09-01T04:00:00Z",
@@ -3112,6 +3351,7 @@
     {
       "id": "2027-118",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2027-09-02T04:00:00Z",
@@ -3125,6 +3365,7 @@
     {
       "id": "2027-12",
       "asset_id": "emden",
+      "topology_id": "emden",
       "asset_name": "Emden",
       "type": "planned",
       "start": "2027-09-02T04:00:00Z",
@@ -3138,6 +3379,7 @@
     {
       "id": "2027-14",
       "asset_id": "gina-krog-import",
+      "topology_id": "gina-krog-gassimport",
       "asset_name": "Gina Krog Import",
       "type": "planned",
       "start": "2027-09-02T04:00:00Z",
@@ -3151,6 +3393,7 @@
     {
       "id": "2027-20",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2027-09-02T04:00:00Z",
@@ -3164,6 +3407,7 @@
     {
       "id": "2027-23",
       "asset_id": "kvitebjoern",
+      "topology_id": "kvitebjoern",
       "asset_name": "Kvitebjoern",
       "type": "planned",
       "start": "2027-09-02T04:00:00Z",
@@ -3177,6 +3421,7 @@
     {
       "id": "2027-3",
       "asset_id": "dunkerque",
+      "topology_id": "dunkerque",
       "asset_name": "Dunkerque",
       "type": "planned",
       "start": "2027-09-02T04:00:00Z",
@@ -3190,6 +3435,7 @@
     {
       "id": "2027-45",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "planned",
       "start": "2027-09-02T04:00:00Z",
@@ -3203,6 +3449,7 @@
     {
       "id": "2027-55",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-09-02T04:00:00Z",
@@ -3216,6 +3463,7 @@
     {
       "id": "2027-60",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "planned",
       "start": "2027-09-02T04:00:00Z",
@@ -3229,6 +3477,7 @@
     {
       "id": "2027-40",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2027-09-03T04:00:00Z",
@@ -3242,6 +3491,7 @@
     {
       "id": "2027-11",
       "asset_id": "emden",
+      "topology_id": "emden",
       "asset_name": "Emden",
       "type": "planned",
       "start": "2027-09-07T04:00:00Z",
@@ -3255,6 +3505,7 @@
     {
       "id": "2027-7",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-09-07T04:00:00Z",
@@ -3268,6 +3519,7 @@
     {
       "id": "2027-87",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2027-09-07T04:00:00Z",
@@ -3281,6 +3533,7 @@
     {
       "id": "2027-9",
       "asset_id": "easington",
+      "topology_id": "easington",
       "asset_name": "Easington",
       "type": "planned",
       "start": "2027-09-09T04:00:00Z",
@@ -3294,6 +3547,7 @@
     {
       "id": "2027-86",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2027-09-14T04:00:00Z",
@@ -3307,6 +3561,7 @@
     {
       "id": "2027-56",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-09-19T04:00:00Z",
@@ -3320,6 +3575,7 @@
     {
       "id": "2027-57",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-09-20T04:00:00Z",
@@ -3333,6 +3589,7 @@
     {
       "id": "2026-67",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3346,6 +3603,7 @@
     {
       "id": "2027-22",
       "asset_id": "kristin",
+      "topology_id": "kristin",
       "asset_name": "Kristin",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3359,6 +3617,7 @@
     {
       "id": "2027-29",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3372,6 +3631,7 @@
     {
       "id": "2027-30",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3385,6 +3645,7 @@
     {
       "id": "2027-31",
       "asset_id": "dornum",
+      "topology_id": "dornum",
       "asset_name": "Dornum",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3398,6 +3659,7 @@
     {
       "id": "2027-34",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3411,6 +3673,7 @@
     {
       "id": "2027-35",
       "asset_id": "nybro",
+      "topology_id": "nybro",
       "asset_name": "Nybro",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3424,6 +3687,7 @@
     {
       "id": "2027-44",
       "asset_id": "skarv",
+      "topology_id": "skarv",
       "asset_name": "Skarv",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3437,6 +3701,7 @@
     {
       "id": "2027-62",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3450,6 +3715,7 @@
     {
       "id": "2027-69",
       "asset_id": "norne",
+      "topology_id": "norne",
       "asset_name": "Norne",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3463,6 +3729,7 @@
     {
       "id": "2027-92",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
@@ -3476,6 +3743,7 @@
     {
       "id": "2027-117",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2027-09-23T04:00:00Z",
@@ -3489,6 +3757,7 @@
     {
       "id": "2027-58",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-09-23T04:00:00Z",
@@ -3502,6 +3771,7 @@
     {
       "id": "2027-95",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-09-23T04:00:00Z",
@@ -3515,6 +3785,7 @@
     {
       "id": "2027-96",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2027-09-23T04:00:00Z",
@@ -3528,6 +3799,7 @@
     {
       "id": "2027-113",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "planned",
       "start": "2027-09-24T04:00:00Z",
@@ -3541,6 +3813,7 @@
     {
       "id": "2027-63",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-09-26T04:00:00Z",
@@ -3554,6 +3827,7 @@
     {
       "id": "2027-6",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-09-29T04:00:00Z",
@@ -3567,6 +3841,7 @@
     {
       "id": "2027-41",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2027-10-04T04:00:00Z",
@@ -3580,6 +3855,7 @@
     {
       "id": "2027-2",
       "asset_id": "aasta-hansteen",
+      "topology_id": "aasta-hansteen",
       "asset_name": "Aasta Hansteen",
       "type": "planned",
       "start": "2027-10-13T04:00:00Z",
@@ -3593,6 +3869,7 @@
     {
       "id": "2027-68",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2027-10-14T04:00:00Z",
@@ -3606,6 +3883,7 @@
     {
       "id": "2027-101",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-10-15T04:00:00Z",
@@ -3619,6 +3897,7 @@
     {
       "id": "2027-71",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2027-10-15T04:00:00Z",
@@ -3632,6 +3911,7 @@
     {
       "id": "2027-90",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-10-20T04:00:00Z",
@@ -3645,6 +3925,7 @@
     {
       "id": "2027-43",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2027-10-21T04:00:00Z",
@@ -3658,6 +3939,7 @@
     {
       "id": "2027-114",
       "asset_id": "kvitebjoern",
+      "topology_id": "kvitebjoern",
       "asset_name": "Kvitebjoern",
       "type": "planned",
       "start": "2027-11-01T05:00:00Z",
@@ -3671,6 +3953,7 @@
     {
       "id": "2027-50",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2027-11-04T05:00:00Z",
@@ -3684,6 +3967,7 @@
     {
       "id": "2027-115",
       "asset_id": "valhall",
+      "topology_id": "valhall",
       "asset_name": "Valhall",
       "type": "planned",
       "start": "2027-11-14T05:00:00Z",
@@ -3697,6 +3981,7 @@
     {
       "id": "2027-72",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2027-12-07T05:00:00Z",
@@ -3710,6 +3995,7 @@
     {
       "id": "2027-8",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-12-07T05:00:00Z",
@@ -3723,6 +4009,7 @@
     {
       "id": "2028-75",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2028-02-05T05:00:00Z",
@@ -3736,6 +4023,7 @@
     {
       "id": "2028-17",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2028-02-24T05:00:00Z",
@@ -3749,6 +4037,7 @@
     {
       "id": "2028-29",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2028-03-06T05:00:00Z",
@@ -3762,6 +4051,7 @@
     {
       "id": "2028-4",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2028-03-06T05:00:00Z",
@@ -3775,6 +4065,7 @@
     {
       "id": "2028-2",
       "asset_id": "aasta-hansteen",
+      "topology_id": "aasta-hansteen",
       "asset_name": "Aasta Hansteen",
       "type": "planned",
       "start": "2028-03-15T05:00:00Z",
@@ -3788,6 +4079,7 @@
     {
       "id": "2028-33",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2028-03-15T05:00:00Z",
@@ -3801,6 +4093,7 @@
     {
       "id": "2028-5",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2028-03-15T05:00:00Z",
@@ -3814,6 +4107,7 @@
     {
       "id": "2028-18",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2028-03-23T05:00:00Z",
@@ -3827,6 +4121,7 @@
     {
       "id": "2028-70",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2028-04-10T04:00:00Z",
@@ -3840,6 +4135,7 @@
     {
       "id": "2028-76",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2028-04-22T04:00:00Z",
@@ -3853,6 +4149,7 @@
     {
       "id": "2028-71",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2028-04-25T04:00:00Z",
@@ -3866,6 +4163,7 @@
     {
       "id": "2028-37",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2028-04-30T04:00:00Z",
@@ -3879,6 +4177,7 @@
     {
       "id": "2028-47",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-04-30T04:00:00Z",
@@ -3892,6 +4191,7 @@
     {
       "id": "2028-68",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "planned",
       "start": "2028-04-30T04:00:00Z",
@@ -3905,6 +4205,7 @@
     {
       "id": "2028-1",
       "asset_id": "hammerfest-lng-melkoeya",
+      "topology_id": "hammerfest-lng",
       "asset_name": "Hammerfest LNG - Melkoeya",
       "type": "planned",
       "start": "2028-05-01T04:00:00Z",
@@ -3918,6 +4219,7 @@
     {
       "id": "2028-10",
       "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
       "asset_name": "Gullfaks",
       "type": "planned",
       "start": "2028-05-01T04:00:00Z",
@@ -3931,6 +4233,7 @@
     {
       "id": "2028-48",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-05-05T04:00:00Z",
@@ -3944,6 +4247,7 @@
     {
       "id": "2028-49",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-05-07T04:00:00Z",
@@ -3957,6 +4261,7 @@
     {
       "id": "2028-81",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2028-05-13T04:00:00Z",
@@ -3970,6 +4275,7 @@
     {
       "id": "2028-38",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2028-05-20T04:00:00Z",
@@ -3983,6 +4289,7 @@
     {
       "id": "2028-50",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-05-20T04:00:00Z",
@@ -3996,6 +4303,7 @@
     {
       "id": "2028-51",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-05-25T04:00:00Z",
@@ -4009,6 +4317,7 @@
     {
       "id": "2028-52",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-05-27T04:00:00Z",
@@ -4022,6 +4331,7 @@
     {
       "id": "2028-13",
       "asset_id": "valhall",
+      "topology_id": "valhall",
       "asset_name": "Valhall",
       "type": "planned",
       "start": "2028-06-01T04:00:00Z",
@@ -4035,6 +4345,7 @@
     {
       "id": "2028-25",
       "asset_id": "martin-linge",
+      "topology_id": "martin-linge",
       "asset_name": "Martin Linge",
       "type": "planned",
       "start": "2028-06-01T04:00:00Z",
@@ -4048,6 +4359,7 @@
     {
       "id": "2028-53",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-06-01T04:00:00Z",
@@ -4061,6 +4373,7 @@
     {
       "id": "2028-6",
       "asset_id": "ekofisk",
+      "topology_id": "ekofisk",
       "asset_name": "Ekofisk",
       "type": "planned",
       "start": "2028-06-01T04:00:00Z",
@@ -4074,6 +4387,7 @@
     {
       "id": "2028-72",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2028-06-01T04:00:00Z",
@@ -4087,6 +4401,7 @@
     {
       "id": "2028-54",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-06-02T04:00:00Z",
@@ -4100,6 +4415,7 @@
     {
       "id": "2028-55",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-06-08T04:00:00Z",
@@ -4113,6 +4429,7 @@
     {
       "id": "2028-56",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-06-10T04:00:00Z",
@@ -4126,6 +4443,7 @@
     {
       "id": "2028-11",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2028-06-12T04:00:00Z",
@@ -4139,6 +4457,7 @@
     {
       "id": "2028-27",
       "asset_id": "martin-linge",
+      "topology_id": "martin-linge",
       "asset_name": "Martin Linge",
       "type": "planned",
       "start": "2028-06-14T04:00:00Z",
@@ -4152,6 +4471,7 @@
     {
       "id": "2028-39",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2028-06-14T04:00:00Z",
@@ -4165,6 +4485,7 @@
     {
       "id": "2028-41",
       "asset_id": "emden",
+      "topology_id": "emden",
       "asset_name": "Emden",
       "type": "planned",
       "start": "2028-06-14T04:00:00Z",
@@ -4178,6 +4499,7 @@
     {
       "id": "2028-57",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-06-14T04:00:00Z",
@@ -4191,6 +4513,7 @@
     {
       "id": "2028-64",
       "asset_id": "dunkerque",
+      "topology_id": "dunkerque",
       "asset_name": "Dunkerque",
       "type": "planned",
       "start": "2028-06-14T04:00:00Z",
@@ -4204,6 +4527,7 @@
     {
       "id": "2028-66",
       "asset_id": "kvitebjoern",
+      "topology_id": "kvitebjoern",
       "asset_name": "Kvitebjoern",
       "type": "planned",
       "start": "2028-06-14T04:00:00Z",
@@ -4217,6 +4541,7 @@
     {
       "id": "2028-34",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2028-06-15T04:00:00Z",
@@ -4230,6 +4555,7 @@
     {
       "id": "2028-40",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2028-06-15T04:00:00Z",
@@ -4243,6 +4569,7 @@
     {
       "id": "2028-58",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-06-15T04:00:00Z",
@@ -4256,6 +4583,7 @@
     {
       "id": "2028-65",
       "asset_id": "easington",
+      "topology_id": "easington",
       "asset_name": "Easington",
       "type": "planned",
       "start": "2028-06-15T04:00:00Z",
@@ -4269,6 +4597,7 @@
     {
       "id": "2028-19",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2028-08-07T04:00:00Z",
@@ -4282,6 +4611,7 @@
     {
       "id": "2028-77",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2028-08-21T04:00:00Z",
@@ -4295,6 +4625,7 @@
     {
       "id": "2028-15",
       "asset_id": "sleipner",
+      "topology_id": "sleipner",
       "asset_name": "Sleipner",
       "type": "planned",
       "start": "2028-08-31T04:00:00Z",
@@ -4308,6 +4639,7 @@
     {
       "id": "2028-23",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2028-08-31T04:00:00Z",
@@ -4321,6 +4653,7 @@
     {
       "id": "2028-36",
       "asset_id": "troll",
+      "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2028-09-01T04:00:00Z",
@@ -4334,6 +4667,7 @@
     {
       "id": "2028-60",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-09-01T04:00:00Z",
@@ -4347,6 +4681,7 @@
     {
       "id": "2028-63",
       "asset_id": "zeebrugge",
+      "topology_id": "zeebrugge",
       "asset_name": "Zeebrugge",
       "type": "planned",
       "start": "2028-09-01T04:00:00Z",
@@ -4360,6 +4695,7 @@
     {
       "id": "2028-12",
       "asset_id": "nyhamna",
+      "topology_id": "nyhamna",
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2028-09-04T04:00:00Z",
@@ -4373,6 +4709,7 @@
     {
       "id": "2028-45",
       "asset_id": "dornum",
+      "topology_id": "dornum",
       "asset_name": "Dornum",
       "type": "planned",
       "start": "2028-09-04T04:00:00Z",
@@ -4386,6 +4723,7 @@
     {
       "id": "2028-61",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-09-04T04:00:00Z",
@@ -4399,6 +4737,7 @@
     {
       "id": "2028-30",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2028-09-05T04:00:00Z",
@@ -4412,6 +4751,7 @@
     {
       "id": "2028-7",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2028-09-05T04:00:00Z",
@@ -4425,6 +4765,7 @@
     {
       "id": "2028-62",
       "asset_id": "kollsnes",
+      "topology_id": "kollsnes",
       "asset_name": "Kollsnes",
       "type": "planned",
       "start": "2028-09-06T04:00:00Z",
@@ -4438,6 +4779,7 @@
     {
       "id": "2028-78",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2028-09-09T04:00:00Z",
@@ -4451,6 +4793,7 @@
     {
       "id": "2028-20",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2028-09-14T04:00:00Z",
@@ -4464,6 +4807,7 @@
     {
       "id": "2028-3",
       "asset_id": "aasta-hansteen",
+      "topology_id": "aasta-hansteen",
       "asset_name": "Aasta Hansteen",
       "type": "planned",
       "start": "2028-09-15T04:00:00Z",
@@ -4477,6 +4821,7 @@
     {
       "id": "2028-8",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2028-09-15T04:00:00Z",
@@ -4490,6 +4835,7 @@
     {
       "id": "2028-14",
       "asset_id": "aasgard",
+      "topology_id": "aasgard",
       "asset_name": "AAsgard",
       "type": "planned",
       "start": "2028-09-20T04:00:00Z",
@@ -4503,6 +4849,7 @@
     {
       "id": "2028-16",
       "asset_id": "kristin",
+      "topology_id": "kristin",
       "asset_name": "Kristin",
       "type": "planned",
       "start": "2028-09-20T04:00:00Z",
@@ -4516,6 +4863,7 @@
     {
       "id": "2028-32",
       "asset_id": "kristin",
+      "topology_id": "kristin",
       "asset_name": "Kristin",
       "type": "planned",
       "start": "2028-09-20T04:00:00Z",
@@ -4529,6 +4877,7 @@
     {
       "id": "2028-35",
       "asset_id": "njord",
+      "topology_id": "njord",
       "asset_name": "Njord",
       "type": "planned",
       "start": "2028-09-20T04:00:00Z",
@@ -4542,6 +4891,7 @@
     {
       "id": "2028-42",
       "asset_id": "emden",
+      "topology_id": "emden",
       "asset_name": "Emden",
       "type": "planned",
       "start": "2028-09-20T04:00:00Z",
@@ -4555,6 +4905,7 @@
     {
       "id": "2028-74",
       "asset_id": "nybro",
+      "topology_id": "nybro",
       "asset_name": "Nybro",
       "type": "planned",
       "start": "2028-09-20T04:00:00Z",
@@ -4568,6 +4919,7 @@
     {
       "id": "2028-79",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2028-09-20T04:00:00Z",
@@ -4581,6 +4933,7 @@
     {
       "id": "2028-80",
       "asset_id": "kaarstoe",
+      "topology_id": "kaarstoe",
       "asset_name": "Kaarstoe",
       "type": "planned",
       "start": "2028-09-20T04:00:00Z",
@@ -4594,6 +4947,7 @@
     {
       "id": "2028-43",
       "asset_id": "emden",
+      "topology_id": "emden",
       "asset_name": "Emden",
       "type": "planned",
       "start": "2028-09-21T04:00:00Z",
@@ -4607,6 +4961,7 @@
     {
       "id": "2028-24",
       "asset_id": "norne",
+      "topology_id": "norne",
       "asset_name": "Norne",
       "type": "planned",
       "start": "2028-09-27T04:00:00Z",
@@ -4620,6 +4975,7 @@
     {
       "id": "2028-44",
       "asset_id": "norne",
+      "topology_id": "norne",
       "asset_name": "Norne",
       "type": "planned",
       "start": "2028-09-27T04:00:00Z",
@@ -4633,6 +4989,7 @@
     {
       "id": "2028-46",
       "asset_id": "dornum",
+      "topology_id": "dornum",
       "asset_name": "Dornum",
       "type": "planned",
       "start": "2028-09-27T04:00:00Z",
@@ -4646,6 +5003,7 @@
     {
       "id": "2028-31",
       "asset_id": "heidrun",
+      "topology_id": "heidrun",
       "asset_name": "Heidrun",
       "type": "planned",
       "start": "2028-10-15T04:00:00Z",
@@ -4659,6 +5017,7 @@
     {
       "id": "2028-9",
       "asset_id": "dvalin",
+      "topology_id": "dvalin",
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2028-10-15T04:00:00Z",
@@ -4672,6 +5031,7 @@
     {
       "id": "2028-21",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2028-10-19T04:00:00Z",
@@ -4685,6 +5045,7 @@
     {
       "id": "2028-26",
       "asset_id": "martin-linge",
+      "topology_id": "martin-linge",
       "asset_name": "Martin Linge",
       "type": "planned",
       "start": "2028-11-01T05:00:00Z",
@@ -4698,6 +5059,7 @@
     {
       "id": "2028-67",
       "asset_id": "kvitebjoern",
+      "topology_id": "kvitebjoern",
       "asset_name": "Kvitebjoern",
       "type": "planned",
       "start": "2028-11-01T05:00:00Z",
@@ -4711,6 +5073,7 @@
     {
       "id": "2028-73",
       "asset_id": "st-fergus",
+      "topology_id": "st-fergus",
       "asset_name": "St.Fergus",
       "type": "planned",
       "start": "2028-11-04T05:00:00Z",
@@ -4724,6 +5087,7 @@
     {
       "id": "2028-22",
       "asset_id": "oseberg",
+      "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2028-12-01T05:00:00Z",
@@ -4737,6 +5101,7 @@
     {
       "id": "2028-69",
       "asset_id": "visund",
+      "topology_id": "visund",
       "asset_name": "Visund",
       "type": "planned",
       "start": "2028-12-01T05:00:00Z",
@@ -4750,6 +5115,7 @@
     {
       "id": "2029-1",
       "asset_id": "hammerfest-lng-melkoeya",
+      "topology_id": "hammerfest-lng",
       "asset_name": "Hammerfest LNG - Melkoeya",
       "type": "planned",
       "start": "2029-04-30T04:00:00Z",
@@ -4763,6 +5129,7 @@
     {
       "id": "2030-1",
       "asset_id": "hammerfest-lng-melkoeya",
+      "topology_id": "hammerfest-lng",
       "asset_name": "Hammerfest LNG - Melkoeya",
       "type": "planned",
       "start": "2030-04-29T04:00:00Z",

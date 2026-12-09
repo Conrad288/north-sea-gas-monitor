@@ -5,6 +5,8 @@ Stated exceptions for reading (read-only):
   of that snapshot.
 - test_topology.py reads the committed topology config (pipeline/config/), points.yaml and the asset names of
   both committed UMM stores in data/history/, to check that the config covers every name the UMMs use.
+- The outage transform reads the committed pipeline/config/asset_aliases.csv (rule 5, topology_id), so the
+  synthetic UMM stores use only asset names that are in it.
 """
 
 from __future__ import annotations

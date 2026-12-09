@@ -34,6 +34,11 @@ Geometry: Sodir's records, simplified with Douglas-Peucker at SIMPLIFY_TOLERANCE
 the plant or landing point a row says it reaches, a straight "link" feature closes the gap, with id
 "<pipeline>--<node>", geometry_quality "schematic" and part_of = the pipeline (Sodir leaves out tracks within
 500 m of facilities, and some onshore ends are not in Sodir at all). A row's note says why each such gap exists.
+
+Direction (Phase 2.3): Sodir's line geometry has no guaranteed direction, so after simplification each part of
+each pipeline is turned to run the way the gas moves, read from the via chains (orient_pipelines), and the
+feature says `direction: "downstream"`; where rows disagree or a part is not covered, it says "unknown" and the
+coordinates stay as they were. Only the order of the coordinates changes, never their values.
 """
 
 from __future__ import annotations
@@ -235,11 +240,18 @@ def load_topology(
              row["relation"], row["source"], row["source_url"], row["confidence"], row["note"], row["gassled"], line)
         for line, row in _read_csv(topology_path or TOPOLOGY_PATH, TOPOLOGY_COLUMNS)
     ]
-    aliases = [
+    return Topology(nodes, links, load_aliases(aliases_path), tuple(repeated))
+
+
+def load_aliases(path: Path | None = None) -> list[Alias]:
+    """asset_aliases.csv (ALIASES_PATH by default): every UMM asset_name -> a topology id or UNMAPPED.
+
+    Also read by the hourly job (pipeline/transform/outages.py), which gives each outage its topology_id from it.
+    """
+    return [
         Alias(row["umm_asset_name"], row["topology_id"], row["note"], row["confidence"], row["source_url"], line)
-        for line, row in _read_csv(aliases_path or ALIASES_PATH, ALIAS_COLUMNS)
+        for line, row in _read_csv(path or ALIASES_PATH, ALIAS_COLUMNS)
     ]
-    return Topology(nodes, links, aliases, tuple(repeated))
 
 
 def load_landing_points(path: Path | None = None) -> list[LandingPointRef]:
@@ -749,7 +761,10 @@ class LinkGap:
     pipeline_id: str
     node_id: str
     km: float
-    line: tuple[Point, Point]  # in flow direction
+    line: tuple[Point, Point]  # in flow direction (from the node if it is upstream, to it if downstream)
+    # "downstream" if every row that needs this link reads it the same way and orients lines
+    # (ORIENTING_RELATIONS); "unknown" if two rows read it in opposite directions or none of them orients.
+    direction: str = "downstream"
 
 
 def link_gaps(topology: Topology, built: _Built) -> list[LinkGap]:
@@ -768,8 +783,13 @@ def link_gaps(topology: Topology, built: _Built) -> list[LinkGap]:
             km = km_between(point, nearest)
             if km > LINK_GAP_KM:
                 gap_id = f"{pipeline_id}--{node_id}"
-                gaps[gap_id] = LinkGap(gap_id, pipeline_id, node_id, km,
-                                       (point, nearest) if upstream else (nearest, point))
+                line = (point, nearest) if upstream else (nearest, point)
+                direction = "downstream" if link.relation in ORIENTING_RELATIONS else "unknown"
+                earlier = gaps.get(gap_id)
+                if earlier is not None and (earlier.line != line or earlier.direction == "unknown"):
+                    direction = "unknown"  # rows disagree on which way the link runs: keep the first, say so
+                    line = earlier.line
+                gaps[gap_id] = LinkGap(gap_id, pipeline_id, node_id, km, line, direction)
     return list(gaps.values())
 
 
@@ -829,10 +849,151 @@ def nearest_on_line(p: Point, parts: Sequence[Sequence[Point]]) -> tuple[Point, 
     return best, km_between(p, best)
 
 
+# ---------------------------------------------------------------------------------------------------
+# Flow direction of the pipelines (Phase 2.3: the map's particles need to know which way gas moves)
+# ---------------------------------------------------------------------------------------------------
+
+# Rows whose via chain is read as the way gas moves, from from_id to to_id. processing and gas_export are the
+# export flow. gas_import is the one exception the 2.3 brief asks for: its only row (gassled-area-d ->
+# gina-krog-gassimport -> gina-krog) sends gas TO the field for injection, so it also reads from -> to, and
+# "downstream" on that line means "towards Gina Krog". member_of rows orient nothing (brief): a field -> group
+# row says which group a field belongs to, and a pipeline -> group row is a classification (Gassled area D).
+ORIENTING_RELATIONS = ("processing", "gas_export", "gas_import")
+# A row orients a part only if one of its ends is clearly nearer the previous (or next) node than the other: by
+# more than this. Less than that is within the gap Sodir leaves at facilities, so it says nothing.
+ORIENT_MARGIN_KM = LINK_GAP_KM
+
+
+@dataclass(frozen=True)
+class Orientation:
+    """How the parts of one pipeline are turned to run with the gas, or why they cannot be.
+
+    `reverse[k]` says whether simplified part k (as in network.geojson) is reversed. When direction is
+    "unknown" nothing is reversed: the coordinates stay as Sodir (or the schematic definition) has them.
+    """
+
+    direction: str  # "downstream" | "unknown"
+    reverse: tuple[bool, ...]
+    reason: str = ""  # why "unknown"
+    # Parts (1-based) whose two ends are within ORIENT_MARGIN_KM of each other: a stub of a few metres or a small
+    # closed loop in Sodir's track. The end rule cannot give them a direction, so they are left as they are and do
+    # not make the pipeline "unknown".
+    directionless: tuple[int, ...] = ()
+
+
+def _inside_ring(p: Point, ring: Sequence[Point]) -> bool:
+    """Ray casting in lon/lat: is p inside the closed ring? (Fields are small, so plane geometry is enough.)"""
+    inside = False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:], strict=False):
+        if (y1 > p[1]) != (y2 > p[1]) and p[0] < x1 + (p[1] - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
+def km_to_node(p: Point, node_id: str, built: _Built) -> float | None:
+    """Distance in km from p to a node's raw geometry: a point, a (multi)line, or a field (0 inside it).
+
+    None for a node without geometry (a group): a row can then orient only from the node on the other side.
+    """
+    if node_id in built.points:
+        return km_between(p, built.points[node_id])
+    if node_id in built.lines:
+        return nearest_on_line(p, built.lines[node_id])[1]
+    if node_id in built.polygons:
+        polygons = built.polygons[node_id]
+        if any(polygon and _inside_ring(p, polygon[0]) for polygon in polygons):
+            return 0.0
+        return min(nearest_on_line(p, polygon)[1] for polygon in polygons if polygon)
+    return None
+
+
+def part_vote(part: Sequence[Point], previous: str, following: str, built: _Built) -> int:
+    """What one row says about one part of a pipeline: +1 = runs first -> last, -1 = last -> first, 0 = nothing.
+
+    The rule (2.3 brief): in a row from -> p1 -> p2 -> ... -> to, each pipeline runs from the end nearer the
+    previous node to the end nearer the next node. Each side that has a geometry and a clear answer (ends more
+    than ORIENT_MARGIN_KM apart in distance) gives a vote. Two votes that disagree mean the part does not lie
+    between the two nodes in this row (e.g. the Heimdal bypass of Statpipe in a row from Kårstø), so the row
+    says nothing about it: 0. Other rows that do pass along the part orient it.
+    """
+    first, last = part[0], part[-1]
+    votes = set()
+    to_previous = (km_to_node(first, previous, built), km_to_node(last, previous, built))
+    if None not in to_previous and abs(to_previous[0] - to_previous[1]) > ORIENT_MARGIN_KM:  # type: ignore[operator]
+        votes.add(1 if to_previous[0] < to_previous[1] else -1)  # type: ignore[operator]
+    to_next = (km_to_node(first, following, built), km_to_node(last, following, built))
+    if None not in to_next and abs(to_next[0] - to_next[1]) > ORIENT_MARGIN_KM:  # type: ignore[operator]
+        votes.add(1 if to_next[1] < to_next[0] else -1)  # type: ignore[operator]
+    return votes.pop() if len(votes) == 1 else 0
+
+
+def simplified_parts(built: _Built, pipeline_id: str) -> list[list[Point]]:
+    """A pipeline's parts as network.geojson has them: simplified, rounded, parts shorter than a step dropped."""
+    return [line for line in map(_simplify_line, built.lines[pipeline_id]) if line is not None]
+
+
+def orient_pipelines(topology: Topology, built: _Built) -> dict[str, Orientation]:
+    """Which way each pipeline's parts run, from the via chains of the rows in ORIENTING_RELATIONS.
+
+    Every part of every pipeline gets one vote per row that passes along it (part_vote). A pipeline is
+    "downstream" when every part has at least one vote and no part has votes both ways; its parts that run
+    against the gas are then reversed. Otherwise it is "unknown" and left as it is, with the reason:
+    - "rows disagree": two rows read a part in opposite directions (lines given);
+    - "no row orients part k": no orienting row passes along that part (e.g. a pipeline used only in member_of
+      rows). The map draws no particles on an unknown line.
+    A part whose ends are within ORIENT_MARGIN_KM of each other has no direction to find (Sodir has a 1.7 km
+    out-and-back loop on Åsgard Transport and two stubs of 16 and 32 m on the Martin Linge line): it is listed in
+    `directionless`, left as it is, and does not count against the pipeline.
+    Hubs in a chain are points like any other node. Reversing changes only the order of the coordinates, never
+    their values, so network.geojson keeps the same points per part.
+    """
+    pipelines = [n.id for n in topology.nodes.values() if n.type == "pipeline" and n.id in built.lines]
+    parts = {pid: simplified_parts(built, pid) for pid in pipelines}
+    votes: dict[str, list[list[tuple[int, int]]]] = {pid: [[] for _ in parts[pid]] for pid in pipelines}
+    directionless = {
+        pid: tuple(k + 1 for k, part in enumerate(parts[pid]) if km_between(part[0], part[-1]) <= ORIENT_MARGIN_KM)
+        for pid in pipelines
+    }
+    for link in topology.links:
+        if link.relation not in ORIENTING_RELATIONS:
+            continue
+        chain = link.chain
+        for i in range(1, len(chain) - 1):
+            pipeline_id = chain[i]
+            if pipeline_id not in parts:
+                continue  # a hub
+            for k, part in enumerate(parts[pipeline_id]):
+                vote = part_vote(part, chain[i - 1], chain[i + 1], built)
+                if vote:
+                    votes[pipeline_id][k].append((vote, link.line))
+    result: dict[str, Orientation] = {}
+    for pid in pipelines:
+        unchanged = tuple(False for _ in parts[pid])
+        problems = []
+        for k, part_votes in enumerate(votes[pid]):
+            ways = {vote for vote, _ in part_votes}
+            if k + 1 in directionless[pid]:
+                continue
+            if not ways:
+                used = sorted({lk.relation for lk in topology.links if pid in lk.via}) or ["no row"]
+                problems.append(f"no row orients part {k + 1} of {len(parts[pid])} (used in: {', '.join(used)})")
+            elif len(ways) > 1:
+                forward = [line for vote, line in part_votes if vote > 0]
+                backward = [line for vote, line in part_votes if vote < 0]
+                problems.append(f"rows disagree on part {k + 1}: topology.csv lines {forward} read it first -> last, "
+                                f"lines {backward} last -> first")
+        if problems:
+            result[pid] = Orientation("unknown", unchanged, "; ".join(problems), directionless[pid])
+        else:
+            reverse = tuple(bool(part_votes) and part_votes[0][0] < 0 for part_votes in votes[pid])
+            result[pid] = Orientation("downstream", reverse, "", directionless[pid])
+    return result
+
+
 def _feature(node: Node, geometry: dict[str, Any] | None, *, source: str, country: str | None = None,
              members: list[str] | None = None, part_of: str | None = None, quality: str | None = None,
              feature_id: str | None = None, name: str | None = None, gassled: bool | None = None,
-             status: str | None = None) -> dict[str, Any]:
+             status: str | None = None, direction: str | None = None) -> dict[str, Any]:
     if quality is None:
         quality = "none" if node.geometry == "none" else "schematic" if node.geometry == "schematic" else "sodir"
     return {
@@ -850,6 +1011,7 @@ def _feature(node: Node, geometry: dict[str, Any] | None, *, source: str, countr
             "part_of": part_of,
             "gassled": gassled,
             "status": status,
+            "direction": direction,
         },
     }
 
@@ -865,6 +1027,7 @@ def build_features(
             violations.append(f"{node_id}: points.yaml country {country} differs from Sodir's facility nation code "
                               f"{built.nation[node_id]}")
     gassled = pipeline_gassled(topology)
+    orientation = orient_pipelines(topology, built)
     members: dict[str, list[str]] = defaultdict(list)
     for link in topology.links:
         if link.relation == "member_of":
@@ -886,20 +1049,24 @@ def build_features(
                         else {"type": "MultiPolygon", "coordinates": polygons})
             features.append(_feature(node, geometry, source=built.source[node.id], status=built.status.get(node.id)))
         elif node.id in built.lines:
-            parts = [line for line in map(_simplify_line, built.lines[node.id]) if line is not None]
+            parts = simplified_parts(built, node.id)
             if not parts:
                 violations.append(f"{node.id}: every part of the line is shorter than the rounding step")
                 continue
+            # Turn each part to run with the gas (orient_pipelines); an "unknown" pipeline keeps its order.
+            turn = orientation[node.id]
+            parts = [part[::-1] if reverse else part for part, reverse in zip(parts, turn.reverse, strict=True)]
             geometry = ({"type": "LineString", "coordinates": parts[0]} if node.geometry == "schematic"
                         else {"type": "MultiLineString", "coordinates": parts})
-            features.append(_feature(node, geometry, source=built.source[node.id], gassled=gassled.get(node.id)))
+            features.append(_feature(node, geometry, source=built.source[node.id], gassled=gassled.get(node.id),
+                                     direction=turn.direction))
         # A node without geometry here already has a violation from _raw_geometry.
     for gap in link_gaps(topology, built):
         pipeline, node = topology.nodes[gap.pipeline_id], topology.nodes[gap.node_id]
         features.append(_feature(
             pipeline, {"type": "LineString", "coordinates": _round(gap.line)}, feature_id=gap.id,
             name=f"{pipeline.name} to {node.name} (schematic link)", quality="schematic", part_of=pipeline.id,
-            gassled=gassled.get(pipeline.id),
+            gassled=gassled.get(pipeline.id), direction=gap.direction,
             source=(f"Schematic: straight line between the Sodir end of {pipeline.id} and {node.id}, "
                     f"{gap.km:.1f} km apart; the segment between them is not in Sodir"),
         ))
@@ -1040,6 +1207,17 @@ def describe(topology: Topology, network: NetworkFile, size_bytes: int, layers: 
     lines.append(f"network.geojson: {size_bytes:,} bytes, {len(network.features)} features; by type "
                  f"{dict(sorted(by_type.items()))}; by geometry_quality {dict(sorted(by_quality.items()))}; "
                  f"as_of {network.as_of.isoformat()}")
+    by_direction = Counter(f.properties.direction for f in network.features if f.properties.type == "pipeline")
+    lines.append(f"Pipeline direction (pipelines and links): {dict(sorted(by_direction.items()))}")
+    unknown = [f.properties.id for f in network.features if f.properties.direction == "unknown"]
+    if layers is not None:
+        orientation = orient_pipelines(topology, _raw_geometry(topology, layers)[0])
+        lines += [f"  unknown: {pid}: {orientation[pid].reason if pid in orientation else 'a link that rows read in opposite directions'}"
+                  for pid in unknown]
+        lines += [f"  directionless parts (ends within {ORIENT_MARGIN_KM:g} km, left as they are): {pid} part(s) "
+                  f"{', '.join(map(str, o.directionless))}" for pid, o in orientation.items() if o.directionless]
+    else:
+        lines.append(f"  unknown: {', '.join(unknown) or 'none'}")
     if layers is None:
         links = [f.properties.id for f in network.features if f.properties.part_of]
         lines.append(f"Schematic link features: {', '.join(links) or 'none'}")

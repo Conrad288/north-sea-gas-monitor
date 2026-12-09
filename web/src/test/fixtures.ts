@@ -11,6 +11,7 @@ const props = (overrides: Partial<NetworkFeature['properties']> & Pick<NetworkFe
   part_of: null,
   gassled: null,
   status: null,
+  direction: null,
   ...overrides,
 });
 
@@ -26,12 +27,12 @@ export const network: NetworkFile = {
     {
       type: 'Feature',
       geometry: {type: 'MultiLineString', coordinates: [[[2, 60], [4, 58]]]},
-      properties: props({id: 'statpipe', type: 'pipeline', name: 'Statpipe', gassled: true}),
+      properties: props({id: 'statpipe', type: 'pipeline', name: 'Statpipe', gassled: true, direction: 'downstream'}),
     },
     {
       type: 'Feature',
       geometry: {type: 'LineString', coordinates: [[1, 61], [-1.85, 57.55]]},
-      properties: props({id: 'flags', type: 'pipeline', name: 'FLAGS (UK)', gassled: false, geometry_quality: 'schematic'}),
+      properties: props({id: 'flags', type: 'pipeline', name: 'FLAGS (UK)', gassled: false, geometry_quality: 'schematic', direction: 'downstream'}),
     },
     {type: 'Feature', geometry: {type: 'Point', coordinates: [5.3, 59.3]}, properties: props({id: 'kaarstoe', type: 'plant', name: 'Kårstø'})},
     {type: 'Feature', geometry: {type: 'Point', coordinates: [2.3, 58.2]}, properties: props({id: 'draupner-s', type: 'hub', name: 'Draupner S'})},

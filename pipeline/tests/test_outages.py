@@ -35,7 +35,7 @@ import pipeline.run as run
 from pipeline.models import MetaFile, OutagesFile, UmmMessage
 from pipeline.sources.gassco import parse_atom
 from pipeline.tests.conftest import SYNTHETIC_ACER, SYNTHETIC_ATOM, TEST_NOW, read_fixture
-from pipeline.transform import outages, publish
+from pipeline.transform import outages, publish, topology
 
 IN_OUTAGES_JSON = [
     "2026-901", "2026-902", "2026-902-A", "2026-904", "2026-906",
@@ -269,6 +269,7 @@ def test_thread_spanning_both_stores(threads: pd.DataFrame) -> None:
     assert record["updated_at"] == ts("2026-12-07T10:00:00Z")
     assert record["volume_mcmd"] == 8.0
     assert record["asset_id"] == "st-fergus"
+    assert record["topology_id"] == "st-fergus"
 
 
 def test_one_row_per_thread(threads: pd.DataFrame) -> None:
@@ -296,6 +297,73 @@ def test_asset_slug(name: str, slug: str) -> None:
 def test_asset_slug_refuses_names_it_cannot_slug(name: str) -> None:
     with pytest.raises(ValueError):
         outages.asset_slug(name)
+
+
+# --- rule 5: the network id of each thread's asset (asset_aliases.csv) -----------------------------
+
+ALIASES_HEADER = "umm_asset_name,topology_id,note,confidence,source_url\n"
+
+
+def test_load_topology_ids_reads_the_alias_table(tmp_path: Path) -> None:
+    path = tmp_path / "asset_aliases.csv"
+    path.write_text(ALIASES_HEADER + "Troll,troll,SYNTHETIC,data,https://example.invalid/a\n"
+                    "Gina Krog Import,gina-krog-gassimport,SYNTHETIC,documented,https://example.invalid/b\n"
+                    "Mystery,unmapped,SYNTHETIC,inferred,\n", encoding="utf-8")
+    assert outages.load_topology_ids(path) == {
+        "Troll": "troll", "Gina Krog Import": "gina-krog-gassimport", "Mystery": "unmapped"}
+
+
+def test_load_topology_ids_refuses_a_changed_header(tmp_path: Path) -> None:
+    path = tmp_path / "asset_aliases.csv"
+    path.write_text("umm_asset_name,id\nTroll,troll\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="has columns"):
+        outages.load_topology_ids(path)
+
+
+def test_every_thread_gets_the_topology_id_of_its_asset(threads: pd.DataFrame) -> None:
+    aliases = outages.load_topology_ids()  # the committed pipeline/config/asset_aliases.csv (read-only)
+    assert (threads["topology_id"] == threads["asset_name"].map(aliases)).all()
+    assert list(threads.columns[:6]) == ["id", "incident_id", "asset_name", "asset_id", "topology_id", "type"]
+    assert thread(threads, "2026-901")["topology_id"] == "troll"
+
+
+@pytest.mark.parametrize(
+    ("asset_name", "asset_id", "topology_id"),
+    [
+        ("Troll", "troll", "troll"),  # slug and network id agree
+        ("Gina Krog Import", "gina-krog-import", "gina-krog-gassimport"),  # they don't: the alias table joins
+        ("Hammerfest LNG - Melkoeya", "hammerfest-lng-melkoeya", "hammerfest-lng"),
+        ("Hammerfest LNG - Melkeoeya", "hammerfest-lng-melkeoeya", "hammerfest-lng"),
+    ],
+)
+def test_topology_id_comes_from_the_alias_table_not_the_slug(asset_name: str, asset_id: str, topology_id: str) -> None:
+    rows = pd.DataFrame({"id": ["x"], "asset_name": [asset_name], "asset_id": [outages.asset_slug(asset_name)]})
+    mapped = outages.map_topology_ids(rows, outages.load_topology_ids())
+    assert (mapped.loc[0, "asset_id"], mapped.loc[0, "topology_id"]) == (asset_id, topology_id)
+
+
+def test_an_asset_without_an_alias_fails_loudly(threads: pd.DataFrame) -> None:
+    aliases = outages.load_topology_ids()
+    del aliases["Troll"], aliases["Visund"]
+    with pytest.raises(ValueError, match=r"\['Troll', 'Visund'\] have no row in pipeline/config/asset_aliases.csv"):
+        outages.map_topology_ids(threads.drop(columns="topology_id"), aliases)
+
+
+def test_the_hourly_job_fails_on_an_asset_without_an_alias(offline_gassco, tmp_path: Path, monkeypatch) -> None:
+    offline_gassco("gassco_atom_1entry.xml")  # Gullfaks
+    aliases = tmp_path / "asset_aliases.csv"
+    rows = [line for line in topology.ALIASES_PATH.read_text(encoding="utf-8").splitlines(keepends=True)
+            if not line.startswith("Gullfaks,")]
+    aliases.write_text("".join(rows), encoding="utf-8")
+    monkeypatch.setattr(topology, "ALIASES_PATH", aliases)
+    assert run.main(["--job", "hourly"]) == 1
+    assert not (tmp_path / "public").exists()
+
+
+def test_an_outage_on_an_unmapped_asset_is_refused(threads: pd.DataFrame) -> None:
+    unmapped = threads.assign(topology_id=threads["topology_id"].where(threads["id"] != "2026-904", "unmapped"))
+    with pytest.raises(ValueError, match="mapped to 'unmapped'"):
+        outages.build_outages_file(unmapped, TEST_NOW)
 
 
 # --- rule 6: what outages.json holds ---------------------------------------------------------------
@@ -350,7 +418,7 @@ def test_outages_json_timestamps_are_utc_with_z(threads: pd.DataFrame) -> None:
     data = json.loads(outages.build_outages_file(threads, TEST_NOW).model_dump_json())
     (record,) = [r for r in data["records"] if r["id"] == "2026-901"]
     assert record == {
-        "id": "2026-901", "asset_id": "troll", "asset_name": "Troll", "type": "unplanned",
+        "id": "2026-901", "asset_id": "troll", "topology_id": "troll", "asset_name": "Troll", "type": "unplanned",
         "start": "2026-11-01T06:00:00Z", "end": "2026-11-05T06:00:00Z", "volume_mcmd": 30.0,
         "published_at": "2026-11-01T08:00:00Z", "updated_at": "2026-11-02T09:30:00Z",
         "status": "Dismissed", "incident_id": "2026-901",
