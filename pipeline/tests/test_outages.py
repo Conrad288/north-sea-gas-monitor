@@ -357,7 +357,7 @@ def test_the_hourly_job_fails_on_an_asset_without_an_alias(offline_gassco, tmp_p
     aliases.write_text("".join(rows), encoding="utf-8")
     monkeypatch.setattr(topology, "ALIASES_PATH", aliases)
     assert run.main(["--job", "hourly"]) == 1
-    assert not (tmp_path / "public").exists()
+    assert_outage_step_wrote_nothing(tmp_path)
 
 
 def test_an_outage_on_an_unmapped_asset_is_refused(threads: pd.DataFrame) -> None:
@@ -535,4 +535,14 @@ def test_transform_error_fails_the_job_and_leaves_the_json(offline_gassco, tmp_p
     monkeypatch.setattr(outages, "build_threads", broken)
     assert run.main(["--job", "hourly"]) == 1
     assert store.exists()  # the message was still captured
-    assert not (tmp_path / "public").exists()
+    assert_outage_step_wrote_nothing(tmp_path)
+
+
+def assert_outage_step_wrote_nothing(tmp_path: Path) -> None:
+    """The outage step failed: no outages.json, no outages entry, no outages_checked_at. The hourly job's other
+    step (nominations) still ran and wrote its own file and meta.json entry."""
+    public = tmp_path / "public"
+    assert not (public / "outages.json").exists()
+    meta = MetaFile.model_validate_json((public / "meta.json").read_bytes())
+    assert sorted(meta.datasets) == ["nominations"]
+    assert meta.outages_checked_at is None

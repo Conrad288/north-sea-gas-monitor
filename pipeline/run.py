@@ -1,8 +1,8 @@
 """Pipeline entry point.
 
 Usage:
-    python -m pipeline.run --job hourly   # outages (Gassco UMM feed)
-    python -m pipeline.run --job daily    # storage (GIE AGSI+) and flows (ENTSOG), independently
+    python -m pipeline.run --job hourly   # outages (Gassco UMM feed) and same-day nominations (Gassco), independently
+    python -m pipeline.run --job daily    # storage (GIE AGSI+), flows (ENTSOG) and TTF prices (Yahoo), independently
     python -m pipeline.run --job topology # network.geojson from Sodir + pipeline/config (by hand only)
 
 hourly and daily match the two GitHub Actions schedules described in docs/architecture.md. topology is not
@@ -26,16 +26,16 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from pipeline.sources import acer, entsog, gassco, gie, sodir
-from pipeline.transform import flows, outages, publish, storage, topology
+from pipeline.sources import acer, entsog, gassco, gassco_nominations, gie, prices, sodir
+from pipeline.transform import flows, nominations, outages, publish, storage, topology
 
 logger = logging.getLogger("pipeline.run")
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_hourly() -> None:
-    """Hourly job: capture new Gassco UMMs, then rebuild outages.json and meta.json.
+def run_outages() -> bool:
+    """Hourly step: capture new Gassco UMMs, then rebuild outages.json and meta.json; True if a file changed.
 
     Fetch and parse both finish before the store is opened, so a failed fetch or a response that is not
     the feed raises here and the store is left exactly as it was. An entry whose UMM cannot be parsed is
@@ -63,7 +63,61 @@ def run_hourly() -> None:
 
     threads = outages.build_threads(acer_path=acer.HISTORY_PATH, atom_path=gassco.STORE_PATH)
     outages_file = outages.build_outages_file(threads, now=outages.utc_now())
-    publish.publish_outages(outages_file, publish.PUBLIC_DIR)
+    published = publish.publish_outages(outages_file, publish.PUBLIC_DIR)
+    return bool(result.new_rows or new_quarantined or published.data_written or published.meta_written)
+
+
+def run_nominations() -> bool:
+    """Hourly step: Gassco's same-day exit nominations -> nominations.json, its meta.json entry and the daily
+    history (data/history/gassco_nominations_daily.csv); True if a file changed.
+
+    The feed is fetched, parsed (pipeline/sources/gassco_nominations.py) and turned into a validated
+    NominationsFile before anything is written, so a bad response leaves every file as it was. The history and
+    the JSON are written only when the gas day or a value changed: the feed's time moves every 5 minutes, the
+    values much less often, and a quiet hour must not commit.
+    """
+    now = nominations.utc_now()
+    snapshot = gassco_nominations.parse_feed(gassco_nominations.fetch_feed(), now)
+    nominations_file = nominations.build_nominations_file(snapshot, flows.load_points(), now)
+    history_changed = gassco_nominations.update_history(snapshot)
+    published = publish.publish_nominations(nominations_file, publish.PUBLIC_DIR)
+    return bool(history_changed or published.data_written or published.meta_written)
+
+
+class HourlyJobError(RuntimeError):
+    """One or more steps of the hourly job failed (each one's traceback is logged where it failed)."""
+
+
+# The hourly job's steps. Each runs even if the other failed: a broken nominations feed must not stop outages.
+HOURLY_STEPS: dict[str, Callable[[], bool]] = {
+    "outages": run_outages,
+    "nominations": run_nominations,
+}
+
+
+def run_hourly() -> None:
+    """Hourly job: outages and nominations, each written if it succeeds, then meta.json's outages_checked_at.
+
+    A step that fails is logged with its traceback and the other still runs; the job then raises (exit 1, a red
+    run), with the files of the step that succeeded already written.
+
+    outages_checked_at records the last run in which the outage step succeeded, so the site can tell "Gassco
+    published nothing" from "the pipeline stopped checking". It is written whenever this run changed a file anyway
+    (it then rides on a commit the run makes regardless), and otherwise only when it is 6 hours old
+    (publish.OUTAGES_CHECK_REFRESH), so a run that changes nothing else commits at most once every 6 hours.
+    """
+    failed = []
+    changed = False
+    for name, step in HOURLY_STEPS.items():
+        try:
+            changed |= step()
+        except Exception:
+            logger.exception("Hourly step failed: %s (its public JSON is left as it was)", name)
+            failed.append(name)
+    if "outages" not in failed:
+        publish.mark_outages_checked(utc_now(), other_changes=changed)
+    if failed:
+        raise HourlyJobError(f"hourly step(s) failed: {', '.join(failed)}; the others were written")
 
 
 class DailyJobError(RuntimeError):
@@ -106,20 +160,34 @@ def run_flows() -> None:
     publish.publish_flows(flows_file, publish.PUBLIC_DIR)
 
 
-# The daily job's steps. Each runs even if an earlier one failed: one broken source must not block the other.
+def run_prices() -> None:
+    """TTF front-month daily closes from Yahoo Finance (TTF=F) -> prices.json and its meta.json entry.
+
+    The whole series from 2021-01-01 is downloaded on every run (one request), cached raw in data/raw/prices/,
+    then checked and built (pipeline/sources/prices.py) before data/public/ is touched; a failure leaves
+    prices.json as it was. Today's row is dropped: before the session ends it is an intraday quote.
+    """
+    now = prices.utc_now()
+    csv_text = prices.fetch_ttf(today=now.date())
+    prices_file = prices.build_prices_file(prices.parse_closes(csv_text), now)
+    publish.publish_prices(prices_file, publish.PUBLIC_DIR)
+
+
+# The daily job's steps. Each runs even if an earlier one failed: one broken source must not block the others.
 DAILY_STEPS: dict[str, Callable[[], None]] = {
     "storage": run_storage,
     "flows": run_flows,
+    "prices": run_prices,
 }
 
 
 def utc_now() -> datetime:
-    """The clock for meta.json's checked_at; tests replace it (pipeline/tests/conftest.py)."""
+    """The clock for meta.json's checked_at and outages_checked_at; tests replace it (pipeline/tests/conftest.py)."""
     return datetime.now(UTC)
 
 
 def run_daily() -> None:
-    """Daily job: storage (GIE AGSI+) and flows (ENTSOG), each written if it succeeds.
+    """Daily job: storage (GIE AGSI+), flows (ENTSOG) and prices (Yahoo TTF=F), each written if it succeeds.
 
     A step that fails is logged with its traceback and the next step still runs; the job then raises, so
     the process exits 1 and the scheduler shows the run as failed, while the files of the steps that

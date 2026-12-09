@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Real-time nomination information at umm.gassco.no</title>
+  <id>tag:realtime.umm.gassco.no</id>
+  <updated>2026-12-09T15:03:10Z</updated>
+  <entry>
+    <title>Exit Nomination Dornum (MSm3)</title>
+    <author>
+      <name>Gassco AS</name>
+    </author>
+    <id>urn:uuid:d2809bd5-8e7c-3118-b489-b6f11e7a953e</id>
+    <updated>2026-12-09T15:03:10Z</updated>
+    <content>67.59</content>
+  </entry>
+  <entry>
+    <title>Exit Nomination Emden (MSm3)</title>
+    <author>
+      <name>Gassco AS</name>
+    </author>
+    <id>urn:uuid:f269356a-ebd6-39f1-8f9b-19f0369cef68</id>
+    <updated>2026-12-09T15:03:10Z</updated>
+    <content>66.9</content>
+  </entry>
+  <entry>
+    <title>Exit Nomination Nybro (MSm3)</title>
+    <author>
+      <name>Gassco AS</name>
+    </author>
+    <id>urn:uuid:e01ed2a4-4f0f-3ec4-bff2-f29d9973dc74</id>
+    <updated>2026-12-09T15:03:10Z</updated>
+    <content>21.3</content>
+  </entry>
+  <entry>
+    <title>Exit Nomination Dunkerque (MSm3)</title>
+    <author>
+      <name>Gassco AS</name>
+    </author>
+    <id>urn:uuid:66ae053e-4f2d-3554-9ee7-fcd21450c530</id>
+    <updated>2026-12-09T15:03:10Z</updated>
+    <content>48.2</content>
+  </entry>
+  <entry>
+    <title>Exit Nomination Zeebrugge (MSm3)</title>
+    <author>
+      <name>Gassco AS</name>
+    </author>
+    <id>urn:uuid:14927232-f9f5-3640-af28-6ffc062d125e</id>
+    <updated>2026-12-09T15:03:10Z</updated>
+    <content>44.9</content>
+  </entry>
+  <entry>
+    <title>Exit Nomination Easington (MSm3)</title>
+    <author>
+      <name>Gassco AS</name>
+    </author>
+    <id>urn:uuid:a4567f8e-ce6b-3021-8196-4788a9a1a3d6</id>
+    <updated>2026-12-09T15:03:10Z</updated>
+    <content>64.7</content>
+  </entry>
+  <entry>
+    <title>Exit Nomination St.Fergus (MSm3)</title>
+    <author>
+      <name>Gassco AS</name>
+    </author>
+    <id>urn:uuid:60e28538-a4ac-3508-9c2f-3efd845a5d32</id>
+    <updated>2026-12-09T15:03:10Z</updated>
+    <content>3.8</content>
+  </entry>
+  <entry>
+    <title>Exit Nomination Fields Delivering into SEGAL (MSm3)</title>
+    <author>
+      <name>Gassco AS</name>
+    </author>
+    <id>urn:uuid:6ff2afe7-06ea-3372-8ea3-ac7b2b960e2b</id>
+    <updated>2026-12-09T15:03:10Z</updated>
+    <content>10.7</content>
+  </entry>
+  <entry>
+    <title>Exit Nomination Other Exit Nominations (MSm3)</title>
+    <author>
+      <name>Gassco AS</name>
+    </author>
+    <id>urn:uuid:deecb1fb-c3e1-3389-b420-77e03983938c</id>
+    <updated>2026-12-09T15:03:10Z</updated>
+    <content>0.7</content>
+  </entry>
+  <entry>
+    <title>Exit Nomination Sum Exit Nominations NCS (MSm3)</title>
+    <author>
+      <name>Gassco AS</name>
+    </author>
+    <id>urn:uuid:26809340-13c8-38ae-856f-777e50a92122</id>
+    <updated>2026-12-09T15:03:10Z</updated>
+    <content>328.8</content>
+  </entry>
+</feed>

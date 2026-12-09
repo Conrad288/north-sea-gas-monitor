@@ -1,5 +1,5 @@
-# Daily job: EU storage (GIE AGSI+) and Norwegian pipeline exports (ENTSOG), each written if it succeeds,
-# plus meta.json's checked_at; then commit what changed.
+# Daily job: EU storage (GIE AGSI+), Norwegian pipeline exports (ENTSOG) and TTF prices (Yahoo TTF=F), each
+# written if it succeeds, plus meta.json's checked_at; then commit what changed.
 # docs/architecture.md, "Automation", explains the schedule, the commit and how failures surface.
 name: Daily storage and flows
 
@@ -38,7 +38,7 @@ jobs:
 
       # May fail without stopping the workflow: one dataset can succeed while the other fails, and the one
       # that succeeded must still be committed below; the last step turns the run red.
-      - name: Run daily job (storage, flows)
+      - name: Run daily job (storage, flows, prices)
         id: job
         continue-on-error: true
         env:

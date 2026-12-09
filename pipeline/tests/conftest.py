@@ -7,6 +7,11 @@ Stated exceptions for reading (read-only):
   both committed UMM stores in data/history/, to check that the config covers every name the UMMs use.
 - The outage transform reads the committed pipeline/config/asset_aliases.csv (rule 5, topology_id), so the
   synthetic UMM stores use only asset names that are in it.
+- The nominations transform reads the committed pipeline/config/points.yaml (names, countries, the Norway total).
+
+Fixtures that are real responses, saved once: gassco_realtime_atom.xml (Gassco's realTimeAtom.xml, fetched
+2026-12-09 15:03 UTC) and yahoo_ttf_2026-10-01_2026-12-09.csv (Yahoo TTF=F via yfinance, fetched 2026-12-09
+15:09 UTC; its last row is that day's intraday quote).
 """
 
 from __future__ import annotations
@@ -19,10 +24,10 @@ import httpx
 import pytest
 
 import pipeline.run as run
-from pipeline.sources import acer, entsog, gassco, gie, sodir
+from pipeline.sources import acer, entsog, gassco, gassco_nominations, gie, prices, sodir
 from pipeline.tests.synthetic_agsi import FakeAgsi, countries, eu_history
 from pipeline.tests.synthetic_entsog import FakeEntsog, series_rows_for
-from pipeline.transform import flows, outages, publish, storage
+from pipeline.transform import flows, nominations, outages, publish, storage
 
 FIXTURES = Path(__file__).parent / "fixtures"
 # Synthetic UMM stores (every row's reason starts with "SYNTHETIC:"); test_outages.py lists the threads.
@@ -47,6 +52,18 @@ RealEntsogClient = entsog.EntsogClient
 # test write the same checked_at, so "a second run changes nothing" tests stay exact; test_checked_at.py
 # moves the clock on to test that checked_at itself changes.
 CHECKED_NOW = datetime(2026, 12, 8, 22, 41, 7, 123456, tzinfo=UTC)  # microseconds: written as whole seconds
+
+# Gassco nominations in tests: the saved feed's <updated> is 2026-12-09T15:03:10Z (gas day 2026-12-09); the hourly
+# job's clock for the age check is 20 minutes later.
+NOMINATIONS_FIXTURE = "gassco_realtime_atom.xml"
+NOMINATIONS_NOW = datetime(2026, 12, 9, 15, 23, 11, tzinfo=UTC)
+
+# Yahoo TTF in tests: the saved slice starts 2026-10-01 and ends with 2026-12-09's intraday row. The daily job's
+# clock is the storage and flows clock (2026-12-08 12:00 UTC), so rows from 2026-12-08 on are dropped and the last
+# close is 2026-12-07's.
+PRICES_FIXTURE = "yahoo_ttf_2026-10-01_2026-12-09.csv"
+PRICES_START = date(2026, 10, 1)
+PRICES_NOW = datetime(2026, 12, 8, 12, tzinfo=UTC)
 
 
 def read_fixture(name: str) -> str:
@@ -73,6 +90,10 @@ def offline_gassco(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[
     monkeypatch.setattr(outages, "utc_now", lambda: TEST_NOW)
     current = {"text": read_fixture("gassco_atom_1entry.xml")}
     monkeypatch.setattr(gassco, "fetch_atom", lambda *args, **kwargs: current["text"])
+    # The hourly job's other step, same-day nominations: the saved real feed, history in tmp_path.
+    monkeypatch.setattr(gassco_nominations, "fetch_feed", lambda *args, **kwargs: read_fixture(NOMINATIONS_FIXTURE))
+    monkeypatch.setattr(gassco_nominations, "HISTORY_PATH", tmp_path / "gassco_nominations_daily.csv")
+    monkeypatch.setattr(nominations, "utc_now", lambda: NOMINATIONS_NOW)
 
     def use(fixture_name: str) -> Path:
         current["text"] = read_fixture(fixture_name)
@@ -102,6 +123,46 @@ def offline_gie(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeAgsi:
             super().__init__(key, **kwargs)  # type: ignore[arg-type]
 
     monkeypatch.setattr(gie, "AgsiClient", OfflineAgsiClient)
+    return fake
+
+
+@pytest.fixture(autouse=True)
+def _no_live_nominations_or_prices(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test: the live Gassco nominations feed and Yahoo raise instead of being called.
+
+    offline_gassco (nominations) and offline_prices replace these with saved real responses.
+    """
+
+    def refuse(*args: object, **kwargs: object) -> str:
+        raise RuntimeError("tests must not call Gassco's nominations feed or Yahoo: use offline_gassco / offline_prices")
+
+    monkeypatch.setattr(gassco_nominations, "fetch_feed", refuse)
+    monkeypatch.setattr(prices, "fetch_ttf", refuse)
+
+
+class OfflinePrices:
+    """What the next offline Yahoo fetch returns: the saved CSV, or an error if `fail` is set."""
+
+    def __init__(self) -> None:
+        self.text = read_fixture(PRICES_FIXTURE)
+        self.fail = False
+        self.calls = 0
+
+    def __call__(self, today: date, **kwargs: object) -> str:
+        self.calls += 1
+        if self.fail:
+            raise prices.PricesCheckError("Yahoo returned no rows for TTF=F after 3 retries (offline test)")
+        return self.text
+
+
+@pytest.fixture
+def offline_prices(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> OfflinePrices:
+    """Run the prices step of the daily job offline: the saved Yahoo slice, data/public/ in tmp_path / "public"."""
+    fake = OfflinePrices()
+    monkeypatch.setattr(prices, "fetch_ttf", fake)
+    monkeypatch.setattr(prices, "HISTORY_START", PRICES_START)
+    monkeypatch.setattr(prices, "utc_now", lambda: PRICES_NOW)
+    monkeypatch.setattr(publish, "PUBLIC_DIR", tmp_path / "public")
     return fake
 
 

@@ -28,8 +28,80 @@ export interface MetaFile {
   generated_at: UtcDatetime;
   /** Last daily-job run in which a dataset succeeded; absent until the first such run. */
   checked_at?: UtcDatetime | null;
-  /** Keyed by dataset id: "outages", "storage", "flows", "network". */
+  /**
+   * Last hourly run in which the outage step succeeded. Refreshed on every run that commits anyway, otherwise once
+   * it is 6 h old (pipeline/transform/publish.py, mark_outages_checked). Absent until the first such run.
+   */
+  outages_checked_at?: UtcDatetime | null;
+  /** Keyed by dataset id: "outages", "storage", "flows", "network", "nominations", "prices". */
   datasets: Record<string, DatasetMeta>;
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// nominations.json
+// ------------------------------------------------------------------------------------------------------------
+
+/** pydantic `NominationKind`: a points.yaml landing point, SEGAL, or Gassco's "other exit nominations". */
+export type NominationKind = 'landing_point' | 'segal' | 'other';
+
+/** pydantic `ExitNomination`: one exit's nomination for the gas day in progress, as Gassco publishes it. */
+export interface ExitNomination {
+  /** Landing-point id (as in flows.json), or "segal" / "other". */
+  id: string;
+  kind: NominationKind;
+  name: string;
+  /** The feed's entry title, e.g. "Exit Nomination Dornum (MSm3)". */
+  gassco_name: string;
+  /** Landing points only. */
+  country: string | null;
+  /** mcm/d (Gassco: MSm3 for the gas day), as published. */
+  nomination_mcmd: number;
+  /** One of the six points of flows.json's norway_total_mcmd. */
+  in_norway_total: boolean;
+  note: string | null;
+}
+
+/** pydantic `NominationsFile`: data/public/nominations.json. */
+export interface NominationsFile {
+  generated_at: UtcDatetime;
+  /** Equal to updated_at. */
+  as_of: UtcDatetime;
+  source: 'Gassco';
+  unit: 'mcm/d';
+  /** The gas day in progress when the values were read. */
+  gas_day: GasDay;
+  /** The feed's time in the run that first saw these values ("as of", not "checked at"). */
+  updated_at: UtcDatetime;
+  exits: ExitNomination[];
+  /** Gassco's "Sum Exit Nominations NCS", as published: every exit, St Fergus, SEGAL and "other" included. */
+  ncs_total_mcmd: number;
+  /** Our sum of the in_norway_total exits: the same six points as flows.json's norway_total_mcmd. */
+  norway_total_mcmd: number;
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// prices.json
+// ------------------------------------------------------------------------------------------------------------
+
+/** pydantic `PricePoint`: one trading day. */
+export interface PricePoint {
+  date: string;
+  /** EUR/MWh. */
+  close: number;
+  /** The first row after a front-month expiry: its change from the previous row compares two contracts. */
+  is_roll_day: boolean;
+}
+
+/** pydantic `PricesFile`: data/public/prices.json (optional on the site: the TTF panel hides without it). */
+export interface PricesFile {
+  generated_at: UtcDatetime;
+  /** The last trading day at 00:00 UTC. */
+  as_of: UtcDatetime;
+  source: 'Yahoo Finance TTF=F';
+  label: string;
+  unit: 'EUR/MWh';
+  /** Trading days, oldest first. */
+  series: PricePoint[];
 }
 
 // ------------------------------------------------------------------------------------------------------------

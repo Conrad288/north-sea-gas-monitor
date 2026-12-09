@@ -12,6 +12,7 @@ dataset.
 | `gassco_umm_messages.csv` | Gassco UMMs captured live from the Atom feed, from 2026-12-07 | hourly job, `python -m pipeline.run --job hourly` | [below](#gassco_umm_messagescsv) |
 | `gassco_atom_quarantine/` | Atom feed entries whose UMM the parser could not read, one JSON file each | hourly job | [below](#gassco_atom_quarantine) |
 | `acer_gassco_umm_messages.csv` | Gassco UMMs from ACER's export, published 2021-07-16 to 2026-12-04 | `scripts/build_acer_history.py` (one-off) | [below](#acer_gassco_umm_messagescsv) |
+| `gassco_nominations_daily.csv` | Gassco's aggregated exit nominations, one row per gas day and exit, from gas day 2026-12-09 | hourly job, `python -m pipeline.run --job hourly` | [below](#gassco_nominations_dailycsv) |
 
 Both UMM files hold `UmmMessage` records (`pipeline/models.py`): one row per published message version
 and interval, timestamps converted to UTC, everything else as published (negative capacities stay
@@ -73,3 +74,20 @@ All rows are kept. `interval_index` tells them apart: rows of one Message ID are
 time, event start, event stop, event status (Active, Dismissed, Inactive), then the other fields (see
 `pipeline/sources/acer.py`). So a status pair is `0` = Active, `1` = Dismissed or Inactive. Counting
 rows counts such a message twice. Choosing one row per message is transform work.
+
+## gassco_nominations_daily.csv
+
+- **Source:** `https://umm.gassco.no/realTimeAtom.xml`, Gassco's real-time nominations feed: the aggregated exit
+  nomination for the gas day in progress, per exit, updated every 5 minutes (Gassco, "Principles for publication on
+  umm.gassco.no", section 2).
+- **Why it is kept:** the feed shows only the current gas day. This is the clean Norway-only daily series that
+  docs/data-sources.md asked for (ENTSOG's Easington entry also takes non-Norwegian gas; ENTSOG's St. Fergus takes
+  UK-sector gas, while Gassco's St Fergus exit is Vesterled only).
+- **How it grows:** each hourly run writes the current gas day's rows when a value differs from the stored ones, so
+  the value kept for a day is the last one the job saw, up to about an hour before the day ended (the job runs at
+  hh:23 UTC; a gas day ends at 05:00 UTC in winter, 04:00 in summer). It is not Gassco's final daily nomination.
+  Rows of earlier days are never rewritten (`pipeline/sources/gassco_nominations.py`, `update_history`).
+- **Columns:** `gas_day` (start date, 06:00-06:00 CET/CEST), `exit_id` (points.yaml landing-point id, `segal`,
+  `other`, or `ncs-total` for Gassco's "Sum Exit Nominations NCS"), `gassco_name` (the entry title as published),
+  `nomination_mcmd` (as published: MSm3 for the gas day = mcm/d), `updated_at` (UTC; the feed time of the run that
+  first saw that value).

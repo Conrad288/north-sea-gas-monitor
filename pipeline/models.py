@@ -5,7 +5,8 @@
 
 The public contracts (`data/public/*.json`, docs/architecture.md) are at the end of this module:
 `OutagesFile` / `Outage` for outages.json, `StorageFile` / `StoragePoint` / `CountryStorage` for
-storage.json, `FlowsFile` / `LandingPointFlow` / `FlowDay` for flows.json, `NetworkFile` / `NetworkFeature`
+storage.json, `FlowsFile` / `LandingPointFlow` / `FlowDay` for flows.json, `NominationsFile` / `ExitNomination`
+for nominations.json, `PricesFile` / `PricePoint` for prices.json, `NetworkFile` / `NetworkFeature`
 / `NetworkFeatureProperties` for network.geojson and `MetaFile` / `DatasetMeta` for meta.json. Their
 timestamps are UTC and written as
 ISO 8601 with a "Z" (`UtcDatetime`); gas days are dates ("2026-12-06"). Changing one of them means
@@ -317,12 +318,18 @@ class MetaFile(BaseModel):
     # Last daily-job run in which at least one dataset succeeded, even if no data changed (run.py,
     # run_daily). The hourly job leaves it as it is. Absent until the first such run.
     checked_at: UtcDatetime | None = None
+    # Last hourly run in which the outage step succeeded (the Gassco UMM feed was read and outages.json is
+    # current), whole seconds. Written on every such run that commits anything anyway, and otherwise only once
+    # it is OUTAGES_CHECK_REFRESH (6 h) old, so a quiet hour does not commit (run.py, run_hourly;
+    # publish.mark_outages_checked). The daily job leaves it as it is. Absent until the first such run.
+    outages_checked_at: UtcDatetime | None = None
     datasets: dict[str, DatasetMeta]
 
 
 # A gas day, written as its start date ("2026-12-06"). It runs 06:00-06:00 CET/CEST from that date.
 # (An alias, so the fields below can be called `date` without shadowing the type.)
 GasDay = date
+TradingDay = date  # an exchange trading day ("2026-12-08"), for prices.json
 StorageStatus = Literal["E", "C", "N"]  # GIE AGSI+: estimated, confirmed, no data
 
 
@@ -475,6 +482,131 @@ class FlowsFile(BaseModel):
         latest_flows = {point.landing_point_id: point.flow_mcmd for point in self.points}
         if latest_flows != last.points:
             raise ValueError("points' flow_mcmd differ from the last history day")
+        return self
+
+
+# ---------------------------------------------------------------------------------------------------
+# nominations.json: Gassco's same-day exit nominations (pipeline/sources/gassco_nominations.py)
+# ---------------------------------------------------------------------------------------------------
+
+# landing_point: one of points.yaml's landing points. segal: "Fields Delivering into SEGAL" (Gjøa Gas Pipe, Knarr
+# Gas Pipeline and Tampen Link into the UK SEGAL system). other: "Other Exit Nominations" (field injection points and
+# Norwegian exit points). Both descriptions: Gassco, "Principles for publication on umm.gassco.no", section 2.
+NominationKind = Literal["landing_point", "segal", "other"]
+# Gassco's "Sum Exit Nominations NCS" is the sum of the other nine entries, each published rounded; their sum may
+# differ from it by rounding only. A larger gap means the feed's entries changed meaning: fail.
+NCS_SUM_TOLERANCE_MCMD = 1.0
+
+
+class ExitNomination(BaseModel):
+    """One exit of nominations.json: Gassco's aggregated nomination for the gas day, as published."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: LandingPointId  # points.yaml landing-point id ("dornum"), or "segal" / "other"
+    kind: NominationKind
+    name: str  # our name: points.yaml's for landing points
+    gassco_name: str  # the feed's entry title, as published, e.g. "Exit Nomination Dornum (MSm3)"
+    country: str | None = Field(pattern=r"^[A-Z]{2}$")  # landing points only (points.yaml)
+    nomination_mcmd: FlowMcmd  # as published (MSm3 per gas day = mcm/d), no rounding
+    in_norway_total: bool  # the six points of flows.json's norway_total_mcmd (points.yaml in_norway_total)
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _fields_match_kind(self) -> ExitNomination:
+        if (self.country is not None) != (self.kind == "landing_point"):
+            raise ValueError(f"{self.id}: country is set for landing points and only for them")
+        if self.in_norway_total and self.kind != "landing_point":
+            raise ValueError(f"{self.id}: only landing points can be in the Norway total")
+        if self.kind != "landing_point" and self.id != self.kind:
+            raise ValueError(f"{self.id}: a {self.kind} row has the id {self.kind!r}")
+        return self
+
+
+class NominationsFile(BaseModel):
+    """data/public/nominations.json: Gassco's exit nominations for the gas day in progress, in mcm/d.
+
+    Two totals, on purpose:
+    - `ncs_total_mcmd` is Gassco's "Sum Exit Nominations NCS" as published: every exit from the Norwegian
+      continental shelf system, the six landing points plus St Fergus (Vesterled), SEGAL and "other".
+    - `norway_total_mcmd` is our sum of the exits with in_norway_total: the same six landing points (Dornum,
+      Emden, Zeebrugge, Dunkerque, Easington, Nybro) as flows.json's norway_total_mcmd, so the two compare
+      like for like (nominated today vs measured on ENTSOG's latest gas day).
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    generated_at: UtcDatetime  # when the pipeline wrote this content
+    as_of: UtcDatetime  # = updated_at (every data file has an as_of; meta.json takes it from here)
+    source: Literal["Gassco"]
+    unit: Literal["mcm/d"]
+    gas_day: GasDay  # the gas day in progress at updated_at (06:00-06:00 CET/CEST)
+    # The feed's <updated> in the run that first saw these values. A later run that sees the same gas day and the
+    # same values writes nothing, so this stays put while the values do (it is "as of", not "checked at").
+    updated_at: UtcDatetime
+    exits: list[ExitNomination]  # in the feed's order
+    ncs_total_mcmd: FlowMcmd  # Gassco's "Sum Exit Nominations NCS", as published
+    norway_total_mcmd: FlowMcmd  # our sum of the in_norway_total exits, rounded to 0.01
+
+    @model_validator(mode="after")
+    def _totals_consistent(self) -> NominationsFile:
+        if self.as_of != self.updated_at:
+            raise ValueError(f"as_of {self.as_of} differs from updated_at {self.updated_at}")
+        ids = [e.id for e in self.exits]
+        if len(set(ids)) != len(ids):
+            raise ValueError(f"exit ids repeat: {ids}")
+        six = round(sum(e.nomination_mcmd for e in self.exits if e.in_norway_total), 2)
+        if self.norway_total_mcmd != six:
+            raise ValueError(f"norway_total_mcmd {self.norway_total_mcmd} is not the sum of the in_norway_total "
+                             f"exits ({six})")
+        parts = sum(e.nomination_mcmd for e in self.exits)
+        if abs(parts - self.ncs_total_mcmd) > NCS_SUM_TOLERANCE_MCMD:
+            raise ValueError(f"the exits add up to {parts:.2f} mcm/d, but Gassco's NCS sum is {self.ncs_total_mcmd}: "
+                             f"more than rounding ({NCS_SUM_TOLERANCE_MCMD} mcm/d) apart")
+        return self
+
+
+# ---------------------------------------------------------------------------------------------------
+# prices.json: TTF front-month daily closes (pipeline/sources/prices.py)
+# ---------------------------------------------------------------------------------------------------
+
+
+class PricePoint(BaseModel):
+    """One trading day of prices.json."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    date: TradingDay  # Yahoo's row date; US trading calendar, so US holidays have no row
+    close: float = Field(gt=0, allow_inf_nan=False)  # EUR/MWh, as Yahoo publishes it (3 decimals)
+    # True on the first row after a front-month expiry (ICE Endex: trading ceases two business days before the
+    # delivery month), so this row's change from the previous row compares two different contracts.
+    is_roll_day: bool
+
+
+class PricesFile(BaseModel):
+    """data/public/prices.json: TTF front-month end-of-day closes, EUR/MWh, from Yahoo Finance (unofficial)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    generated_at: UtcDatetime  # when the pipeline wrote this content
+    # The last row's trading day as a UTC midnight timestamp ("2026-12-08T00:00:00Z"): the date of the newest close.
+    # No exchange closing time is assumed, because Yahoo states none for this series.
+    as_of: UtcDatetime
+    source: Literal["Yahoo Finance TTF=F"]
+    label: str  # how the site credits it: "TTF front-month, ICE Endex, via Yahoo Finance (TTF=F), end-of-day, unofficial"
+    unit: Literal["EUR/MWh"]
+    series: list[PricePoint]  # trading days, oldest first, no duplicates
+
+    @model_validator(mode="after")
+    def _series_sorted(self) -> PricesFile:
+        days = [p.date for p in self.series]
+        if not days:
+            raise ValueError("series is empty")
+        if any(b <= a for a, b in zip(days, days[1:], strict=False)):
+            raise ValueError("series is not strictly increasing by date")
+        expected = datetime.combine(days[-1], datetime.min.time(), tzinfo=UTC)
+        if self.as_of != expected:
+            raise ValueError(f"as_of {self.as_of} is not the last trading day at 00:00 UTC ({expected})")
         return self
 
 

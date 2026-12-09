@@ -434,7 +434,7 @@ def public_files(tmp_path: Path) -> dict[str, bytes]:
     return {p.name: p.read_bytes() for p in sorted(folder.iterdir())} if folder.exists() else {}
 
 
-def test_daily_job_writes_flows_and_its_meta_entry(offline_gie, offline_entsog, tmp_path: Path) -> None:
+def test_daily_job_writes_flows_and_its_meta_entry(offline_gie, offline_entsog, offline_prices, tmp_path: Path) -> None:
     assert run.main(["--job", "daily"]) == 0
     written = FlowsFile.model_validate_json((tmp_path / "public" / "flows.json").read_bytes())
     assert written.latest_gas_day == FLOWS_LATEST_GAS_DAY and len(written.history) == 90
@@ -446,20 +446,20 @@ def test_daily_job_writes_flows_and_its_meta_entry(offline_gie, offline_entsog, 
     assert len(list((tmp_path / "raw_entsog").iterdir())) == 12  # one cached body per request
 
 
-def test_daily_writes_storage_when_flows_fail(offline_gie, offline_entsog, tmp_path: Path) -> None:
+def test_daily_writes_storage_when_flows_fail(offline_gie, offline_entsog, offline_prices, tmp_path: Path) -> None:
     offline_entsog.status_override = 500
     assert run.main(["--job", "daily"]) == 1
-    assert set(public_files(tmp_path)) == {"meta.json", "storage.json"}
-    assert sorted(MetaFile.model_validate_json(public_files(tmp_path)["meta.json"]).datasets) == ["storage"]
+    assert set(public_files(tmp_path)) == {"meta.json", "prices.json", "storage.json"}
+    assert sorted(MetaFile.model_validate_json(public_files(tmp_path)["meta.json"]).datasets) == ["prices", "storage"]
 
 
-def test_daily_writes_flows_when_storage_fails(offline_gie, offline_entsog, tmp_path: Path, monkeypatch) -> None:
+def test_daily_writes_flows_when_storage_fails(offline_gie, offline_entsog, offline_prices, tmp_path: Path, monkeypatch) -> None:
     offline_gie.override = {"error": "access denied", "message": "Invalid or missing API key"}
     assert run.main(["--job", "daily"]) == 1
-    assert set(public_files(tmp_path)) == {"flows.json", "meta.json"}
+    assert set(public_files(tmp_path)) == {"flows.json", "meta.json", "prices.json"}
 
 
-def test_a_failed_flows_check_leaves_flows_json_as_it_was(offline_gie, offline_entsog, tmp_path: Path) -> None:
+def test_a_failed_flows_check_leaves_flows_json_as_it_was(offline_gie, offline_entsog, offline_prices, tmp_path: Path) -> None:
     assert run.main(["--job", "daily"]) == 0
     before = public_files(tmp_path)
     key = next(iter(offline_entsog.rows))
@@ -468,7 +468,7 @@ def test_a_failed_flows_check_leaves_flows_json_as_it_was(offline_gie, offline_e
     assert public_files(tmp_path) == before
 
 
-def test_daily_second_run_reports_no_change_for_flows(offline_gie, offline_entsog, tmp_path: Path, caplog) -> None:
+def test_daily_second_run_reports_no_change_for_flows(offline_gie, offline_entsog, offline_prices, tmp_path: Path, caplog) -> None:
     assert run.main(["--job", "daily"]) == 0
     before = public_files(tmp_path)
     with caplog.at_level(logging.INFO):

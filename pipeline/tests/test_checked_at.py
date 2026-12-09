@@ -55,7 +55,7 @@ def test_checked_at_without_an_offset_is_refused() -> None:
 # --- the daily job sets it ---------------------------------------------------------------------------
 
 
-def test_daily_job_sets_checked_at_in_whole_seconds(offline_gie, offline_entsog, tmp_path: Path) -> None:
+def test_daily_job_sets_checked_at_in_whole_seconds(offline_gie, offline_entsog, offline_prices, tmp_path: Path) -> None:
     assert run.main(["--job", "daily"]) == 0
     meta = read_meta(tmp_path)
     assert meta["checked_at"] == CHECKED_NOW_JSON
@@ -65,7 +65,7 @@ def test_daily_job_sets_checked_at_in_whole_seconds(offline_gie, offline_entsog,
 
 
 def test_a_later_run_with_unchanged_data_moves_only_checked_at(
-    offline_gie, offline_entsog, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    offline_gie, offline_entsog, offline_prices, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert run.main(["--job", "daily"]) == 0
     before = public_files(tmp_path)
@@ -80,7 +80,7 @@ def test_a_later_run_with_unchanged_data_moves_only_checked_at(
 
 
 def test_checked_at_moves_when_one_step_fails(
-    offline_gie, offline_entsog, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    offline_gie, offline_entsog, offline_prices, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert run.main(["--job", "daily"]) == 0
     flows_before = public_files(tmp_path)["flows.json"]
@@ -92,20 +92,22 @@ def test_checked_at_moves_when_one_step_fails(
 
 
 def test_checked_at_is_left_alone_when_every_step_fails(
-    offline_gie, offline_entsog, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    offline_gie, offline_entsog, offline_prices, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert run.main(["--job", "daily"]) == 0
     before = public_files(tmp_path)
     monkeypatch.setattr(run, "utc_now", lambda: LATER)
     offline_gie.override = {"error": "access denied", "message": "Invalid or missing API key"}
     offline_entsog.status_override = 500
+    offline_prices.fail = True
     assert run.main(["--job", "daily"]) == 1
     assert public_files(tmp_path) == before  # still CHECKED_NOW: a stale checked_at points at a broken job
 
 
-def test_a_first_run_that_fails_everywhere_writes_nothing(offline_gie, offline_entsog, tmp_path: Path) -> None:
+def test_a_first_run_that_fails_everywhere_writes_nothing(offline_gie, offline_entsog, offline_prices, tmp_path: Path) -> None:
     offline_gie.override = {"error": "access denied", "message": "Invalid or missing API key"}
     offline_entsog.status_override = 500
+    offline_prices.fail = True
     assert run.main(["--job", "daily"]) == 1
     assert public_files(tmp_path) == {}
 
@@ -120,7 +122,7 @@ def test_mark_checked_refuses_a_missing_meta_file(tmp_path: Path) -> None:
 
 
 def test_hourly_job_keeps_checked_at_and_never_sets_it(
-    offline_gassco, offline_gie, offline_entsog, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    offline_gassco, offline_gie, offline_entsog, offline_prices, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert run.main(["--job", "hourly"]) == 0
     assert "checked_at" not in read_meta(tmp_path)  # the hourly job does not add it
@@ -135,4 +137,74 @@ def test_hourly_job_keeps_checked_at_and_never_sets_it(
     meta = read_meta(tmp_path)
     assert (tmp_path / "public" / "outages.json").exists()
     assert meta["checked_at"] == CHECKED_NOW_JSON  # kept as the daily job left it
-    assert sorted(meta["datasets"]) == ["flows", "outages", "storage"]
+    assert sorted(meta["datasets"]) == ["flows", "nominations", "outages", "prices", "storage"]
+
+
+# --- outages_checked_at: the hourly job's own "still checking" time ---------------------------------------
+# Rule (publish.mark_outages_checked): set after every hourly run whose outage step succeeded if that run changed a
+# file anyway; otherwise only once the stored time is OUTAGES_CHECK_REFRESH (6 h) old.
+
+
+def outages_checked(tmp_path: Path) -> str | None:
+    return read_meta(tmp_path).get("outages_checked_at")
+
+
+def test_hourly_job_sets_outages_checked_at_and_a_quiet_hour_leaves_it(
+    offline_gassco, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert run.main(["--job", "hourly"]) == 0
+    assert outages_checked(tmp_path) == CHECKED_NOW_JSON  # first run: files changed, so it is written
+    before = public_files(tmp_path)
+    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + timedelta(hours=1))
+    assert run.main(["--job", "hourly"]) == 0
+    assert public_files(tmp_path) == before  # nothing changed and it is 1 h old: no write, no commit
+
+
+def test_a_quiet_run_refreshes_it_once_it_is_6_hours_old(
+    offline_gassco, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert run.main(["--job", "hourly"]) == 0
+    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + publish.OUTAGES_CHECK_REFRESH - timedelta(seconds=1))
+    assert run.main(["--job", "hourly"]) == 0
+    assert outages_checked(tmp_path) == CHECKED_NOW_JSON  # 5:59:59 old: kept
+    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + publish.OUTAGES_CHECK_REFRESH)
+    assert run.main(["--job", "hourly"]) == 0
+    assert outages_checked(tmp_path) == "2026-12-09T04:41:07Z"  # exactly 6 h: written
+
+
+def test_a_run_that_changes_nominations_also_moves_outages_checked_at(
+    offline_gassco, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from pipeline.sources import gassco_nominations
+    from pipeline.tests.conftest import NOMINATIONS_FIXTURE, read_fixture
+
+    assert run.main(["--job", "hourly"]) == 0
+    changed = read_fixture(NOMINATIONS_FIXTURE).replace("<content>3.8</content>", "<content>4.0</content>")
+    changed = changed.replace("<content>328.8</content>", "<content>329.0</content>")
+    monkeypatch.setattr(gassco_nominations, "fetch_feed", lambda *a, **k: changed)
+    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + timedelta(hours=1))
+    assert run.main(["--job", "hourly"]) == 0
+    assert outages_checked(tmp_path) == "2026-12-08T23:41:07Z"  # rides on the commit the run makes anyway
+
+
+def test_outages_checked_at_does_not_move_when_the_outage_step_fails(
+    offline_gassco, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert run.main(["--job", "hourly"]) == 0
+    offline_gassco("gassco_f5_block_page.html")
+    monkeypatch.setattr(run, "utc_now", lambda: CHECKED_NOW + timedelta(hours=7))
+    assert run.main(["--job", "hourly"]) == 1
+    assert outages_checked(tmp_path) == CHECKED_NOW_JSON  # 7 h old now: the site will warn, as it should
+
+
+def test_the_daily_job_keeps_outages_checked_at(
+    offline_gassco, offline_gie, offline_entsog, offline_prices, tmp_path: Path
+) -> None:
+    assert run.main(["--job", "hourly"]) == 0
+    assert run.main(["--job", "daily"]) == 0
+    assert outages_checked(tmp_path) == CHECKED_NOW_JSON
+
+
+def test_mark_outages_checked_refuses_a_missing_meta_file(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="no outages entry"):
+        publish.mark_outages_checked(CHECKED_NOW, other_changes=True, public_dir=tmp_path)

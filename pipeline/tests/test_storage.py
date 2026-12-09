@@ -360,7 +360,7 @@ def public_files(tmp_path: Path) -> dict[str, bytes]:
     return {p.name: p.read_bytes() for p in sorted(folder.iterdir())} if folder.exists() else {}
 
 
-def test_daily_job_writes_storage_and_credits_gie(offline_gie, offline_entsog, tmp_path: Path) -> None:
+def test_daily_job_writes_storage_and_credits_gie(offline_gie, offline_entsog, offline_prices, tmp_path: Path) -> None:
     assert run.main(["--job", "daily"]) == 0
     written = StorageFile.model_validate_json((tmp_path / "public" / "storage.json").read_bytes())
     assert len(written.series) == 705 and written.series[-1].date == LATEST_GAS_DAY
@@ -374,7 +374,7 @@ def test_daily_job_writes_storage_and_credits_gie(offline_gie, offline_entsog, t
     assert len(offline_gie.requests) == 9 + len(gie.EU_COUNTRIES)
 
 
-def test_daily_second_run_reports_no_change(offline_gie, offline_entsog, tmp_path: Path, caplog) -> None:
+def test_daily_second_run_reports_no_change(offline_gie, offline_entsog, offline_prices, tmp_path: Path, caplog) -> None:
     assert run.main(["--job", "daily"]) == 0
     before = public_files(tmp_path)
     with caplog.at_level(logging.INFO):
@@ -383,7 +383,7 @@ def test_daily_second_run_reports_no_change(offline_gie, offline_entsog, tmp_pat
     assert public_files(tmp_path) == before
 
 
-def test_a_revised_estimate_rewrites_storage_json(offline_gie, offline_entsog, tmp_path: Path) -> None:
+def test_a_revised_estimate_rewrites_storage_json(offline_gie, offline_entsog, offline_prices, tmp_path: Path) -> None:
     assert run.main(["--job", "daily"]) == 0
     offline_gie.eu_rows[LATEST_GAS_DAY] = storage_row(LATEST_GAS_DAY, 60.12, status="E")  # GIE revised the day
     assert run.main(["--job", "daily"]) == 0
@@ -404,34 +404,34 @@ def test_a_revised_estimate_rewrites_storage_json(offline_gie, offline_entsog, t
     ],
     ids=["missing-day", "full-out-of-range", "stale", "history-incomplete", "api-error", "non-numeric"],
 )
-def test_daily_failures_exit_nonzero_and_leave_public_json(offline_gie, offline_entsog, tmp_path: Path, break_it) -> None:
+def test_daily_failures_exit_nonzero_and_leave_public_json(offline_gie, offline_entsog, offline_prices, tmp_path: Path, break_it) -> None:
     assert run.main(["--job", "daily"]) == 0
     before = public_files(tmp_path)
-    assert set(before) == {"flows.json", "meta.json", "storage.json"}
+    assert set(before) == {"flows.json", "meta.json", "prices.json", "storage.json"}
     break_it(offline_gie)
     assert run.main(["--job", "daily"]) == 1
     assert public_files(tmp_path) == before  # flows.json unchanged too: same synthetic data
 
 
-def test_daily_without_a_key_fails_before_any_request(offline_gie, offline_entsog, tmp_path: Path, monkeypatch) -> None:
+def test_daily_without_a_key_fails_before_any_request(offline_gie, offline_entsog, offline_prices, tmp_path: Path, monkeypatch) -> None:
     monkeypatch.delenv(gie.KEY_ENV_VAR)
     assert run.main(["--job", "daily"]) == 1
     assert offline_gie.requests == []
-    assert set(public_files(tmp_path)) == {"flows.json", "meta.json"}  # flows still ran (test_flows.py)
+    assert set(public_files(tmp_path)) == {"flows.json", "meta.json", "prices.json"}  # flows, prices still ran
 
 
-def test_meta_json_keeps_the_outages_entry(offline_gassco, offline_gie, offline_entsog, tmp_path: Path) -> None:
+def test_meta_json_keeps_the_outages_entry(offline_gassco, offline_gie, offline_entsog, offline_prices, tmp_path: Path) -> None:
     assert run.main(["--job", "hourly"]) == 0
     outages_entry = json.loads((tmp_path / "public" / "meta.json").read_text(encoding="utf-8"))["datasets"]["outages"]
     assert run.main(["--job", "daily"]) == 0
     meta = MetaFile.model_validate_json((tmp_path / "public" / "meta.json").read_bytes())
-    assert sorted(meta.datasets) == ["flows", "outages", "storage"]
+    assert sorted(meta.datasets) == ["flows", "nominations", "outages", "prices", "storage"]
     raw = json.loads((tmp_path / "public" / "meta.json").read_text(encoding="utf-8"))["datasets"]
     assert raw["outages"] == outages_entry  # untouched, still without a credit field
     assert raw["storage"]["credit"] == "Data: GIE (Gas Infrastructure Europe) AGSI+"
 
 
-def test_the_key_never_appears_in_cached_or_public_files(offline_gie, offline_entsog, tmp_path: Path) -> None:
+def test_the_key_never_appears_in_cached_or_public_files(offline_gie, offline_entsog, offline_prices, tmp_path: Path) -> None:
     assert run.main(["--job", "daily"]) == 0
     raw = list((tmp_path / "raw_gie").iterdir())
     assert len(raw) == len(offline_gie.requests)  # one cached body per request

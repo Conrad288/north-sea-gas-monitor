@@ -1,6 +1,7 @@
 {
-  "generated_at": "2026-12-09T13:15:15Z",
-  "checked_at": "2026-12-09T07:09:11Z",
+  "generated_at": "2026-12-09T15:20:50Z",
+  "checked_at": "2026-12-09T15:20:52Z",
+  "outages_checked_at": "2026-12-09T15:17:27Z",
   "datasets": {
     "outages": {
       "name": "Norwegian gas outages (UMM)",
@@ -16,7 +17,7 @@
     },
     "flows": {
       "name": "Norwegian pipeline exports",
-      "as_of": "2026-12-08T05:00:00Z",
+      "as_of": "2026-12-09T05:00:00Z",
       "source_url": "https://transparency.entsog.eu"
     },
     "network": {
@@ -24,6 +25,17 @@
       "as_of": "2026-10-27T23:00:00Z",
       "source_url": "https://factmaps.sodir.no",
       "credit": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate (Sodir), https://data.norge.no/nlod/en/2.0. Source: Sodir FactMaps, https://factmaps.sodir.no. Changed by North Sea Gas Monitor: geometry simplified and schematic lines added where Sodir has none."
+    },
+    "nominations": {
+      "name": "Norwegian exit nominations, gas day in progress",
+      "as_of": "2026-12-09T15:13:10Z",
+      "source_url": "https://umm.gassco.no/realTimeAtom.xml"
+    },
+    "prices": {
+      "name": "TTF front-month gas price",
+      "as_of": "2026-12-08T00:00:00Z",
+      "source_url": "https://finance.yahoo.com/quote/TTF%3DF/",
+      "credit": "TTF front-month, ICE Endex, via Yahoo Finance (TTF=F), end-of-day, unofficial"
     }
   }
 }

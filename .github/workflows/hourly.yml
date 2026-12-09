@@ -1,4 +1,5 @@
-# Hourly job: capture new Gassco UMMs and rebuild outages.json + meta.json, then commit what changed.
+# Hourly job: capture new Gassco UMMs and rebuild outages.json, read Gassco's same-day nominations into
+# nominations.json and data/history/gassco_nominations_daily.csv, update meta.json, then commit what changed.
 # docs/architecture.md, "Automation", explains the schedule, the commit and how failures surface.
 name: Hourly outages
 
@@ -47,7 +48,7 @@ jobs:
 
       # May fail without stopping the workflow: whatever it wrote is still committed below, and the last
       # step turns the run red. The pipeline never writes partial JSON (pipeline/transform/publish.py).
-      - name: Run hourly job (outages)
+      - name: Run hourly job (outages, nominations)
         id: job
         continue-on-error: true
         run: python -m pipeline.run --job hourly

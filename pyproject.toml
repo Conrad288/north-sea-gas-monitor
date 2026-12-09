@@ -20,6 +20,9 @@ dependencies = [
     "pyyaml>=6.0",
     "python-dotenv>=1.0",
     "statsmodels>=0.14",
+    # TTF front-month closes from Yahoo Finance (TTF=F) for prices.json, daily job (pipeline/sources/prices.py).
+    # Unofficial client of an unofficial endpoint, chosen in Phase 0 (docs/plan.md).
+    "yfinance>=1.0",
 ]
 
 [project.optional-dependencies]
@@ -27,9 +30,6 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "jupyter>=1.0",
-    # Phase 0 TTF check only (notebooks/00_data_check.ipynb, Yahoo TTF=F). Unofficial source:
-    # Phase 1 decides whether it becomes a runtime dependency of the pipeline.
-    "yfinance",
     # Reads the manual ACER XLSX export (scripts/build_acer_history.py). ACER loading is a local one-off;
     # CI only reads the committed data/history/acer_gassco_umm_messages.csv, so it stays out of runtime deps.
     "openpyxl>=3.1",
