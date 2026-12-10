@@ -13,6 +13,7 @@ import {
   loadSiteData,
 } from './load';
 import {copy, flows, land, meta, network, nominations, outages, prices, storage} from '../test/fixtures';
+import {realEventStudy, realMeta} from '../test/realData';
 
 describe('checkFlows', () => {
   it('accepts a good file', () => {
@@ -164,18 +165,24 @@ describe('loadSiteData', () => {
     expect((await loadSiteData()).event_study).toBeNull();
     expect(asked.some((url) => url.endsWith('event_study.json'))).toBe(false);
 
+    const study = realEventStudy();
     const listed = copy(meta);
-    listed.datasets.event_study = {name: 'TTF around unplanned outages', as_of: '2026-12-09T00:00:00Z', source_url: 'docs'};
-    serve({...required, 'data/meta.json': listed, 'data/prices.json': prices, 'data/event_study.json': {events: []}});
-    expect((await loadSiteData()).event_study).toEqual({events: []});
+    listed.datasets.event_study = realMeta().datasets.event_study!;
+    serve({...required, 'data/meta.json': listed, 'data/prices.json': prices, 'data/event_study.json': study});
+    expect((await loadSiteData()).event_study?.main.n).toBe(study.main.n);
   });
 
-  it('checks a listed event_study entry and file', () => {
+  it('checks a listed event_study entry (GIE credit included) and file', () => {
     const listed = copy(meta) as unknown as {datasets: Record<string, unknown>};
-    listed.datasets.event_study = {as_of: '2026-12-09T00:00:00Z'};
-    expect(checkMeta(listed)).toEqual(['datasets.event_study.name: missing']);
-    expect(checkEventStudy({})).toEqual([]);
+    listed.datasets.event_study = {name: 'Event study', as_of: '2026-12-09T00:00:00Z', source_url: 'https://example.org'};
+    expect(checkMeta(listed)).toEqual(['datasets.event_study.credit: missing']);
+    expect(realMeta().datasets.event_study?.credit).toContain('Data: GIE (Gas Infrastructure Europe) AGSI+');
+    expect(checkEventStudy(realEventStudy())).toEqual([]);
     expect(checkEventStudy([])).toEqual(['is not a JSON object']);
+    const broken = copy(realEventStudy());
+    (broken.calculator as {cov: unknown}).cov = [[1, 2], [3, 4]];
+    delete (broken.main.beta as Partial<typeof broken.main.beta>).ci_low;
+    expect(checkEventStudy(broken)).toEqual(['main.beta.ci_low: missing', 'calculator.cov: should be a 3 x 3 list of numbers']);
   });
 
   it('loads prices.json when listed, and fails loudly if a listed file is missing', async () => {

@@ -1,4 +1,4 @@
-// The maths of the two small charts (the Norway sparkline and the storage chart): scales and SVG paths.
+// The maths of the small charts (the Norway sparkline, the storage chart, the event-time charts): scales and SVG paths.
 // Pure functions, tested in paths.test.ts. Hand-written SVG instead of a chart library: docs/design.md says why.
 //
 // A null value is a GAP: the line stops and starts again after it. It is never drawn as zero, because "no data
@@ -77,4 +77,16 @@ export function nearestIndex(px: number, count: number, x: (i: number) => number
   if (count <= 1) return 0;
   const step = (x(count - 1) - x(0)) / (count - 1);
   return Math.max(0, Math.min(count - 1, Math.round((px - x(0)) / step)));
+}
+
+/**
+ * A y domain that holds every value and 0, widened to whole multiples of `step` (event-time charts: 0 is the close
+ * before the news, so it must always be on the scale, and the two small multiples share one domain).
+ */
+export function zeroDomain(values: number[], step: number): [number, number] {
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values);
+  const lo = Math.floor(low / step) * step;
+  const hi = Math.ceil(high / step) * step;
+  return [lo === hi ? lo - step : lo, hi];
 }

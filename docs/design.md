@@ -323,11 +323,40 @@ operator names it: the gas day (Regulation (EU) 2017/459, Article 3), outage mes
   are listed in the Phase 2.5 report.
 
 ## Hooks for Phases 3 and 4
-Two placeholders, with no numbers in them:
-- "What happens to the price?": an empty panel, shown only when `meta.json` lists `event_study` (so the site never
-  asks for a file that does not exist). Phase 3 fills it with the event study's estimate and its uncertainty.
-- "Simulate an outage": a disabled button in the outage panel (`aria-disabled`, so it stays focusable) whose note,
+- "What happens to the price?" (Phase 3, filled): shown only when `meta.json` lists `event_study`. Described under
+  "What happens to the price? (Phase 3)" below.
+- "Simulate an outage": still a disabled button in the outage panel (`aria-disabled`, so it stays focusable) whose note,
   on hover and focus, says "Coming soon: switch off a field or pipeline and see storage and price effects". Phase 4.
+
+## What happens to the price? (Phase 3)
+How the TTF front-month moved, historically, on the day Gassco first announced an unplanned outage. Every number
+comes from `event_study.json`; the panel computes only the fitted move and its band from the published α, β, γ and
+their covariance (`src/ui/panels/eventStudy.ts`).
+- **Words.** Always "historically, on average", never "will", and no number without its 95% band. When β's band
+  includes 0 the lead says "No clear effect: …" with the band. The title line's summary is the sample ("87
+  outages, 2021–2026"), not the estimate, because a number in a title line would have no band.
+- **Two sliders.** Outage size (5–160 mcm/d, starting at the sample's median first-message volume) and EU storage
+  against its 5-year average (−40 to +40 pp, starting at today's gap from the file). Each shows its value in words
+  for screen readers (`aria-valuetext`). A "Back to today's storage" link returns to today's gap.
+- **The result.** The fitted average move on day 0 in %, its 95% band, and the same in EUR/MWh at the last TTF
+  close, labelled "an illustration". It is a live region, so a screen reader hears the new number.
+- **Outside the data.** If either slider is outside the range the sample covers, the number, band and EUR line turn
+  grey, the bar beside them turns from orange to the reference grey, and a line says "Outside anything in the
+  2021–2026 data: an extrapolation" and which input is outside. Today's storage gap (−20.1 pp on 2026-12-08) is below
+  the lowest gap in the sample (−18.4 pp), so the panel opens in that state: honest, if not pretty.
+- **Simple and Trader.** Simple: the plain lead, the sliders, the result, the two charts. Trader adds β in the lead,
+  a table of β over 1, 3 and 5 trading days, and one line with γ, R², the smallest detectable effect, the placebo β
+  and the random-date p.
+- **Event-time small multiples.** Two charts side by side on one shared y scale: unplanned outages (orange, the
+  outage colour) and the planned placebo (the planned brown). Each draws the mean cumulative move since the close
+  before the news with its 95% bootstrap band, days −5 to +10, a zero line and a dashed day-0 line. The crosshair
+  moves on both at once (mouse or arrow keys) and the readout gives both values with their bands. Colour is never
+  the only signal: each chart has its title and n above it.
+- **Methods page (`#methods`).** A page of its own in place of the map (hash routing, so the back button works; the map
+  is unmounted while it is open and set up again on the way back). Focus moves to its heading. It shows the funnel, the
+  model, every estimate table (horizons, the robustness grid, placebo, post-hoc), the event-time numbers as a table,
+  the permutation, the power, the weaknesses, the freeze date with a link to the freezing commit, and the credits.
+  Every number on it is read from the JSON. The grid is introduced as a stability check, not a search.
 
 ## Performance
 Smooth on a laptop; a simple fallback on mobile.

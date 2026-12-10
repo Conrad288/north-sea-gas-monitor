@@ -1,0 +1,62 @@
+// The event study panel and the methods page, rendered to HTML (no browser): the words the brief requires are there,
+// the forbidden ones are not, and every robustness row reaches the page.
+import {renderToStaticMarkup} from 'react-dom/server';
+import {describe, expect, it} from 'vitest';
+import {EventStudyPanel} from './Panels';
+import {MethodsPage} from '../Methods';
+import {fittedMove, sliderDefaults} from './eventStudy';
+import {prices} from '../../test/fixtures';
+import {realEventStudy, realMeta} from '../../test/realData';
+
+const study = realEventStudy();
+const meta = realMeta();
+/** The visible text, roughly: tags removed. */
+const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+describe('EventStudyPanel', () => {
+  for (const mode of ['simple', 'trader'] as const) {
+    it(`${mode}: says "historically, on average", gives a band, credits GIE and never says "will"`, () => {
+      const html = renderToStaticMarkup(<EventStudyPanel study={study} meta={meta} prices={prices} mode={mode} />);
+      const words = text(html);
+      expect(words).toContain('Historically, on average');
+      expect(words).toContain('95% band');
+      expect(words).toContain('Data: GIE (Gas Infrastructure Europe) AGSI+');
+      expect(words).not.toMatch(/\bwill\b/i);
+      expect(words.includes('No clear effect')).toBe(!study.main.significant);
+      expect(words).toContain('an illustration');
+      expect(html).toContain('#methods"');
+    });
+  }
+
+  it('greys out the default number exactly when today\'s storage gap or the median outage is outside the data', () => {
+    const start = sliderDefaults(study);
+    const inside = fittedMove(study.calculator, start.outage, start.gap).inside;
+    const html = renderToStaticMarkup(<EventStudyPanel study={study} meta={meta} prices={null} mode="simple" />);
+    expect(html.includes('move extrapolated')).toBe(!inside);
+    expect(text(html).includes('an extrapolation')).toBe(!inside);
+    expect(text(html)).not.toContain('EUR/MWh (band'); // no prices.json: no EUR illustration
+  });
+
+  it('trader view lists the three windows', () => {
+    const words = text(renderToStaticMarkup(<EventStudyPanel study={study} meta={meta} prices={prices} mode="trader" />));
+    expect(words).toContain('day 0');
+    expect(words).toContain('days 0–2');
+    expect(words).toContain('days 0–4');
+  });
+});
+
+describe('MethodsPage', () => {
+  const words = text(renderToStaticMarkup(<MethodsPage study={study} meta={meta} />));
+
+  it('shows the freeze, every robustness and post-hoc row, the placebo, the permutation and the power', () => {
+    expect(words).toContain(study.frozen_on);
+    expect(words).toContain(study.frozen_commit.slice(0, 7));
+    for (const e of [...study.robustness, ...study.post_hoc]) expect(words).toContain(e.label);
+    expect(words).toContain('not a search for a significant row');
+    expect(words).toContain('by chance alone');
+    expect(words).toContain(study.permutation.n_draws.toLocaleString('en-GB'));
+    expect(words).toContain(`${study.power.mde_pct_per_10_mcmd.toFixed(1)}%`);
+    expect(words).toContain('Data: GIE (Gas Infrastructure Europe) AGSI+');
+    expect(words).not.toMatch(/\bwill\b/i);
+  });
+});

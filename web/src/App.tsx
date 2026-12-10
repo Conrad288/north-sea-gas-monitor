@@ -16,7 +16,9 @@ import {MapSummaryText, MapTable} from './ui/MapTable';
 import {mapSummary} from './ui/mapSummary';
 import {ErrorPanel} from './ui/ErrorPanel';
 import {EventStudyPanel, Freshness, NorwayPanel, OutagesPanel, PricePanel, StoragePanel} from './ui/panels/Panels';
-import {REDUCED_MOTION, SMALL_SCREEN, useMediaQuery, useNow} from './ui/hooks';
+import {REDUCED_MOTION, SMALL_SCREEN, useHash, useMediaQuery, useNow} from './ui/hooks';
+import {MethodsPage} from './ui/Methods';
+import {METHODS_HASH} from './ui/methodsHash';
 import {useViewMode} from './ui/viewMode';
 import {ViewToggle} from './ui/ViewToggle';
 import {browserStorage} from './ui/storage';
@@ -38,6 +40,8 @@ const PANEL_INSET = 344;
 
 export default function App() {
   const [state, setState] = useState<AppState>({status: 'loading'});
+  // #methods: the event study's methods page instead of the map (the map is set up again on the way back).
+  const hash = useHash();
 
   // Runs once after the first render ([] = no dependencies): fetch every file, then store the result.
   useEffect(() => {
@@ -58,6 +62,9 @@ export default function App() {
 
   if (state.status === 'loading') return <p className="loading">Loading the network…</p>;
   if (state.status === 'error') return <ErrorPanel files={state.files} />;
+  if (hash === METHODS_HASH && state.data.event_study) {
+    return <MethodsPage study={state.data.event_study} meta={state.data.meta} />;
+  }
   return (
     <Site
       data={state.data}
@@ -192,7 +199,7 @@ function Site({data, onRenderError}: {data: SiteData; onRenderError: (message: s
           />
           <StoragePanel storage={data.storage} meta={data.meta} mode={mode} />
           {data.prices && <PricePanel prices={data.prices} mode={mode} />}
-          {data.event_study !== null && <EventStudyPanel meta={data.meta} />}
+          {data.event_study && <EventStudyPanel study={data.event_study} meta={data.meta} prices={data.prices} mode={mode} />}
           <Freshness meta={data.meta} />
         </section>
       </main>

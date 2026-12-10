@@ -5,6 +5,7 @@ Usage:
     python -m pipeline.run --job daily    # storage (GIE AGSI+), flows (ENTSOG) and TTF prices (Yahoo), independently
     python -m pipeline.run --job topology # network.geojson from Sodir + pipeline/config (by hand only)
     python -m pipeline.run --job event_data  # Phase 3: GIE EU history + events.csv in data/history/ (by hand only)
+    python -m pipeline.run --job event_study # Phase 3: the estimates -> data/public/event_study.json (by hand only)
 
 hourly and daily match the two GitHub Actions schedules described in docs/architecture.md. topology is not
 scheduled: the network changes rarely, and its config is checked by hand, so it runs when that config changes.
@@ -253,13 +254,28 @@ def run_event_data() -> None:
                 events.describe(table, events.n_threads(messages)))
 
 
+def run_event_study() -> None:
+    """Manual job (Phase 3): the frozen event study on the committed data -> data/public/event_study.json.
+
+    Reads data/history/events.csv, gie_eu_daily.csv, data/public/prices.json and the Brent and EUA closes cached in
+    data/raw/prices/ (fetched from Yahoo only if there is no cache: pipeline/sources/controls.py). Fixed seeds, so
+    the same inputs give the same file. The JSON is validated by its pydantic contract before anything is written.
+    """
+    from pipeline.analysis import event_study
+
+    results = event_study.run()
+    content = event_study.build_file(results, generated_at=utc_now().replace(microsecond=0))
+    publish.publish_event_study(content)
+
+
 # One entry per job. hourly and daily are scheduled: adding one of those means adding it to the workflow files
-# too. topology and event_data are run by hand only.
+# too. topology, event_data and event_study are run by hand only.
 JOBS: dict[str, Callable[[], None]] = {
     "hourly": run_hourly,
     "daily": run_daily,
     "topology": run_topology,
     "event_data": run_event_data,
+    "event_study": run_event_study,
 }
 
 
@@ -272,7 +288,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--job",
         required=True,
         choices=sorted(JOBS),
-        help="Which job to run: hourly and daily are scheduled; topology and event_data are run by hand.",
+        help="Which job to run: hourly and daily are scheduled; topology, event_data and event_study are run by hand.",
     )
     return parser.parse_args(argv)
 

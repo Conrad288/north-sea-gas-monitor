@@ -1,0 +1,1003 @@
+{
+  "generated_at": "2026-12-10T01:18:52Z",
+  "as_of": "2026-12-08T00:00:00Z",
+  "frozen_on": "2026-12-10",
+  "frozen_commit": "10f620fa4824e1f3ab515f2eef6fbbbad204831c",
+  "sample": {
+    "first_day0": "2021-12-01",
+    "last_day0": "2026-11-27",
+    "n_events": 92,
+    "threshold_mcmd": 10.0,
+    "overlap_window_days": 5,
+    "cutoff": "17:05 Europe/Amsterdam",
+    "counts": [
+      {
+        "step": "UMM threads",
+        "n": 2647
+      },
+      {
+        "step": "events (incident x type)",
+        "n": 2222
+      },
+      {
+        "step": "excluded: implausible_volume",
+        "n": 1
+      },
+      {
+        "step": "excluded: capacity_increase",
+        "n": 59
+      },
+      {
+        "step": "excluded: negative_unexplained",
+        "n": 0
+      },
+      {
+        "step": "excluded: planned",
+        "n": 1533
+      },
+      {
+        "step": "excluded: dismissed",
+        "n": 21
+      },
+      {
+        "step": "excluded: no_version_1",
+        "n": 0
+      },
+      {
+        "step": "excluded: below_threshold",
+        "n": 437
+      },
+      {
+        "step": "excluded: no_price_data",
+        "n": 0
+      },
+      {
+        "step": "excluded: overlapping",
+        "n": 79
+      },
+      {
+        "step": "main sample",
+        "n": 92
+      }
+    ]
+  },
+  "main": {
+    "id": "main-h1",
+    "label": "main specification, h = 1",
+    "h": 1,
+    "n": 87,
+    "beta": {
+      "estimate": 0.365363,
+      "se": 0.6444,
+      "ci_low": -0.920866,
+      "ci_high": 1.651591,
+      "p": 0.572622
+    },
+    "gamma": {
+      "estimate": 0.003153,
+      "se": 0.024344,
+      "ci_low": -0.045437,
+      "ci_high": 0.051743,
+      "p": 0.897321
+    },
+    "r2": 0.248575,
+    "se_type": "HC3",
+    "n_clusters": null,
+    "dropped": {
+      "roll": 2,
+      "controls": 3,
+      "other": 0
+    },
+    "max_leverage": 0.527973,
+    "units": "pct_per_10_mcmd",
+    "note": null,
+    "significant": false
+  },
+  "horizons": [
+    {
+      "id": "main-h1",
+      "label": "main specification, h = 1",
+      "h": 1,
+      "n": 87,
+      "beta": {
+        "estimate": 0.365363,
+        "se": 0.6444,
+        "ci_low": -0.920866,
+        "ci_high": 1.651591,
+        "p": 0.572622
+      },
+      "gamma": {
+        "estimate": 0.003153,
+        "se": 0.024344,
+        "ci_low": -0.045437,
+        "ci_high": 0.051743,
+        "p": 0.897321
+      },
+      "r2": 0.248575,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 2,
+        "controls": 3,
+        "other": 0
+      },
+      "max_leverage": 0.527973,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "main-h3",
+      "label": "main specification, h = 3",
+      "h": 3,
+      "n": 84,
+      "beta": {
+        "estimate": 1.078517,
+        "se": 1.167903,
+        "ci_low": -1.254638,
+        "ci_high": 3.411672,
+        "p": 0.359234
+      },
+      "gamma": {
+        "estimate": -0.03153,
+        "se": 0.043629,
+        "ci_low": -0.118689,
+        "ci_high": 0.055628,
+        "p": 0.472503
+      },
+      "r2": 0.315052,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 8,
+        "controls": 0,
+        "other": 0
+      },
+      "max_leverage": 0.545592,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "main-h5",
+      "label": "main specification, h = 5",
+      "h": 5,
+      "n": 77,
+      "beta": {
+        "estimate": 0.878404,
+        "se": 1.538777,
+        "ci_low": -2.202943,
+        "ci_high": 3.959751,
+        "p": 0.570348
+      },
+      "gamma": {
+        "estimate": 0.027005,
+        "se": 0.057202,
+        "ci_low": -0.087541,
+        "ci_high": 0.141551,
+        "p": 0.63866
+      },
+      "r2": 0.341293,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 15,
+        "controls": 0,
+        "other": 0
+      },
+      "max_leverage": 0.555475,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    }
+  ],
+  "calculator": {
+    "alpha": 0.098834,
+    "beta": 0.365363,
+    "gamma": 0.003153,
+    "cov": [
+      [
+        1.9977605132,
+        -0.8361808765,
+        0.0070917839
+      ],
+      [
+        -0.8361808765,
+        0.4152520005,
+        -0.004191834
+      ],
+      [
+        0.0070917839,
+        -0.004191834,
+        0.0005926126
+      ]
+    ],
+    "df_resid": 67.0,
+    "t_critical": 1.996008,
+    "lost_unit_mcmd": 10.0,
+    "lost_range_mcmd": [
+      10.0,
+      86.0
+    ],
+    "gap_range_pp": [
+      -18.42,
+      21.41
+    ],
+    "median_lost_mcmd": 15.8,
+    "today_gap_pp": -20.14,
+    "today_gap_day": "2026-12-08"
+  },
+  "event_time": [
+    {
+      "id": "main",
+      "label": "unplanned outages (main sample)",
+      "n_events": 92,
+      "points": [
+        {
+          "day": -5,
+          "mean": 0.5991,
+          "lower": -1.2253,
+          "upper": 2.3392,
+          "n": 84
+        },
+        {
+          "day": -4,
+          "mean": 0.9685,
+          "lower": -0.7383,
+          "upper": 2.6685,
+          "n": 91
+        },
+        {
+          "day": -3,
+          "mean": 0.8055,
+          "lower": -0.6545,
+          "upper": 2.2844,
+          "n": 87
+        },
+        {
+          "day": -2,
+          "mean": 0.7233,
+          "lower": -0.2801,
+          "upper": 1.793,
+          "n": 84
+        },
+        {
+          "day": -1,
+          "mean": -0.0,
+          "lower": -0.0,
+          "upper": 0.0,
+          "n": 87
+        },
+        {
+          "day": 0,
+          "mean": 0.7483,
+          "lower": -0.2062,
+          "upper": 1.7264,
+          "n": 90
+        },
+        {
+          "day": 1,
+          "mean": 0.9028,
+          "lower": -0.4285,
+          "upper": 2.3646,
+          "n": 89
+        },
+        {
+          "day": 2,
+          "mean": 0.2614,
+          "lower": -1.2461,
+          "upper": 1.9512,
+          "n": 89
+        },
+        {
+          "day": 3,
+          "mean": 0.1217,
+          "lower": -1.4287,
+          "upper": 1.6786,
+          "n": 90
+        },
+        {
+          "day": 4,
+          "mean": 0.1611,
+          "lower": -1.9066,
+          "upper": 2.2518,
+          "n": 87
+        },
+        {
+          "day": 5,
+          "mean": 1.0998,
+          "lower": -1.4356,
+          "upper": 3.7421,
+          "n": 83
+        },
+        {
+          "day": 6,
+          "mean": 1.4736,
+          "lower": -1.0777,
+          "upper": 4.2669,
+          "n": 90
+        },
+        {
+          "day": 7,
+          "mean": 1.5944,
+          "lower": -1.0448,
+          "upper": 4.3693,
+          "n": 88
+        },
+        {
+          "day": 8,
+          "mean": 1.5216,
+          "lower": -1.2832,
+          "upper": 4.4669,
+          "n": 88
+        },
+        {
+          "day": 9,
+          "mean": 1.3891,
+          "lower": -1.6963,
+          "upper": 4.827,
+          "n": 88
+        },
+        {
+          "day": 10,
+          "mean": 1.1098,
+          "lower": -2.0827,
+          "upper": 4.5915,
+          "n": 85
+        }
+      ]
+    },
+    {
+      "id": "placebo",
+      "label": "planned, announced >= 7 days ahead",
+      "n_events": 94,
+      "points": [
+        {
+          "day": -5,
+          "mean": 0.9308,
+          "lower": -1.1999,
+          "upper": 3.2141,
+          "n": 92
+        },
+        {
+          "day": -4,
+          "mean": 0.3414,
+          "lower": -1.4587,
+          "upper": 2.2718,
+          "n": 86
+        },
+        {
+          "day": -3,
+          "mean": 0.2971,
+          "lower": -0.9314,
+          "upper": 1.5434,
+          "n": 90
+        },
+        {
+          "day": -2,
+          "mean": -0.2075,
+          "lower": -1.0706,
+          "upper": 0.6729,
+          "n": 93
+        },
+        {
+          "day": -1,
+          "mean": -0.0,
+          "lower": -0.0,
+          "upper": 0.0,
+          "n": 91
+        },
+        {
+          "day": 0,
+          "mean": 0.3891,
+          "lower": -0.6769,
+          "upper": 1.5378,
+          "n": 89
+        },
+        {
+          "day": 1,
+          "mean": -0.0276,
+          "lower": -1.4982,
+          "upper": 1.4115,
+          "n": 91
+        },
+        {
+          "day": 2,
+          "mean": 0.0664,
+          "lower": -1.9606,
+          "upper": 2.3896,
+          "n": 89
+        },
+        {
+          "day": 3,
+          "mean": -0.1461,
+          "lower": -2.4258,
+          "upper": 2.1388,
+          "n": 89
+        },
+        {
+          "day": 4,
+          "mean": -0.6092,
+          "lower": -3.0183,
+          "upper": 1.792,
+          "n": 87
+        },
+        {
+          "day": 5,
+          "mean": -1.0873,
+          "lower": -3.7442,
+          "upper": 1.6251,
+          "n": 88
+        },
+        {
+          "day": 6,
+          "mean": -0.606,
+          "lower": -3.7469,
+          "upper": 2.7796,
+          "n": 88
+        },
+        {
+          "day": 7,
+          "mean": -0.2945,
+          "lower": -3.6873,
+          "upper": 3.3885,
+          "n": 81
+        },
+        {
+          "day": 8,
+          "mean": -0.6578,
+          "lower": -4.2382,
+          "upper": 3.5081,
+          "n": 85
+        },
+        {
+          "day": 9,
+          "mean": -0.9639,
+          "lower": -4.5158,
+          "upper": 3.4282,
+          "n": 91
+        },
+        {
+          "day": 10,
+          "mean": -0.3201,
+          "lower": -3.9587,
+          "upper": 3.8447,
+          "n": 89
+        }
+      ]
+    }
+  ],
+  "robustness": [
+    {
+      "id": "h-3",
+      "label": "h = 3",
+      "h": 3,
+      "n": 84,
+      "beta": {
+        "estimate": 1.078517,
+        "se": 1.167903,
+        "ci_low": -1.254638,
+        "ci_high": 3.411672,
+        "p": 0.359234
+      },
+      "gamma": {
+        "estimate": -0.03153,
+        "se": 0.043629,
+        "ci_low": -0.118689,
+        "ci_high": 0.055628,
+        "p": 0.472503
+      },
+      "r2": 0.315052,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 8,
+        "controls": 0,
+        "other": 0
+      },
+      "max_leverage": 0.545592,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "h-5",
+      "label": "h = 5",
+      "h": 5,
+      "n": 77,
+      "beta": {
+        "estimate": 0.878404,
+        "se": 1.538777,
+        "ci_low": -2.202943,
+        "ci_high": 3.959751,
+        "p": 0.570348
+      },
+      "gamma": {
+        "estimate": 0.027005,
+        "se": 0.057202,
+        "ci_low": -0.087541,
+        "ci_high": 0.141551,
+        "p": 0.63866
+      },
+      "r2": 0.341293,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 15,
+        "controls": 0,
+        "other": 0
+      },
+      "max_leverage": 0.555475,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "threshold-5-mcm-d",
+      "label": "threshold 5 mcm/d",
+      "h": 1,
+      "n": 163,
+      "beta": {
+        "estimate": 0.436148,
+        "se": 0.566854,
+        "ci_low": -0.684347,
+        "ci_high": 1.556644,
+        "p": 0.442914
+      },
+      "gamma": {
+        "estimate": 0.005209,
+        "se": 0.027235,
+        "ci_low": -0.048625,
+        "ci_high": 0.059043,
+        "p": 0.848588
+      },
+      "r2": 0.247712,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 7,
+        "controls": 4,
+        "other": 0
+      },
+      "max_leverage": 0.4602,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "threshold-20-mcm-d",
+      "label": "threshold 20 mcm/d",
+      "h": 1,
+      "n": 36,
+      "beta": {
+        "estimate": 0.203685,
+        "se": 2.029838,
+        "ci_low": -4.078899,
+        "ci_high": 4.486269,
+        "p": 0.921244
+      },
+      "gamma": {
+        "estimate": 0.011037,
+        "se": 0.056082,
+        "ci_low": -0.107286,
+        "ci_high": 0.12936,
+        "p": 0.846318
+      },
+      "r2": 0.44328,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 0,
+        "controls": 0,
+        "other": 0
+      },
+      "max_leverage": 1.0,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "without-dec-2021-dec-2022",
+      "label": "without Dec 2021 - Dec 2022",
+      "h": 1,
+      "n": 69,
+      "beta": {
+        "estimate": -0.060787,
+        "se": 0.664175,
+        "ci_low": -1.395497,
+        "ci_high": 1.273924,
+        "p": 0.927451
+      },
+      "gamma": {
+        "estimate": 0.008493,
+        "se": 0.024827,
+        "ci_low": -0.041399,
+        "ci_high": 0.058384,
+        "p": 0.73375
+      },
+      "r2": 0.457162,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 1,
+        "controls": 2,
+        "other": 0
+      },
+      "max_leverage": 0.544937,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "without-the-shock-windows",
+      "label": "without the shock windows",
+      "h": 1,
+      "n": 85,
+      "beta": {
+        "estimate": 0.360816,
+        "se": 0.639177,
+        "ci_low": -0.915709,
+        "ci_high": 1.637341,
+        "p": 0.574357
+      },
+      "gamma": {
+        "estimate": 0.014561,
+        "se": 0.026305,
+        "ci_low": -0.037974,
+        "ci_high": 0.067096,
+        "p": 0.581787
+      },
+      "r2": 0.258666,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 2,
+        "controls": 3,
+        "other": 0
+      },
+      "max_leverage": 0.548322,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "returns-winsorised-1-99",
+      "label": "returns winsorised 1/99%",
+      "h": 1,
+      "n": 87,
+      "beta": {
+        "estimate": 0.349969,
+        "se": 0.647269,
+        "ci_low": -0.941986,
+        "ci_high": 1.641924,
+        "p": 0.590518
+      },
+      "gamma": {
+        "estimate": 0.003162,
+        "se": 0.024167,
+        "ci_low": -0.045075,
+        "ci_high": 0.051399,
+        "p": 0.896285
+      },
+      "r2": 0.257635,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 2,
+        "controls": 3,
+        "other": 0
+      },
+      "max_leverage": 0.527973,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "lost-x-expected-duration-10-mcm",
+      "label": "Lost x expected duration (10 mcm)",
+      "h": 1,
+      "n": 87,
+      "beta": {
+        "estimate": 0.058292,
+        "se": 0.351083,
+        "ci_low": -0.642472,
+        "ci_high": 0.759057,
+        "p": 0.868629
+      },
+      "gamma": {
+        "estimate": 0.003427,
+        "se": 0.018753,
+        "ci_low": -0.034005,
+        "ci_high": 0.040858,
+        "p": 0.855561
+      },
+      "r2": 0.248607,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 2,
+        "controls": 3,
+        "other": 0
+      },
+      "max_leverage": 0.999871,
+      "units": "pct_per_10_mcm",
+      "note": "beta and gamma are per 10 mcm of expected lost gas, not per 10 mcm/d",
+      "significant": false
+    },
+    {
+      "id": "without-controls",
+      "label": "without controls",
+      "h": 1,
+      "n": 87,
+      "beta": {
+        "estimate": 0.192771,
+        "se": 0.637604,
+        "ci_low": -1.075175,
+        "ci_high": 1.460717,
+        "p": 0.763143
+      },
+      "gamma": {
+        "estimate": -0.025793,
+        "se": 0.02076,
+        "ci_low": -0.067077,
+        "ci_high": 0.015492,
+        "p": 0.21755
+      },
+      "r2": 0.016379,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 2,
+        "controls": 3,
+        "other": 0
+      },
+      "max_leverage": 0.470322,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "overlapping-kept-clustered-ses",
+      "label": "overlapping kept, clustered SEs",
+      "h": 1,
+      "n": 165,
+      "beta": {
+        "estimate": -0.000735,
+        "se": 0.226237,
+        "ci_low": -0.451048,
+        "ci_high": 0.449578,
+        "p": 0.997416
+      },
+      "gamma": {
+        "estimate": 0.028976,
+        "se": 0.01485,
+        "ci_low": -0.000583,
+        "ci_high": 0.058534,
+        "p": 0.054579
+      },
+      "r2": 0.20933,
+      "se_type": "cluster",
+      "n_clusters": 80,
+      "dropped": {
+        "roll": 3,
+        "controls": 3,
+        "other": 0
+      },
+      "max_leverage": 0.356979,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "max-volume-of-the-event",
+      "label": "max volume of the event",
+      "h": 1,
+      "n": 111,
+      "beta": {
+        "estimate": 0.339131,
+        "se": 0.240474,
+        "ci_low": -0.138542,
+        "ci_high": 0.816803,
+        "p": 0.161873
+      },
+      "gamma": {
+        "estimate": 0.021978,
+        "se": 0.012756,
+        "ci_low": -0.003359,
+        "ci_high": 0.047316,
+        "p": 0.088279
+      },
+      "r2": 0.342268,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 3,
+        "controls": 5,
+        "other": 0
+      },
+      "max_leverage": 0.380702,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "dismissed-included",
+      "label": "Dismissed included",
+      "h": 1,
+      "n": 90,
+      "beta": {
+        "estimate": 0.51374,
+        "se": 0.610805,
+        "ci_low": -0.704472,
+        "ci_high": 1.731951,
+        "p": 0.403163
+      },
+      "gamma": {
+        "estimate": 0.006506,
+        "se": 0.021357,
+        "ci_low": -0.03609,
+        "ci_high": 0.049102,
+        "p": 0.761548
+      },
+      "r2": 0.318013,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 3,
+        "controls": 3,
+        "other": 0
+      },
+      "max_leverage": 0.507926,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "storagegap-main-effect-added",
+      "label": "StorageGap main effect added",
+      "h": 1,
+      "n": 87,
+      "beta": {
+        "estimate": 0.602142,
+        "se": 0.71317,
+        "ci_low": -0.821748,
+        "ci_high": 2.026032,
+        "p": 0.401542
+      },
+      "gamma": {
+        "estimate": -0.062491,
+        "se": 0.060468,
+        "ci_low": -0.183219,
+        "ci_high": 0.058237,
+        "p": 0.305162
+      },
+      "r2": 0.265112,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 2,
+        "controls": 3,
+        "other": 0
+      },
+      "max_leverage": 0.5315,
+      "units": "pct_per_10_mcmd",
+      "note": null,
+      "significant": false
+    },
+    {
+      "id": "same-day-aggregation",
+      "label": "same-day aggregation",
+      "h": 1,
+      "n": 87,
+      "beta": {
+        "estimate": 0.369186,
+        "se": 0.364441,
+        "ci_low": -0.35824,
+        "ci_high": 1.096612,
+        "p": 0.314694
+      },
+      "gamma": {
+        "estimate": 0.007372,
+        "se": 0.019352,
+        "ci_low": -0.031254,
+        "ci_high": 0.045999,
+        "p": 0.704444
+      },
+      "r2": 0.270596,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 2,
+        "controls": 3,
+        "other": 0
+      },
+      "max_leverage": 0.767247,
+      "units": "pct_per_10_mcmd",
+      "note": "one row per day 0, Lost = the day's summed first-message volumes",
+      "significant": false
+    }
+  ],
+  "placebo": {
+    "id": "placebo-planned",
+    "label": "placebo: planned, announced >= 7 days ahead",
+    "h": 1,
+    "n": 89,
+    "beta": {
+      "estimate": -0.42229,
+      "se": 0.294105,
+      "ci_low": -1.009013,
+      "ci_high": 0.164432,
+      "p": 0.155563
+    },
+    "gamma": {
+      "estimate": -0.048577,
+      "se": 0.021982,
+      "ci_low": -0.09243,
+      "ci_high": -0.004723,
+      "p": 0.030439
+    },
+    "r2": 0.385391,
+    "se_type": "HC3",
+    "n_clusters": null,
+    "dropped": {
+      "roll": 5,
+      "controls": 0,
+      "other": 0
+    },
+    "max_leverage": 0.592191,
+    "units": "pct_per_10_mcmd",
+    "note": null,
+    "significant": false
+  },
+  "permutation": {
+    "n_draws": 2000,
+    "beta_real": 0.365363,
+    "p_two_sided": 0.5425,
+    "percentile": 73.05,
+    "draws_low": -1.285917,
+    "draws_high": 1.310761,
+    "n_days_pool": 1196,
+    "mean_n": 85.32
+  },
+  "power": {
+    "mde_pct_per_10_mcmd": 1.805343,
+    "mde_analytic": 1.589084,
+    "sigma_daily_pct": 5.649834,
+    "sd_lost": 1.067906,
+    "n": 87
+  },
+  "post_hoc": [
+    {
+      "id": "post-hoc-1",
+      "label": "post hoc: main without the event that is not news (2020-16)",
+      "h": 1,
+      "n": 86,
+      "beta": {
+        "estimate": 0.362352,
+        "se": 0.647943,
+        "ci_low": -0.931307,
+        "ci_high": 1.656011,
+        "p": 0.577894
+      },
+      "gamma": {
+        "estimate": 0.00331,
+        "se": 0.024539,
+        "ci_low": -0.045685,
+        "ci_high": 0.052304,
+        "p": 0.893121
+      },
+      "r2": 0.246111,
+      "se_type": "HC3",
+      "n_clusters": null,
+      "dropped": {
+        "roll": 2,
+        "controls": 3,
+        "other": 0
+      },
+      "max_leverage": 0.530071,
+      "units": "pct_per_10_mcmd",
+      "note": "docs/analysis.md, Deviations, note 1",
+      "significant": false
+    }
+  ]
+}

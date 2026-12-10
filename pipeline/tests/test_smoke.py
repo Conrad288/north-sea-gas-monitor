@@ -1,5 +1,5 @@
-"""Smoke tests: the package imports and the CLI accepts its jobs (topology: see test_topology.py; event_data:
-test_events.py)."""
+"""Smoke tests: the package imports and the CLI accepts its jobs (topology: see test_topology.py; event_data and
+event_study: test_events.py, test_event_study.py)."""
 
 import pytest
 
@@ -7,7 +7,7 @@ import pipeline.run as run
 
 
 def test_run_module_imports() -> None:
-    assert set(run.JOBS) == {"hourly", "daily", "topology", "event_data"}
+    assert set(run.JOBS) == {"hourly", "daily", "topology", "event_data", "event_study"}
 
 
 @pytest.mark.parametrize("job", ["hourly", "daily"])

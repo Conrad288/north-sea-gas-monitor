@@ -97,13 +97,16 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/content/glossary.ts` | The glossary's words: ten terms, their definitions and sources. Text only. |
 | `src/content/tour.ts` | The tour's words: titles, sentences with {placeholders}, button labels. Text only. |
 | `src/content/countries.ts` | Country names for ISO codes ("GB" → "UK"). |
-| `src/ui/panels/Panels.tsx` | The four panels (Norway exports, outages, EU storage, TTF), the "pipeline checked" line and the empty "What happens to the price?" panel (only when meta.json lists event_study). Each panel shows its source and as-of; Simple and Trader differ only here and in the headline. |
+| `src/ui/panels/Panels.tsx` | The five panels (Norway exports, outages, EU storage, TTF, and "What happens to the price?" when meta.json lists event_study: sliders, the fitted move with its band, the event-time charts) and the "pipeline checked" line. Each panel shows its source and as-of; Simple and Trader differ only here and in the headline. |
+| `src/ui/panels/eventStudy.ts` | The event-study panel's maths and words (Phase 3): the fitted move α + βL + γLG and its band from the covariance, the observed-range test, the EUR/MWh illustration, the slider defaults, the lead sentence ("No clear effect" when β's band includes 0), the funnel step names. Pure. |
+| `src/ui/Methods.tsx` | The methods page (`#methods`): how the event study was done, every number from event_study.json. |
+| `src/ui/methodsHash.ts` | The methods page's hash, in a module of its own so Panels.tsx and Methods.tsx share it without an import cycle. |
 | `src/ui/panels/plain.ts` | The Simple view's lead sentence for each panel. Pure. |
 | `src/ui/panels/prices.ts` | The TTF day change (EUR/MWh and %, flagged across a contract roll) and the 90-day window. |
 | `src/ui/panels/storage.ts` | The storage sentence ("60.1% full, 19.8 pts below the 5-year average.") and the 12-month window. |
-| `src/ui/charts/Charts.tsx` | The two SVG charts (sparkline, storage band) with their crosshair. |
-| `src/ui/charts/paths.ts` | Chart maths: scales, line paths with gaps for nulls, the band shape. |
-| `src/ui/hooks.ts` | `useAnimationClock`, `useMediaQuery` (phone width, reduced motion), `useNow` (the clock, each minute). |
+| `src/ui/charts/Charts.tsx` | The SVG charts (sparkline, storage band, the event study's event-time small multiples) with their crosshair. |
+| `src/ui/charts/paths.ts` | Chart maths: scales, line paths with gaps for nulls, the band shape, a y domain that always holds 0. |
+| `src/ui/hooks.ts` | `useAnimationClock`, `useMediaQuery` (phone width, reduced motion), `useNow` (the clock, each minute), `useHash` (the URL's hash: the methods page). |
 | `src/ui/Tooltip.tsx` | `tooltipContent()` (plain-words text for what is under the mouse) and the floating box. |
 | `src/ui/ErrorPanel.tsx` | Lists which file failed and why, instead of a blank globe. |
 | `src/styles.css` | The one stylesheet: the palette and type scale (`:root`; Simple one step bigger), panel and legend positions, dialogs, the tour card, the phone layout. |
@@ -315,7 +318,8 @@ five named in docs/design.md.
 
 - `src/data/load.test.ts`: the shape checks accept good files, name a missing field, accept a null flow and a null
   history total, reject a wrong type, a non-object, an unknown feature type or direction, a malformed geometry, a
-  missing Sodir or GIE credit, a bad outage status, an empty storage series, bad cut lines, and cap the problems.
+  missing Sodir or GIE credit, a bad outage status, an empty storage series, bad cut lines, and cap the problems;
+  event_study.json is fetched only when listed, its meta entry needs a credit, and a broken file is named.
 - `src/map/anchors.test.ts`: point, polygon centroid, largest part of a multipolygon, line middle vertex, group mean
   (groups of groups, unknown members, a group containing itself); every topology_id in the real outages.json.
 - `src/map/outages.test.ts`: in force at the start, not at the end (to the millisecond); Dismissed and Inactive never
@@ -328,7 +332,15 @@ five named in docs/design.md.
   rings; the same data arrays on every rebuild and every frame; labels hidden and dots halved on the whole globe;
   dashing; `gassled: false` dimmer; schematic dashed; shut-down fields dimmer; ring colours; the pulse changes only
   layer-wide numbers; dot radius grows with √flow; flows join by id; coastlines skip cut edges.
-- `src/ui/charts/paths.test.ts`: a null is a gap in the sparkline, never zero; a lone value is a dot; the band; scales.
+- `src/ui/charts/paths.test.ts`: a null is a gap in the sparkline, never zero; a lone value is a dot; the band; scales;
+  the event-time y domain holds 0 on whole steps.
+- `src/ui/panels/eventStudy.test.ts`: the fitted move and its band against a hand calculation; each slider outside
+  its range on its own; EUR/MWh; the published event_study.json passes the load check, its lead says "No clear
+  effect" exactly when β is not significant and never "will", the sliders start at the median outage and today's gap
+  and say when that is outside the data, the calculator's β and γ are the main estimate's.
+- `src/ui/panels/eventStudyPanel.test.tsx`: the panel and the methods page rendered to HTML (react-dom/server):
+  "Historically, on average", a band, GIE's credit, no "will", the greyed state exactly when an input is outside the
+  data, the three windows in Trader, every robustness and post-hoc row on the methods page.
 - `src/ui/panels/storage.test.ts`: the storage sentence (below, above, level, no average); the 12-month window.
 - `src/ui/Tooltip.test.ts`: the plain-words text for pipelines (trunk and unknown-direction lines included), fields,
   landing points and rings (UTC and Oslo times, last update, UMM id, "Dismissed").
@@ -416,6 +428,10 @@ Development only (not in the built site):
 No UI framework, state library or CSS framework.
 
 ## Bundle size
+
+`npm run build` (Phase 3): JavaScript 1,290 kB raw, 369 kB gzip (362.5 kB main chunk + 6.6 kB WebGL chunk); CSS
+17.2 kB (4.2 kB gzip). Phase 3 added 8 kB gzip over 2.5 (the event-study panel, its charts and the methods page,
+all hand-written; no chart library). The limit is 600 kB gzip.
 
 `npm run build` (Phase 2.5): JavaScript 1,261 kB raw, 361 kB gzip (354.2 kB main chunk + 6.6 kB WebGL chunk); CSS
 13.4 kB (3.5 kB gzip). 2.5 added 9 kB gzip over 2.3: the nominations and price panels, Sources & credits, the

@@ -16,11 +16,11 @@ north-sea-gas-monitor/
 ├── README.md
 ├── pyproject.toml
 ├── pipeline/
-│   ├── sources/              # gassco.py, gassco_nominations.py, entsog.py, gie.py, ais.py, prices.py
+│   ├── sources/              # gassco.py, gassco_nominations.py, entsog.py, gie.py, ais.py, prices.py, controls.py
 │   ├── transform/            # units.py, topology.py, aggregate.py
-│   ├── analysis/             # event_study.py, balance_model.py
+│   ├── analysis/             # events.py, storage_gap.py, market.py, event_study.py (Phase 3); balance_model.py
 │   ├── config/               # points.yaml, topology_nodes.csv, topology.csv, asset_aliases.csv
-│   ├── run.py                # python -m pipeline.run --job hourly|daily|topology
+│   ├── run.py                # python -m pipeline.run --job hourly|daily|topology|event_data|event_study
 │   └── tests/
 ├── data/
 │   ├── raw/                  # gitignored cache
@@ -46,7 +46,7 @@ are UTC, ISO 8601 with a `Z`.
 | `storage.json` | `{generated_at, as_of, source: "GIE AGSI+", series: [{date, eu_twh, eu_pct, avg5y_pct, min5y_pct, max5y_pct, status: E\|C\|N}], by_country: [{country, name, date, twh, pct, status}]}` (`StorageFile`). `date` is the gas day ("YYYY-MM-DD"); series from 1 January of the previous year to the latest gas day; bands = mean/min/max of EU % full on the same day in the 5 previous calendar years, null if one is missing; `as_of` = end of the latest gas day in UTC; `by_country` = each EU member's latest day with data. Rules: `pipeline/transform/storage.py` |
 | `nominations.json` | `{generated_at, as_of, source: "Gassco", unit: "mcm/d", gas_day, updated_at, exits: [{id, kind: landing_point\|segal\|other, name, gassco_name, country, nomination_mcmd, in_norway_total, note}], ncs_total_mcmd, norway_total_mcmd}` (`NominationsFile`). Gassco's aggregated exit nominations for the gas day in progress (https://umm.gassco.no/realTimeAtom.xml, updated every 5 minutes), one row per exit in the feed's order, values as published (MSm3 per gas day = mcm/d). Landing points carry `points.yaml`'s id, name, country and `in_norway_total`; SEGAL and "other" keep their own rows. Two totals: `ncs_total_mcmd` = Gassco's "Sum Exit Nominations NCS" as published (all exits: the six points, St Fergus/Vesterled, SEGAL, other); `norway_total_mcmd` = our sum of the six `in_norway_total` points, the definition of `flows.json`'s `norway_total_mcmd`, so nominated and measured compare like for like. `updated_at` = `as_of` = the feed's `<updated>` in the run that first saw these values; a run with the same gas day and values writes nothing. Also kept, one row per gas day and exit, in `data/history/gassco_nominations_daily.csv`. Written by the hourly job; rules: `pipeline/sources/gassco_nominations.py`, `pipeline/transform/nominations.py` |
 | `prices.json` | `{generated_at, as_of, source: "Yahoo Finance TTF=F", label, unit: "EUR/MWh", series: [{date, close, is_roll_day}]}` (`PricesFile`). TTF front-month end-of-day closes from 2021-01-04, unofficial (Yahoo `TTF=F` via yfinance); trading days on Yahoo's (US) calendar, oldest first; today's intraday row dropped; closes rounded to 3 decimals. `is_roll_day` = first row after a front-month expiry (ICE Endex: two business days before the delivery month), so that row's change compares two contracts. `as_of` = the last trading day at 00:00 UTC. meta.json's `credit` holds the label the site shows. Written by the daily job; rules: `pipeline/sources/prices.py` |
-| `event_study.json` | Coefficients, confidence intervals, n events, sample period, plot data |
+| `event_study.json` | `{generated_at, as_of, frozen_on, frozen_commit, sample, main, horizons, calculator, event_time, robustness, placebo, permutation, power, post_hoc}` (`EventStudyFile`; Phase 3). The TTF front-month's reaction on the day Gassco first announced an unplanned outage, from the specification frozen in `docs/analysis.md` on `frozen_on` (`frozen_commit`, 40-hex) before any estimate. `sample`: first and last day 0, `n_events`, `threshold_mcmd`, `overlap_window_days`, the day-0 `cutoff` ("17:05 Europe/Amsterdam") and `counts` (the funnel from UMM threads to the main sample, step by step). Each estimate (`main`, `horizons` h = 1/3/5, the `robustness` rows, `placebo`, `post_hoc`): `{id, label, h, n, beta, gamma, r2, se_type: hc3\|cluster, n_clusters, dropped: {roll, controls, other}, max_leverage, units: pct_per_10_mcmd\|pct_per_10_mcm, note, significant}`; `beta` and `gamma` are `{estimate, se, ci_low, ci_high, p}` in % of the price per 10 mcm/d (γ per percentage point of storage gap), 95% t-based bands; `significant` = β's band excludes 0. `calculator`: α, β, γ, their 3 × 3 covariance, `df_resid`, `t_critical`, the observed ranges of outage size and storage gap, the median outage and today's gap (`today_gap_pp`, `today_gap_day`) for the site's sliders. `event_time`: mean cumulative move days −5..+10 relative to the close of day −1 with a 2,000-draw bootstrap band, for the main sample and the planned placebo. `permutation`: random-date βs (2,000 draws). `power`: the smallest effect found 80% of the time. `as_of` = the last close used. Written by the manual `--job event_study`; rules: `pipeline/analysis/event_study.py` |
 | `simulator_params.json` | Price-impact coefficients, baseline storage path, demand profile, stated assumptions |
 | `lng_vessels.json` (stretch) | `[{imo, name, lat, lon, speed, draught, destination, seen_at}]` |
 
@@ -59,7 +59,7 @@ are UTC, ISO 8601 with a `Z`.
 | Scheduling | GitHub Actions cron | Free; secrets stored in Actions |
 | Frontend | React + Vite + TypeScript | TypeScript catches generated-code mistakes before I do |
 | 3D map | deck.gl GlobeView, no MapLibre (the 2.2 spike in docs/design.md says why): 3D globe, self-hosted Natural Earth land (`web/public/geo/`, no third-party tiles) | PathLayer / TripsLayer for animated pipeline flow, ColumnLayer for storage, ScatterplotLayer / IconLayer for fields, outages and tankers |
-| Charts | Hand-written SVG (2.3; ECharts tree-shaken was 186 kB gzip for two small charts, docs/design.md "Panels"). Revisit for the event-study plot and simulator output | Norway sparkline, storage band |
+| Charts | Hand-written SVG (2.3; ECharts tree-shaken was 186 kB gzip for two small charts, docs/design.md "Panels"). Kept for the event-study small multiples (Phase 3). Revisit for the simulator output | Norway sparkline, storage band, event-time curves |
 | Hosting | GitHub Pages (2.4), https://conrad288.github.io/north-sea-gas-monitor/, built and published by `deploy.yml` | Free static hosting, deployed by the same Actions that write the data |
 
 ## Automation
@@ -118,6 +118,14 @@ the committed JSON.
   `meta.json` entry (with Sodir's NLOD credit). `scripts/build_topology_review.py` rebuilds the hand-check sheet
   `docs/topology-review.md`. If a new UMM `asset_name` appears, the job fails until the name is in
   `asset_aliases.csv`; the scheduled jobs are not affected.
+- **The event study is not scheduled (Phase 3):** `python -m pipeline.run --job event_data` (needs `GIE_API_KEY`)
+  refreshes `data/history/gie_eu_daily.csv` and `data/history/events.csv` and the hand-check sheet
+  `docs/events-review.md`; `python -m pipeline.run --job event_study` estimates from those, `prices.json` and the
+  cached Brent and EUA closes (`pipeline/sources/controls.py`, Yahoo `BZ=F` and `CO2.L`, fetched into
+  `data/raw/prices/` when no cache exists) and writes `event_study.json` and its `meta.json` entry (credit:
+  Gassco UMM / ACER REMIT, Yahoo Finance unofficial, and GIE AGSI+ for the storage gap). Same results for the same
+  inputs: every random draw uses one fixed seed. The site shows the panel and `#methods` only while meta.json
+  lists `event_study`.
 - **Run manually:** github.com → Actions → "Hourly outages", "Daily storage and flows" or "Deploy site" → Run
   workflow (branch `main`), or `gh workflow run hourly.yml` / `daily.yml` / `deploy.yml`. Locally:
   `python -m pipeline.run --job hourly|daily`, which reads `.env`. Pull before committing anything

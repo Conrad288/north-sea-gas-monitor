@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {bandPath, extent, linear, linePath, nearestIndex, runs} from './paths';
+import {bandPath, extent, linear, linePath, nearestIndex, runs, zeroDomain} from './paths';
 
 const x = (i: number) => i * 10;
 const y = (v: number) => 100 - v;
@@ -51,5 +51,14 @@ describe('scales', () => {
     expect(nearestIndex(16, 5, x)).toBe(2);
     expect(nearestIndex(-50, 5, x)).toBe(0);
     expect(nearestIndex(500, 5, x)).toBe(4);
+  });
+});
+
+describe('zeroDomain', () => {
+  it('holds every value and 0, on whole steps', () => {
+    expect(zeroDomain([-1.2, 4.6], 2)).toEqual([-2, 6]);
+    expect(zeroDomain([0.5, 1.5], 1)).toEqual([0, 2]);
+    expect(zeroDomain([-3.1, -0.2], 1)).toEqual([-4, 0]);
+    expect(zeroDomain([0, 0], 1)).toEqual([-1, 0]);
   });
 });

@@ -33,7 +33,7 @@ export interface MetaFile {
    * it is 6 h old (pipeline/transform/publish.py, mark_outages_checked). Absent until the first such run.
    */
   outages_checked_at?: UtcDatetime | null;
-  /** Keyed by dataset id: "outages", "storage", "flows", "network", "nominations", "prices". */
+  /** Keyed by dataset id: "outages", "storage", "flows", "network", "nominations", "prices", "event_study". */
   datasets: Record<string, DatasetMeta>;
 }
 
@@ -77,6 +77,128 @@ export interface NominationsFile {
   ncs_total_mcmd: number;
   /** Our sum of the in_norway_total exits: the same six points as flows.json's norway_total_mcmd. */
   norway_total_mcmd: number;
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// event_study.json (Phase 3)
+// ------------------------------------------------------------------------------------------------------------
+
+/** pydantic `Coefficient`: an estimate, its standard error, 95% interval (t) and two-sided p-value. */
+export interface Coefficient {
+  estimate: number;
+  se: number;
+  ci_low: number;
+  ci_high: number;
+  p: number;
+}
+
+/** pydantic `Estimate`: one regression (the main specification, a robustness row, the placebo, a post-hoc check). */
+export interface Estimate {
+  id: string;
+  label: string;
+  /** Return window in trading days. */
+  h: 1 | 3 | 5;
+  n: number;
+  /** % of the front-month price per 10 mcm/d lost (per 10 mcm of expected lost gas when units says so). */
+  beta: Coefficient;
+  /** Added to beta per percentage point of EU storage above its 5-year average. */
+  gamma: Coefficient;
+  r2: number;
+  se_type: 'HC3' | 'cluster';
+  n_clusters: number | null;
+  dropped: {roll: number; controls: number; other: number};
+  max_leverage: number;
+  units: 'pct_per_10_mcmd' | 'pct_per_10_mcm';
+  note: string | null;
+  /** beta's 95% interval excludes 0. */
+  significant: boolean;
+}
+
+/** pydantic `Calculator`: the fitted move alpha + beta L + gamma L G (controls at their means) and its band. */
+export interface Calculator {
+  alpha: number;
+  beta: number;
+  gamma: number;
+  /** 3 x 3 covariance of (alpha, beta, gamma), HC3. */
+  cov: number[][];
+  df_resid: number;
+  /** t(0.975, df_resid): the 95% band is mean ± t_critical × standard error. */
+  t_critical: number;
+  /** L = outage (mcm/d) / lost_unit_mcmd. */
+  lost_unit_mcmd: number;
+  /** The observed ranges: outside them a number is an extrapolation. */
+  lost_range_mcmd: [number, number];
+  gap_range_pp: [number, number];
+  median_lost_mcmd: number;
+  /** EU storage minus its 5-year average (pp) on the latest gas day in the data. */
+  today_gap_pp: number;
+  today_gap_day: GasDay;
+}
+
+/** pydantic `CurvePoint`: mean cumulative move (%) since the close of day −1, with its 95% bootstrap band. */
+export interface CurvePoint {
+  day: number;
+  mean: number;
+  lower: number;
+  upper: number;
+  n: number;
+}
+
+/** pydantic `EventTimeCurve`: day −5 to +10 around day 0. */
+export interface EventTimeCurve {
+  id: 'main' | 'placebo';
+  label: string;
+  n_events: number;
+  points: CurvePoint[];
+}
+
+/** pydantic `EventStudyFile`: data/public/event_study.json, written by `--job event_study` (run by hand). */
+export interface EventStudyFile {
+  generated_at: UtcDatetime;
+  /** The newest TTF close the estimation could use, at 00:00 UTC. */
+  as_of: UtcDatetime;
+  /** The day the specification was frozen, before any estimate (docs/analysis.md), and the commit that froze it. */
+  frozen_on: string;
+  frozen_commit: string;
+  sample: {
+    first_day0: string;
+    last_day0: string;
+    n_events: number;
+    threshold_mcmd: number;
+    overlap_window_days: number;
+    /** "17:05 Europe/Amsterdam": published at or after it, the event counts from the next trading day. */
+    cutoff: string;
+    counts: {step: string; n: number}[];
+  };
+  main: Estimate;
+  /** h = 1, 3, 5 under the main rules; the first is `main`. */
+  horizons: Estimate[];
+  calculator: Calculator;
+  /** The main curve, then the planned placebo. */
+  event_time: EventTimeCurve[];
+  robustness: Estimate[];
+  placebo: Estimate;
+  permutation: {
+    n_draws: number;
+    beta_real: number;
+    p_two_sided: number;
+    /** Share of the draws below the real beta, %. */
+    percentile: number;
+    draws_low: number;
+    draws_high: number;
+    n_days_pool: number;
+    mean_n: number;
+  };
+  power: {
+    /** 2.80 × SE(beta): the smallest effect found with 80% power in a two-sided 5% test. */
+    mde_pct_per_10_mcmd: number;
+    mde_analytic: number;
+    sigma_daily_pct: number;
+    sd_lost: number;
+    n: number;
+  };
+  /** Checks found after estimation (docs/analysis.md, "Deviations"); not the result. */
+  post_hoc: Estimate[];
 }
 
 // ------------------------------------------------------------------------------------------------------------

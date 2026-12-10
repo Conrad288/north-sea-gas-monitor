@@ -6,7 +6,8 @@
 The public contracts (`data/public/*.json`, docs/architecture.md) are at the end of this module:
 `OutagesFile` / `Outage` for outages.json, `StorageFile` / `StoragePoint` / `CountryStorage` for
 storage.json, `FlowsFile` / `LandingPointFlow` / `FlowDay` for flows.json, `NominationsFile` / `ExitNomination`
-for nominations.json, `PricesFile` / `PricePoint` for prices.json, `NetworkFile` / `NetworkFeature`
+for nominations.json, `PricesFile` / `PricePoint` for prices.json, `EventStudyFile` (and its parts) for
+event_study.json, `NetworkFile` / `NetworkFeature`
 / `NetworkFeatureProperties` for network.geojson and `MetaFile` / `DatasetMeta` for meta.json. Their
 timestamps are UTC and written as
 ISO 8601 with a "Z" (`UtcDatetime`); gas days are dates ("2026-12-06"). Changing one of them means
@@ -607,6 +608,235 @@ class PricesFile(BaseModel):
         expected = datetime.combine(days[-1], datetime.min.time(), tzinfo=UTC)
         if self.as_of != expected:
             raise ValueError(f"as_of {self.as_of} is not the last trading day at 00:00 UTC ({expected})")
+        return self
+
+
+# ---------------------------------------------------------------------------------------------------
+# event_study.json: Phase 3's estimates (pipeline/analysis/event_study.py; docs/analysis.md, frozen specification)
+# ---------------------------------------------------------------------------------------------------
+
+Finite = Annotated[float, Field(allow_inf_nan=False)]
+NonNegative = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+EstimateId = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
+# beta and gamma are % of the TTF front-month price per 10 mcm/d of lost capacity (gamma: also per pp of storage
+# gap); the duration row's are per 10 mcm of expected lost gas.
+EstimateUnits = Literal["pct_per_10_mcmd", "pct_per_10_mcm"]
+EVENT_TIME_DAYS = tuple(range(-5, 11))
+
+
+class Coefficient(BaseModel):
+    """One coefficient: the estimate, its standard error, the 95% interval (t distribution) and the two-sided p."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    estimate: Finite
+    se: NonNegative
+    ci_low: Finite
+    ci_high: Finite
+    p: float = Field(ge=0, le=1, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def _interval_holds_estimate(self) -> Coefficient:
+        if not self.ci_low <= self.estimate <= self.ci_high:
+            raise ValueError(f"interval [{self.ci_low}, {self.ci_high}] does not contain the estimate {self.estimate}")
+        return self
+
+
+class DroppedEvents(BaseModel):
+    """Events of a run's sample left out of its regression, by reason."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    roll: int = Field(ge=0)  # the return window contains a front-month roll day
+    controls: int = Field(ge=0)  # no Brent or EUA return for the window (complete cases)
+    other: int = Field(ge=0)  # no storage gap, or the run's regressor is missing (e.g. no expected duration)
+
+
+class Estimate(BaseModel):
+    """One regression: the main specification, a robustness row, the placebo or a post-hoc check."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: EstimateId
+    label: str
+    h: Literal[1, 3, 5]  # return window in trading days
+    n: int = Field(ge=1)  # events in the regression
+    beta: Coefficient  # Lost (per 10 mcm/d)
+    gamma: Coefficient  # Lost x StorageGap
+    r2: float = Field(ge=0, le=1, allow_inf_nan=False)
+    se_type: Literal["HC3", "cluster"]
+    n_clusters: int | None = Field(default=None, ge=1)  # only for clustered standard errors
+    dropped: DroppedEvents
+    max_leverage: float = Field(ge=0, le=1, allow_inf_nan=False)  # 1: an event its dummies fit exactly
+    units: EstimateUnits
+    note: str | None = None
+    significant: bool  # beta's 95% interval excludes 0
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Estimate:
+        if (self.se_type == "cluster") != (self.n_clusters is not None):
+            raise ValueError("n_clusters is given exactly when se_type is cluster")
+        if self.significant != (self.beta.ci_low > 0 or self.beta.ci_high < 0):
+            raise ValueError("significant must say whether beta's 95% interval excludes 0")
+        return self
+
+
+class CountStep(BaseModel):
+    """One line of the sample's funnel: UMM threads -> events -> each exclusion -> main sample."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    step: str
+    n: int = Field(ge=0)
+
+
+class EventStudySample(BaseModel):
+    """The main sample and the rules that made it."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    first_day0: TradingDay
+    last_day0: TradingDay
+    n_events: int = Field(ge=1)
+    threshold_mcmd: float = Field(gt=0)  # first-message volume at least this
+    overlap_window_days: int = Field(ge=1)  # trading days; the first event of a window is kept
+    cutoff: str  # "17:05 Europe/Amsterdam": published at or after it -> counts from the next trading day
+    counts: list[CountStep]
+
+
+class Calculator(BaseModel):
+    """What the site's slider panel needs: the fitted move alpha + beta L + gamma L G (controls at their means) and
+    its 95% band, from the covariance of (alpha, beta, gamma) of the main specification (HC3)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    alpha: Finite
+    beta: Finite
+    gamma: Finite
+    cov: list[list[Finite]]  # 3 x 3, order (alpha, beta, gamma)
+    df_resid: float = Field(gt=0)
+    t_critical: float = Field(gt=0)  # t(0.975, df_resid)
+    lost_unit_mcmd: float = Field(gt=0)  # L = outage in mcm/d / lost_unit_mcmd
+    lost_range_mcmd: tuple[Finite, Finite]  # observed first-message volumes in the regression
+    gap_range_pp: tuple[Finite, Finite]  # observed storage gaps in the regression
+    median_lost_mcmd: Finite
+    today_gap_pp: Finite  # EU storage vs its 5-year average on the latest gas day in gie_eu_daily.csv
+    today_gap_day: GasDay
+
+    @model_validator(mode="after")
+    def _shapes(self) -> Calculator:
+        if len(self.cov) != 3 or any(len(row) != 3 for row in self.cov):
+            raise ValueError("cov must be 3 x 3")
+        if any(abs(self.cov[i][j] - self.cov[j][i]) > 1e-9 * max(1.0, abs(self.cov[i][j])) for i in range(3) for j in range(3)):
+            raise ValueError("cov must be symmetric")
+        if any(self.cov[i][i] < 0 for i in range(3)):
+            raise ValueError("cov's diagonal must be >= 0")
+        for name in ("lost_range_mcmd", "gap_range_pp"):
+            low, high = getattr(self, name)
+            if low > high:
+                raise ValueError(f"{name} is not (low, high)")
+        return self
+
+
+class CurvePoint(BaseModel):
+    """One relative trading day of an event-time curve: mean cumulative move (%) since the close of day -1."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    day: int
+    mean: Finite
+    lower: Finite  # 95% bootstrap band
+    upper: Finite
+    n: int = Field(ge=0)  # events with a return that day
+
+
+class EventTimeCurve(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: Literal["main", "placebo"]
+    label: str
+    n_events: int = Field(ge=1)
+    points: list[CurvePoint]
+
+    @model_validator(mode="after")
+    def _days(self) -> EventTimeCurve:
+        if tuple(p.day for p in self.points) != EVENT_TIME_DAYS:
+            raise ValueError("points must run from day -5 to day +10")
+        anchor = self.points[EVENT_TIME_DAYS.index(-1)]
+        if not (anchor.mean == anchor.lower == anchor.upper == 0):
+            raise ValueError("day -1 is the reference: 0 by construction")
+        if any(p.lower > p.upper for p in self.points):
+            raise ValueError("a band's lower edge is above its upper edge")
+        return self
+
+
+class PermutationResult(BaseModel):
+    """Placebo 2: the real beta among betas estimated with day 0s drawn at random."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    n_draws: int = Field(ge=1)
+    beta_real: Finite
+    p_two_sided: float = Field(ge=0, le=1)
+    percentile: float = Field(ge=0, le=100)  # share of draws below the real beta, %
+    draws_low: Finite  # 2.5th and 97.5th percentile of the draws
+    draws_high: Finite
+    n_days_pool: int = Field(ge=1)
+    mean_n: float = Field(gt=0)
+
+
+class PowerResult(BaseModel):
+    """The smallest beta the design could detect with 80% power in a two-sided 5% test."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    mde_pct_per_10_mcmd: float = Field(gt=0)  # 2.80 x SE(beta) of the main model
+    mde_analytic: float = Field(gt=0)  # 2.80 x sigma_daily / (sd(Lost) sqrt(n)): rough cross-check
+    sigma_daily_pct: float = Field(gt=0)
+    sd_lost: float = Field(gt=0)  # units of 10 mcm/d
+    n: int = Field(ge=1)
+
+
+class EventStudyFile(BaseModel):
+    """data/public/event_study.json: the event study's estimates, written by `--job event_study` (run by hand).
+
+    "As of" is the newest TTF close the estimation could use. Every number is historical ("on average, over the
+    sample"), never a forecast; the site greys out inputs outside lost_range_mcmd and gap_range_pp.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    generated_at: UtcDatetime
+    as_of: UtcDatetime
+    frozen_on: date  # the day the specification was frozen, before any estimate (docs/analysis.md)
+    frozen_commit: str = Field(pattern=r"^[0-9a-f]{40}$")  # the commit that froze it
+    sample: EventStudySample
+    main: Estimate
+    horizons: list[Estimate]  # h = 1, 3, 5 under the main rules; the first is `main`
+    calculator: Calculator
+    event_time: list[EventTimeCurve]  # main, then placebo
+    robustness: list[Estimate]
+    placebo: Estimate
+    permutation: PermutationResult
+    power: PowerResult
+    post_hoc: list[Estimate]  # checks found after estimation (docs/analysis.md, "Deviations"); not the result
+
+    @model_validator(mode="after")
+    def _consistent(self) -> EventStudyFile:
+        if [e.h for e in self.horizons] != [1, 3, 5] or self.horizons[0] != self.main:
+            raise ValueError("horizons must be h = 1, 3, 5 with the main estimate first")
+        if self.main.h != 1 or self.main.units != "pct_per_10_mcmd":
+            raise ValueError("the main estimate is h = 1, per 10 mcm/d")
+        c = self.calculator
+        if (c.beta, c.gamma) != (self.main.beta.estimate, self.main.gamma.estimate):
+            raise ValueError("the calculator's beta and gamma must be the main estimate's")
+        if [curve.id for curve in self.event_time] != ["main", "placebo"]:
+            raise ValueError("event_time must hold the main curve, then the placebo")
+        ids = [e.id for e in (*self.horizons, *self.robustness, self.placebo, *self.post_hoc)]
+        if len(set(ids) - {self.main.id}) != len(ids) - 1:
+            raise ValueError("estimate ids must be unique")
+        if self.sample.first_day0 > self.sample.last_day0:
+            raise ValueError("first_day0 is after last_day0")
         return self
 
 

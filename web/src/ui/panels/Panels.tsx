@@ -2,8 +2,16 @@
 // as-of time (meta.json). On a phone they stack under the map; each can be collapsed to its one-line summary.
 // Simple view: each panel leads with one plain sentence (plain.ts) and drops the dense parts; Trader view: every
 // number. Glossary terms (Term.tsx) are dotted-underlined where they appear.
-import type {ReactNode} from 'react';
-import type {FlowsFile, MetaFile, NominationsFile, Outage, PricesFile, StorageFile} from '../../types/contracts';
+import {useId, useState, type ReactNode} from 'react';
+import type {
+  EventStudyFile,
+  FlowsFile,
+  MetaFile,
+  NominationsFile,
+  Outage,
+  PricesFile,
+  StorageFile,
+} from '../../types/contracts';
 import {
   formatEur,
   formatMcmd,
@@ -15,7 +23,8 @@ import {
   formatUtc,
   formatUtcMs,
 } from '../../format';
-import {Sparkline, StorageChart} from '../charts/Charts';
+import {EventTimeCharts, Sparkline, StorageChart} from '../charts/Charts';
+import {METHODS_HASH} from '../methodsHash';
 import {lastTwelveMonths, storageSentence} from './storage';
 import {dayChange, lastDays} from './prices';
 import {ageHours, isCheckOverdue, UPCOMING_DAYS} from '../../map/outages';
@@ -23,6 +32,22 @@ import {Definition} from '../Definition';
 import {Term} from '../Term';
 import type {ViewMode} from '../viewMode';
 import {norwayPlain, outagesPlain, pricePlain, storagePlain} from './plain';
+import {
+  band,
+  coefficientCell,
+  eurMove,
+  extrapolationText,
+  fittedMove,
+  GAP_SLIDER,
+  gapWords,
+  leadSentence,
+  OUTAGE_SLIDER,
+  outsideWhat,
+  sampleYears,
+  signedPct,
+  signedPp,
+  sliderDefaults,
+} from './eventStudy';
 
 interface PanelProps {
   title: string;
@@ -477,18 +502,153 @@ export function OutagesPanel(props: OutagesPanelProps) {
 export const SIMULATE_COMING_SOON = 'Coming soon: switch off a field or pipeline and see storage and price effects';
 
 // ------------------------------------------------------------------------------------------------------------
-// What happens to the price? (Phase 3's slot)
+// What happens to the price? (Phase 3: the event study)
 // ------------------------------------------------------------------------------------------------------------
 
+/** Titles of the two event-time charts, in event_study.json's order (main, placebo). */
+export const EVENT_TIME_TITLES = ['Unplanned outages', 'Planned, announced a week ahead (placebo)'];
+
+interface EventStudyPanelProps {
+  study: EventStudyFile;
+  meta: MetaFile;
+  /** For the EUR/MWh illustration only (the last close); the panel works without it. */
+  prices: PricesFile | null;
+  mode: ViewMode;
+}
+
 /**
- * An empty panel for Phase 3's event study. App.tsx shows it only when meta.json lists the event_study dataset
- * (data/public/event_study.json then exists). No estimate, no placeholder number: Phase 3 fills the body.
+ * How the TTF front-month moved, historically, on the day an unplanned Norwegian outage was announced: two sliders
+ * (outage size, EU storage against its 5-year average), the fitted average move with its 95% band, and the event-time
+ * small multiples. Every number comes from event_study.json (eventStudy.ts does the maths). Nothing is a forecast:
+ * the words are "historically, on average", and an input outside the data is greyed out and called an extrapolation.
  */
-export function EventStudyPanel({meta}: {meta: MetaFile}) {
+export function EventStudyPanel({study, meta, prices, mode}: EventStudyPanelProps) {
+  const trader = mode === 'trader';
+  const start = sliderDefaults(study);
+  const [outage, setOutage] = useState(start.outage);
+  const [gap, setGap] = useState(start.gap);
+  const ids = {outage: useId(), gap: useId(), result: useId()};
+  const move = fittedMove(study.calculator, outage, gap);
   const entry = meta.datasets.event_study;
+  const last = prices?.series.at(-1);
+  const main = study.main;
+  const atToday = gap === start.gap;
   return (
-    <Panel title="What happens to the price?" summary={null} source={entry ? <>{entry.name}<AsOf timestamp={entry.as_of} /></> : null}>
-      {null}
+    <Panel
+      title="What happens to the price?"
+      // Not the estimate: a number without its band is not shown, and the lead sentence gives both.
+      summary={<><span className="num">{main.n}</span> outages, {sampleYears(study)}</>}
+      // GIE's credit is in the entry's credit (the storage gap is AGSI+ data), checked in load.ts.
+      source={<>{entry?.credit}<AsOf timestamp={entry?.as_of} /></>}
+    >
+      <p className="panel-lead">{leadSentence(study, trader)}</p>
+      <div className="calculator">
+        <label className="slider" htmlFor={ids.outage}>
+          <span>Outage size</span>
+          <output className="num" htmlFor={ids.outage}>{outage} mcm/d</output>
+        </label>
+        <input
+          id={ids.outage}
+          type="range"
+          min={OUTAGE_SLIDER.min}
+          max={OUTAGE_SLIDER.max}
+          step={OUTAGE_SLIDER.step}
+          value={outage}
+          aria-valuetext={`${outage} mcm/d`}
+          onChange={(event) => setOutage(Number(event.target.value))}
+        />
+        <label className="slider" htmlFor={ids.gap}>
+          <span>EU storage vs its 5-year average</span>
+          <output className="num" htmlFor={ids.gap}>{signedPp(gap)}</output>
+        </label>
+        <input
+          id={ids.gap}
+          type="range"
+          min={GAP_SLIDER.min}
+          max={GAP_SLIDER.max}
+          step={GAP_SLIDER.step}
+          value={gap}
+          aria-valuetext={gapWords(gap)}
+          onChange={(event) => setGap(Number(event.target.value))}
+        />
+        <p className="slider-note">
+          {atToday ? (
+            <>
+              Today: storage is {gapWords(gap).replace(' its 5-year average', '')} its{' '}
+              <Term id="storage-band">5-year average</Term> (gas day <span className="num">{study.calculator.today_gap_day}</span>).
+            </>
+          ) : (
+            <button type="button" className="link-button" onClick={() => setGap(start.gap)}>
+              Back to today&apos;s storage ({signedPp(start.gap)})
+            </button>
+          )}
+        </p>
+        <div id={ids.result} className={`move${move.inside ? '' : ' extrapolated'}`} role="status" aria-live="polite">
+          <p className="move-caption">Historically, on average, on the day of the news</p>
+          <p className="move-number">
+            <span className="num">{signedPct(move.mean)}</span>
+            <span className="move-band">
+              95% band <span className="num">{band(move.low, move.high)}</span>
+            </span>
+          </p>
+          {last && (
+            <p className="move-eur">
+              ≈ <span className="num">{formatSigned(eurMove(move.mean, last.close))}</span> EUR/MWh (band{' '}
+              <span className="num">{formatSigned(eurMove(move.low, last.close))}</span> to{' '}
+              <span className="num">{formatSigned(eurMove(move.high, last.close))}</span>) at the{' '}
+              <span className="num">{last.date}</span> close of <span className="num">{formatEur(last.close)}</span> EUR/MWh:
+              an illustration.
+            </p>
+          )}
+          {!move.inside && (
+            <p className="move-warning">
+              {extrapolationText(study)} ({outsideWhat(study, move)}).
+            </p>
+          )}
+        </div>
+      </div>
+      {trader && (
+        <table className="estimate-table">
+          <caption>
+            Unplanned outages, % of the front-month price (95% band), <Term id="ttf">TTF</Term>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Window</th>
+              <th scope="col">n</th>
+              <th scope="col">β per 10 mcm/d</th>
+            </tr>
+          </thead>
+          <tbody>
+            {study.horizons.map((e) => (
+              <tr key={e.id}>
+                <th scope="row">{e.h === 1 ? 'day 0' : `days 0–${e.h - 1}`}</th>
+                <td className="num">{e.n}</td>
+                <td className="num">{coefficientCell(e.beta.estimate, e.beta.ci_low, e.beta.ci_high)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {trader && (
+        <p className="panel-detail">
+          Storage term γ <span className="num">{coefficientCell(main.gamma.estimate, main.gamma.ci_low, main.gamma.ci_high, 3)}</span>{' '}
+          per pp · R² <span className="num">{main.r2.toFixed(2)}</span> · smallest effect this sample could detect{' '}
+          <span className="num">{study.power.mde_pct_per_10_mcmd.toFixed(1)}%</span> per 10 mcm/d · placebo β{' '}
+          <span className="num">{coefficientCell(study.placebo.beta.estimate, study.placebo.beta.ci_low, study.placebo.beta.ci_high)}</span> ·
+          random dates: p = <span className="num">{study.permutation.p_two_sided.toFixed(2)}</span>
+        </p>
+      )}
+      <EventTimeCharts
+        curves={study.event_time}
+        titles={EVENT_TIME_TITLES}
+        caption={trader ? 'Mean move around the news, %, with 95% band' : 'How the price moved around the news, on average'}
+      />
+      <p className="panel-detail methods-link">
+        {/* "./#methods", not "#methods" or "/#methods": axe (Lighthouse) reads those as a skip link with no target.
+            It is the same page, so only the hash changes and nothing reloads. */}
+        <a href={`./${METHODS_HASH}`}>How this was estimated</a>, with every check.
+      </p>
     </Panel>
   );
 }

@@ -1,7 +1,7 @@
 """Write the public JSON the site reads: one data file per dataset plus its entry in meta.json.
 
 Datasets so far: outages.json and nominations.json (hourly job), storage.json, flows.json and prices.json
-(daily job), network.geojson (the topology job, run by hand).
+(daily job), network.geojson (the topology job, run by hand), event_study.json (the event_study job, run by hand).
 
 Why this care: the site reads only these files (CLAUDE.md), so each must always be complete and valid.
 A data file and meta.json are built and validated against their pydantic contracts (pipeline/models.py)
@@ -43,6 +43,7 @@ from pydantic import ValidationError
 
 from pipeline.models import (
     DatasetMeta,
+    EventStudyFile,
     FlowsFile,
     MetaFile,
     NetworkFile,
@@ -108,6 +109,18 @@ PRICES_SOURCE_URL = "https://finance.yahoo.com/quote/TTF%3DF/"
 # How the site credits the series (Phase 2.5 brief): unofficial, so it says so. Same text as prices.json's label.
 PRICES_CREDIT = PRICES_LABEL
 
+EVENT_STUDY_FILENAME = "event_study.json"
+EVENT_STUDY_DATASET_ID = "event_study"
+EVENT_STUDY_NAME = "TTF around unplanned Norwegian outages (event study)"
+# The method and every rule behind the numbers: the frozen specification, in the public repository.
+EVENT_STUDY_SOURCE_URL = "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/docs/analysis.md"
+# Three sources feed the estimate. GIE's credit is required wherever AGSI+ data appears (the storage gap is built
+# from it); the price series are unofficial, so that is said too.
+EVENT_STUDY_CREDIT = (
+    f"Outages: Gassco UMM / ACER REMIT · TTF, Brent and EUA prices: Yahoo Finance, unofficial · Storage gap: "
+    f"{STORAGE_CREDIT}"
+)
+
 # A run whose outage step succeeded but that changed nothing else refreshes outages_checked_at only once the stored
 # value is this old: at most 4 extra commits a day in a quiet stretch. The site warns past 7 h (web/src/map/outages.ts,
 # CHECK_OVERDUE_HOURS): this refresh plus one hourly run, so a healthy quiet pipeline never trips it.
@@ -117,7 +130,7 @@ OUTAGES_CHECK_REFRESH = timedelta(hours=6)
 # would slip to the seventh run, and the 7 h warning would show for the minutes that run takes to deploy.
 OUTAGES_CHECK_SLACK = timedelta(minutes=10)
 
-DataFile = OutagesFile | StorageFile | FlowsFile | NetworkFile | NominationsFile | PricesFile
+DataFile = OutagesFile | StorageFile | FlowsFile | NetworkFile | NominationsFile | PricesFile | EventStudyFile
 
 
 class NetworkTooLargeError(ValueError):
@@ -189,6 +202,16 @@ def publish_prices(prices: PricesFile, public_dir: Path | None = None) -> Publis
     last = prices.series[-1]
     return _publish(public_dir or PUBLIC_DIR, PRICES_FILENAME, prices, PRICES_DATASET_ID, entry,
                     summary=f"{len(prices.series)} trading days to {last.date}, last close {last.close} EUR/MWh")
+
+
+def publish_event_study(event_study: EventStudyFile, public_dir: Path | None = None) -> PublishResult:
+    """Write event_study.json and its meta.json entry (with every source's credit, GIE's included), unless unchanged."""
+    entry = DatasetMeta(name=EVENT_STUDY_NAME, as_of=event_study.as_of, source_url=EVENT_STUDY_SOURCE_URL,
+                        credit=EVENT_STUDY_CREDIT)
+    main = event_study.main
+    return _publish(public_dir or PUBLIC_DIR, EVENT_STUDY_FILENAME, event_study, EVENT_STUDY_DATASET_ID, entry,
+                    summary=f"main beta {main.beta.estimate:+.3f} [{main.beta.ci_low:+.3f}, {main.beta.ci_high:+.3f}] "
+                            f"% per 10 mcm/d, n = {main.n}")
 
 
 def network_bytes(network: NetworkFile) -> bytes:

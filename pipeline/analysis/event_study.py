@@ -25,7 +25,7 @@ import logging
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import UTC, date, datetime
 
 import numpy as np
 import pandas as pd
@@ -34,6 +34,19 @@ from scipy import stats
 
 from pipeline.analysis import events as ev
 from pipeline.analysis import market, storage_gap
+from pipeline.models import (
+    Calculator,
+    Coefficient,
+    CountStep,
+    CurvePoint,
+    DroppedEvents,
+    Estimate,
+    EventStudyFile,
+    EventStudySample,
+    EventTimeCurve,
+    PermutationResult,
+    PowerResult,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +62,11 @@ POWER = 0.80
 Z_POWER = float(stats.norm.ppf(1 - ALPHA / 2) + stats.norm.ppf(POWER))
 CRISIS_FIRST, CRISIS_LAST = date(2021, 12, 1), date(2022, 12, 31)  # robustness: without Dec 2021 - Dec 2022
 WINSOR_PCT = (1.0, 99.0)
+FROZEN_ON = date(2026, 12, 10)  # docs/analysis.md, "Main specification (frozen 2026-12-10 before estimation)"
+FROZEN_COMMIT = "10f620fa4824e1f3ab515f2eef6fbbbad204831c"  # "Phase 3b: event data set and frozen main specification"
+# Found after estimation (docs/analysis.md, "Deviations", note 1): ACER dates this event's version 1 to 2021-12-01,
+# 14 months after the Hammerfest LNG fire began. It stays in the frozen result; a post-hoc run leaves it out.
+NOT_NEWS_EVENTS: tuple[str, ...] = ("2020-16-unplanned",)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -313,7 +331,7 @@ def fitted_move(f: Fit, lost: float, gap: float) -> tuple[float, float, float]:
 def main_fits(events: pd.DataFrame, mkt: Market) -> list[Fit]:
     """The main specification at h = 1 (the result), then h = 3 and 5 with the same rules."""
     sample = main_sample(events)
-    return [fit(design(sample, mkt, h), f"main, h={h}", h) for h in market.HORIZONS]
+    return [fit(design(sample, mkt, h), f"main specification, h = {h}", h) for h in market.HORIZONS]
 
 
 def winsorised(d: Design) -> Design:
@@ -532,6 +550,12 @@ class Results:
     today_gap: float
     today_gap_day: date
     counts: list[tuple[str, int]]
+    post_hoc: list[Fit]
+    last_close_day: date  # the newest TTF close the estimation could use
+    first_day0: date
+    last_day0: date
+    n_main_events: int
+    median_lost_mcmd: float  # the main regression's median first-message volume
 
 
 def run(mkt: Market | None = None, events: pd.DataFrame | None = None, n_boot: int = N_BOOTSTRAP,
@@ -555,6 +579,14 @@ def run(mkt: Market | None = None, events: pd.DataFrame | None = None, n_boot: i
         permutation=permutation_test(sample, mains[0], d_main, mkt, n_perm),
         power=power(mains[0], d_main, mkt, sample), today_gap=float(today_gap), today_gap_day=last_day,
         counts=ev.funnel(events, threads_in(events)),
+        post_hoc=[fit(design(sample[~sample["event_id"].isin(NOT_NEWS_EVENTS)], mkt, MAIN_H),
+                      "post hoc: main without the event that is not news (2020-16)", MAIN_H,
+                      note="docs/analysis.md, Deviations, note 1")],
+        last_close_day=mkt.days[-1],
+        first_day0=min(sample["day0"]),
+        last_day0=max(sample["day0"]),
+        n_main_events=len(sample),
+        median_lost_mcmd=float(d_main.frame["lost"].median() * LOST_UNIT_MCMD),
     )
 
 
@@ -576,3 +608,91 @@ def fit_row(f: Fit) -> dict[str, object]:
 
 def table(fits: Sequence[Fit]) -> pd.DataFrame:
     return pd.DataFrame([fit_row(f) for f in fits])
+
+
+# ---------------------------------------------------------------------------------------------------
+# event_study.json
+# ---------------------------------------------------------------------------------------------------
+
+
+def _r(value: float, digits: int = 6) -> float:
+    """Round for the JSON: 6 decimals is far below any reported precision and keeps the file stable."""
+    return round(float(value), digits)
+
+
+def slug(label: str) -> str:
+    """An estimate's id from its label ("threshold 5 mcm/d" -> "threshold-5-mcm-d")."""
+    out = "".join(c if c.isalnum() else "-" for c in label.lower())
+    return "-".join(part for part in out.split("-") if part)
+
+
+def coefficient(f: Fit, name: str) -> Coefficient:
+    lo, hi = f.ci[name]
+    return Coefficient(estimate=_r(f.params[name]), se=_r(f.se[name]), ci_low=_r(lo), ci_high=_r(hi),
+                       p=min(1.0, _r(f.pvalues[name])))
+
+
+def estimate(f: Fit, id_: str | None = None) -> Estimate:
+    """A Fit as the contract's Estimate."""
+    cluster = f.cov_type.startswith("cluster")
+    beta = coefficient(f, "lost")
+    return Estimate(
+        id=id_ or slug(f.label), label=f.label, h=f.h, n=f.n, beta=beta, gamma=coefficient(f, "lost_x_gap"),
+        r2=max(0.0, _r(f.r2)), se_type="cluster" if cluster else "HC3",
+        n_clusters=int(f.cov_type.split("(")[1].split()[0]) if cluster else None,
+        dropped=DroppedEvents(roll=f.dropped_roll, controls=f.dropped_controls, other=f.dropped_other),
+        max_leverage=min(1.0, _r(f.max_leverage)),
+        units="pct_per_10_mcm" if "duration" in f.label else "pct_per_10_mcmd", note=f.note or None,
+        significant=beta.ci_low > 0 or beta.ci_high < 0,
+    )
+
+
+def curve_model(c: Curve, id_: str) -> EventTimeCurve:
+    points = [CurvePoint(day=d, mean=_r(m, 4), lower=_r(lo, 4), upper=_r(hi, 4), n=n)
+              for d, m, lo, hi, n in zip(c.days, c.mean, c.lower, c.upper, c.n_per_day, strict=True)]
+    return EventTimeCurve(id=id_, label=c.label, n_events=c.n_events, points=points)
+
+
+def build_file(res: Results, generated_at: datetime) -> EventStudyFile:
+    """Results -> event_study.json's contract (validated by pydantic on construction)."""
+    main = res.main[0]
+    lo_mcmd = main.lost_range[0] * LOST_UNIT_MCMD
+    hi_mcmd = main.lost_range[1] * LOST_UNIT_MCMD
+    horizons = [estimate(f, f"main-h{f.h}") for f in res.main]
+    draws = np.array(res.permutation.betas)
+    return EventStudyFile(
+        generated_at=generated_at,
+        as_of=datetime.combine(res.last_close_day, datetime.min.time(), tzinfo=UTC),
+        frozen_on=FROZEN_ON,
+        frozen_commit=FROZEN_COMMIT,
+        sample=EventStudySample(
+            first_day0=res.first_day0, last_day0=res.last_day0, n_events=res.n_main_events,
+            threshold_mcmd=ev.MAIN_THRESHOLD_MCMD, overlap_window_days=ev.OVERLAP_WINDOW_DAYS,
+            cutoff=f"{market.SETTLEMENT_WINDOW_START:%H:%M} {market.SETTLEMENT_TZ.key}",
+            counts=[CountStep(step=step.strip(), n=n) for step, n in res.counts if not step.startswith("  left")],
+        ),
+        main=horizons[0],
+        horizons=horizons,
+        calculator=Calculator(
+            alpha=_r(main.params["const"]), beta=horizons[0].beta.estimate, gamma=horizons[0].gamma.estimate,
+            cov=[[_r(v, 10) for v in row] for row in main.cov], df_resid=main.df_resid,
+            t_critical=_r(stats.t.ppf(1 - ALPHA / 2, main.df_resid)), lost_unit_mcmd=LOST_UNIT_MCMD,
+            lost_range_mcmd=(_r(lo_mcmd, 3), _r(hi_mcmd, 3)), gap_range_pp=(_r(main.gap_range[0], 3), _r(main.gap_range[1], 3)),
+            median_lost_mcmd=_r(res.median_lost_mcmd, 3), today_gap_pp=_r(res.today_gap, 3),
+            today_gap_day=res.today_gap_day,
+        ),
+        event_time=[curve_model(res.curve_main, "main"), curve_model(res.curve_placebo, "placebo")],
+        robustness=[estimate(f) for f in res.robustness],
+        placebo=estimate(res.placebo, "placebo-planned"),
+        permutation=PermutationResult(
+            n_draws=res.permutation.n_draws, beta_real=_r(res.permutation.beta_real),
+            p_two_sided=_r(res.permutation.p_two_sided), percentile=_r(res.permutation.percentile, 2),
+            draws_low=_r(np.percentile(draws, 2.5)), draws_high=_r(np.percentile(draws, 97.5)),
+            n_days_pool=res.permutation.n_days_pool, mean_n=_r(res.permutation.mean_n, 2),
+        ),
+        power=PowerResult(
+            mde_pct_per_10_mcmd=_r(res.power.mde_from_se), mde_analytic=_r(res.power.mde_analytic),
+            sigma_daily_pct=_r(res.power.sigma_daily_pct), sd_lost=_r(res.power.sd_lost), n=res.power.n,
+        ),
+        post_hoc=[estimate(f, f"post-hoc-{i + 1}") for i, f in enumerate(res.post_hoc)],
+    )

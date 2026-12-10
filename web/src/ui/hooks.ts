@@ -1,4 +1,4 @@
-// Three small React hooks: the animation clock, media queries (small screen, reduced motion) and "now".
+// Small React hooks: the animation clock, media queries (small screen, reduced motion), "now" and the URL's hash.
 // A hook is a function whose name starts with "use"; React lets a component call it to keep state or run effects.
 import {useEffect, useRef, useState} from 'react';
 
@@ -70,4 +70,15 @@ export function useNow(intervalMs = 60_000): number {
     return () => window.clearInterval(timer);
   }, [intervalMs]);
   return now;
+}
+
+/** The URL's hash ("#methods", or "" for the map), following the back and forward buttons and in-page links. */
+export function useHash(): string {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  return hash;
 }

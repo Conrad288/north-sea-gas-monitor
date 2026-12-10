@@ -1,21 +1,21 @@
-// The small charts, as plain SVG: a 90-day sparkline (Norway measured flow, TTF closes) and EU storage against its
-// 5-year band.
+// The small charts, as plain SVG: a 90-day sparkline (Norway measured flow, TTF closes), EU storage against its
+// 5-year band, and the event study's event-time small multiples (Phase 3).
 // The maths (scales, paths with gaps) is in paths.ts. Both charts have a crosshair: move the pointer over the chart,
 // or focus it (Tab) and use the arrow keys, and the readout line above it shows that day's values.
 import {useState, type KeyboardEvent, type PointerEvent, type ReactNode} from 'react';
-import type {StoragePoint} from '../../types/contracts';
-import {bandPath, extent, linear, linePath, nearestIndex, type Series} from './paths';
-import {formatPct} from '../../format';
+import type {EventTimeCurve, StoragePoint} from '../../types/contracts';
+import {bandPath, extent, linear, linePath, nearestIndex, zeroDomain, type Series} from './paths';
+import {formatPct, formatSigned} from '../../format';
 
 /** Chart width in SVG units = the panel's inner width in pixels, so 1 unit = 1 px and strokes stay crisp. */
 const WIDTH = 292;
 
-/** Hover/keyboard state shared by both charts: which day the crosshair is on, or null. */
-function useCrosshair(count: number, x: (i: number) => number) {
+/** Hover/keyboard state shared by the charts: which day the crosshair is on, or null. `width`: the SVG's viewBox width. */
+function useCrosshair(count: number, x: (i: number) => number, width = WIDTH) {
   const [active, setActive] = useState<number | null>(null);
   const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    setActive(nearestIndex(((event.clientX - box.left) / box.width) * WIDTH, count, x));
+    setActive(nearestIndex(((event.clientX - box.left) / box.width) * width, count, x));
   };
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -174,6 +174,119 @@ export function StorageChart({points}: {points: StoragePoint[]}) {
         <span><i className="key-line key-gas" />EU % full</span>
         <span><i className="key-line key-reference" />5-year average</span>
         <span><i className="key-band" />5-year range (min–max)</span>
+      </div>
+    </figure>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// Event time (Phase 3): the TTF front-month around the news, unplanned outages next to the planned placebo
+// ------------------------------------------------------------------------------------------------------------
+
+/** "+1.2%" with a true minus sign. */
+const signed = (value: number) => `${formatSigned(value, 1)}%`;
+/** "+3", "0", "−5": a relative trading day. */
+const dayLabel = (day: number) => (day === 0 ? 'day 0' : `day ${day > 0 ? '+' : '−'}${Math.abs(day)}`);
+
+interface EventTimeChartsProps {
+  /** The main curve, then the placebo (event_study.json, event_time). */
+  curves: EventTimeCurve[];
+  /** A title per curve, e.g. "Unplanned outages". */
+  titles: string[];
+  /** The readout line when nothing is hovered. */
+  caption: string;
+}
+
+/**
+ * Small multiples on one shared y scale: the mean cumulative move (%) since the close before the news, with its
+ * 95% bootstrap band, from day −5 to day +10. The crosshair moves on both charts at once, so the readout compares
+ * the two on the same day. The same numbers are in a table on the methods page (#methods).
+ */
+export function EventTimeCharts({curves, titles, caption}: EventTimeChartsProps) {
+  const gap = 12;
+  const width = (WIDTH - gap) / 2;
+  const height = 108;
+  const pad = {top: 6, right: 6, bottom: 18, left: 30};
+  const days = curves[0]?.points.map((p) => p.day) ?? [];
+  const [low, high] = zeroDomain(curves.flatMap((c) => c.points.flatMap((p) => [p.lower, p.upper])), 1);
+  const x = linear([0, Math.max(days.length - 1, 1)], [pad.left, width - pad.right]);
+  const y = linear([low, high], [height - pad.bottom, pad.top]);
+  const {active, svgProps} = useCrosshair(days.length, x, width);
+  const zero = days.indexOf(0);
+  const shown = active;
+
+  return (
+    <figure className="chart event-time">
+      <Readout>
+        {shown !== null ? (
+          <>
+            <span className="num">{dayLabel(days[shown]!)}</span>
+            {curves.map((curve) => {
+              const p = curve.points[shown]!;
+              return (
+                <span key={curve.id}>
+                  {' '}· {curve.id === 'main' ? 'unplanned' : 'placebo'} <span className="num">{signed(p.mean)}</span> ({signed(p.lower)} to {signed(p.upper)})
+                </span>
+              );
+            })}
+          </>
+        ) : (
+          <>{caption}</>
+        )}
+      </Readout>
+      <div className="event-time-row">
+        {curves.map((curve, i) => {
+          const mean = curve.points.map((p) => p.mean);
+          const line = linePath(mean, x, y);
+          const area = bandPath(curve.points.map((p) => p.lower), curve.points.map((p) => p.upper), x, y);
+          const at0 = curve.points[zero]!;
+          const last = curve.points.at(-1)!;
+          const tone = curve.id === 'main' ? 'unplanned' : 'planned';
+          return (
+            <div key={curve.id} className="event-time-cell">
+              <div className="event-time-title">
+                {titles[i]} <span className="num">n = {curve.n_events}</span>
+              </div>
+              <svg
+                viewBox={`0 0 ${width} ${height}`}
+                role="img"
+                aria-label={
+                  `${titles[i]}: mean move since the close before the news, day 0 ${signed(at0.mean)} ` +
+                  `(95% band ${signed(at0.lower)} to ${signed(at0.upper)}), day +10 ${signed(last.mean)} ` +
+                  `(${signed(last.lower)} to ${signed(last.upper)})`
+                }
+                {...svgProps}
+              >
+                {[low, high].map((tick) => (
+                  <g key={tick}>
+                    <line className="chart-grid" x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} />
+                    <text className="chart-tick" x={pad.left - 4} y={y(tick)} dy="0.35em" textAnchor="end">{formatSigned(tick, 0)}</text>
+                  </g>
+                ))}
+                <line className="chart-zero" x1={pad.left} x2={width - pad.right} y1={y(0)} y2={y(0)} />
+                <text className="chart-tick" x={pad.left - 4} y={y(0)} dy="0.35em" textAnchor="end">0</text>
+                <line className="chart-day0" x1={x(zero)} x2={x(zero)} y1={pad.top} y2={height - pad.bottom} />
+                <path className={`chart-band-${tone}`} d={area} />
+                <path className={`chart-line chart-${tone}`} d={line.d} />
+                {[0, zero, days.length - 1].map((i) => (
+                  <text key={i} className="chart-tick" x={x(i)} y={height - 4} textAnchor="middle">
+                    {days[i] === 0 ? '0' : formatSigned(days[i]!, 0)}
+                  </text>
+                ))}
+                {shown !== null && (
+                  <>
+                    <line className="chart-crosshair" x1={x(shown)} x2={x(shown)} y1={pad.top} y2={height - pad.bottom} />
+                    <EndDot cx={x(shown)} cy={y(mean[shown]!)} className={`chart-${tone}-fill`} />
+                  </>
+                )}
+              </svg>
+            </div>
+          );
+        })}
+      </div>
+      <div className="chart-legend">
+        <span>Shaded: 95% band (bootstrap over events)</span>
+        <span>trading days from the news · % since the close before it</span>
       </div>
     </figure>
   );

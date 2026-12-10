@@ -1071,6 +1071,322 @@ a {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
+   What happens to the price? (Phase 3): sliders, the fitted move and the event-time small multiples
+   --------------------------------------------------------------------------------------------------------------- */
+
+.calculator {
+  margin: 8px 0 4px;
+}
+
+.slider {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--text-2);
+}
+
+.slider output {
+  color: var(--text);
+}
+
+.calculator input[type='range'] {
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: var(--unplanned);
+}
+
+.slider-note {
+  margin: 2px 0 8px;
+  font-size: var(--fs-4);
+  color: var(--muted);
+}
+
+.link-button {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.move {
+  padding: 8px 10px;
+  border-left: 2px solid var(--unplanned);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.move p {
+  margin: 0;
+}
+
+.move-caption {
+  font-size: var(--fs-4);
+  color: var(--text-2);
+}
+
+.move-number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.move-number > .num {
+  font-size: var(--fs-1);
+  color: var(--text);
+}
+
+.move-band {
+  color: var(--text-2);
+}
+
+.move-eur {
+  margin-top: 4px !important;
+  font-size: var(--fs-4);
+  color: var(--text-2);
+}
+
+.move-eur .num {
+  white-space: nowrap; /* never break a date or a price at its hyphen or sign */
+}
+
+/* An input outside the data: the number is greyed out, and the line under it says why. */
+.move.extrapolated {
+  border-left-color: var(--reference);
+}
+
+.move.extrapolated .move-number > .num,
+.move.extrapolated .move-band,
+.move.extrapolated .move-eur {
+  color: var(--muted);
+}
+
+.move-warning {
+  margin-top: 6px !important;
+  font-size: var(--fs-4);
+  color: var(--text);
+}
+
+.estimate-table {
+  width: 100%;
+  margin: 12px 0 4px;
+  border-collapse: collapse;
+  font-size: var(--fs-4);
+}
+
+.estimate-table caption {
+  text-align: left;
+  color: var(--text-2);
+  padding-bottom: 2px;
+}
+
+.estimate-table th,
+.estimate-table td {
+  padding: 2px 4px;
+  text-align: right;
+  border-bottom: 1px solid var(--grid);
+}
+
+.estimate-table th[scope='row'],
+.estimate-table thead th:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+
+.estimate-table thead th {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.event-time {
+  margin-top: 12px;
+}
+
+.event-time-row {
+  display: flex;
+  gap: 12px;
+}
+
+.event-time-cell {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.event-time-title {
+  font-size: var(--fs-4);
+  color: var(--text-2);
+  line-height: 1.3;
+  min-height: 2.6em; /* two lines, so both charts start at the same height */
+}
+
+.event-time-title .num {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Two curves in one readout: let it take two lines (held at two, so the charts do not jump). */
+.event-time .chart-readout {
+  white-space: normal;
+  min-height: 3em;
+}
+
+.chart-zero {
+  stroke: var(--reference);
+  stroke-width: 1;
+}
+
+.chart-day0 {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.chart-unplanned {
+  stroke: var(--unplanned);
+}
+
+.chart-unplanned-fill {
+  fill: var(--unplanned);
+}
+
+.chart-band-unplanned {
+  fill: var(--unplanned);
+  fill-opacity: 0.2;
+}
+
+.chart-planned {
+  stroke: var(--planned);
+}
+
+.chart-planned-fill {
+  fill: var(--planned);
+}
+
+.chart-band-planned {
+  fill: var(--planned);
+  fill-opacity: 0.2;
+}
+
+.methods-link {
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   The methods page (#methods): a page of its own, scrolling, in place of the map
+   --------------------------------------------------------------------------------------------------------------- */
+
+.methods {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  padding: 24px max(16px, calc((100vw - 880px) / 2)) 48px;
+  font-size: var(--fs-2);
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.methods h1 {
+  margin: 8px 0 12px;
+  font-size: var(--fs-1);
+  font-weight: 600;
+}
+
+.methods h1:focus {
+  outline: none;
+}
+
+.methods h2 {
+  margin: 28px 0 8px;
+  font-size: var(--fs-2);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+
+.methods p,
+.methods li {
+  max-width: 72ch;
+}
+
+.methods-lead {
+  font-size: calc(var(--fs-2) + 2px);
+}
+
+.methods-back {
+  font-size: var(--fs-3);
+}
+
+.methods .formula {
+  font-family: var(--mono);
+  font-size: var(--fs-3);
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+  max-width: none;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 8px 0;
+}
+
+.methods-table {
+  border-collapse: collapse;
+  font-size: var(--fs-3);
+}
+
+.methods-table caption {
+  text-align: left;
+  color: var(--text-2);
+  padding-bottom: 4px;
+}
+
+.methods-table th,
+.methods-table td {
+  padding: 3px 10px 3px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--grid);
+}
+
+.methods-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.methods-table thead th {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.methods-table th[scope='row'] {
+  font-weight: 400;
+}
+
+.counts-table tr.total th,
+.counts-table tr.total td {
+  font-weight: 600;
+}
+
+.methods .event-time {
+  max-width: 440px;
+}
+
+.methods-details summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.methods-credit {
+  color: var(--text-2);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
    Small screens (below 768 px, hooks.ts SMALL_SCREEN): the map on top, panels, legend and credits below it, and
    the page scrolls. No particles (App.tsx); the outage list still flies the map to an asset.
    --------------------------------------------------------------------------------------------------------------- */

@@ -5,7 +5,17 @@
 // build, an HTML error page served instead of JSON, or a contract changed on one side only. They check only the
 // fields the site reads, and say in plain words what is wrong, so the error panel can show it instead of a
 // blank globe.
-import type {BaseGeoFile, FlowsFile, MetaFile, NetworkFile, NominationsFile, OutagesFile, PricesFile, StorageFile} from '../types/contracts';
+import type {
+  BaseGeoFile,
+  EventStudyFile,
+  FlowsFile,
+  MetaFile,
+  NetworkFile,
+  NominationsFile,
+  OutagesFile,
+  PricesFile,
+  StorageFile,
+} from '../types/contracts';
 
 // ------------------------------------------------------------------------------------------------------------
 // Shape checks: each returns a list of problems; an empty list means the file is usable.
@@ -103,11 +113,12 @@ export function checkMeta(data: unknown): string[] {
     if (!isObject(prices)) p.push('datasets.prices: should be an object');
     else for (const key of ['as_of', 'source_url', 'credit']) expectField(p, 'datasets.prices.', prices, key, isString, 'a string');
   }
-  // Phase 3's event study: only the entry's name and as-of are read (the "What happens to the price?" panel).
+  // Phase 3's event study: its name, as-of and credit go under the "What happens to the price?" panel. The credit
+  // includes GIE's, because the storage gap is built from AGSI+ data: no credit, no panel.
   const eventStudy = data.datasets.event_study;
   if (eventStudy !== undefined) {
     if (!isObject(eventStudy)) p.push('datasets.event_study: should be an object');
-    else for (const key of ['name', 'as_of']) expectField(p, 'datasets.event_study.', eventStudy, key, isString, 'a string');
+    else for (const key of ['name', 'as_of', 'source_url', 'credit']) expectField(p, 'datasets.event_study.', eventStudy, key, isString, 'a string');
   }
   return firstFew(p);
 }
@@ -249,11 +260,8 @@ export interface SiteData {
   storage: StorageFile;
   /** Optional: null when meta.json does not list a "prices" dataset (the TTF panel is then left out). */
   prices: PricesFile | null;
-  /**
-   * Optional: Phase 3's event study, null until meta.json lists an "event_study" dataset. Its shape is Phase 3's to
-   * define; for now only its presence matters (the "What happens to the price?" panel).
-   */
-  event_study: unknown;
+  /** Optional: Phase 3's event study, null when meta.json does not list an "event_study" dataset. */
+  event_study: EventStudyFile | null;
   /** The world at 1:50m with the North Sea box cut out. */
   land50m: BaseGeoFile;
   /** The North Sea box at 1:10m. */
@@ -318,12 +326,81 @@ const OPTIONAL = {
   event_study: {path: 'data/event_study.json', check: checkEventStudy},
 } as const;
 
-/**
- * event_study.json (Phase 3; no pydantic model yet): only its presence is used now, to show the empty "What happens
- * to the price?" panel. Phase 3 defines the contract and replaces this check.
- */
+const isNumberPair: Check = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => isNumber(n));
+
+/** One pydantic `Coefficient`: every number the tables and the calculator read. */
+function checkCoefficient(p: string[], path: string, value: unknown) {
+  if (!isObject(value)) return void p.push(`${path}: missing or not an object`);
+  for (const key of ['estimate', 'se', 'ci_low', 'ci_high', 'p']) expectField(p, `${path}.`, value, key, isNumber, 'a number');
+}
+
+/** One pydantic `Estimate` (a row of the methods page's tables). */
+function checkEstimate(p: string[], path: string, value: unknown) {
+  if (!isObject(value)) return void p.push(`${path}: missing or not an object`);
+  expectField(p, `${path}.`, value, 'id', isString, 'a string');
+  expectField(p, `${path}.`, value, 'label', isString, 'a string');
+  expectField(p, `${path}.`, value, 'h', (v) => v === 1 || v === 3 || v === 5, '1, 3 or 5');
+  for (const key of ['n', 'r2', 'max_leverage']) expectField(p, `${path}.`, value, key, isNumber, 'a number');
+  expectField(p, `${path}.`, value, 'se_type', oneOf('HC3', 'cluster'), 'HC3 | cluster');
+  expectField(p, `${path}.`, value, 'units', oneOf('pct_per_10_mcmd', 'pct_per_10_mcm'), 'pct_per_10_mcmd | pct_per_10_mcm');
+  expectField(p, `${path}.`, value, 'significant', isBoolean, 'true or false');
+  expectField(p, `${path}.`, value, 'note', orNull(isString), 'a string or null');
+  checkCoefficient(p, `${path}.beta`, value.beta);
+  checkCoefficient(p, `${path}.gamma`, value.gamma);
+  if (!isObject(value.dropped)) p.push(`${path}.dropped: missing`);
+}
+
+/** event_study.json (pydantic EventStudyFile): the price panel's calculator and charts, and the methods page. */
 export function checkEventStudy(data: unknown): string[] {
-  return isObject(data) ? [] : ['is not a JSON object'];
+  if (!isObject(data)) return ['is not a JSON object'];
+  const p: string[] = [];
+  for (const key of ['as_of', 'frozen_on', 'frozen_commit']) expectField(p, '', data, key, isString, 'a string');
+  const sample = data.sample;
+  if (!isObject(sample)) p.push('sample: missing');
+  else {
+    for (const key of ['first_day0', 'last_day0', 'cutoff']) expectField(p, 'sample.', sample, key, isString, 'a string');
+    for (const key of ['n_events', 'threshold_mcmd', 'overlap_window_days']) expectField(p, 'sample.', sample, key, isNumber, 'a number');
+    if (!Array.isArray(sample.counts)) p.push('sample.counts: missing or not a list');
+  }
+  checkEstimate(p, 'main', data.main);
+  for (const key of ['horizons', 'robustness', 'post_hoc']) {
+    if (!Array.isArray(data[key])) p.push(`${key}: missing or not a list`);
+    else (data[key] as unknown[]).forEach((e, i) => checkEstimate(p, `${key}[${i}]`, e));
+  }
+  checkEstimate(p, 'placebo', data.placebo);
+  const calc = data.calculator;
+  if (!isObject(calc)) p.push('calculator: missing');
+  else {
+    for (const key of ['alpha', 'beta', 'gamma', 'df_resid', 't_critical', 'lost_unit_mcmd', 'median_lost_mcmd', 'today_gap_pp']) {
+      expectField(p, 'calculator.', calc, key, isNumber, 'a number');
+    }
+    expectField(p, 'calculator.', calc, 'today_gap_day', isString, 'a date string');
+    for (const key of ['lost_range_mcmd', 'gap_range_pp']) expectField(p, 'calculator.', calc, key, isNumberPair, '[low, high]');
+    const cov = calc.cov;
+    if (!Array.isArray(cov) || cov.length !== 3 || !cov.every((row) => Array.isArray(row) && row.length === 3 && row.every((v) => isNumber(v)))) {
+      p.push('calculator.cov: should be a 3 x 3 list of numbers');
+    }
+  }
+  if (!Array.isArray(data.event_time) || data.event_time.length !== 2) p.push('event_time: should be a list of two curves');
+  else {
+    data.event_time.forEach((curve: unknown, i) => {
+      if (!isObject(curve) || !Array.isArray(curve.points)) return void p.push(`event_time[${i}]: missing points`);
+      expectField(p, `event_time[${i}].`, curve, 'id', oneOf('main', 'placebo'), 'main | placebo');
+      curve.points.forEach((point: unknown, j) => {
+        if (!isObject(point)) return void p.push(`event_time[${i}].points[${j}]: not an object`);
+        for (const key of ['day', 'mean', 'lower', 'upper', 'n']) expectField(p, `event_time[${i}].points[${j}].`, point, key, isNumber, 'a number');
+      });
+    });
+  }
+  for (const [block, keys] of [
+    ['permutation', ['n_draws', 'beta_real', 'p_two_sided', 'percentile', 'draws_low', 'draws_high', 'n_days_pool']],
+    ['power', ['mde_pct_per_10_mcmd', 'mde_analytic', 'sigma_daily_pct', 'n']],
+  ] as const) {
+    const value = data[block];
+    if (!isObject(value)) p.push(`${block}: missing`);
+    else for (const key of keys) expectField(p, `${block}.`, value, key, isNumber, 'a number');
+  }
+  return firstFew(p);
 }
 
 /** Load every file the site needs, in parallel, then the optional ones meta.json lists. Throws DataLoadError. */

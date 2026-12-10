@@ -4,16 +4,19 @@ specification (docs/analysis.md) says."""
 from __future__ import annotations
 
 import math
-from datetime import date
+from datetime import UTC, date, datetime
 
 import numpy as np
 import pandas as pd
 import pytest
+from pydantic import ValidationError
 
 from pipeline.analysis import event_study as es
 from pipeline.analysis import events as ev
 from pipeline.analysis import market, storage_gap
+from pipeline.models import Coefficient, EventStudyFile, EventTimeCurve, MetaFile
 from pipeline.sources import controls
+from pipeline.transform import publish
 
 TRUE_ALPHA, TRUE_BETA, TRUE_GAMMA = 0.3, 0.8, -0.02  # % ; % per 10 mcm/d ; % per (10 mcm/d x pp)
 
@@ -225,3 +228,87 @@ def test_committed_events_give_the_frozen_main_sample() -> None:
     placebo = es.planned_placebo_sample(table)
     assert (placebo["type"] == "planned").all() and (placebo["lead_time_days"] >= ev.PLACEBO_MIN_LEAD_DAYS).all()
     assert not ev.mark_overlaps(placebo["_day0_index"]).any()
+
+
+# ---------------------------------------------------------------------------------------------------
+# event_study.json: the contract, the builder and the publish step (Phase 3d)
+# ---------------------------------------------------------------------------------------------------
+
+def synthetic_results() -> es.Results:
+    """Results built from the synthetic market, small draws: enough to exercise build_file and the contract."""
+    mkt, sample = synthetic_market()
+    d = es.design(sample, mkt, 1)
+    fits = [es.fit(es.design(sample, mkt, h), f"main specification, h = {h}", h) for h in (1, 3, 5)]
+    curve = es.event_time_curve(list(sample["_day0_index"]), mkt, "synthetic", n_boot=100)
+    duration = es.fit(d, "Lost x expected duration (10 mcm)", 1)
+    return es.Results(
+        main=fits, robustness=[fits[1], duration], placebo=es.fit(d, "placebo: planned", 1), curve_main=curve,
+        curve_placebo=curve, permutation=es.permutation_test(sample, fits[0], d, mkt, n_draws=50),
+        power=es.power(fits[0], d, mkt, sample), today_gap=-3.5, today_gap_day=date(2024, 6, 3),
+        counts=[("UMM threads", 200), ("events (incident x type)", 150), ("excluded: planned", 40),
+                ("  left after planned", 110), ("main sample", 110)],
+        post_hoc=[es.fit(d, "post hoc: x", 1)], last_close_day=mkt.days[-1], first_day0=min(sample["day0"]),
+        last_day0=max(sample["day0"]), n_main_events=len(sample), median_lost_mcmd=35.0,
+    )
+
+
+def test_build_file_fills_the_contract() -> None:
+    res = synthetic_results()
+    out = es.build_file(res, datetime(2026, 12, 10, 2, 0, tzinfo=UTC))
+    assert out.main == out.horizons[0] and [e.h for e in out.horizons] == [1, 3, 5]
+    assert out.main.beta.estimate == pytest.approx(res.main[0].beta, abs=1e-6)
+    assert out.calculator.beta == out.main.beta.estimate
+    assert out.calculator.t_critical == pytest.approx(1.99, abs=0.03)
+    assert out.as_of == datetime.combine(res.last_close_day, datetime.min.time(), tzinfo=UTC)
+    assert [c.step for c in out.sample.counts] == ["UMM threads", "events (incident x type)", "excluded: planned",
+                                                   "main sample"]  # the "left after" lines are for the log only
+    assert out.robustness[1].units == "pct_per_10_mcm" and out.robustness[0].units == "pct_per_10_mcmd"
+    assert out.post_hoc[0].id == "post-hoc-1" and out.placebo.id == "placebo-planned"
+    assert out.frozen_commit == es.FROZEN_COMMIT
+    # the fitted move the site computes from the calculator equals the module's
+    c = out.calculator
+    g = np.array([1.0, 3.0, 3.0 * -10.0])
+    mean = c.alpha + c.beta * 3.0 + c.gamma * -30.0
+    half = c.t_critical * math.sqrt(g @ np.array(c.cov) @ g)
+    m, lo, hi = es.fitted_move(res.main[0], 3.0, -10.0)
+    assert (mean, mean - half, mean + half) == pytest.approx((m, lo, hi), abs=1e-4)
+
+
+def test_contract_rejects_inconsistent_numbers() -> None:
+    with pytest.raises(ValidationError):
+        Coefficient(estimate=1.0, se=0.1, ci_low=1.2, ci_high=2.0, p=0.5)  # the interval misses the estimate
+    good = es.build_file(synthetic_results(), datetime(2026, 12, 10, tzinfo=UTC))
+    data = good.model_dump(mode="json")
+    wrong = {**data, "main": {**data["main"], "significant": not data["main"]["significant"]}}
+    with pytest.raises(ValidationError):
+        EventStudyFile.model_validate(wrong)
+    wrong = {**data, "calculator": {**data["calculator"], "beta": data["calculator"]["beta"] + 1}}
+    with pytest.raises(ValidationError):
+        EventStudyFile.model_validate(wrong)
+    curve = data["event_time"][0]
+    points = [dict(p) for p in curve["points"]]
+    points[4] = {**points[4], "mean": 0.5}  # day -1 must be 0: it is the reference close
+    with pytest.raises(ValidationError):
+        EventTimeCurve.model_validate({**curve, "points": points})
+
+
+def test_publish_event_study_writes_file_and_credited_meta_entry(tmp_path) -> None:
+    content = es.build_file(synthetic_results(), datetime(2026, 12, 10, tzinfo=UTC))
+    first = publish.publish_event_study(content, tmp_path)
+    assert first.data_written and first.meta_written
+    meta = MetaFile.model_validate_json((tmp_path / "meta.json").read_bytes())
+    entry = meta.datasets["event_study"]
+    assert "Data: GIE (Gas Infrastructure Europe) AGSI+" in (entry.credit or "")
+    assert entry.as_of == content.as_of and entry.source_url.endswith("docs/analysis.md")
+    again = publish.publish_event_study(content.model_copy(update={"generated_at": datetime(2026, 12, 11, tzinfo=UTC)}),
+                                        tmp_path)
+    assert not again.data_written and not again.meta_written  # same numbers: nothing rewritten
+
+
+def test_committed_event_study_json_matches_the_contract() -> None:
+    path = publish.PUBLIC_DIR / "event_study.json"
+    if not path.exists():
+        pytest.skip("event_study.json not published yet")
+    content = EventStudyFile.model_validate_json(path.read_bytes())
+    assert content.frozen_on == es.FROZEN_ON
+    assert content.sample.n_events >= content.main.n

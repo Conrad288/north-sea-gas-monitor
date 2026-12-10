@@ -6,7 +6,7 @@ import type {MetaFile} from '../types/contracts';
 import {formatUtc} from '../format';
 
 /** The order the credits are listed in, by meta.json dataset id; ids not listed here follow, in file order. */
-const ORDER = ['network', 'nominations', 'flows', 'outages', 'storage', 'prices'];
+const ORDER = ['network', 'nominations', 'flows', 'outages', 'storage', 'prices', 'event_study'];
 
 export interface CreditLine {
   id: string;
