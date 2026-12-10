@@ -343,7 +343,12 @@ their covariance (`src/ui/panels/eventStudy.ts`).
 - **Outside the data.** If either slider is outside the range the sample covers, the number, band and EUR line turn
   grey, the bar beside them turns from orange to the reference grey, and a line says "Outside anything in the
   2021–2026 data: an extrapolation" and which input is outside. Today's storage gap (−20.1 pp on 2026-12-08) is below
-  the lowest gap in the sample (−18.4 pp), so the panel opens in that state: honest, if not pretty.
+  the lowest gap in the sample (−18.4 pp). Phase 3d opened the panel greyed out; since Phase 4a (Conrad's decision) it
+  opens at the **closest observed gap** with a visible note: "Today's storage gap (−20.1 pts) is lower than anything
+  in 2021–2026; showing the closest observed case (−18.4 pts)." A "Use today's gap anyway" link moves the slider to
+  today's gap, which is still greyed as an extrapolation, as is any slider position outside the data. The clamp rounds
+  into the range (−18.42 → −18.4, never −18.5), so the opening number is never an extrapolation itself
+  (`closestObservedGap`, `clampNote` in `src/ui/panels/eventStudy.ts`).
 - **Simple and Trader.** Simple: the plain lead, the sliders, the result, the two charts. Trader adds β in the lead,
   a table of β over 1, 3 and 5 trading days, and one line with γ, R², the smallest detectable effect, the placebo β
   and the random-date p.

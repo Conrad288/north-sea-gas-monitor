@@ -336,11 +336,12 @@ five named in docs/design.md.
   the event-time y domain holds 0 on whole steps.
 - `src/ui/panels/eventStudy.test.ts`: the fitted move and its band against a hand calculation; each slider outside
   its range on its own; EUR/MWh; the published event_study.json passes the load check, its lead says "No clear
-  effect" exactly when β is not significant and never "will", the sliders start at the median outage and today's gap
-  and say when that is outside the data, the calculator's β and γ are the main estimate's.
+  effect" exactly when β is not significant and never "will", the sliders start at the median outage and today's gap,
+  or at the closest observed gap with the clamp note when today's is outside the data (Phase 4a: below, above, inside,
+  never rounded out of the range), the calculator's β and γ are the main estimate's.
 - `src/ui/panels/eventStudyPanel.test.tsx`: the panel and the methods page rendered to HTML (react-dom/server):
   "Historically, on average", a band, GIE's credit, no "will", the greyed state exactly when an input is outside the
-  data, the three windows in Trader, every robustness and post-hoc row, the frozen rules and the findings lines on the
+  data, the clamp note and "Use today's gap anyway" when today's gap was moved, the three windows in Trader, every robustness and post-hoc row, the frozen rules and the findings lines on the
   methods page.
 - `src/ui/panels/storage.test.ts`: the storage sentence (below, above, level, no average); the 12-month window.
 - `src/ui/Tooltip.test.ts`: the plain-words text for pipelines (trunk and unknown-direction lines included), fields,

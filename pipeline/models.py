@@ -812,8 +812,9 @@ class EventStudyFile(BaseModel):
     frozen_commit: str = Field(pattern=r"^[0-9a-f]{40}$")  # the commit that froze it
     # The frozen main specification in a few plain lines (the full text: docs/analysis.md at frozen_commit).
     spec: list[str] = Field(min_length=3, max_length=8)
-    # What the result does and does not show: 3-5 plain lines with their numbers, for the methods page.
-    findings: list[str] = Field(min_length=3, max_length=5)
+    # What the result does and does not show (3-5 plain lines with their numbers), then the main weaknesses (Phase
+    # 4a): at most 8 lines, for the methods page.
+    findings: list[str] = Field(min_length=3, max_length=8)
     sample: EventStudySample
     main: Estimate
     horizons: list[Estimate]  # h = 1, 3, 5 under the main rules; the first is `main`

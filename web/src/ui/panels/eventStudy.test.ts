@@ -1,6 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {
   band,
+  clampNote,
+  closestObservedGap,
   eurMove,
   extrapolationText,
   fittedMove,
@@ -55,6 +57,44 @@ describe('fittedMove', () => {
   });
 });
 
+describe('closest observed gap (Phase 4a)', () => {
+  const file = {...realEventStudy(), calculator: calc};
+
+  it('clamps a gap below the data to the lowest observed gap, rounded into the range, with the brief\'s note', () => {
+    const closest = closestObservedGap(calc, -20.14);
+    expect(closest).toEqual({gap: -18.4, input: -20.1, outside: 'below'});
+    expect(fittedMove(calc, 15, closest.gap).gapInside).toBe(true);
+    expect(clampNote(file, closest)).toBe(
+      `Today's storage gap (−20.1 pts) is lower than anything in ${sampleYears(file)}; showing the closest observed case (−18.4 pts).`,
+    );
+  });
+
+  it('clamps a gap above the data down, and leaves a gap inside alone with no note', () => {
+    const above = closestObservedGap(calc, 30);
+    expect(above).toEqual({gap: 21.4, input: 30, outside: 'above'});
+    expect(clampNote(file, above)).toContain('is higher than anything');
+    const inside = closestObservedGap(calc, -5.04);
+    expect(inside).toEqual({gap: -5, input: -5, outside: null});
+    expect(clampNote(file, inside)).toBeNull();
+    // The edges themselves are inside.
+    expect(closestObservedGap(calc, -18.42).outside).toBeNull();
+  });
+
+  it('never rounds the clamped value out of the range', () => {
+    const odd: Calculator = {...calc, gap_range_pp: [-18.46, 21.44]};
+    expect(closestObservedGap(odd, -30).gap).toBe(-18.4);
+    expect(closestObservedGap(odd, 30).gap).toBe(21.4);
+  });
+
+  it('opens the panel at the closest gap when today is outside, and at today when it is inside', () => {
+    const below = sliderDefaults(file);
+    expect(below).toMatchObject({gap: -18.4, todayGap: -20.1});
+    expect(below.note).toContain('closest observed case');
+    const insideFile = {...file, calculator: {...calc, today_gap_pp: -12.34}};
+    expect(sliderDefaults(insideFile)).toMatchObject({gap: -12.3, todayGap: -12.3, note: null});
+  });
+});
+
 describe('words and numbers', () => {
   it('turns a log-return move into EUR/MWh at a price', () => {
     expect(eurMove(0, 30)).toBe(0);
@@ -88,14 +128,20 @@ describe('the published event_study.json', () => {
     expect(leadSentence(flipped, false).startsWith('No clear effect')).toBe(file.main.significant);
   });
 
-  it('starts the sliders at the median outage and today\'s storage gap, and says when that is outside the data', () => {
+  it('starts the sliders at the median outage and at today\'s gap, or the closest observed gap with a note', () => {
     const start = sliderDefaults(file);
     expect(start.outage).toBe(Math.round(file.calculator.median_lost_mcmd));
-    expect(start.gap).toBeCloseTo(file.calculator.today_gap_pp, 1);
-    const move = fittedMove(file.calculator, start.outage, start.gap);
+    expect(start.todayGap).toBeCloseTo(file.calculator.today_gap_pp, 1);
     const [low, high] = file.calculator.gap_range_pp;
-    expect(move.gapInside).toBe(start.gap >= low && start.gap <= high);
-    if (!move.inside) expect(outsideWhat(file, move)).not.toBe('');
+    const todayInside = file.calculator.today_gap_pp >= low && file.calculator.today_gap_pp <= high;
+    // The panel always opens on a gap the data saw; the note appears exactly when today's had to be moved.
+    expect(fittedMove(file.calculator, start.outage, start.gap).gapInside).toBe(true);
+    expect(start.note === null).toBe(todayInside);
+    if (todayInside) expect(start.gap).toBe(start.todayGap);
+    // Today's gap itself is still an extrapolation when it is outside, and the panel says which input is.
+    const today = fittedMove(file.calculator, start.outage, start.todayGap);
+    expect(today.gapInside).toBe(todayInside);
+    if (!today.inside) expect(outsideWhat(file, today)).not.toBe('');
     expect(extrapolationText(file)).toBe(`Outside anything in the ${sampleYears(file)} data: an extrapolation`);
     expect(sampleYears(file)).toMatch(/^\d{4}–\d{4}$/);
   });

@@ -29,12 +29,17 @@ describe('EventStudyPanel', () => {
     });
   }
 
-  it('greys out the default number exactly when today\'s storage gap or the median outage is outside the data', () => {
+  it('opens on a gap the data saw: greyed only if the median outage is outside, and the clamp note when needed', () => {
     const start = sliderDefaults(study);
     const inside = fittedMove(study.calculator, start.outage, start.gap).inside;
     const html = renderToStaticMarkup(<EventStudyPanel study={study} meta={meta} prices={null} mode="simple" />);
     expect(html.includes('move extrapolated')).toBe(!inside);
     expect(text(html).includes('an extrapolation')).toBe(!inside);
+    // Phase 4a: today's gap outside the data -> the closest observed case, said in a visible note.
+    if (start.note) {
+      expect(text(html)).toContain(start.note);
+      expect(text(html)).toContain("Use today's gap anyway");
+    }
     expect(text(html)).not.toContain('EUR/MWh (band'); // no prices.json: no EUR illustration
   });
 

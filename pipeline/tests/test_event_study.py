@@ -274,10 +274,16 @@ def test_build_file_fills_the_contract() -> None:
     assert (mean, mean - half, mean + half) == pytest.approx((m, lo, hi), abs=1e-4)
     # the spec and findings lines: built from the constants and the file's own numbers, never "will"
     assert len(out.spec) == 6 and "17:05 Europe/Amsterdam" in out.spec[1] and "10 mcm/d" in out.spec[0]
-    assert len(out.findings) == 5
+    assert len(out.findings) == 8
     assert f"{out.main.beta.estimate:+.2f}% per 10 mcm/d".replace("-", "−") in out.findings[0]
     assert ("no clear effect" in out.findings[0]) == (not out.main.significant)
     assert f"{out.power.mde_pct_per_10_mcmd:.1f}%" in out.findings[1]
+    # Phase 4a: the three main weaknesses follow the five result lines, in order, with the file's own numbers
+    weaknesses = out.findings[5:]
+    assert [line.split(",")[0] for line in weaknesses] == [f"Main weakness {i}" for i in (1, 2, 3)]
+    assert "front-month" in weaknesses[0] and "day-ahead or within-day" in weaknesses[0]
+    assert "nominations" in weaknesses[1] and "day 0 may be late" in weaknesses[1]
+    assert f"{out.main.n} events" in weaknesses[2] and f"{out.power.mde_pct_per_10_mcmd:.1f}%" in weaknesses[2]
 
 
 def test_contract_rejects_inconsistent_numbers() -> None:
@@ -296,7 +302,9 @@ def test_contract_rejects_inconsistent_numbers() -> None:
         with pytest.raises(ValidationError, match="will"):
             EventStudyFile.model_validate(forecast)
     with pytest.raises(ValidationError):
-        EventStudyFile.model_validate({**data, "findings": data["findings"][:2]})  # 3 to 5 lines
+        EventStudyFile.model_validate({**data, "findings": data["findings"][:2]})  # 3 to 8 lines
+    with pytest.raises(ValidationError):
+        EventStudyFile.model_validate({**data, "findings": [*data["findings"], "A ninth line."]})
     curve = data["event_time"][0]
     points = [dict(p) for p in curve["points"]]
     points[4] = {**points[4], "mean": 0.5}  # day -1 must be 0: it is the reference close

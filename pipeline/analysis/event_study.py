@@ -682,9 +682,38 @@ def _pm(value: float, digits: int) -> str:
     return f"{value:+.{digits}f}".replace("-", "−")
 
 
+def weakness_lines(file: EventStudyFile) -> list[str]:
+    """The three main weaknesses (Phase 4a, decided by Conrad/Claude; docs/analysis.md "Weaknesses"), in the order
+    they could matter: the instrument, the timing, then power and data quality. Numbers only from the file itself."""
+    m, pw = file.main, file.power
+    lines = [
+        "Main weakness 1, the instrument: the front-month contract is next month's delivery, and most unplanned "
+        "outages last hours to days, so any effect is more likely in day-ahead or within-day prices, for which no free "
+        "daily history was found.",
+        "Main weakness 2, the timing: Gassco's real-time nominations can show a drop before the outage message, so "
+        "day 0 may be late.",
+    ]
+    data_quality = "one event in the sample is not news (Hammerfest LNG's 2020 fire, first published in the data in 2021)"
+    not_news = next((e for e in file.post_hoc if "not news" in e.label), None)
+    if not_news is not None:
+        data_quality += (f"; without it β = {_pm(not_news.beta.estimate, 2)}% (95% band {_pm(not_news.beta.ci_low, 2)}% "
+                         f"to {_pm(not_news.beta.ci_high, 2)}%)")
+    lines.append(
+        f"Main weakness 3, power and data quality: {m.n} events leave wide bands (effects below about "
+        f"{pw.mde_pct_per_10_mcmd:.1f}% per 10 mcm/d usually go unseen), and {data_quality}."
+    )
+    return lines
+
+
 def finding_lines(file: EventStudyFile) -> list[str]:
+    """What the result does and does not show (result_lines), then the three main weaknesses (weakness_lines): eight
+    lines for the methods page. Historical averages only: no line says what the price "will" do."""
+    return [*result_lines(file), *weakness_lines(file)]
+
+
+def result_lines(file: EventStudyFile) -> list[str]:
     """What the result does and does not show, in five plain lines with their numbers (from the file itself, so the
-    words and the numbers agree). Historical averages only: no line says what the price "will" do."""
+    words and the numbers agree)."""
     m, pw, perm, pl, c = file.main, file.power, file.permutation, file.placebo, file.calculator
     b, g = m.beta, m.gamma
     verdict = "a clear effect" if m.significant else "no clear effect"

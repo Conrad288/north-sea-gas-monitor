@@ -532,7 +532,8 @@ export function EventStudyPanel({study, meta, prices, mode}: EventStudyPanelProp
   const entry = meta.datasets.event_study;
   const last = prices?.series.at(-1);
   const main = study.main;
-  const atToday = gap === start.gap;
+  const atStart = gap === start.gap;
+  const atToday = gap === start.todayGap;
   return (
     <Panel
       title="What happens to the price?"
@@ -577,9 +578,16 @@ export function EventStudyPanel({study, meta, prices, mode}: EventStudyPanelProp
               Today: storage is {gapWords(gap).replace(' its 5-year average', '')} its{' '}
               <Term id="storage-band">5-year average</Term> (gas day <span className="num">{study.calculator.today_gap_day}</span>).
             </>
+          ) : atStart && start.note ? (
+            <>
+              {start.note}{' '}
+              <button type="button" className="link-button" onClick={() => setGap(start.todayGap)}>
+                Use today&apos;s gap anyway ({signedPp(start.todayGap)})
+              </button>
+            </>
           ) : (
             <button type="button" className="link-button" onClick={() => setGap(start.gap)}>
-              Back to today&apos;s storage ({signedPp(start.gap)})
+              {start.note ? `Back to the closest case to today (${signedPp(start.gap)})` : `Back to today's storage (${signedPp(start.gap)})`}
             </button>
           )}
         </p>

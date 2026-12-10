@@ -208,7 +208,21 @@ the frozen result, not instead of it.
 
 ## Weaknesses
 
-In rough order of how much they could matter:
+**The three main weaknesses** (Phase 4a, decided by Conrad/Claude 2026-12-10). They are also the last three lines of
+`event_study.json`'s `findings`, written by `weakness_lines` in `pipeline/analysis/event_study.py` from the file's
+own numbers, and so on the methods page under "What this does and doesn't show".
+1. **The instrument.** The front-month contract is next month's delivery, while most unplanned outages last hours to
+   days: in the main sample the first message's expected duration has a median of 1.0 day, and 86 of the 92 events
+   expected 3 days or less (`data/history/events.csv`, `expected_duration_days`). Any price effect is more likely in
+   day-ahead or within-day prices, for which no free daily history was found (Phase 4 Part E probed for one:
+   `docs/data-sources.md`, "Candidates").
+2. **The timing.** Gassco's real-time exit nominations (updated every 5 minutes) can show a drop before the outage
+   message is published, so day 0 may be late: part of any move could come before it.
+3. **Power and data quality.** 87 events in the day-0 regression give wide bands: effects below about 1.8% per
+   10 mcm/d usually go unseen. One event in the sample is not news (2020-16, Deviations note 1), and the UMM history
+   joins two sources (point 7 below).
+
+The full list, in rough order of how much they could matter:
 1. **Small sample, low power.** 92 events (87 at h = 1). Effects below about 1.8% per 10 mcm/d, or roughly 2.3
    EUR/MWh for a median outage, would usually go unseen. The bands are wide at every horizon.
 2. **Unofficial prices on the wrong calendar.** TTF=F on Yahoo is the NYMEX listing of the TTF contract, not ICE

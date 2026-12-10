@@ -58,10 +58,65 @@ export const extrapolationText = (file: EventStudyFile): string =>
 export const OUTAGE_SLIDER = {min: 5, max: 160, step: 1} as const;
 export const GAP_SLIDER = {min: -40, max: 40, step: 0.1} as const;
 
-/** Starting values: a typical outage of the sample (its median, rounded) and today's storage gap. */
-export function sliderDefaults(file: EventStudyFile): {outage: number; gap: number} {
+/** A storage gap moved to the nearest gap the sample saw, on the slider's 0.1 pp steps. */
+export interface ClosestGap {
+  /** The gap to show: the input itself if the sample saw it, else the nearest end of the observed range. */
+  gap: number;
+  /** The input rounded to 0.1 pp, as the slider would show it. */
+  input: number;
+  /** Where the input lay: below the lowest observed gap, above the highest, or inside (null). */
+  outside: 'below' | 'above' | null;
+}
+
+/**
+ * The closest storage gap the sample saw (Phase 4a). The ends are rounded INTO the range (up at the low end, down at
+ * the high end) so the clamped value is never an extrapolation itself: −18.42 → −18.4, not −18.5.
+ */
+export function closestObservedGap(calc: Calculator, gapPp: number): ClosestGap {
+  const [low, high] = calc.gap_range_pp;
+  const input = Math.round(gapPp * 10) / 10;
+  if (gapPp < low) return {gap: Math.ceil(low * 10) / 10, input, outside: 'below'};
+  if (gapPp > high) return {gap: Math.floor(high * 10) / 10, input, outside: 'above'};
+  return {gap: input, input, outside: null};
+}
+
+/** "−20.1 pts": a signed gap in points, as the clamp note says it. */
+const signedPts = (value: number): string => `${formatSigned(value, 1)} pts`;
+
+/**
+ * The visible note when today's gap is outside the data and the panel shows the closest observed case instead:
+ * "Today's storage gap (−20.1 pts) is lower than anything in 2021–2026; showing the closest observed case (−18.4 pts)."
+ * Null when nothing was clamped.
+ */
+export function clampNote(file: EventStudyFile, closest: ClosestGap): string | null {
+  if (closest.outside === null) return null;
+  const word = closest.outside === 'below' ? 'lower' : 'higher';
+  return (
+    `Today's storage gap (${signedPts(closest.input)}) is ${word} than anything in ${sampleYears(file)}; ` +
+    `showing the closest observed case (${signedPts(closest.gap)}).`
+  );
+}
+
+/** The sliders' starting values. */
+export interface SliderStart {
+  /** A typical outage of the sample: its median first-message volume, rounded. */
+  outage: number;
+  /** Today's storage gap, or the closest gap the sample saw when today's is outside it (Phase 4a). */
+  gap: number;
+  /** Today's gap itself (0.1 pp), for "Use today's gap". */
+  todayGap: number;
+  /** The clamp note, or null when today's gap is inside the data. */
+  note: string | null;
+}
+
+/**
+ * Starting values: the median outage and today's storage gap, clamped to the closest observed gap with a note when
+ * today's is outside the data (Conrad's decision, Phase 4a: open on a number the data can speak to, and say why).
+ */
+export function sliderDefaults(file: EventStudyFile): SliderStart {
   const calc = file.calculator;
-  return {outage: Math.round(calc.median_lost_mcmd), gap: Math.round(calc.today_gap_pp * 10) / 10};
+  const closest = closestObservedGap(calc, calc.today_gap_pp);
+  return {outage: Math.round(calc.median_lost_mcmd), gap: closest.gap, todayGap: closest.input, note: clampNote(file, closest)};
 }
 
 /** "+0.9%", "−1.2%": a signed percentage with a true minus sign. */

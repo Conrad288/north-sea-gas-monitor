@@ -291,6 +291,7 @@ export function MethodsPage({study, meta}: {study: EventStudyFile; meta: MetaFil
       </ul>
 
       <h2>Weaknesses</h2>
+      <p>The three main ones close the list above (the instrument, the timing, power and data quality). Also:</p>
       <ul>
         <li>
           Few events: {sample.n_events} in {years} ({main.n} in the day-0 regression). The bands are wide, and an effect of about{' '}
