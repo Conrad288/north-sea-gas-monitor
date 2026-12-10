@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10T20:23:42Z",
-  "checked_at": "2026-12-10T10:48:13Z",
+  "generated_at": "2026-12-10T22:45:03Z",
+  "checked_at": "2026-12-10T22:45:03Z",
   "outages_checked_at": "2026-12-10T20:23:43Z",
   "datasets": {
     "outages": {
@@ -11,13 +11,13 @@
     },
     "storage": {
       "name": "EU gas storage",
-      "as_of": "2026-12-09T05:00:00Z",
+      "as_of": "2026-12-10T05:00:00Z",
       "source_url": "https://agsi.gie.eu",
       "credit": "Data: GIE (Gas Infrastructure Europe) AGSI+"
     },
     "flows": {
       "name": "Norwegian pipeline exports",
-      "as_of": "2026-12-09T05:00:00Z",
+      "as_of": "2026-12-10T05:00:00Z",
       "source_url": "https://transparency.entsog.eu"
     },
     "network": {
@@ -45,7 +45,7 @@
     },
     "simulator_params": {
       "name": "Shock simulator inputs",
-      "as_of": "2026-12-09T05:00:00Z",
+      "as_of": "2026-12-10T05:00:00Z",
       "source_url": "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/pipeline/config/capacities.csv",
       "credit": "Capacities and nominations: Gassco · Storage: Data: GIE (Gas Infrastructure Europe) AGSI+ · Price range: the event study on this site"
     }
