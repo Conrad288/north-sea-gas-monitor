@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T13:15:15Z",
-  "as_of": "2026-12-07T06:52:31.003Z",
+  "generated_at": "2026-12-10T12:23:41Z",
+  "as_of": "2026-12-10T12:16:00Z",
   "records": [
     {
       "id": "2026-92",
@@ -3033,10 +3033,10 @@
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-06-01T04:00:00Z",
-      "end": "2027-06-07T04:00:00Z",
-      "volume_mcmd": 8.4,
+      "end": "2027-06-08T04:00:00Z",
+      "volume_mcmd": 9.0,
       "published_at": "2026-09-24T11:30:00Z",
-      "updated_at": "2026-09-24T11:30:00Z",
+      "updated_at": "2026-12-10T12:16:00Z",
       "status": "Active",
       "incident_id": "2027-103"
     },
@@ -3825,20 +3825,6 @@
       "incident_id": "2027-63"
     },
     {
-      "id": "2027-6",
-      "asset_id": "dvalin",
-      "topology_id": "dvalin",
-      "asset_name": "Dvalin",
-      "type": "planned",
-      "start": "2027-09-29T04:00:00Z",
-      "end": "2027-10-01T04:00:00Z",
-      "volume_mcmd": 9.0,
-      "published_at": "2025-10-30T13:22:00Z",
-      "updated_at": "2026-10-28T06:55:00Z",
-      "status": "Active",
-      "incident_id": "2027-6"
-    },
-    {
       "id": "2027-41",
       "asset_id": "nyhamna",
       "topology_id": "nyhamna",
@@ -3865,6 +3851,20 @@
       "updated_at": "2026-11-23T14:15:00Z",
       "status": "Active",
       "incident_id": "2027-2"
+    },
+    {
+      "id": "2027-6",
+      "asset_id": "dvalin",
+      "topology_id": "dvalin",
+      "asset_name": "Dvalin",
+      "type": "planned",
+      "start": "2027-10-13T04:00:00Z",
+      "end": "2027-10-15T04:00:00Z",
+      "volume_mcmd": 9.0,
+      "published_at": "2025-10-30T13:22:00Z",
+      "updated_at": "2026-12-10T12:16:00Z",
+      "status": "Active",
+      "incident_id": "2027-6"
     },
     {
       "id": "2027-68",
