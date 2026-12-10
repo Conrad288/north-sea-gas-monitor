@@ -118,6 +118,69 @@ stable; none of them is a second chance at significance, and none replaces the m
 **Code.** `pipeline/analysis/events.py`, `market.py`, `storage_gap.py` (data); `pipeline/analysis/event_study.py`
 (estimation, Phase 3c); `python -m pipeline.run --job event_data` builds the data set.
 
+## Results (estimated 2026-12-10)
+
+Every number below is in `data/public/event_study.json` (as of the 2026-12-08 close) and on the site's methods page
+(`#methods`). Units: % of the TTF front-month price; Lost in units of 10 mcm/d; 95% bands from the t distribution
+with HC3 standard errors unless stated. Nothing here is a forecast: each number is a historical average over the
+sample.
+
+**Sample.** 2,647 Gassco UMM threads → 2,222 events (incident × type) → 92 unplanned events of at least 10 mcm/d
+with no earlier event within 5 trading days, day 0s from 2021-12-01 to 2026-11-27. At h = 1, 87 of them enter the
+regression (2 cross a contract roll, 3 have no Brent or EUA close). Exclusions per step: implausible volume 1,
+capacity increase 59, unexplained negative 0, planned 1,533, Dismissed 21, no version 1 0, below 10 mcm/d 437, no
+price data 0, overlapping 79.
+
+**Main result: no clear effect.**
+
+| Window | n | β per 10 mcm/d [95% band] | p | γ per pp of storage gap [95% band] | R² |
+|--------|---|---------------------------|---|-------------------------------------|----|
+| day 0 (h = 1, the main specification) | 87 | +0.37 [−0.92, +1.65] | 0.57 | +0.003 [−0.045, +0.052] | 0.25 |
+| days 0–2 (h = 3) | 84 | +1.08 [−1.25, +3.41] | 0.36 | −0.032 [−0.119, +0.056] | 0.32 |
+| days 0–4 (h = 5) | 77 | +0.88 [−2.20, +3.96] | 0.57 | +0.027 [−0.088, +0.142] | 0.34 |
+
+- **Size.** On the day an unplanned outage was first announced, TTF moved on average +0.37% per 10 mcm/d of capacity
+  lost, with a 95% band from −0.92% to +1.65%. At the 2026-12-08 close of 79.44 EUR/MWh that is about +0.29 EUR/MWh
+  per 10 mcm/d (band −0.73 to +1.32), an illustration only. For the median first-message outage (15.8 mcm/d) at
+  average storage, the fitted day-0 move is +0.68% (band −0.57% to +1.93%).
+- **Storage.** γ is +0.003 percentage points on β per point of storage gap, band −0.045 to +0.052, p = 0.90. Across
+  the observed gaps (−18.4 to +21.4 pp) the band on that adjustment is about ±1 point on β: the data cannot say
+  whether tight storage makes the reaction bigger.
+- **Power.** The smallest β this design finds 80% of the time in a two-sided 5% test is 1.8% per 10 mcm/d
+  (2.80 × SE; the volatility-only cross-check gives 1.6%). For a median outage that is about 2.9%, or 2.3 EUR/MWh at
+  79.44. Effects smaller than that would usually go unseen: "no clear effect" is not "no effect".
+- **Event time.** The mean cumulative move since the close before the news stays inside a band that holds 0 on every
+  day from −5 to +10, for unplanned outages (n = 92) and for the planned placebo (n = 94).
+
+**Robustness (stability, not a search).** Every one of the 14 pre-registered rows (the 12 below, plus h = 3 and
+h = 5) has a β band that includes 0, and every β lies inside the main estimate's band:
+
+| Run | n | β [95% band] |
+|-----|---|--------------|
+| threshold 5 mcm/d | 163 | +0.44 [−0.68, +1.56] |
+| threshold 20 mcm/d | 36 | +0.20 [−4.08, +4.49] |
+| without Dec 2021 – Dec 2022 | 69 | −0.06 [−1.40, +1.27] |
+| without the shock windows | 85 | +0.36 [−0.92, +1.64] |
+| returns winsorised 1/99% | 87 | +0.35 [−0.94, +1.64] |
+| Lost × expected duration (per 10 mcm of expected lost gas) | 87 | +0.06 [−0.64, +0.76] |
+| without controls | 87 | +0.19 [−1.08, +1.46] |
+| overlapping kept, clustered SEs (80 clusters) | 165 | −0.00 [−0.45, +0.45] |
+| max volume of the event | 111 | +0.34 [−0.14, +0.82] |
+| Dismissed included | 90 | +0.51 [−0.70, +1.73] |
+| StorageGap main effect added | 87 | +0.60 [−0.82, +2.03] |
+| same-day aggregation | 87 | +0.37 [−0.36, +1.10] |
+
+(h = 3 and h = 5 are the other two rows; see the main table.)
+
+**Placebos.**
+- Planned maintenance announced at least 7 days ahead (n = 89): β = −0.42 [−1.01, +0.16], p = 0.16, as expected
+  for news the market already had. Its γ is −0.049 [−0.092, −0.005], p = 0.03: the only one of the 36 β and γ bands
+  on the methods page (main horizons, robustness, placebo) that excludes 0, where about 1.8 would by chance alone.
+  It is reported as found, not explained away, and it does not change the main result.
+- Random dates (2,000 draws from 1,196 trading days, mean n 85): the real β is above 73% of the random-date βs,
+  two-sided p = 0.54; the middle 95% of the random-date βs runs from −1.29 to +1.31. The real β looks like an
+  ordinary day.
+
 ## Deviations from the frozen spec
 
 None in the estimation: every number in notebooks/03_event_study.ipynb sections 1-6 is the frozen specification as
@@ -142,6 +205,32 @@ the frozen result, not instead of it.
    (2023-177 on 2023-04-10, 2026-173 on 2026-04-06). At h = 1 both drop out under the complete-case rule (the LSE
    was closed too, so there is no EUA close). At h = 3 and 5 they are in, with windows one real trading day
    shorter. A future version should use ICE Endex's own calendar.
+
+## Weaknesses
+
+In rough order of how much they could matter:
+1. **Small sample, low power.** 92 events (87 at h = 1). Effects below about 1.8% per 10 mcm/d, or roughly 2.3
+   EUR/MWh for a median outage, would usually go unseen. The bands are wide at every horizon.
+2. **Unofficial prices on the wrong calendar.** TTF=F on Yahoo is the NYMEX listing of the TTF contract, not ICE
+   Endex's settlement, on the US calendar. Yahoo repeats a close on some ICE holidays (Deviations, note 3) and has no
+   row on some days ICE trades (US holidays such as Labor Day): a message on such a day counts from the next Yahoo day,
+   one ICE trading day late (e.g. 2023-292, Aasta Hansteen). Windows that cross a roll are dropped (2 events at
+   h = 1, 8 at h = 3, 15 at h = 5).
+3. **Lost is what Gassco expected in the first message, not what was lost.** Many outages ended sooner or later, or
+   changed size in later messages. The max-volume row (+0.34 [−0.14, +0.82]) is the closest check.
+4. **Day 0 is Gassco's publication.** Traders can hear earlier (operators, the platform, other UMMs), which would put
+   part of a move before day 0; the event-time curves show no such drift beyond their bands, but they are wide.
+5. **Controls are proxies.** Brent is Yahoo's BZ=F continuous front month (its own rolls are not adjusted). EUA is
+   CO2.L, an exchange-traded commodity on the London Stock Exchange, which starts 2021-10-18 and follows the LSE
+   calendar (3 events at h = 1 have no Brent or EUA close for their window). Other same-day news (weather, LNG, politics) is in the error
+   term.
+6. **Storage gap timing.** The gap is read on the gas day before day 0. AGSI+ publishes with a lag of about a day, so
+   it is close to what the market knew, not exactly it.
+7. **Data.** One main-sample event is not news (2020-16, Deviations note 1). The UMM history joins ACER's REMIT export
+   to Gassco's live feed; a gap where the two meet (early December 2026, after the last day 0 used) is not ruled out
+   and is an open question for the events hand-check (`docs/events-review.md`).
+8. **Many tests.** 36 β and γ bands are reported; one excludes 0 (the placebo γ). The main specification is the
+   result; the rest shows stability.
 
 ## Event study: the Phase 0 plan
 

@@ -63,9 +63,10 @@ Brief: `data/raw/prompts/phase-2.5-live-clear-for-everyone.md` (not committed). 
 
 ## Phase 3: event study (weeks 5–7)
 
-- [ ] Historical outages parsed and hand-checked
-- [ ] Regression, robustness and placebo as in section 7 (see `docs/analysis.md`)
-- [ ] Methods page on the site
+- [x] Historical outages parsed (`data/history/events.csv`, Phase 3b)
+- [ ] Historical outages hand-checked (`docs/events-review.md`: Conrad ticks the boxes)
+- [x] Regression, robustness and placebo as in section 7 (see `docs/analysis.md`; frozen 2026-12-10, Phase 3c)
+- [x] Methods page on the site (`#methods`, with the "What happens to the price?" panel, Phase 3d)
 
 **Done when:** I can state the result, its uncertainty and its main weakness in five
 sentences.

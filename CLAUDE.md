@@ -5,9 +5,11 @@ EU storage tracker, event study of TTF reactions to unplanned outages, shock sim
 Portfolio project for commodity-trading interviews: correctness and clarity beat features.
 
 ## Current phase
-Phase 2 (map, outages and storage) done and live at https://conrad288.github.io/north-sea-gas-monitor/
-(site: docs/frontend.md; deploy: docs/architecture.md). topology.csv hand-checked 2026-12-09
-(docs/topology-handcheck.md). Next: Phase 3 (event study).
+Phase 3 (event study) done except the events hand-check (docs/events-review.md, Conrad ticks it); next Phase 4
+(shock simulator). Live at https://conrad288.github.io/north-sea-gas-monitor/ with the "What happens to the price?"
+panel and its methods page (#methods). Spec, results, deviations and weaknesses: docs/analysis.md (the main
+specification is frozen: changes go under "Deviations from the frozen spec"). Phase 2 (map, outages, storage) done;
+site: docs/frontend.md; deploy: docs/architecture.md; topology.csv hand-checked 2026-12-09.
 
 ## Architecture
 - pipeline/ (Python 3.12): sources/ fetch + cache -> transform/ -> analysis/ -> writes data/public/*.json
@@ -18,6 +20,8 @@ Phase 2 (map, outages and storage) done and live at https://conrad288.github.io/
 
 ## Commands
 - Run pipeline: python -m pipeline.run --job hourly|daily|topology
+- Event study (by hand, Phase 3): python -m pipeline.run --job event_data (GIE history + data/history/events.csv,
+  needs GIE_API_KEY), then python -m pipeline.run --job event_study (-> data/public/event_study.json)
 - Tests: pytest pipeline/tests
 - Frontend dev: cd web && npm run dev
 - Frontend build: cd web && npm run build
