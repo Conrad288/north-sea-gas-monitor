@@ -120,7 +120,28 @@ stable; none of them is a second chance at significance, and none replaces the m
 
 ## Deviations from the frozen spec
 
-None so far.
+None in the estimation: every number in notebooks/03_event_study.ipynb sections 1-6 is the frozen specification as
+written. Three things were found after estimation (2026-12-10). They change no frozen number; each is shown next to
+the frozen result, not instead of it.
+
+1. **One main-sample event is not news (data).** `2020-16-unplanned` (Hammerfest LNG, the September 2020 fire):
+   ACER's export dates its version 1 to 2021-12-01 09:00 UTC, 14 months after the outage began, so it is also the
+   "first unplanned" message in the data description above. The market knew of this outage since 2020. Found
+   because its 549-day expected duration makes it alone set the Lost × expected duration row (leverage 1.00).
+   It stays in the frozen result. The main model without it is in notebook 03, section 7: h = 1 gives β = 0.36,
+   95% interval −0.93 to 1.66, n = 86, against 0.37 (−0.92 to 1.65) with it. It is listed in docs/events-review.md
+   for the hand-check. A future version should treat an event whose first message starts long before its
+   publication as a re-publication, not news.
+2. **Leverage 1 (numerical, not a change).** In the threshold-20 row two of the 36 events are the only ones in their
+   month, so their month dummies fit them exactly: residual 0, leverage 1, and HC3's term for them is 0/0. They add
+   nothing to β or its HC3 standard error, and dropping them gives identical numbers. In the Lost × duration row the
+   leverage-1 event is 2020-16 (note 1).
+3. **Yahoo rows on ICE Endex holidays (timing, not corrected).** Yahoo's TTF=F lists an unchanged close on Easter
+   Mondays and 26 December (8 days since 2021), when ICE Endex is closed. The frozen rule takes Yahoo's rows as
+   trading days, so an event can count from such a day. Two main-sample events have day 0 on Easter Monday
+   (2023-177 on 2023-04-10, 2026-173 on 2026-04-06). At h = 1 both drop out under the complete-case rule (the LSE
+   was closed too, so there is no EUA close). At h = 3 and 5 they are in, with windows one real trading day
+   shorter. A future version should use ICE Endex's own calendar.
 
 ## Event study: the Phase 0 plan
 

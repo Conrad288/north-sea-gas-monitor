@@ -33,6 +33,8 @@ dev = [
     # Reads the manual ACER XLSX export (scripts/build_acer_history.py). ACER loading is a local one-off;
     # CI only reads the committed data/history/acer_gassco_umm_messages.csv, so it stays out of runtime deps.
     "openpyxl>=3.1",
+    # Charts in notebooks/03_event_study.ipynb (the site draws its own SVG; the pipeline never imports it).
+    "matplotlib>=3.8",
 ]
 
 [tool.setuptools.packages.find]
