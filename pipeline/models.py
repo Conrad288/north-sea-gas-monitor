@@ -7,7 +7,7 @@ The public contracts (`data/public/*.json`, docs/architecture.md) are at the end
 `OutagesFile` / `Outage` for outages.json, `StorageFile` / `StoragePoint` / `CountryStorage` for
 storage.json, `FlowsFile` / `LandingPointFlow` / `FlowDay` for flows.json, `NominationsFile` / `ExitNomination`
 for nominations.json, `PricesFile` / `PricePoint` for prices.json, `EventStudyFile` (and its parts) for
-event_study.json, `NetworkFile` / `NetworkFeature`
+event_study.json, `SimulatorParamsFile` (and its parts) for simulator_params.json, `NetworkFile` / `NetworkFeature`
 / `NetworkFeatureProperties` for network.geojson and `MetaFile` / `DatasetMeta` for meta.json. Their
 timestamps are UTC and written as
 ISO 8601 with a "Z" (`UtcDatetime`); gas days are dates ("2026-12-06"). Changing one of them means
@@ -848,6 +848,388 @@ class EventStudyFile(BaseModel):
             # The site never forecasts: a historical average is not what the price "will" do.
             if re.search(r"\bwill\b", line, flags=re.IGNORECASE):
                 raise ValueError(f"no forecast language ('will') in event_study.json: {line!r}")
+        return self
+
+
+# ---------------------------------------------------------------------------------------------------
+# simulator_params.json: the shock simulator's inputs (pipeline/analysis/simulator_params.py, Phase 4b)
+# ---------------------------------------------------------------------------------------------------
+
+SimId = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
+# A capacities.csv row: the topology id, or "<pipeline id>:<from>><to>" for one section of a pipeline.
+CapacityId = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9-]+>[a-z0-9-]+)?$")]
+# A graph edge: a pipeline section (its capacity id), "inlet:<from>><to>" (a field's tie-in, a group member, a plant's
+# processing row without a pipeline) or "link:<from>><to>" (Draupner S to Draupner E).
+SimEdgeId = Annotated[str, Field(pattern=r"^([a-z0-9]+(-[a-z0-9]+)*|inlet|link):[a-z0-9-]+>[a-z0-9-]+$")]
+SimKind = Literal["field", "plant", "group", "hub", "pipeline", "landing_point"]
+# junction: a point where lines meet that is not a topology node (pipeline/config/sim_junctions.csv).
+SimNodeKind = Literal["field", "plant", "group", "hub", "landing_point", "junction"]
+SimEdgeKind = Literal["pipeline", "inlet", "link"]
+AssumptionId = Annotated[str, Field(pattern=r"^A-[a-z0-9]+(-[a-z0-9]+)*$")]
+NonNegative = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+Capacity = Annotated[float, Field(gt=0, allow_inf_nan=False)]
+
+
+def _no_will(text: str, where: str) -> None:
+    """The site never forecasts (Phase 4 brief): a simulation shows what follows from the inputs, not what "will" be."""
+    if re.search(r"\bwill\b", text, flags=re.IGNORECASE):
+        raise ValueError(f"no forecast language ('will') in {where}: {text!r}")
+
+
+class CapacityRecord(BaseModel):
+    """One row of pipeline/config/capacities.csv, empty cells as null. A null capacity is unknown: not modelled."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: CapacityId
+    topology_id: SimId
+    kind: SimKind
+    segment_from: SimId | None  # pipelines in the graph: the section's two ends
+    segment_to: SimId | None
+    capacity_mcmd: Capacity | None
+    basis: str | None  # "Gassco 2024 capacity table", "UMM technical capacity, max reported", ...
+    source: str | None
+    source_url: str | None
+    page_line: str | None  # where in the source: the table row, or the UMM message id
+    as_of: str | None  # "2024-12" (Gassco's table) or the UMM's publication day
+    note: str | None
+
+    @model_validator(mode="after")
+    def _sourced(self) -> CapacityRecord:
+        cited = (self.basis, self.source, self.source_url, self.page_line, self.as_of)
+        if self.capacity_mcmd is None:
+            if any(v is not None for v in cited):
+                raise ValueError(f"{self.id}: no capacity, so no basis or source either")
+            if not (self.note or "").startswith("unknown"):
+                raise ValueError(f"{self.id}: an unknown capacity says so in its note ('unknown...')")
+        elif any(v is None for v in cited):
+            raise ValueError(f"{self.id}: a capacity needs its basis, source, source_url, page_line and as_of")
+        if (self.segment_from is None) != (self.segment_to is None):
+            raise ValueError(f"{self.id}: segment_from and segment_to are set together")
+        if self.segment_from is not None and self.kind != "pipeline":
+            raise ValueError(f"{self.id}: only pipelines have sections")
+        expected = (self.topology_id if self.segment_from is None
+                    else f"{self.topology_id}:{self.segment_from}>{self.segment_to}")
+        if self.id != expected:
+            raise ValueError(f"{self.id}: the id of this row is {expected!r}")
+        return self
+
+
+class SimNode(BaseModel):
+    """A node of the routing graph: a topology node, a junction (sim_junctions.csv) or the SEGAL exit."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: SimId
+    name: str
+    kind: SimNodeKind
+    # The most gas through this node per day (a field's or group's output, a plant's or landing point's throughput);
+    # null: unknown, so not a limit (not modelled). Junctions have none.
+    capacity_mcmd: Capacity | None
+    capacity_id: CapacityId | None  # its capacities.csv row; null for junctions
+    on_map: bool  # network.geojson has a feature with this id (junctions and SEGAL do not)
+    # Exits every route to which passes through this node: today's nominations there are known to flow through it.
+    sole_supply_of: list[SimId]
+    note: str | None = None
+
+
+class SimEdge(BaseModel):
+    """A directed edge: gas can move from from_node to to_node. Routes are the union of topology.csv's rows."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: SimEdgeId
+    kind: SimEdgeKind
+    from_node: SimId
+    to_node: SimId
+    asset_id: SimId | None  # the pipeline, for pipeline sections; null for inlets and links
+    capacity_mcmd: Capacity | None  # pipeline sections: capacities.csv (null: unknown, not a limit); others: null
+    capacity_id: CapacityId | None
+    sole_supply_of: list[SimId]  # exits every route to which uses this edge
+
+    @model_validator(mode="after")
+    def _kind_fields(self) -> SimEdge:
+        if (self.kind == "pipeline") != (self.asset_id is not None):
+            raise ValueError(f"{self.id}: asset_id is set for pipeline sections and only for them")
+        if self.kind != "pipeline" and (self.capacity_mcmd is not None or self.capacity_id is not None):
+            raise ValueError(f"{self.id}: only pipeline sections carry a capacity")
+        if self.kind == "pipeline" and self.capacity_id != self.id:
+            raise ValueError(f"{self.id}: a pipeline section's capacity row has its id")
+        if self.kind != "pipeline" and not self.id.startswith(f"{self.kind}:"):
+            raise ValueError(f"{self.id}: a {self.kind} edge's id starts with '{self.kind}:'")
+        if not self.id.endswith(f":{self.from_node}>{self.to_node}"):
+            raise ValueError(f"{self.id}: the id ends with ':{self.from_node}>{self.to_node}'")
+        return self
+
+
+class SimExit(BaseModel):
+    """Where gas leaves the system: a landing point node, with Gassco's nomination for it (nominations.json)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: SimId  # node id = nominations.json exit id
+    name: str
+    country: str = Field(pattern=r"^[A-Z]{2}$")
+    eu: bool  # in the EU: counted by the "EU landing points only" option
+    nomination_mcmd: FlowMcmd  # on SimNominations.gas_day
+
+
+class SimAsset(BaseModel):
+    """Something the simulator can cut (or uprate): a topology node or pipeline, with what it reaches."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: SimId  # topology id
+    name: str
+    kind: SimKind
+    modelled: bool  # false: listed, but no effect is computed (reason says why)
+    reason: str | None  # why it is not modelled
+    nodes: list[SimId]  # graph nodes removed by a cut (the asset itself, for nodes)
+    edges: list[SimEdgeId]  # graph edges removed by a cut (a pipeline's sections)
+    # The default cut: a field's, plant's or group's highest reported technical capacity, a pipeline's capacity
+    # where gas enters it (its entry sections added), a landing point's published capacity (the simulator cuts
+    # today's nomination there instead). Null: unknown.
+    capacity_mcmd: Capacity | None
+    capacity_text: str | None  # how capacity_mcmd was found, with the arithmetic
+    capacity_ids: list[CapacityId]  # the capacities.csv rows behind it
+    reaches: list[SimId]  # exits gas from this asset can reach
+    sole_supply_of: list[SimId]  # exits every route to which passes through this asset
+    can_uprate: bool  # fields, plants and groups that are modelled
+
+    @model_validator(mode="after")
+    def _consistent(self) -> SimAsset:
+        if self.modelled == (self.reason is not None):
+            raise ValueError(f"{self.id}: reason is set exactly when the asset is not modelled")
+        if self.modelled and not self.reaches:
+            raise ValueError(f"{self.id}: a modelled asset reaches at least one exit")
+        if not set(self.sole_supply_of) <= set(self.reaches):
+            raise ValueError(f"{self.id}: sole_supply_of must be part of reaches")
+        if (self.capacity_mcmd is None) != (self.capacity_text is None):
+            raise ValueError(f"{self.id}: capacity_text explains capacity_mcmd")
+        if self.can_uprate and (not self.modelled or self.kind not in ("field", "plant", "group")):
+            raise ValueError(f"{self.id}: only modelled fields, plants and groups can be uprated")
+        return self
+
+
+class SimNominations(BaseModel):
+    """Which nominations.json the exits' nomination_mcmd come from. The site uses the live file when it is newer."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    gas_day: GasDay
+    as_of: UtcDatetime
+    source_url: str
+    other_mcmd: FlowMcmd  # Gassco's "other" exit: not a landing point, not modelled
+    ncs_total_mcmd: FlowMcmd
+
+
+class BaselineDay(BaseModel):
+    """One gas day of the projected EU storage path with no shock."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    date: GasDay
+    twh: NonNegative  # today's level plus the average profile's net injections up to this day
+    pct: NonNegative  # twh / capacity_twh x 100
+    # The lowest and highest of the paths from today's level with each gas year's own profile (the baseline's spread)
+    low_pct: NonNegative
+    high_pct: NonNegative
+    # EU % full on this calendar day in the band years (StoragePoint's 5-year band; null if one year has no value)
+    avg5y_pct: Finite | None
+    min5y_pct: Finite | None
+    max5y_pct: Finite | None
+
+    @model_validator(mode="after")
+    def _ordered(self) -> BaselineDay:
+        if not self.low_pct - 1e-6 <= self.pct <= self.high_pct + 1e-6:
+            raise ValueError(f"{self.date}: pct {self.pct} is outside its spread [{self.low_pct}, {self.high_pct}]")
+        band = (self.min5y_pct, self.avg5y_pct, self.max5y_pct)
+        if any(v is None for v in band) and any(v is not None for v in band):
+            raise ValueError(f"{self.date}: band values are all set or all null")
+        return self
+
+
+class BaselineVariant(BaseModel):
+    """The baseline built from one set of gas years: all five, or without 2022 (the robustness option)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: Literal["all", "ex2022"]
+    label: str
+    gas_years: list[str]  # "2021/22" = 1 Oct 2021 to 30 Sep 2022: the profile's years
+    spread_years: list[str]  # the gas years whose own paths give low_pct and high_pct
+    band_note: str  # which calendar years avg5y/min5y/max5y come from
+    days: list[BaselineDay]  # consecutive gas days, the start day first
+
+    @model_validator(mode="after")
+    def _consecutive(self) -> BaselineVariant:
+        dates = [d.date for d in self.days]
+        if any((b - a).days != 1 for a, b in zip(dates, dates[1:], strict=False)):
+            raise ValueError(f"{self.id}: days are consecutive gas days, oldest first")
+        return self
+
+
+class KeyDate(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    date: GasDay
+    label: str  # "1 Feb", "1 Apr (end of winter)", "1 Nov (start of winter)"
+
+
+class StorageBaseline(BaseModel):
+    """The no-shock EU storage path from the latest gas day in storage.json to the 1 Nov after the next 1 Apr."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    start_day: GasDay  # storage.json's latest gas day; its level is the first day of every variant
+    start_twh: NonNegative
+    start_pct: NonNegative
+    capacity_twh: Capacity  # EU working gas volume (GIE AGSI+) on capacity_day
+    capacity_day: GasDay
+    key_dates: list[KeyDate]
+    variants: list[BaselineVariant]  # "all" first, then "ex2022"
+    source_url: str
+    credit: str  # GIE's required credit
+
+    @model_validator(mode="after")
+    def _variants(self) -> StorageBaseline:
+        if [v.id for v in self.variants] != ["all", "ex2022"]:
+            raise ValueError("variants are 'all' then 'ex2022'")
+        for variant in self.variants:
+            first = variant.days[0]
+            if first.date != self.start_day or abs(first.twh - self.start_twh) > 1e-6:
+                raise ValueError(f"{variant.id}: the path starts at start_day's level")
+            days = {d.date for d in variant.days}
+            if any(k.date not in days for k in self.key_dates):
+                raise ValueError(f"{variant.id}: every key date is on the path")
+        return self
+
+
+class SimConversion(BaseModel):
+    """Volume to energy: 1 Sm3 = 11.111 kWh (40 MJ), so 1 mcm = 11.111 GWh = 0.011111 TWh."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    kwh_per_sm3: Capacity
+    twh_per_mcm: Capacity  # kwh_per_sm3 x 1e6 Sm3 / 1e9 kWh per TWh
+    source_url: str
+    source_quote: str
+
+    @model_validator(mode="after")
+    def _arithmetic(self) -> SimConversion:
+        if abs(self.twh_per_mcm - self.kwh_per_sm3 * 1e6 / 1e9) > 1e-12:
+            raise ValueError("twh_per_mcm must be kwh_per_sm3 x 1e6 / 1e9")
+        return self
+
+
+class SimPrice(BaseModel):
+    """The event study's numbers the simulator's price range needs (event_study.json's calculator and sample)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    as_of: UtcDatetime  # event_study.json's as_of
+    alpha: Finite
+    beta: Finite
+    gamma: Finite
+    cov: list[list[Finite]]  # 3 x 3, order (alpha, beta, gamma), HC3
+    t_critical: float = Field(gt=0)
+    lost_unit_mcmd: Capacity
+    lost_range_mcmd: tuple[Finite, Finite]
+    gap_range_pp: tuple[Finite, Finite]
+    # Expected durations (event_stop - event_start of the first message) in the main sample, without the event that is
+    # not news (2020-16: a 549-day outage first published 14 months late), in days.
+    duration_range_days: tuple[Finite, Finite]
+    first_day0: date
+    last_day0: date
+    n_events: int = Field(ge=1)
+
+    @model_validator(mode="after")
+    def _shapes(self) -> SimPrice:
+        if len(self.cov) != 3 or any(len(row) != 3 for row in self.cov):
+            raise ValueError("cov must be 3 x 3")
+        for name in ("lost_range_mcmd", "gap_range_pp", "duration_range_days"):
+            low, high = getattr(self, name)
+            if low > high:
+                raise ValueError(f"{name} is not (low, high)")
+        return self
+
+
+class Assumption(BaseModel):
+    """One line of the simulator's Assumptions panel and of the methods page's "How the simulator works"."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: AssumptionId
+    label: str  # short name
+    value: str  # the setting, with its number
+    detail: str  # why, in plain words
+    source: str  # where the number or rule comes from
+    source_url: str | None
+
+    @model_validator(mode="after")
+    def _plain(self) -> Assumption:
+        for text in (self.label, self.value, self.detail):
+            if not text.strip():
+                raise ValueError(f"{self.id}: empty text")
+            _no_will(text, f"assumption {self.id}")
+        return self
+
+
+class SimulatorParamsFile(BaseModel):
+    """data/public/simulator_params.json: everything the shock simulator (web/src/sim/) computes from.
+
+    Built by `--job simulator_params` and refreshed by the daily job. as_of is storage.json's: the input that moves
+    every day. The graph and capacities change only with pipeline/config/; the price block only with event_study.json.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    generated_at: UtcDatetime
+    as_of: UtcDatetime
+    nodes: list[SimNode]
+    edges: list[SimEdge]
+    exits: list[SimExit]
+    assets: list[SimAsset]
+    capacities: list[CapacityRecord]  # pipeline/config/capacities.csv, in file order
+    nominations: SimNominations
+    baseline: StorageBaseline
+    conversion: SimConversion
+    price: SimPrice
+    assumptions: list[Assumption]
+
+    @model_validator(mode="after")
+    def _references(self) -> SimulatorParamsFile:
+        nodes = {n.id: n for n in self.nodes}
+        capacities = {c.id: c for c in self.capacities}
+        edges = {e.id for e in self.edges}
+        for name, ids in (("node", [n.id for n in self.nodes]), ("edge", [e.id for e in self.edges]),
+                          ("asset", [a.id for a in self.assets]), ("capacity", [c.id for c in self.capacities]),
+                          ("exit", [x.id for x in self.exits]), ("assumption", [a.id for a in self.assumptions])):
+            if len(set(ids)) != len(ids):
+                raise ValueError(f"{name} ids repeat")
+        for node in self.nodes:
+            if node.capacity_id is not None:
+                row = capacities.get(node.capacity_id)
+                if row is None or row.capacity_mcmd != node.capacity_mcmd:
+                    raise ValueError(f"node {node.id}: capacity must be its capacities.csv row's")
+        for edge in self.edges:
+            if edge.from_node not in nodes or edge.to_node not in nodes:
+                raise ValueError(f"edge {edge.id}: unknown node")
+            if edge.capacity_id is not None:
+                row = capacities.get(edge.capacity_id)
+                if row is None or row.capacity_mcmd != edge.capacity_mcmd:
+                    raise ValueError(f"edge {edge.id}: capacity must be its capacities.csv row's")
+        exit_ids = {x.id for x in self.exits}
+        for exit_ in self.exits:
+            if exit_.id not in nodes or nodes[exit_.id].kind != "landing_point":
+                raise ValueError(f"exit {exit_.id}: not a landing point node")
+        for asset in self.assets:
+            if any(n not in nodes for n in asset.nodes) or any(e not in edges for e in asset.edges):
+                raise ValueError(f"asset {asset.id}: unknown node or edge")
+            if any(c not in capacities for c in asset.capacity_ids):
+                raise ValueError(f"asset {asset.id}: unknown capacity row")
+            if not set(asset.reaches) <= exit_ids:
+                raise ValueError(f"asset {asset.id}: reaches something that is not an exit")
         return self
 
 

@@ -14,6 +14,7 @@ import type {
   NominationsFile,
   OutagesFile,
   PricesFile,
+  SimulatorParamsFile,
   StorageFile,
 } from '../types/contracts';
 
@@ -119,6 +120,12 @@ export function checkMeta(data: unknown): string[] {
   if (eventStudy !== undefined) {
     if (!isObject(eventStudy)) p.push('datasets.event_study: should be an object');
     else for (const key of ['name', 'as_of', 'source_url', 'credit']) expectField(p, 'datasets.event_study.', eventStudy, key, isString, 'a string');
+  }
+  // Phase 4's simulator inputs: the storage path is AGSI+ data, so GIE's credit comes with it.
+  const simulator = data.datasets.simulator_params;
+  if (simulator !== undefined) {
+    if (!isObject(simulator)) p.push('datasets.simulator_params: should be an object');
+    else for (const key of ['name', 'as_of', 'source_url', 'credit']) expectField(p, 'datasets.simulator_params.', simulator, key, isString, 'a string');
   }
   return firstFew(p);
 }
@@ -407,6 +414,105 @@ export function checkEventStudy(data: unknown): string[] {
     else for (const key of keys) expectField(p, `${block}.`, value, key, isNumber, 'a number');
   }
   return firstFew(p);
+}
+
+const isStringList: Check = (v) => Array.isArray(v) && v.every((s) => typeof s === 'string');
+
+/**
+ * simulator_params.json (pydantic SimulatorParamsFile): the shock simulator's graph, baseline, price block and
+ * assumptions. Beyond the shapes, the graph must hang together: every edge, exit and asset names nodes that exist.
+ */
+export function checkSimulatorParams(data: unknown): string[] {
+  if (!isObject(data)) return ['is not a JSON object'];
+  const p: string[] = [];
+  expectField(p, '', data, 'as_of', isString, 'a timestamp string');
+  const lists = ['nodes', 'edges', 'exits', 'assets', 'capacities', 'assumptions'] as const;
+  for (const key of lists) if (!Array.isArray(data[key])) p.push(`${key}: missing or not a list`);
+  if (p.length) return firstFew(p);
+  const nodes = new Set<string>();
+  (data.nodes as unknown[]).forEach((node, i) => {
+    if (!isObject(node)) return void p.push(`nodes[${i}]: not an object`);
+    expectField(p, `nodes[${i}].`, node, 'id', isString, 'a string');
+    expectField(p, `nodes[${i}].`, node, 'name', isString, 'a string');
+    expectField(p, `nodes[${i}].`, node, 'kind', oneOf('field', 'plant', 'group', 'hub', 'landing_point', 'junction'), 'a node kind');
+    expectField(p, `nodes[${i}].`, node, 'capacity_mcmd', orNull(isNumber), 'a number or null');
+    expectField(p, `nodes[${i}].`, node, 'sole_supply_of', isStringList, 'a list of exit ids');
+    nodes.add(String(node.id));
+  });
+  const edges = new Set<string>();
+  (data.edges as unknown[]).forEach((edge, i) => {
+    if (!isObject(edge)) return void p.push(`edges[${i}]: not an object`);
+    expectField(p, `edges[${i}].`, edge, 'id', isString, 'a string');
+    expectField(p, `edges[${i}].`, edge, 'kind', oneOf('pipeline', 'inlet', 'link'), 'pipeline | inlet | link');
+    expectField(p, `edges[${i}].`, edge, 'capacity_mcmd', orNull(isNumber), 'a number or null');
+    expectField(p, `edges[${i}].`, edge, 'sole_supply_of', isStringList, 'a list of exit ids');
+    for (const end of ['from_node', 'to_node']) {
+      if (!nodes.has(String(edge[end]))) p.push(`edges[${i}].${end}: ${JSON.stringify(edge[end])} is not a node`);
+    }
+    edges.add(String(edge.id));
+  });
+  (data.exits as unknown[]).forEach((exit, i) => {
+    if (!isObject(exit)) return void p.push(`exits[${i}]: not an object`);
+    if (!nodes.has(String(exit.id))) p.push(`exits[${i}].id: ${JSON.stringify(exit.id)} is not a node`);
+    expectField(p, `exits[${i}].`, exit, 'name', isString, 'a string');
+    expectField(p, `exits[${i}].`, exit, 'eu', isBoolean, 'true or false');
+    expectField(p, `exits[${i}].`, exit, 'nomination_mcmd', isNumber, 'a number');
+  });
+  (data.assets as unknown[]).forEach((asset, i) => {
+    if (!isObject(asset)) return void p.push(`assets[${i}]: not an object`);
+    for (const key of ['id', 'name', 'kind']) expectField(p, `assets[${i}].`, asset, key, isString, 'a string');
+    for (const key of ['modelled', 'can_uprate']) expectField(p, `assets[${i}].`, asset, key, isBoolean, 'true or false');
+    expectField(p, `assets[${i}].`, asset, 'capacity_mcmd', orNull(isNumber), 'a number or null');
+    for (const key of ['nodes', 'edges', 'reaches', 'sole_supply_of']) expectField(p, `assets[${i}].`, asset, key, isStringList, 'a list');
+    if (isStringList(asset.nodes) && (asset.nodes as string[]).some((n) => !nodes.has(n))) p.push(`assets[${i}].nodes: unknown node`);
+    if (isStringList(asset.edges) && (asset.edges as string[]).some((e) => !edges.has(e))) p.push(`assets[${i}].edges: unknown edge`);
+  });
+  const baseline = data.baseline;
+  if (!isObject(baseline)) p.push('baseline: missing');
+  else {
+    expectField(p, 'baseline.', baseline, 'start_day', isString, 'a date string');
+    expectField(p, 'baseline.', baseline, 'capacity_twh', isNumber, 'a number');
+    expectField(p, 'baseline.', baseline, 'credit', isString, "GIE's credit");
+    const variants = baseline.variants;
+    if (!Array.isArray(variants) || variants.length !== 2) p.push('baseline.variants: should be two variants');
+    else variants.forEach((variant: unknown, i) => {
+      if (!isObject(variant) || !Array.isArray(variant.days) || variant.days.length === 0) return void p.push(`baseline.variants[${i}]: no days`);
+      variant.days.forEach((day: unknown, j) => {
+        if (!isObject(day)) return void p.push(`baseline.variants[${i}].days[${j}]: not an object`);
+        expectField(p, `baseline.variants[${i}].days[${j}].`, day, 'date', isString, 'a date string');
+        for (const key of ['twh', 'pct', 'low_pct', 'high_pct']) expectField(p, `baseline.variants[${i}].days[${j}].`, day, key, isNumber, 'a number');
+        expectField(p, `baseline.variants[${i}].days[${j}].`, day, 'avg5y_pct', orNull(isNumber), 'a number or null');
+      });
+    });
+  }
+  const conversion = data.conversion;
+  if (!isObject(conversion)) p.push('conversion: missing');
+  else expectField(p, 'conversion.', conversion, 'twh_per_mcm', isNumber, 'a number');
+  const price = data.price;
+  if (!isObject(price)) p.push('price: missing');
+  else {
+    for (const key of ['alpha', 'beta', 'gamma', 't_critical', 'lost_unit_mcmd', 'n_events']) expectField(p, 'price.', price, key, isNumber, 'a number');
+    for (const key of ['lost_range_mcmd', 'gap_range_pp', 'duration_range_days']) expectField(p, 'price.', price, key, isNumberPair, '[low, high]');
+    const cov = price.cov;
+    if (!Array.isArray(cov) || cov.length !== 3 || !cov.every((row) => Array.isArray(row) && row.length === 3 && row.every((v) => isNumber(v)))) {
+      p.push('price.cov: should be a 3 x 3 list of numbers');
+    }
+  }
+  (data.assumptions as unknown[]).forEach((a, i) => {
+    if (!isObject(a)) return void p.push(`assumptions[${i}]: not an object`);
+    for (const key of ['id', 'label', 'value', 'detail', 'source']) expectField(p, `assumptions[${i}].`, a, key, isString, 'a string');
+  });
+  return firstFew(p);
+}
+
+/**
+ * The simulator's inputs, fetched when the simulator first opens (about 300 kB: not part of the first page load).
+ * Throws DataLoadError like loadSiteData.
+ */
+export async function loadSimulatorParams(): Promise<SimulatorParamsFile> {
+  const result = await fetchChecked('data/simulator_params.json', checkSimulatorParams);
+  if ('problems' in result) throw new DataLoadError([result]);
+  return result.data as SimulatorParamsFile;
 }
 
 /** Load every file the site needs, in parallel, then the optional ones meta.json lists. Throws DataLoadError. */

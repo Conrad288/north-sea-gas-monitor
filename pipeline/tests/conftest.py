@@ -8,6 +8,9 @@ Stated exceptions for reading (read-only):
 - The outage transform reads the committed pipeline/config/asset_aliases.csv (rule 5, topology_id), so the
   synthetic UMM stores use only asset names that are in it.
 - The nominations transform reads the committed pipeline/config/points.yaml (names, countries, the Norway total).
+- test_simulator_params.py reads the committed pipeline/config/ (capacities.csv, sim_junctions.csv, the topology),
+  data/history/ (gie_eu_daily.csv, events.csv, both UMM stores) and storage.json, nominations.json and
+  event_study.json in data/public/, to check the simulator's inputs against them; the job itself writes to tmp_path.
 
 Fixtures that are real responses, saved once: gassco_realtime_atom.xml (Gassco's realTimeAtom.xml, fetched
 2026-12-09 15:03 UTC) and yahoo_ttf_2026-10-01_2026-12-09.csv (Yahoo TTF=F via yfinance, fetched 2026-12-09
@@ -164,6 +167,22 @@ def offline_prices(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> OfflinePr
     monkeypatch.setattr(prices, "utc_now", lambda: PRICES_NOW)
     monkeypatch.setattr(publish, "PUBLIC_DIR", tmp_path / "public")
     return fake
+
+
+# The daily job's steps as run.py defines them, read before any test changes them (test_simulator_params.py checks
+# the order).
+DAILY_STEP_NAMES = tuple(run.DAILY_STEPS)
+
+
+@pytest.fixture(autouse=True)
+def _daily_without_simulator_params(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test: the daily job runs without its simulator_params step.
+
+    That step reads files the other steps do not write (nominations.json, event_study.json) and the committed config
+    and history; the daily-job tests run in an empty data/public/ in tmp_path, where it would fail. It is tested on
+    its own in test_simulator_params.py.
+    """
+    monkeypatch.delitem(run.DAILY_STEPS, "simulator_params", raising=False)
 
 
 @pytest.fixture(autouse=True)

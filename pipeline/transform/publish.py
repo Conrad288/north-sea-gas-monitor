@@ -50,6 +50,7 @@ from pipeline.models import (
     NominationsFile,
     OutagesFile,
     PricesFile,
+    SimulatorParamsFile,
     StorageFile,
     format_utc,
 )
@@ -130,7 +131,19 @@ OUTAGES_CHECK_REFRESH = timedelta(hours=6)
 # would slip to the seventh run, and the 7 h warning would show for the minutes that run takes to deploy.
 OUTAGES_CHECK_SLACK = timedelta(minutes=10)
 
-DataFile = OutagesFile | StorageFile | FlowsFile | NetworkFile | NominationsFile | PricesFile | EventStudyFile
+SIMULATOR_PARAMS_FILENAME = "simulator_params.json"
+SIMULATOR_PARAMS_DATASET_ID = "simulator_params"
+SIMULATOR_PARAMS_NAME = "Shock simulator inputs"
+# Every number in it is traced in its capacities table and assumptions list; the config it is built from:
+SIMULATOR_PARAMS_SOURCE_URL = "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/pipeline/config/capacities.csv"
+# Its sources: Gassco (capacity table, UMM technical capacities, nominations), GIE (the storage path: credit
+# required), the event study.
+SIMULATOR_PARAMS_CREDIT = (
+    f"Capacities and nominations: Gassco · Storage: {STORAGE_CREDIT} · Price range: the event study on this site"
+)
+
+DataFile = (OutagesFile | StorageFile | FlowsFile | NetworkFile | NominationsFile | PricesFile | EventStudyFile
+            | SimulatorParamsFile)
 
 
 class NetworkTooLargeError(ValueError):
@@ -212,6 +225,15 @@ def publish_event_study(event_study: EventStudyFile, public_dir: Path | None = N
     return _publish(public_dir or PUBLIC_DIR, EVENT_STUDY_FILENAME, event_study, EVENT_STUDY_DATASET_ID, entry,
                     summary=f"main beta {main.beta.estimate:+.3f} [{main.beta.ci_low:+.3f}, {main.beta.ci_high:+.3f}] "
                             f"% per 10 mcm/d, n = {main.n}")
+
+
+def publish_simulator_params(params: SimulatorParamsFile, public_dir: Path | None = None) -> PublishResult:
+    """Write simulator_params.json and its meta.json entry (with GIE's credit), unless nothing but generated_at changed."""
+    entry = DatasetMeta(name=SIMULATOR_PARAMS_NAME, as_of=params.as_of, source_url=SIMULATOR_PARAMS_SOURCE_URL,
+                        credit=SIMULATOR_PARAMS_CREDIT)
+    return _publish(public_dir or PUBLIC_DIR, SIMULATOR_PARAMS_FILENAME, params, SIMULATOR_PARAMS_DATASET_ID, entry,
+                    summary=f"{len(params.nodes)} nodes, {len(params.edges)} edges, baseline from "
+                            f"{params.baseline.start_day}, nominations gas day {params.nominations.gas_day}")
 
 
 def network_bytes(network: NetworkFile) -> bytes:

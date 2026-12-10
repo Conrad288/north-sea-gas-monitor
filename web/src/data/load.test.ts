@@ -8,12 +8,14 @@ import {
   checkNominations,
   checkOutages,
   checkPrices,
+  checkSimulatorParams,
   checkStorage,
   DataLoadError,
+  loadSimulatorParams,
   loadSiteData,
 } from './load';
 import {copy, flows, land, meta, network, nominations, outages, prices, storage} from '../test/fixtures';
-import {realEventStudy, realMeta} from '../test/realData';
+import {realEventStudy, realMeta, realSimulatorParams} from '../test/realData';
 
 describe('checkFlows', () => {
   it('accepts a good file', () => {
@@ -188,6 +190,30 @@ describe('loadSiteData', () => {
       'main.beta.ci_low: missing',
       'calculator.cov: should be a 3 x 3 list of numbers',
     ]);
+  });
+
+  it('checks the simulator_params entry (GIE credit included) and file, and loads the file on demand', async () => {
+    const listed = copy(meta) as unknown as {datasets: Record<string, unknown>};
+    listed.datasets.simulator_params = {name: 'Simulator', as_of: '2026-12-09T05:00:00Z', source_url: 'https://example.org'};
+    expect(checkMeta(listed)).toEqual(['datasets.simulator_params.credit: missing']);
+    expect(realMeta().datasets.simulator_params?.credit).toContain('Data: GIE (Gas Infrastructure Europe) AGSI+');
+    const params = realSimulatorParams();
+    expect(checkSimulatorParams(params)).toEqual([]);
+    expect(checkSimulatorParams('<html>')).toEqual(['is not a JSON object']);
+    const broken = copy(params);
+    broken.edges[0] = {...broken.edges[0]!, to_node: 'atlantis'};
+    broken.assets[0] = {...broken.assets[0]!, edges: ['nowhere']};
+    (broken.price as {cov: unknown}).cov = [[1]];
+    expect(checkSimulatorParams(broken)).toEqual([
+      'edges[0].to_node: "atlantis" is not a node',
+      'assets[0].edges: unknown edge',
+      'price.cov: should be a 3 x 3 list of numbers',
+    ]);
+    const asked = serve({'data/simulator_params.json': params});
+    expect((await loadSimulatorParams()).exits).toHaveLength(params.exits.length);
+    expect(asked).toHaveLength(1);
+    serve({});
+    await expect(loadSimulatorParams()).rejects.toBeInstanceOf(DataLoadError);
   });
 
   it('loads prices.json when listed, and fails loudly if a listed file is missing', async () => {

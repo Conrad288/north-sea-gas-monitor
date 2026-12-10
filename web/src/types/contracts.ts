@@ -162,7 +162,8 @@ export interface EventStudyFile {
   frozen_commit: string;
   /** The frozen main specification in a few plain lines (the full text: docs/analysis.md at frozen_commit). */
   spec: string[];
-  /** What the result does and does not show: 3-5 plain lines with their numbers, never "will". */
+  /** What the result does and does not show (3-5 lines with their numbers), then the main weaknesses: at most
+   * 8 lines, never "will". */
   findings: string[];
   sample: {
     first_day0: string;
@@ -203,6 +204,199 @@ export interface EventStudyFile {
   };
   /** Checks found after estimation (docs/analysis.md, "Deviations"); not the result. */
   post_hoc: Estimate[];
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// simulator_params.json (Phase 4)
+// ------------------------------------------------------------------------------------------------------------
+
+/** pydantic `SimKind`: what a simulator asset is. */
+export type SimKind = 'field' | 'plant' | 'group' | 'hub' | 'pipeline' | 'landing_point';
+/** pydantic `SimNodeKind`: a junction is where lines meet without a topology node (sim_junctions.csv). */
+export type SimNodeKind = 'field' | 'plant' | 'group' | 'hub' | 'landing_point' | 'junction';
+/** pydantic `SimEdgeKind`: a pipeline section, a field's tie-in or group member (inlet), or Draupner S -> E (link). */
+export type SimEdgeKind = 'pipeline' | 'inlet' | 'link';
+
+/** pydantic `CapacityRecord`: one row of pipeline/config/capacities.csv. A null capacity is unknown: not modelled. */
+export interface CapacityRecord {
+  /** The topology id, or "<pipeline id>:<from>><to>" for one section of a pipeline. */
+  id: string;
+  topology_id: string;
+  kind: SimKind;
+  segment_from: string | null;
+  segment_to: string | null;
+  capacity_mcmd: number | null;
+  basis: string | null;
+  source: string | null;
+  source_url: string | null;
+  /** Where in the source: the table row, or the UMM message id. */
+  page_line: string | null;
+  /** "2024-12" (Gassco's table) or the UMM's publication day. */
+  as_of: string | null;
+  note: string | null;
+}
+
+/** pydantic `SimNode`: a node of the routing graph. */
+export interface SimNode {
+  id: string;
+  name: string;
+  kind: SimNodeKind;
+  /** The most gas through this node per day; null: unknown, so not a limit. */
+  capacity_mcmd: number | null;
+  capacity_id: string | null;
+  /** network.geojson has a feature with this id (junctions and SEGAL do not). */
+  on_map: boolean;
+  /** Exits every route to which passes through this node. */
+  sole_supply_of: string[];
+  note: string | null;
+}
+
+/** pydantic `SimEdge`: gas can move from from_node to to_node. */
+export interface SimEdge {
+  id: string;
+  kind: SimEdgeKind;
+  from_node: string;
+  to_node: string;
+  /** The pipeline, for pipeline sections. */
+  asset_id: string | null;
+  /** Pipeline sections: capacities.csv (null: unknown, not a limit). Inlets and links: null. */
+  capacity_mcmd: number | null;
+  capacity_id: string | null;
+  sole_supply_of: string[];
+}
+
+/** pydantic `SimExit`: a landing point, with Gassco's nomination on SimNominations.gas_day. */
+export interface SimExit {
+  id: string;
+  name: string;
+  country: string;
+  /** In the EU: counted by the "EU landing points only" option. */
+  eu: boolean;
+  nomination_mcmd: number;
+}
+
+/** pydantic `SimAsset`: something the simulator can cut (or uprate). */
+export interface SimAsset {
+  id: string;
+  name: string;
+  kind: SimKind;
+  modelled: boolean;
+  /** Why it is not modelled. */
+  reason: string | null;
+  nodes: string[];
+  edges: string[];
+  /** The default cut (a landing point is cut by today's nomination instead); null: unknown. */
+  capacity_mcmd: number | null;
+  /** How capacity_mcmd was found, with the arithmetic. */
+  capacity_text: string | null;
+  capacity_ids: string[];
+  reaches: string[];
+  sole_supply_of: string[];
+  can_uprate: boolean;
+}
+
+/** pydantic `SimNominations`: which nominations.json the exits' values come from. */
+export interface SimNominations {
+  gas_day: GasDay;
+  as_of: UtcDatetime;
+  source_url: string;
+  /** Gassco's "other" exit: not a landing point, not modelled. */
+  other_mcmd: number;
+  ncs_total_mcmd: number;
+}
+
+/** pydantic `BaselineDay`: one gas day of the projected EU storage path with no shock. */
+export interface BaselineDay {
+  date: GasDay;
+  twh: number;
+  pct: number;
+  /** The lowest and highest of the paths from today's level with each gas year's own profile. */
+  low_pct: number;
+  high_pct: number;
+  /** EU % full on this calendar day in the band years (null if one year has no value). */
+  avg5y_pct: number | null;
+  min5y_pct: number | null;
+  max5y_pct: number | null;
+}
+
+/** pydantic `BaselineVariant`: all five gas years, or without 2022. */
+export interface BaselineVariant {
+  id: 'all' | 'ex2022';
+  label: string;
+  gas_years: string[];
+  spread_years: string[];
+  band_note: string;
+  /** Consecutive gas days, the start day first. */
+  days: BaselineDay[];
+}
+
+/** pydantic `StorageBaseline`. */
+export interface StorageBaseline {
+  start_day: GasDay;
+  start_twh: number;
+  start_pct: number;
+  /** EU working gas volume (GIE AGSI+) on capacity_day, TWh. */
+  capacity_twh: number;
+  capacity_day: GasDay;
+  key_dates: {date: GasDay; label: string}[];
+  /** "all" first, then "ex2022". */
+  variants: BaselineVariant[];
+  source_url: string;
+  credit: string;
+}
+
+/** pydantic `SimConversion`: 1 Sm3 = 11.111 kWh, so 1 mcm = 0.011111 TWh. */
+export interface SimConversion {
+  kwh_per_sm3: number;
+  twh_per_mcm: number;
+  source_url: string;
+  source_quote: string;
+}
+
+/** pydantic `SimPrice`: the event study's numbers the price range needs. */
+export interface SimPrice {
+  as_of: UtcDatetime;
+  alpha: number;
+  beta: number;
+  gamma: number;
+  /** 3 x 3, order (alpha, beta, gamma), HC3. */
+  cov: number[][];
+  t_critical: number;
+  lost_unit_mcmd: number;
+  lost_range_mcmd: [number, number];
+  gap_range_pp: [number, number];
+  /** Expected durations in the main sample, without the event that is not news, days. */
+  duration_range_days: [number, number];
+  first_day0: string;
+  last_day0: string;
+  n_events: number;
+}
+
+/** pydantic `Assumption`: one line of the Assumptions panel and of "How the simulator works". */
+export interface Assumption {
+  id: string;
+  label: string;
+  value: string;
+  detail: string;
+  source: string;
+  source_url: string | null;
+}
+
+/** pydantic `SimulatorParamsFile`: data/public/simulator_params.json. */
+export interface SimulatorParamsFile {
+  generated_at: UtcDatetime;
+  /** storage.json's as_of: the input that moves every day. */
+  as_of: UtcDatetime;
+  nodes: SimNode[];
+  edges: SimEdge[];
+  exits: SimExit[];
+  assets: SimAsset[];
+  capacities: CapacityRecord[];
+  nominations: SimNominations;
+  baseline: StorageBaseline;
+  conversion: SimConversion;
+  price: SimPrice;
+  assumptions: Assumption[];
 }
 
 // ------------------------------------------------------------------------------------------------------------

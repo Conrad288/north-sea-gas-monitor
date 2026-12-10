@@ -2,10 +2,11 @@
 
 Usage:
     python -m pipeline.run --job hourly   # outages (Gassco UMM feed) and same-day nominations (Gassco), independently
-    python -m pipeline.run --job daily    # storage (GIE AGSI+), flows (ENTSOG) and TTF prices (Yahoo), independently
+    python -m pipeline.run --job daily    # storage (GIE AGSI+), flows (ENTSOG), TTF prices (Yahoo), simulator inputs
     python -m pipeline.run --job topology # network.geojson from Sodir + pipeline/config (by hand only)
     python -m pipeline.run --job event_data  # Phase 3: GIE EU history + events.csv in data/history/ (by hand only)
     python -m pipeline.run --job event_study # Phase 3: the estimates -> data/public/event_study.json (by hand only)
+    python -m pipeline.run --job simulator_params  # Phase 4: the shock simulator's inputs (also a daily step)
 
 hourly and daily match the two GitHub Actions schedules described in docs/architecture.md. topology is not
 scheduled: the network changes rarely, and its config is checked by hand, so it runs when that config changes.
@@ -176,11 +177,27 @@ def run_prices() -> None:
     publish.publish_prices(prices_file, publish.PUBLIC_DIR)
 
 
+def run_simulator_params() -> None:
+    """The shock simulator's inputs -> simulator_params.json (pipeline/analysis/simulator_params.py).
+
+    Reads committed files only (pipeline/config/, data/history/, and storage.json, nominations.json and
+    event_study.json in data/public/), so it needs no key and sends no request. In the daily job it runs after the
+    storage step: the baseline starts from the storage level just written.
+    """
+    from pipeline.analysis import simulator_params
+
+    content = simulator_params.build_file(utc_now().replace(microsecond=0))
+    logger.info("Simulator parameters:\n%s", simulator_params.describe(content))
+    publish.publish_simulator_params(content)
+
+
 # The daily job's steps. Each runs even if an earlier one failed: one broken source must not block the others.
+# simulator_params comes last: it reads storage.json as the storage step left it.
 DAILY_STEPS: dict[str, Callable[[], None]] = {
     "storage": run_storage,
     "flows": run_flows,
     "prices": run_prices,
+    "simulator_params": run_simulator_params,
 }
 
 
@@ -190,7 +207,8 @@ def utc_now() -> datetime:
 
 
 def run_daily() -> None:
-    """Daily job: storage (GIE AGSI+), flows (ENTSOG) and prices (Yahoo TTF=F), each written if it succeeds.
+    """Daily job: storage (GIE AGSI+), flows (ENTSOG), prices (Yahoo TTF=F) and the simulator's inputs (from the
+    files just written), each written if it succeeds.
 
     A step that fails is logged with its traceback and the next step still runs; the job then raises, so
     the process exits 1 and the scheduler shows the run as failed, while the files of the steps that
@@ -276,6 +294,7 @@ JOBS: dict[str, Callable[[], None]] = {
     "topology": run_topology,
     "event_data": run_event_data,
     "event_study": run_event_study,
+    "simulator_params": run_simulator_params,
 }
 
 
