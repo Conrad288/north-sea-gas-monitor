@@ -71,12 +71,20 @@ Brief: `data/raw/prompts/phase-2.5-live-clear-for-everyone.md` (not committed). 
 **Done when:** I can state the result, its uncertainty and its main weakness in five
 sentences.
 
-## Phase 4: shock simulator (weeks 7–9)
+## Phase 4: shock simulator (weeks 7–9; done 2026-12-10)
 
-- [ ] Balance model and `simulator_params.json`
-- [ ] Simulator panel: pick asset, size and duration; storage path and price band;
-      assumptions panel
-- [ ] Preset scenario: Troll offline in September
+Brief: `data/raw/prompts/phase-4-simulator.md` (not committed). Report: `data/raw/reports/phase-4-simulator.md`.
+
+- [x] Balance model and `simulator_params.json`: Gassco's published pipeline capacities
+      (`pipeline/config/capacities.csv`), the baseline storage path, the routing graph and the assumptions (Phase 4b);
+      the model in `web/src/sim/`: rerouting by maximum flow with its bottleneck, storage via 11.111 kWh/Sm³, the event
+      study's price range, every unknown flagged (Phase 4c)
+- [x] Simulator panel: pick asset (map or list), size and duration; storage path and price band;
+      assumptions panel; Simple/Trader words, `#sim=` links, keyboard and mobile; "How the simulator works" on the
+      methods page; Lighthouse accessibility 100 (Phase 4d, docs/design.md "Simulate an outage")
+- [x] Preset scenario: Troll offline in September (with Troll/Kollsnes 3 days, Nyhamna 2 weeks, Europipe II 1 week,
+      Kårstø 5 days and Troll +10 mcm/d; extrapolations named)
+- [x] Probe for a free near-term gas price (Phase 4e, docs/data-sources.md "Candidates"; nothing used yet)
 
 **Done when:** every output can be traced back to an input and an assumption.
 
