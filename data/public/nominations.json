@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-10T05:23:46Z",
-  "as_of": "2026-12-10T05:23:10Z",
+  "generated_at": "2026-12-10T07:23:47Z",
+  "as_of": "2026-12-10T07:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-10",
-  "updated_at": "2026-12-10T05:23:10Z",
+  "updated_at": "2026-12-10T07:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -32,7 +32,7 @@
       "name": "Nybro (Baltic Pipe)",
       "gassco_name": "Exit Nomination Nybro (MSm3)",
       "country": "DK",
-      "nomination_mcmd": 21.4,
+      "nomination_mcmd": 21.5,
       "in_norway_total": true,
       "note": null
     },
@@ -62,7 +62,7 @@
       "name": "Easington",
       "gassco_name": "Exit Nomination Easington (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 68.3,
+      "nomination_mcmd": 68.2,
       "in_norway_total": true,
       "note": null
     },
