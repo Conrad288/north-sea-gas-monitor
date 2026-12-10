@@ -11,6 +11,18 @@ export const TOUR_TEXT = {
   buttons: {next: 'Next', back: 'Back', done: 'Done', skip: 'Skip tour', start: 'Take the tour'},
   /** The word before a card's sources (a card with `sources` shows "Source: <links>"). */
   source: 'Source',
+  /**
+   * Where each card's subject is on the screen (Phase 4.5): the last line of the card, while the tile and tab it
+   * names are outlined (tourSteps.ts `points`). Names only: no claims.
+   */
+  where: {
+    network: 'Its number is the first tile at the top; the Today tab has the detail.',
+    landing: 'View as table, at the bottom left of the map, lists each landing point; in Trader view, so does More detail in the Today tab.',
+    outage: 'The Outages in force tile counts them; the Today tab lists each one.',
+    traders: 'The EU storage and TTF tiles open the Storage and Price tabs. Simulate takes an asset offline to see what would follow.',
+    /** Card 4 without price data (no TTF tile, no Price tab). */
+    tradersNoPrice: 'The EU storage tile opens the Storage tab. Simulate takes an asset offline to see what would follow.',
+  },
 
   /**
    * Card 1, the network. Placeholders: {today} (all exits, mcm/d). The first line is sourced: each figure is in the

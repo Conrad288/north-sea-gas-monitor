@@ -5,7 +5,8 @@ EU storage tracker, event study of TTF reactions to unplanned outages, shock sim
 Portfolio project for commodity-trading interviews: correctness and clarity beat features.
 
 ## Current phase
-Phase 4 done; next Phase 5 (polish & publish). Phase 4 (shock simulator, 2026-12-10): "Simulate an outage" on the site
+Phase 4.5 done (navigation, 2026-12-10: key-numbers strip, section tabs, one hash router in web/src/ui/nav/,
+asset search, phone bottom sheet; docs/design.md "Navigation"); next Phase 5 (polish & publish). Phase 4 (shock simulator, 2026-12-10): "Simulate an outage" on the site
 (`#sim=` links; model in web/src/sim/, inputs in data/public/simulator_params.json, docs/design.md "Simulate an
 outage"); near-term price candidates in docs/data-sources.md. Phase 3 (event study) done except the events hand-check
 (docs/events-review.md, Conrad ticks it). Live at https://conrad288.github.io/north-sea-gas-monitor/ with the "What

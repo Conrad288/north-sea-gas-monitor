@@ -10,6 +10,7 @@
 // between sections, because opening a section pushes a history entry.
 import {METHODS_HASH} from '../methodsHash';
 import {isSimHash} from '../sim/simState';
+import type {FocusTarget} from '../../map/camera';
 
 export const SECTIONS = ['today', 'storage', 'price', 'simulate', 'about'] as const;
 export type SectionId = (typeof SECTIONS)[number];
@@ -53,3 +54,15 @@ export function routeHash(route: Route): string {
 /** The sections this site has, in tab order: Price needs prices.json or the event study. */
 export const availableSections = (hasPriceData: boolean): SectionId[] =>
   SECTIONS.filter((id) => id !== 'price' || hasPriceData);
+
+/**
+ * Where the map goes when a section opens (map/camera.ts FocusTarget): Today the North Sea, Storage and Price all of
+ * Europe; null = stay (Simulate moves the camera itself when an asset is picked; About is not about a place).
+ */
+export const SECTION_CAMERA: Record<SectionId, FocusTarget | null> = {
+  today: {kind: 'north-sea'},
+  storage: {kind: 'europe'},
+  price: {kind: 'europe'},
+  simulate: null,
+  about: null,
+};

@@ -88,6 +88,24 @@ Brief: `data/raw/prompts/phase-4-simulator.md` (not committed). Report: `data/ra
 
 **Done when:** every output can be traced back to an input and an assumption.
 
+## Phase 4.5: navigation (done 2026-12-10)
+
+Brief: `data/raw/prompts/phase-4.5-navigation.md` (not committed). Report: `data/raw/reports/phase-4.5-navigation.md`.
+Why: docs/design.md "Navigation".
+
+- [x] Key-numbers strip: Norway exports, outages in force, EU storage, TTF front-month; each opens its section, source
+      and as-of on hover and focus (Phase 4.5a)
+- [x] Sections as tabs: Today, Storage, Price, Simulate, About; WAI-ARIA tabs, keys 1-5 (Phase 4.5a)
+- [x] Above the fold at 1366×768: each section's lead, main number and main chart; "More detail" for the rest (4.5a)
+- [x] One hash router: `#today` ... `#about`, `#methods`, `#sim=...`; Back, Forward and reload (Phase 4.5a)
+- [x] The map follows the section (Phase 4.5b)
+- [x] Find an asset: search, fly-to, asset card, "Simulate this" (Phase 4.5b)
+- [x] Phone: bottom tab bar, sideways strip, bottom sheet at three heights (Phase 4.5b)
+- [x] Tour cards point at their tile and tab (Phase 4.5b)
+
+**Done when:** the four key numbers are seen at once, any section is one click or key away, nothing is found by
+scrolling.
+
 ## Phase 5: polish and interview pack (week 10)
 
 - [ ] README with architecture diagram, data sources, how to run

@@ -87,14 +87,25 @@ describe('tour steps', () => {
       "TTF, Europe's benchmark gas price, closed at 79.44 EUR/MWh on 8 Dec 2026.",
       'Less gas than usual going into storage ahead of winter usually means higher prices.',
       'This site shows what has been published. It makes no forecast.',
+      'The EU storage and TTF tiles open the Storage and Price tabs. Simulate takes an asset offline to see what would follow.',
     ]);
     expect(steps[3]!.camera).toEqual({kind: 'europe'});
+    expect(steps[3]!.points).toEqual({tiles: ['storage', 'ttf'], tabs: ['storage', 'price', 'simulate']});
   });
 
   it('card 4 without price data leaves the price line out', () => {
     const noPrices = buildTourSteps({...input, prices: null});
-    expect(noPrices[3]!.body).toHaveLength(3);
+    expect(noPrices[3]!.body).toHaveLength(4);
     expect(noPrices[3]!.body.join(' ')).not.toContain('TTF');
+    expect(noPrices[3]!.body.join(' ')).not.toContain('Price tab');
+    expect(noPrices[3]!.points).toEqual({tiles: ['storage'], tabs: ['storage', 'simulate']});
+  });
+
+  it('every card ends by naming the tab or tile it points at, and points at one', () => {
+    for (const step of steps) {
+      expect(step.points.tiles.length + step.points.tabs.length).toBeGreaterThan(0);
+      expect(step.body.at(-1)).toMatch(/tab|tile/);
+    }
   });
 });
 

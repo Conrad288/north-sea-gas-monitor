@@ -2,7 +2,7 @@
 // exactly what the sections show on today's real data.
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {realMeta, realNominations, realOutages, realPrices, realStorage, realFlows} from '../../test/realData';
+import {realFlows, realMeta, realNetwork, realNominations, realOutages, realPrices, realSimulatorParams, realStorage} from '../../test/realData';
 import {inForceList} from '../../map/outages';
 import {NorwayPanel, OutagesPanel, PricePanel, StoragePanel} from '../panels/Panels';
 import {storageSentence} from '../panels/storage';
@@ -12,7 +12,10 @@ import {isTypingTarget, keyAction, keyboardHelp, nextTabIndex} from './keys';
 import {keyNumbers} from './tiles';
 import {SectionTabs} from './SectionTabs';
 import {KeyNumbers} from './KeyNumbers';
-import {SECTION_LABELS} from './route';
+import {SECTION_CAMERA, SECTION_LABELS} from './route';
+import {buildAssetIndex, capacityLine, outagesOn, searchIndex} from './assets';
+import {AssetCard} from './AssetCard';
+import {nextSheet, PEEK_PX, SHEET_LABELS, sheetPx, snapSheet} from './sheet';
 
 const text = (html: string) =>
   html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
@@ -160,9 +163,9 @@ describe('the key-numbers strip on the real data', () => {
       expect(html).toContain(`${t.value} ${t.unit}`);
     }
     // The points: the same number, and the same direction word, as the panel's sentences.
-    const points = t.extra!.replace(' pts vs avg', '').replace('−', '-');
+    const points = t.extra!.replace(' pts', '').replace('−', '-');
     expect(storageSentence(latest)).toContain(`${Math.abs(Number(points)).toFixed(1)} pts`);
-    expect(t.status).toBe(storagePlain(latest).comparison === 'level with' ? 'level' : storagePlain(latest).comparison);
+    expect(t.status).toBe(`${storagePlain(latest).comparison === 'level with' ? 'at' : storagePlain(latest).comparison} avg`);
     // GIE's credit travels with the number.
     expect(t.asOf).toContain(meta.datasets.storage!.credit!);
   });
@@ -186,5 +189,111 @@ describe('the key-numbers strip on the real data', () => {
     const described = [...html.matchAll(/aria-describedby="([^"]+)"/g)].map((m) => m[1]);
     expect(described).toHaveLength(tiles.length);
     for (const id of described) expect(html).toContain(`id="${id}" role="tooltip"`);
+  });
+});
+
+describe('find an asset (Phase 4.5b)', () => {
+  const network = realNetwork();
+  const params = realSimulatorParams();
+  const index = buildAssetIndex(network, params.assets);
+
+  it('finds every landing point and pipeline in network.geojson by its name', () => {
+    const wanted = network.features.filter((f) => f.properties.type === 'landing_point' || f.properties.type === 'pipeline');
+    expect(wanted.length).toBeGreaterThan(40);
+    for (const feature of wanted) {
+      const {id, name, part_of} = feature.properties;
+      // A schematic link is found as the pipeline it belongs to.
+      const expected = part_of ?? id;
+      const ids = searchIndex(index, name, 100).map((e) => e.id);
+      expect(ids, name).toContain(expected);
+    }
+  });
+
+  it('finds every simulator asset too (including SEGAL, which the map does not draw)', () => {
+    for (const asset of params.assets) expect(searchIndex(index, asset.name, 100).map((e) => e.id), asset.name).toContain(asset.id);
+  });
+
+  it('ignores accents and case, puts names starting with the query first, and returns nothing for nothing', () => {
+    expect(searchIndex(index, 'KARSTO')[0]!.name).toBe('Kårstø');
+    expect(searchIndex(index, 'dorn')[0]!.id).toBe('dornum');
+    expect(searchIndex(index, '   ')).toEqual([]);
+    expect(searchIndex(index, 'zzzz')).toEqual([]);
+    expect(searchIndex(index, 'e', 5)).toHaveLength(5);
+  });
+
+  it('has no schematic link as a result of its own', () => {
+    expect(index.some((e) => network.features.find((f) => f.properties.id === e.id)?.properties.part_of)).toBe(false);
+  });
+
+  it('the card: capacity from the simulator, or "not modelled"; outages on the asset or its links', () => {
+    expect(capacityLine(params.assets.find((a) => a.id === 'kollsnes'))).toMatch(/^158\.3 mcm\/d: /);
+    expect(capacityLine(null)).toBe('not modelled');
+    expect(capacityLine({...params.assets[0]!, modelled: false, capacity_text: null})).toBe('not modelled');
+    const europipe = index.find((e) => e.id === 'europipe-ii')!;
+    expect(europipe.memberIds).toContain('europipe-ii--dornum');
+    const outage = {...realOutages().records[0]!, topology_id: 'europipe-ii--dornum'};
+    expect(outagesOn(europipe, [outage])).toEqual([outage]);
+    expect(outagesOn(index.find((e) => e.id === 'dornum')!, [outage])).toEqual([]);
+  });
+
+  it('the card shows the nomination for landing points only, and "Simulate this" for modelled assets', () => {
+    const nominations = realNominations();
+    const card = (id: string) =>
+      text(
+        renderToStaticMarkup(
+          <AssetCard entry={index.find((e) => e.id === id)!} nominations={nominations} outages={[]}
+            simAsset={params.assets.find((a) => a.id === id) ?? null} onSimulate={() => undefined} onClose={() => undefined} />,
+        ),
+      );
+    const dornum = card('dornum');
+    const exit = nominations.exits.find((e) => e.id === 'dornum')!;
+    expect(dornum).toContain(`Nominated today ${exit.nomination_mcmd.toFixed(1)} mcm/d`);
+    expect(dornum).toContain('Simulate this');
+    expect(dornum).toContain('Outages in force none');
+    const kollsnes = card('kollsnes');
+    expect(kollsnes).not.toContain('Nominated today');
+    expect(kollsnes).toContain('processing plant');
+    const unmodelled = params.assets.find((a) => !a.modelled)!;
+    const entry = index.find((e) => e.id === unmodelled.id);
+    if (entry) {
+      const html = card(unmodelled.id);
+      expect(html).not.toContain('Simulate this');
+      expect(html).toContain('Not in the simulator');
+    }
+  });
+});
+
+describe('the map follows the section', () => {
+  it('Today → North Sea, Storage and Price → Europe, Simulate and About stay', () => {
+    expect(SECTION_CAMERA).toEqual({
+      today: {kind: 'north-sea'},
+      storage: {kind: 'europe'},
+      price: {kind: 'europe'},
+      simulate: null,
+      about: null,
+    });
+  });
+});
+
+describe('the phone sheet', () => {
+  it('a tap cycles peek → half → full → peek', () => {
+    expect(nextSheet('peek')).toBe('half');
+    expect(nextSheet('half')).toBe('full');
+    expect(nextSheet('full')).toBe('peek');
+  });
+
+  it('a drag snaps to the nearest height', () => {
+    const available = 700;
+    expect(sheetPx('peek', available)).toBe(PEEK_PX);
+    expect(sheetPx('half', available)).toBe(350);
+    expect(sheetPx('full', available)).toBe(692);
+    expect(snapSheet(100, available)).toBe('peek');
+    expect(snapSheet(300, available)).toBe('half');
+    expect(snapSheet(600, available)).toBe('full');
+    expect(snapSheet(5000, available)).toBe('full');
+  });
+
+  it('the handle says where the sheet is and what a press does', () => {
+    for (const height of ['peek', 'half', 'full'] as const) expect(SHEET_LABELS[height]).toMatch(/^Section panel: .+\. Show /);
   });
 });

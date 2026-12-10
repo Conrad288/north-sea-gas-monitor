@@ -10,6 +10,10 @@ phone layout) and 2.5 (the live headline, trunk and feeder tiers, the new look, 
 then the Simple / Trader views, the guided tour, the glossary and the accessibility work). Why each looks the way
 it does: `docs/design.md`.
 
+Phase 4.5 changed where things sit, not what they say: a strip of four key numbers along the top, one section at a
+time in a side panel (Today, Storage, Price, Simulate, About), one hash router, "Find an asset", and a bottom sheet
+on phones. See "The URL and the layout" below and docs/design.md "Navigation".
+
 ## Run it
 
 From `web/` (Node LTS; the version CI uses is in `web/.nvmrc`):
@@ -68,7 +72,17 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `scripts/build-geo.mjs` | One-off: builds `public/geo/` from Natural Earth downloads. Not part of the build. |
 | `public/geo/` | The land files and `SOURCE.md` (URLs, version, checksums, what was changed and why). |
 | `src/main.tsx` | Mounts `<App/>` into the page. |
-| `src/App.tsx` | Loads the data once; shows "Loading", the error panel, or `<Site>`: skip link, toolbar (view toggle, tour button), header (headline, legend), `main` (map, panels), footer (Glossary, Sources & credits). `<Site>` holds the page's state (now, the dismissed toggle, the camera target, the view, the tour card). |
+| `src/App.tsx` | Loads the data once; shows "Loading", the error panel, the methods page (`#methods`) or `<Site>`: skip button, top bar (key-numbers strip, "Find an asset", view toggle, tour button), `main` (headline and legend, the map, the asset card, the side panel with the section tabs and the open section). `<Site>` holds the page's state (now, the dismissed toggle, the camera target, the view, the tour card, the asset card, the phone sheet's height) and reads the section from the hash (`ui/nav/route.ts`). |
+| `src/ui/nav/route.ts` | The hash router (Phase 4.5): `parseHash` and `routeHash` for `#today`, `#storage`, `#price`, `#simulate`, `#about`, `#methods` and `#sim=...`; unknown → Today; the sections the site has; `SECTION_CAMERA`, where the map goes for each. Pure. |
+| `src/ui/nav/keys.ts` | The keyboard: the tabs' arrows, Home and End (`nextTabIndex`), the page's 1-5 and "/" (`keyAction`, ignored while typing or with Ctrl, Alt, Cmd), the About "Keyboard" line. Pure. |
+| `src/ui/nav/tiles.ts` | The four key-number tiles from the panels' own helpers (nothing new computed): value, unit, second number, one-word status, source and as-of. Pure. |
+| `src/ui/nav/KeyNumbers.tsx` | The strip: each tile a button that opens its section; source and as-of as a tooltip on hover and focus, and as the tile's `aria-describedby`. |
+| `src/ui/nav/SectionTabs.tsx` | The section tabs (WAI-ARIA tabs pattern) with their icons; the tour outlines the ones its card points at. |
+| `src/ui/nav/AboutSection.tsx` | About: what the site is, the methods link, Sources & credits, Glossary, "Pipeline checked", Keyboard. |
+| `src/ui/nav/assets.ts` | "Find an asset": the index (network.geojson's features, schematic links folded into their pipeline, plus simulator assets the map does not draw), the search, the outages on an asset, the capacity line. Pure. |
+| `src/ui/nav/AssetSearch.tsx` | The search box in the top bar (WAI-ARIA combobox: Up, Down, Enter, Escape). |
+| `src/ui/nav/AssetCard.tsx` | The asset card: name and kind, today's nomination (landing points), capacity or "not modelled", outages in force, "Simulate this". |
+| `src/ui/nav/sheet.ts` | The phone's bottom sheet: three heights, the tap cycle and the snap after a drag. Pure. |
 | `src/data/load.ts` | Fetches each file and checks the fields the site reads; lists every problem it finds. Optional datasets (prices, event_study) are fetched only when meta.json lists them, so a missing one is no 404. `loadSimulatorParams()` fetches simulator_params.json (and checks its graph) only when the simulator opens. |
 | `src/types/contracts.ts` | TypeScript copies of the pydantic models (FlowsFile, NominationsFile, OutagesFile, StorageFile, PricesFile, EventStudyFile, SimulatorParamsFile, MetaFile, NetworkFile). Compile-time only. |
 | `src/format.ts` | Number and time formats: `67.4` mcm/d, `60.1%`, `680.6 TWh`, `2026-12-08 05:00 UTC`, `2026-12-08 06:00 Oslo`. |
@@ -98,8 +112,8 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/ui/Legend.tsx` | The legend: four plain lines (bright lines, faint lines, dot size, orange ring). |
 | `src/ui/Definition.tsx` | A word with a dotted underline that shows a note on hover, focus and click (the headline's definition, exit notes). |
 | `src/ui/Term.tsx` | `<Term id="gas-day">gas day</Term>`: a Definition whose text comes from the glossary, with its source. |
-| `src/ui/Glossary.tsx` | The "Glossary" button and dialog listing every term. |
-| `src/ui/Credits.tsx` | The "Sources & credits" button and dialog: every dataset's name, source link, as-of and credit from meta.json (Sodir's NLOD text, GIE's credit, the Yahoo label), plus Natural Earth. |
+| `src/ui/Glossary.tsx` | The "Glossary" button and dialog listing every term (in About since Phase 4.5). |
+| `src/ui/Credits.tsx` | The "Sources & credits" button (in About since Phase 4.5) and dialog: every dataset's name, source link, as-of and credit from meta.json (Sodir's NLOD text, GIE's credit, the Yahoo label), plus Natural Earth. |
 | `src/ui/ViewToggle.tsx` | The "Simple / Trader" buttons (`aria-pressed`). |
 | `src/ui/viewMode.ts` | `useViewMode()`: the view, read from and saved to localStorage (`nsgm.view-mode`); Simple when there is nothing to read. |
 | `src/ui/storage.ts` | `readKey` / `writeKey`: localStorage with every access in try/catch (private windows and blocked storage throw). |
@@ -116,7 +130,7 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/ui/methodsHash.ts` | The methods page's hash, in a module of its own so Panels.tsx and Methods.tsx share it without an import cycle. |
 | `src/ui/panels/plain.ts` | The Simple view's lead sentence for each panel. Pure. |
 | `src/ui/panels/prices.ts` | The TTF day change (EUR/MWh and %, flagged across a contract roll) and the 90-day window. |
-| `src/ui/panels/storage.ts` | The storage sentence ("60.1% full, 19.8 pts below the 5-year average.") and the 12-month window. |
+| `src/ui/panels/storage.ts` | The storage sentence ("60.1% full, 19.8 pts below the 5-year average."), `pointsVsAverage` (the one rounding the panel, its Simple sentence and the strip share) and the 12-month window. |
 | `src/ui/charts/Charts.tsx` | The SVG charts (sparkline, storage band, the event study's event-time small multiples) with their crosshair. |
 | `src/ui/charts/paths.ts` | Chart maths: scales, line paths with gaps for nulls, the band shape, a y domain that always holds 0. |
 | `src/ui/hooks.ts` | `useAnimationClock`, `useMediaQuery` (phone width, reduced motion), `useNow` (the clock, each minute), `useHash` (the URL's hash: the methods page and the simulator). |
@@ -126,6 +140,32 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/test/fixtures.ts` | Small hand-made data for the tests, including one outage per in-force rule. |
 | `src/test/realData.ts` | Reads the real `data/public/` files for the few tests that must hold on today's data. |
 | `src/**/*.test.ts` | The unit tests (below). |
+
+## The URL and the layout (Phase 4.5)
+
+**One hash router.** The hash is the page's only navigation state; `ui/nav/route.ts` reads it and writes it, and
+`useHash` (hooks.ts) re-renders on every change:
+
+| Hash | Opens |
+|------|-------|
+| (none), or anything unknown | Today |
+| `#today`, `#storage`, `#price`, `#simulate`, `#about` | that section (`#price` only when prices.json or the event study is listed in meta.json) |
+| `#sim`, `#sim=kollsnes&d=3...` | Simulate, with that scenario (Phase 4's links, unchanged) |
+| `#methods` | the methods page instead of the map |
+
+Opening a section pushes a history entry (`writeHash(..., 'push')`), so Back and Forward step between sections and a
+reload reopens the one shown; a simulator input change replaces the entry, as in Phase 4. Leaving Simulate and
+coming back reopens the last scenario. Tests: `ui/nav/nav.test.tsx` (every hash round-trips).
+
+**Layout.** `.site` is a two-row grid: the top bar (strip, search, view, tour), then `main`, where the map fills
+everything and the side panel (400 px, `App.tsx` `PANEL_INSET` 432) floats on the right with the tabs on top and
+the open section under them; the section scrolls inside itself if it must. Each section's lead sentence, main number
+and main chart fit at 1366×768 without scrolling; long parts sit under "More detail" (`Panels.tsx` `MoreDetail`).
+Below 768 px the section becomes a bottom sheet (peek, half, full; `ui/nav/sheet.ts`) over the map and the tabs a
+bar along the bottom of the screen; the strip scrolls sideways and the legend folds behind "Map key".
+
+**The map follows the section** (`route.ts` `SECTION_CAMERA`): Today → the North Sea, Storage and Price → Europe,
+Simulate keeps its own moves, About stays. A cut under reduced motion, as every move (GlobeMap.tsx).
 
 ## Changing the words
 
@@ -465,6 +505,10 @@ Development only (not in the built site):
 No UI framework, state library or CSS framework.
 
 ## Bundle size
+
+`npm run build` (Phase 4.5): JavaScript 1,359 kB raw, 390.5 kB gzip (384.0 kB main chunk + 6.5 kB WebGL chunk);
+CSS 28.1 kB (6.3 kB gzip). Before Phase 4.5: 385.5 kB gzip (378.95 + 6.55). The tabs, strip, router, search and
+sheet cost 5 kB gzip. The limit is 600 kB gzip.
 
 `npm run build` (Phase 3): JavaScript 1,291 kB raw, 369 kB gzip (362.6 kB main chunk + 6.6 kB WebGL chunk); CSS
 17.2 kB (4.2 kB gzip). Phase 3 added 8 kB gzip over 2.5 (the event-study panel, its charts and the methods page,

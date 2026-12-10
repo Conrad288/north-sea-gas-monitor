@@ -55,7 +55,7 @@ export function keyNumbers({nominations, inForce, outagesAsOf, storage, prices, 
       extra: null,
       // Nominations: what shippers have scheduled for today (the headline's definition).
       status: 'scheduled',
-      asOf: `Gassco nominations, gas day ${nominations.gas_day}, updated ${formatOsloTime(nominations.updated_at)} Oslo`,
+      asOf: `Gassco nominations, gas day ${nominations.gas_day}, updated ${formatOsloTime(nominations.updated_at)}`,
     },
     {
       id: 'outages',
@@ -73,8 +73,9 @@ export function keyNumbers({nominations, inForce, outagesAsOf, storage, prices, 
       label: 'EU storage',
       value: formatPct(storage.eu_pct),
       unit: 'full',
-      extra: points === null ? null : `${signedPoints(points)} vs avg`,
-      status: storagePlain(storage).comparison?.replace('level with', 'level') ?? 'no average',
+      extra: points === null ? null : signedPoints(points),
+      // Against the 5-year average for the date, as the panel's sentence: "below avg", "above avg", "at avg".
+      status: `${storagePlain(storage).comparison?.replace('level with', 'at') ?? 'no'} avg`,
       // GIE's terms: the credit wherever AGSI+ data appears (meta.json, checked in load.ts).
       asOf: `${storageEntry?.credit ?? 'GIE AGSI+'}${storageEntry?.as_of ? ` · as of ${formatUtc(storageEntry.as_of)}` : ''}`,
     },

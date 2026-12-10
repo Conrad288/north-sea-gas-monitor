@@ -2,6 +2,8 @@
 // camera goes for each, and whether to start it on its own (first visit). Pure, tested in tourSteps.test.ts.
 import type {NominationsFile, Outage, Position, PricesFile, StoragePoint} from '../../types/contracts';
 import type {FocusTarget} from '../../map/camera';
+import type {SectionId} from '../nav/route';
+import type {TileId} from '../nav/tiles';
 import {TOUR_TEXT} from '../../content/tour';
 import {countryName} from '../../content/countries';
 import {formatDay, formatEur, formatMcmd} from '../../format';
@@ -22,6 +24,8 @@ export interface TourStep {
   sources?: TourSource[];
   /** Where the camera goes for this card (a cut instead of a flight under reduced motion). */
   camera: FocusTarget;
+  /** The tiles and tabs this card is about, outlined while it shows (Phase 4.5); its last line names them. */
+  points: {tiles: TileId[]; tabs: SectionId[]};
 }
 
 export interface TourInput {
@@ -76,14 +80,16 @@ export function buildTourSteps(input: TourInput): TourStep[] {
   return [
     {
       title: text.network.title,
-      body: fill(text.network.body, {today: formatMcmd(nominations.ncs_total_mcmd)}),
+      body: [...fill(text.network.body, {today: formatMcmd(nominations.ncs_total_mcmd)}), text.where.network],
       sources: text.network.sources,
       camera: {kind: 'north-sea'},
+      points: {tiles: ['norway'], tabs: ['today']},
     },
     {
       title: fillTemplate(text.landing.title, landing),
-      body: fill(text.landing.body, landing),
+      body: [...fill(text.landing.body, landing), text.where.landing],
       camera: {kind: 'landing-points'},
+      points: {tiles: [], tabs: ['today']},
     },
     outage
       ? {
@@ -93,10 +99,16 @@ export function buildTourSteps(input: TourInput): TourStep[] {
             volume: formatMcmd(outage.volume_mcmd),
             type: outage.type,
             until: formatDay(outage.end),
-          }),
+          }).concat(text.where.outage),
           camera: {kind: 'position', position: anchors.get(outage.topology_id)!},
+          points: {tiles: ['outages'], tabs: ['today']},
         }
-      : {title: text.noOutage.title, body: [...text.noOutage.body], camera: {kind: 'north-sea'}},
+      : {
+          title: text.noOutage.title,
+          body: [...text.noOutage.body, text.where.outage],
+          camera: {kind: 'north-sea'},
+          points: {tiles: ['outages'], tabs: ['today']},
+        },
     {
       title: text.traders.title,
       body: [
@@ -104,8 +116,10 @@ export function buildTourSteps(input: TourInput): TourStep[] {
         ...(lastClose ? [fillTemplate(text.traders.price, {close: formatEur(lastClose.close), date: formatDay(lastClose.date)})] : []),
         ...text.traders.body.slice(1),
         text.traders.closing,
+        lastClose ? text.where.traders : text.where.tradersNoPrice,
       ],
       camera: {kind: 'europe'},
+      points: {tiles: lastClose ? ['storage', 'ttf'] : ['storage'], tabs: lastClose ? ['storage', 'price', 'simulate'] : ['storage', 'simulate']},
     },
   ];
 }

@@ -35,6 +35,9 @@
   --fs-2: 14px;
   --fs-3: 12px;
   --fs-4: 11px;
+
+  /* The phone's tab bar along the bottom of the screen (Phase 4.5). */
+  --tabbar: 52px;
 }
 
 /* Simple view (the default on a first visit): the same scale, one step bigger (docs/design.md, "Simple and Trader"). */
@@ -856,6 +859,140 @@ main {
   margin-top: 4px;
 }
 
+/* "Find an asset": the box in the top bar and its list of results (AssetSearch.tsx). */
+.asset-search {
+  position: relative;
+}
+
+.asset-search input {
+  width: 180px;
+  padding: 4px 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-3);
+}
+
+.asset-search input::placeholder {
+  color: var(--muted);
+}
+
+.asset-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 7;
+  width: 300px;
+  max-height: 60vh;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--panel-solid);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.asset-results li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.asset-results li[aria-selected='true'],
+.asset-results li:hover {
+  background: rgba(77, 208, 225, 0.14);
+}
+
+.asset-results .asset-kind {
+  color: var(--text-2);
+  font-size: var(--fs-4);
+  white-space: nowrap;
+}
+
+/* The asset card: over the map's bottom left, above "View as table" (AssetCard.tsx). */
+.asset-card {
+  position: absolute;
+  z-index: 4;
+  left: 16px;
+  bottom: 52px;
+  width: 320px;
+  max-height: calc(100% - 200px);
+  overflow-y: auto;
+  padding: 12px 16px;
+  background: var(--panel-solid);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: var(--fs-3);
+  line-height: 1.5;
+}
+
+.asset-card h2 {
+  margin: 0;
+  font-size: var(--fs-2);
+}
+
+.asset-card-kind {
+  margin: 0 0 8px;
+  color: var(--text-2);
+}
+
+.asset-card dl {
+  margin: 0;
+}
+
+.asset-card dt {
+  font-size: var(--fs-4);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+
+.asset-card dd {
+  margin: 0 0 8px;
+}
+
+.asset-card dd ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.asset-card-source {
+  display: block;
+  font-size: var(--fs-4);
+  color: var(--muted);
+}
+
+.asset-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.asset-card-actions .panel-detail {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+/* The guided tour points at a tile or a tab: an amber outline while its card shows (not colour alone: the card's
+   last line names it). */
+.tour-highlight .tile,
+.tab.tour-highlight {
+  outline: 2px dashed var(--unplanned);
+  outline-offset: -2px;
+}
+
+/* The phone sheet's handle (shown on a phone only, App.tsx). */
+.sheet-handle {
+  display: none;
+}
+
 /* About: links to the methods and the two dialogs, the pipeline's freshness, the keyboard. */
 .about h2 {
   margin: 0 0 8px;
@@ -1630,29 +1767,67 @@ main {
    --------------------------------------------------------------------------------------------------------------- */
 
 @media (max-width: 767px) {
-  html,
-  body,
-  #root {
-    height: auto;
-    overflow: visible;
-  }
-
-  /* One column, in page order: the top bar, headline and legend, the map, then the open section. */
-  .site {
-    display: block;
-    height: auto;
-  }
-
+  /* The top bar, then the map filling the rest of the screen, with the open section as a sheet over its bottom
+     (three heights: peek, half, full) and the tabs as a bar along the bottom of the screen (docs/design.md). */
   .topbar {
     flex-wrap: wrap;
-    gap: 8px;
-    padding: 8px 12px;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .toolbar {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .asset-search {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .toolbar-button,
+  .view-toggle button {
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+
+  .view-toggle,
+  .toolbar-button {
+    flex: none;
+  }
+
+  .legend-fold {
+    pointer-events: auto;
+  }
+
+  .legend-fold > summary {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-2);
+    font-size: var(--fs-4);
+    cursor: pointer;
+  }
+
+  .legend-fold[open] > summary {
+    margin-bottom: 4px;
+  }
+
+  .asset-search input {
+    width: 100%;
+  }
+
+  .asset-results {
+    left: 0;
+    right: auto;
+    width: min(300px, calc(100vw - 16px));
   }
 
   /* The strip: a compact row that scrolls sideways. */
   .key-strip {
     flex: 1 1 100%;
-    order: 2;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -1662,42 +1837,132 @@ main {
     max-width: none;
   }
 
-  .toolbar {
-    margin-left: 0;
+  .tile {
+    padding: 2px 8px 4px;
   }
 
-  .map-area {
-    position: relative;
-    height: 62vh;
-    min-height: 340px;
+  .tile-value > .num:first-child {
+    font-size: var(--fs-2);
+  }
+
+  /* The strip scrolls, so its as-of opens at the top of the screen instead of under the tile. */
+  .tile-asof {
+    position: fixed;
+    top: 6px;
+    left: 8px;
+    right: 8px;
+    max-width: none;
+    width: auto;
   }
 
   .overlay-left {
-    position: static;
-    padding: 12px 12px 8px;
-    pointer-events: auto;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
   }
 
   .side {
-    position: static;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: var(--tabbar);
     width: auto;
-    padding: 8px 12px 16px;
+    gap: 0;
+    padding: 0 8px;
+    background: var(--panel-solid);
+    border-top: 1px solid var(--border);
+    border-radius: 8px 8px 0 0;
+    transition: height 0.2s ease-out;
   }
 
-  .tabpanel {
-    overflow: visible;
+  .side.sheet-peek {
+    height: 184px; /* sheet.ts PEEK_PX */
   }
 
-  .map-tools {
-    left: 12px;
-    bottom: 8px;
+  .side.sheet-half {
+    height: calc(50% - var(--tabbar) / 2);
   }
 
-  /* The tour card: a sheet along the bottom of the screen. */
-  .tour {
+  .side.sheet-full {
+    height: calc(100% - var(--tabbar) - 8px);
+  }
+
+  .side.dragging {
+    transition: none;
+  }
+
+  .sheet-handle {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 24px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: grab;
+    touch-action: none; /* the drag moves the sheet, not the page */
+  }
+
+  .sheet-handle span {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--muted);
+  }
+
+  /* The tabs: a bar along the bottom of the screen, each an icon over its label. */
+  .tabs {
+    position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
+    z-index: 6;
+    height: var(--tabbar);
+    border-radius: 0;
+    border-width: 1px 0 0;
+    background: var(--panel-solid);
+  }
+
+  .tab {
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--fs-4);
+  }
+
+  .tab-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tabpanel .panel {
+    border: none;
+    background: none;
+    backdrop-filter: none;
+    padding: 0 4px 8px;
+  }
+
+  .map-tools {
+    left: 8px;
+    bottom: calc(184px + 8px);
+  }
+
+  .asset-card {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    bottom: auto;
+    width: auto;
+    max-height: calc(100% - 184px - 16px);
+  }
+
+  /* The tour card: a sheet along the bottom of the screen, above the tab bar. */
+  .tour {
+    left: 0;
+    right: 0;
+    bottom: var(--tabbar);
     width: auto;
     max-width: none;
     max-height: 55vh;
@@ -2176,5 +2441,12 @@ main {
 
   .sim-input input {
     width: 88px;
+  }
+}
+
+/* Reduced motion: the phone sheet changes height at once. */
+@media (prefers-reduced-motion: reduce) {
+  .side {
+    transition: none !important;
   }
 }

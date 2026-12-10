@@ -122,6 +122,8 @@ nominations, then the 90-day measured sparkline; the Trader view adds the per-ex
 measured). The outage panel's top line is in "Freshness". The column order: Norway exports, outages, EU storage,
 TTF.
 
+Phase 4.5 replaced the column with one section at a time beside the map: see "Navigation".
+
 ## Mobile (below 768 px)
 Panels stack under the map (the map takes the top 62 % of the screen), legend and credits follow, the page
 scrolls. No particles (they would cost battery for little at that size); rings still pulse; a tap shows a tooltip;
@@ -130,6 +132,8 @@ an outage row still flies the map to its asset (and scrolls back up to it).
 2.5: the Simple / Trader toggle and "Take the tour" sit in a row above the map instead of floating on it; the tour
 card is a sheet along the bottom of the screen, so the map above it stays visible while the camera moves; "View as
 table" stays at the map's bottom left. Screenshots: `data/raw/reports/phase-2.5/c-mobile-*.png`.
+
+Phase 4.5 replaced the scrolling page with a bottom sheet: see "Navigation".
 
 ## The 30-second test
 A stranger must understand it in 30 seconds:
@@ -402,6 +406,46 @@ tested); every assumption is listed under it with its id, value and source.
 - **Methods page.** "How the simulator works" closes `#methods`, generated from the same file: how many capacities
   have a source, which assets cannot be modelled and why, every assumption in full, and the presets with their
   sizes, capacity sources and whether the event study's data covers them.
+
+## Navigation (Phase 4.5)
+
+**The problem.** By Phase 4 every panel sat in one 320 px column: at 1366×768 the reader saw 696 px of a 2,485 px
+column; storage started 905 px down, "What happens to the price?" 1,580 px down, and the simulator pushed the rest
+further. On a phone the page was 3,199 px tall. The four numbers a trader asks for first were never on screen
+together, and finding a section meant scrolling past the others (before: `data/raw/reports/phase-4.5/before-*.png`).
+
+**Why a strip and tabs, not a better scroll.** The strip answers the 30-second question (how much is Norway sending,
+what is offline, how full is storage, where is the price) without a click: four tiles, each the same number its
+section shows (computed by the same helpers, tested equal on today's data), with its source and as-of on hover and
+focus so no number travels without them. Tabs then make every section one click or one key (1-5) away, and showing
+one section at a time lets it be wider (400 px instead of 320) and fit its lead sentence, main number and main chart
+on one 1366×768 screen. The cost is that two sections are never side by side; the strip carries the cross-section
+view instead. The long parts (Trader exit table, the event study's small multiples and estimates) sit under "More
+detail", a native `<details>`. The tabs follow the WAI-ARIA tabs pattern (arrows, Home, End; one tab in the Tab
+order), the shortcuts are ignored while typing, and About lists them. A single hash router keeps every old link
+working (`#methods`, `#sim=...`) and makes Back, Forward and reload behave.
+
+**The map follows the section**: the North Sea for Today, Europe for Storage and Price (storage and prices are
+European), nothing for About, and Simulate keeps its own moves. Clicking an outage still flies to it.
+
+**Find an asset** answers "what about Troll?" without knowing which section holds it: a search over the map's own
+features (schematic links lead to their pipeline), a fly-to, and a small card with only what the site already has:
+today's nomination at a landing point, the simulator's sourced capacity or "not modelled", the outages in force on
+it, and "Simulate this".
+
+**The phone: a bottom sheet.** The old phone page put the map on top and the panels under it, so reading a panel
+hid the map and the tour scrolled the page back up. Now the map fills the screen under the top bar and the section
+is a sheet over its bottom at three heights: peek (the section's title line and lead sentence, 184 px), half, and
+full. The handle is a button ("Section panel: lead only. Show more"): a tap or Enter cycles the heights, a drag
+snaps to the nearest. The tabs are a bar along the bottom with icons over their labels, the strip a row that scrolls
+sideways, and the legend folds behind "Map key" so the map keeps its space. Picking an outage or an asset lowers the
+sheet to peek so the map shows it. Reduced motion: the sheet changes height at once.
+
+**The tour** keeps its four claims; each card now ends with one line naming the tile and tab it is about, and those
+are outlined (amber, dashed) while it shows.
+
+Look: unchanged palette, type scale and Simple/Trader views; hand-written CSS and components, no UI library.
+Screenshots: `data/raw/reports/phase-4.5/after-*.png`.
 
 ## Performance
 Smooth on a laptop; a simple fallback on mobile.

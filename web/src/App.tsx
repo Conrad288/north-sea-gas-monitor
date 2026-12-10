@@ -28,7 +28,11 @@ import {decodeScenario, defaultScenario, encodeScenario, type Scenario} from './
 import {ScenarioError, simulate} from './sim/simulate';
 import {SimulatorPanel, type SimLoad} from './ui/sim/SimulatorPanel';
 import {hashAssetId, isSimHash, liveNominations, writeHash} from './ui/sim/simState';
-import {availableSections, parseHash, routeHash, type SectionId} from './ui/nav/route';
+import {availableSections, parseHash, routeHash, SECTION_CAMERA, type SectionId} from './ui/nav/route';
+import {buildAssetIndex, outagesOn, type AssetEntry} from './ui/nav/assets';
+import {AssetSearch, SEARCH_ID} from './ui/nav/AssetSearch';
+import {AssetCard} from './ui/nav/AssetCard';
+import {nextSheet, SHEET_LABELS, sheetPx, snapSheet, type SheetHeight} from './ui/nav/sheet';
 import {keyAction} from './ui/nav/keys';
 import {keyNumbers} from './ui/nav/tiles';
 import {KeyNumbers} from './ui/nav/KeyNumbers';
@@ -114,16 +118,18 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
     writeHash(target.slice(1), 'push');
   };
 
-  // The simulator (Phase 4): open with the Simulate section; its inputs file is fetched the first time it opens.
+  // The simulator (Phase 4): open with the Simulate section. Its inputs file is fetched the first time it opens, or
+  // the first time the asset search is used (the card's capacity and "Simulate this" come from it).
   const simulating = section === 'simulate';
+  const [searchUsed, setSearchUsed] = useState(false);
   const [simLoad, setSimLoad] = useState<SimLoad | null>(null);
   useEffect(() => {
-    if (!simulating || simLoad) return;
+    if (!(simulating || searchUsed) || simLoad) return;
     setSimLoad({status: 'loading'});
     loadSimulatorParams()
       .then((params) => setSimLoad({status: 'ready', params}))
       .catch((error: unknown) => setSimLoad({status: 'error', message: error instanceof Error ? error.message : String(error)}));
-  }, [simulating, simLoad]);
+  }, [simulating, searchUsed, simLoad]);
   const simParams = simLoad?.status === 'ready' ? simLoad.params : null;
   const live = useMemo(() => (simParams ? liveNominations(simParams, data.nominations) : null), [simParams, data.nominations]);
   const [pickProblem, setPickProblem] = useState<string | null>(null);
@@ -187,17 +193,31 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
     [records, now, mapData, showDismissed],
   );
 
-  /** Move the camera (and, on a phone, scroll up to the map). */
-  const moveCamera = (target: FocusTarget) => {
-    setFocus((previous) => ({target, seq: (previous?.seq ?? 0) + 1}));
-    if (smallScreen) document.querySelector('.map-area')?.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth'});
-  };
+  /** Move the camera (GlobeMap flies, or cuts under reduced motion). */
+  const moveCamera = (target: FocusTarget) => setFocus((previous) => ({target, seq: (previous?.seq ?? 0) + 1}));
 
-  /** A click in the outage list: fly the map to that asset. */
+  // The phone's bottom sheet (ui/nav/sheet.ts): the open section over the map at one of three heights.
+  const [sheet, setSheet] = useState<SheetHeight>('peek');
+  /** The sheet's height in px while it is dragged, or null. */
+  const [dragPx, setDragPx] = useState<number | null>(null);
+
+  /** A click in the outage list or a picked asset: fly the map to it (on a phone, lower the sheet to show it). */
   const flyTo = (topologyId: string) => {
     const position = mapData.anchors.get(topologyId);
-    if (position) moveCamera({kind: 'position', position});
+    if (!position) return;
+    moveCamera({kind: 'position', position});
+    if (smallScreen) setSheet('peek');
   };
+
+  // A new section: the map follows it (route.ts SECTION_CAMERA), but not on the first render (the opening flight).
+  const shownSection = useRef(section);
+  useEffect(() => {
+    if (shownSection.current === section) return;
+    shownSection.current = section;
+    const target = SECTION_CAMERA[section];
+    if (target) moveCamera(target);
+    if (smallScreen && sheet === 'peek') setSheet('half');
+  }, [section]);
 
   // A new asset in the simulator: show the whole North Sea, so the asset and the landing points it reaches are both
   // in view (a fly-to on the asset alone would leave the continent's landing points off screen).
@@ -226,6 +246,23 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
     [data, outages.inForce],
   );
 
+  // "Find an asset": every asset on the map, plus the simulator's once loaded; the card of the one picked.
+  const assetIndex = useMemo(() => buildAssetIndex(data.network, simParams?.assets ?? null), [data.network, simParams]);
+  const [card, setCard] = useState<AssetEntry | null>(null);
+  const pickAsset = (entry: AssetEntry) => {
+    setCard(entry);
+    flyTo(entry.id);
+  };
+  const simulateAsset = (id: string) => {
+    setCard(null);
+    setPickProblem(null);
+    writeHash(encodeScenario(defaultScenario(id)), 'push');
+  };
+  const closeCard = () => {
+    setCard(null);
+    document.getElementById(SEARCH_ID)?.focus();
+  };
+
   // Keys 1-5 open the sections, "/" the asset search: never while typing or with a dialog open (keys.ts).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -245,7 +282,7 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
         event.preventDefault();
         openSection(action.section);
       } else {
-        const search = document.getElementById('asset-search');
+        const search = document.getElementById(SEARCH_ID);
         if (search) {
           event.preventDefault();
           search.focus();
@@ -342,6 +379,43 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
     }
   };
 
+  const tourPoints = tourStep !== null ? tourSteps[tourStep]!.points : {tiles: [], tabs: []};
+
+  // The sheet's handle: a tap (or Enter, Space) cycles the heights; a drag moves the sheet and snaps it on release.
+  const sideRef = useRef<HTMLElement>(null);
+  const drag = useRef<{startY: number; startPx: number; moved: boolean} | null>(null);
+  /** A drag ends with a click on the handle too: that click must not also cycle the height. */
+  const justDragged = useRef(false);
+  const available = () => sideRef.current?.parentElement?.clientHeight ?? window.innerHeight;
+  const handleProps = {
+    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
+      justDragged.current = false;
+      drag.current = {startY: event.clientY, startPx: sheetPx(sheet, available()), moved: false};
+      event.currentTarget.setPointerCapture(event.pointerId);
+    },
+    onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
+      const d = drag.current;
+      if (!d) return;
+      const delta = d.startY - event.clientY;
+      if (Math.abs(delta) > 6) d.moved = true;
+      if (d.moved) setDragPx(Math.min(Math.max(d.startPx + delta, 48), available()));
+    },
+    onPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => {
+      const d = drag.current;
+      drag.current = null;
+      if (d?.moved) {
+        justDragged.current = true;
+        setSheet(snapSheet(d.startPx + d.startY - event.clientY, available()));
+        setDragPx(null);
+      }
+    },
+    onClick: () => {
+      // Only a tap (or Enter, Space) cycles.
+      if (justDragged.current) justDragged.current = false;
+      else setSheet(nextSheet(sheet));
+    },
+  };
+
   return (
     <div className={`site mode-${mode}`}>
       {/* Not a hash link: the hash is the router's (ui/nav/route.ts). */}
@@ -354,8 +428,9 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
       </button>
       {/* Along the top: the four key numbers, then the view and the tour. */}
       <header className="topbar">
-        <KeyNumbers tiles={tiles} active={section} onOpen={openSection} />
+        <KeyNumbers tiles={tiles} active={section} onOpen={openSection} highlight={tourPoints.tiles} />
         <div className="toolbar">
+          <AssetSearch entries={assetIndex} onPick={pickAsset} onFirstUse={() => setSearchUsed(true)} />
           <ViewToggle mode={mode} onChange={setMode} />
           <button type="button" ref={tourButton} className="toolbar-button" onClick={() => showTourStep(0)}>
             {TOUR_TEXT.buttons.start}
@@ -366,7 +441,15 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
         {/* Top left of the map: what it shows today, then how to read it. */}
         <div className="overlay-left">
           <Headline nominations={data.nominations} flows={data.flows} mode={mode} />
-          <Legend simulating={simulating} />
+          {/* On a phone the map is small: its key folds away, one tap to open. */}
+          {smallScreen ? (
+            <details className="legend-fold">
+              <summary>Map key</summary>
+              <Legend simulating={simulating} />
+            </details>
+          ) : (
+            <Legend simulating={simulating} />
+          )}
         </div>
         <section className="map-area" aria-label="Map" aria-describedby="map-summary">
           <GlobeMap
@@ -386,14 +469,34 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
               {sim.result ? `: ${sim.result.resolved.asset.name} ${sim.result.resolved.mode === 'cut' ? 'offline' : 'run harder'}` : ''}. Not live data.
             </p>
           )}
+          {card && (
+            <AssetCard
+              entry={card}
+              nominations={data.nominations}
+              outages={outagesOn(card, outages.inForce)}
+              simAsset={simParams ? (simParams.assets.find((a) => a.id === card.id) ?? null) : simLoad?.status === 'error' ? null : undefined}
+              onSimulate={simulateAsset}
+              onClose={closeCard}
+            />
+          )}
           <MapSummaryText summary={summary} />
           <div className="map-tools">
             <MapTable summary={summary} />
           </div>
         </section>
         {/* One section at a time (the WAI-ARIA tabs pattern: SectionTabs.tsx). */}
-        <section className="side" aria-label="Sections">
-          <SectionTabs sections={sections} active={section} onSelect={openSection} />
+        <section
+          ref={sideRef}
+          className={`side sheet-${sheet}${dragPx !== null ? ' dragging' : ''}`}
+          aria-label="Sections"
+          style={smallScreen && dragPx !== null ? {height: dragPx} : undefined}
+        >
+          {smallScreen && (
+            <button type="button" className="sheet-handle" aria-label={SHEET_LABELS[sheet]} {...handleProps}>
+              <span aria-hidden="true" />
+            </button>
+          )}
+          <SectionTabs sections={sections} active={section} onSelect={openSection} highlight={tourPoints.tabs} />
           {sections.map((id) => (
             <div
               key={id}
