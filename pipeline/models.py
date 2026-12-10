@@ -810,6 +810,10 @@ class EventStudyFile(BaseModel):
     as_of: UtcDatetime
     frozen_on: date  # the day the specification was frozen, before any estimate (docs/analysis.md)
     frozen_commit: str = Field(pattern=r"^[0-9a-f]{40}$")  # the commit that froze it
+    # The frozen main specification in a few plain lines (the full text: docs/analysis.md at frozen_commit).
+    spec: list[str] = Field(min_length=3, max_length=8)
+    # What the result does and does not show: 3-5 plain lines with their numbers, for the methods page.
+    findings: list[str] = Field(min_length=3, max_length=5)
     sample: EventStudySample
     main: Estimate
     horizons: list[Estimate]  # h = 1, 3, 5 under the main rules; the first is `main`
@@ -837,6 +841,12 @@ class EventStudyFile(BaseModel):
             raise ValueError("estimate ids must be unique")
         if self.sample.first_day0 > self.sample.last_day0:
             raise ValueError("first_day0 is after last_day0")
+        for line in (*self.spec, *self.findings):
+            if not line.strip():
+                raise ValueError("spec and findings lines must not be empty")
+            # The site never forecasts: a historical average is not what the price "will" do.
+            if re.search(r"\bwill\b", line, flags=re.IGNORECASE):
+                raise ValueError(f"no forecast language ('will') in event_study.json: {line!r}")
         return self
 
 

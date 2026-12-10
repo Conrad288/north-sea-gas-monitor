@@ -653,6 +653,58 @@ def curve_model(c: Curve, id_: str) -> EventTimeCurve:
     return EventTimeCurve(id=id_, label=c.label, n_events=c.n_events, points=points)
 
 
+def spec_lines() -> list[str]:
+    """The frozen main specification in six plain lines, for event_study.json (docs/analysis.md has the full text).
+    Built from the constants the code uses, so the lines cannot drift from what was estimated."""
+    from pipeline.sources import controls  # as in load_market: imported where used
+
+    brent, eua = controls.TICKERS["brent"], controls.TICKERS["eua"]
+    return [
+        f"Events: unplanned Gassco UMM outages, not withdrawn (Dismissed), first version present, first-message "
+        f"volume at least {ev.MAIN_THRESHOLD_MCMD:g} mcm/d, capacity increases excluded; of events within "
+        f"{ev.OVERLAP_WINDOW_DAYS} trading days of each other only the first.",
+        f"Day 0: the first trading day whose close comes after the first message; a message at or after "
+        f"{market.SETTLEMENT_WINDOW_START:%H:%M} {market.SETTLEMENT_TZ.key} (ICE Endex's settlement window) counts "
+        f"from the next trading day.",
+        "Outcome: the TTF front-month log return in %, from the close before day 0 to the close of day 0 (h = 1; "
+        "also over 3 and 5 trading days); a window that crosses a contract roll is dropped.",
+        f"Model: r = α + β·Lost + γ·(Lost × StorageGap) + δ'X + ε, with Lost in units of {LOST_UNIT_MCMD:g} mcm/d and "
+        f"StorageGap = EU storage % full minus its 5-year average on the gas day before day 0, in percentage points.",
+        f"Controls X: Brent ({brent}) and EUA ({eua}) returns over the same window, month and weekday dummies; "
+        f"events without them are left out.",
+        f"Ordinary least squares, HC3 standard errors, {100 * (1 - ALPHA):.0f}% t intervals. The robustness grid and "
+        f"the placebos were listed before any estimate.",
+    ]
+
+
+def _pm(value: float, digits: int) -> str:
+    """'+0.37' / '−0.92': always a sign, and a true minus sign as on the site."""
+    return f"{value:+.{digits}f}".replace("-", "−")
+
+
+def finding_lines(file: EventStudyFile) -> list[str]:
+    """What the result does and does not show, in five plain lines with their numbers (from the file itself, so the
+    words and the numbers agree). Historical averages only: no line says what the price "will" do."""
+    m, pw, perm, pl, c = file.main, file.power, file.permutation, file.placebo, file.calculator
+    b, g = m.beta, m.gamma
+    verdict = "a clear effect" if m.significant else "no clear effect"
+    return [
+        f"Shows: over {m.n} unplanned outages ({file.sample.first_day0.year}–{file.sample.last_day0.year}), the TTF "
+        f"front-month moved on average {_pm(b.estimate, 2)}% per 10 mcm/d lost by the first close after the news "
+        f"(95% band {_pm(b.ci_low, 2)}% to {_pm(b.ci_high, 2)}%): {verdict}.",
+        f"Does not show that outages have no effect: this sample finds an effect only if it is about "
+        f"{pw.mde_pct_per_10_mcmd:.1f}% per 10 mcm/d or more (80% of the time).",
+        f"Cannot say whether tight storage changes the reaction: γ = {_pm(g.estimate, 3)} per percentage point of "
+        f"storage gap (95% band {_pm(g.ci_low, 3)} to {_pm(g.ci_high, 3)}).",
+        f"Checks: random dates give a β at least this far from 0 in {perm.p_two_sided * 100:.0f}% of "
+        f"{perm.n_draws:,} draws; planned maintenance announced a week ahead gives β = {_pm(pl.beta.estimate, 2)}% "
+        f"(95% band {_pm(pl.beta.ci_low, 2)}% to {_pm(pl.beta.ci_high, 2)}%).",
+        f"Not a forecast: a historical average. Outages outside {c.lost_range_mcmd[0]:g}–{c.lost_range_mcmd[1]:g} "
+        f"mcm/d or storage gaps outside {_pm(c.gap_range_pp[0], 1)} to {_pm(c.gap_range_pp[1], 1)} pp are "
+        f"extrapolations.",
+    ]
+
+
 def build_file(res: Results, generated_at: datetime) -> EventStudyFile:
     """Results -> event_study.json's contract (validated by pydantic on construction)."""
     main = res.main[0]
@@ -660,11 +712,15 @@ def build_file(res: Results, generated_at: datetime) -> EventStudyFile:
     hi_mcmd = main.lost_range[1] * LOST_UNIT_MCMD
     horizons = [estimate(f, f"main-h{f.h}") for f in res.main]
     draws = np.array(res.permutation.betas)
-    return EventStudyFile(
+    # Built in two steps: the findings are written from the validated numbers, so they are added afterwards.
+    placeholder = ["(set below)"] * 3
+    file = EventStudyFile(
         generated_at=generated_at,
         as_of=datetime.combine(res.last_close_day, datetime.min.time(), tzinfo=UTC),
         frozen_on=FROZEN_ON,
         frozen_commit=FROZEN_COMMIT,
+        spec=spec_lines(),
+        findings=placeholder,
         sample=EventStudySample(
             first_day0=res.first_day0, last_day0=res.last_day0, n_events=res.n_main_events,
             threshold_mcmd=ev.MAIN_THRESHOLD_MCMD, overlap_window_days=ev.OVERLAP_WINDOW_DAYS,
@@ -696,3 +752,4 @@ def build_file(res: Results, generated_at: datetime) -> EventStudyFile:
         ),
         post_hoc=[estimate(f, f"post-hoc-{i + 1}") for i, f in enumerate(res.post_hoc)],
     )
+    return EventStudyFile.model_validate({**file.model_dump(), "findings": finding_lines(file)})

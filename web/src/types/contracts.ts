@@ -160,6 +160,10 @@ export interface EventStudyFile {
   /** The day the specification was frozen, before any estimate (docs/analysis.md), and the commit that froze it. */
   frozen_on: string;
   frozen_commit: string;
+  /** The frozen main specification in a few plain lines (the full text: docs/analysis.md at frozen_commit). */
+  spec: string[];
+  /** What the result does and does not show: 3-5 plain lines with their numbers, never "will". */
+  findings: string[];
   sample: {
     first_day0: string;
     last_day0: string;

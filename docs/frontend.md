@@ -340,7 +340,8 @@ five named in docs/design.md.
   and say when that is outside the data, the calculator's β and γ are the main estimate's.
 - `src/ui/panels/eventStudyPanel.test.tsx`: the panel and the methods page rendered to HTML (react-dom/server):
   "Historically, on average", a band, GIE's credit, no "will", the greyed state exactly when an input is outside the
-  data, the three windows in Trader, every robustness and post-hoc row on the methods page.
+  data, the three windows in Trader, every robustness and post-hoc row, the frozen rules and the findings lines on the
+  methods page.
 - `src/ui/panels/storage.test.ts`: the storage sentence (below, above, level, no average); the 12-month window.
 - `src/ui/Tooltip.test.ts`: the plain-words text for pipelines (trunk and unknown-direction lines included), fields,
   landing points and rings (UTC and Oslo times, last update, UMM id, "Dismissed").
@@ -429,7 +430,7 @@ No UI framework, state library or CSS framework.
 
 ## Bundle size
 
-`npm run build` (Phase 3): JavaScript 1,290 kB raw, 369 kB gzip (362.5 kB main chunk + 6.6 kB WebGL chunk); CSS
+`npm run build` (Phase 3): JavaScript 1,291 kB raw, 369 kB gzip (362.6 kB main chunk + 6.6 kB WebGL chunk); CSS
 17.2 kB (4.2 kB gzip). Phase 3 added 8 kB gzip over 2.5 (the event-study panel, its charts and the methods page,
 all hand-written; no chart library). The limit is 600 kB gzip.
 

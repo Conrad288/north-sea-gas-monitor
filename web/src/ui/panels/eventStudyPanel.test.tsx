@@ -10,8 +10,9 @@ import {realEventStudy, realMeta} from '../../test/realData';
 
 const study = realEventStudy();
 const meta = realMeta();
-/** The visible text, roughly: tags removed. */
-const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+/** The visible text, roughly: tags removed, the escaped quote marks put back. */
+const text = (html: string) =>
+  html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 
 describe('EventStudyPanel', () => {
   for (const mode of ['simple', 'trader'] as const) {
@@ -54,6 +55,7 @@ describe('MethodsPage', () => {
     for (const e of [...study.robustness, ...study.post_hoc]) expect(words).toContain(e.label);
     expect(words).toContain('not a search for a significant row');
     expect(words).toContain('by chance alone');
+    for (const line of [...study.spec, ...study.findings]) expect(words).toContain(line);
     expect(words).toContain(study.permutation.n_draws.toLocaleString('en-GB'));
     expect(words).toContain(`${study.power.mde_pct_per_10_mcmd.toFixed(1)}%`);
     expect(words).toContain('Data: GIE (Gas Infrastructure Europe) AGSI+');

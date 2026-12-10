@@ -584,7 +584,7 @@ export function EventStudyPanel({study, meta, prices, mode}: EventStudyPanelProp
           )}
         </p>
         <div id={ids.result} className={`move${move.inside ? '' : ' extrapolated'}`} role="status" aria-live="polite">
-          <p className="move-caption">Historically, on average, on the day of the news</p>
+          <p className="move-caption">Historically, on average, at the first close after the news</p>
           <p className="move-number">
             <span className="num">{signedPct(move.mean)}</span>
             <span className="move-band">

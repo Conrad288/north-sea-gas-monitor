@@ -98,7 +98,15 @@ export function MethodsPage({study, meta}: {study: EventStudyFile; meta: MetaFil
         <a href={`${REPO}/commit/${study.frozen_commit}`} target="_blank" rel="noreferrer">
           commit <span className="num">{short}</span>
         </a>
-        , before a single regression ran. The full specification, and what was found afterwards, is in{' '}
+        , before a single regression ran. In brief:
+      </p>
+      <ul className="methods-spec">
+        {study.spec.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <p>
+        The full specification, and what was found afterwards, is in{' '}
         <a href={entry?.source_url ?? `${REPO}/blob/main/docs/analysis.md`} target="_blank" rel="noreferrer">
           docs/analysis.md
         </a>
@@ -239,8 +247,8 @@ export function MethodsPage({study, meta}: {study: EventStudyFile; meta: MetaFil
       </p>
       <p>
         <strong>Many bands, some by chance.</strong> The main, robustness and placebo runs above give{' '}
-        <span className="num">{bands.length}</span> β and γ bands. <span className="num">{excluding}</span> of them
-        exclude 0; at 95%, about <span className="num">{(bands.length / 20).toFixed(1)}</span> would by chance alone,
+        <span className="num">{bands.length}</span> β and γ bands. <span className="num">{excluding}</span> of them{' '}
+        {excluding === 1 ? 'excludes' : 'exclude'} 0; at 95%, about <span className="num">{(bands.length / 20).toFixed(1)}</span> would by chance alone,
         with no effect at all. Such a band is reported as found, not read as a discovery.
       </p>
       <p>
@@ -252,6 +260,13 @@ export function MethodsPage({study, meta}: {study: EventStudyFile; meta: MetaFil
         <span className="num">{formatSigned(perm.draws_low, 2)}</span> and{' '}
         <span className="num">{formatSigned(perm.draws_high, 2)}</span>.
       </p>
+
+      <h2>What this does and doesn&apos;t show</h2>
+      <ul>
+        {study.findings.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
 
       <h2>Found after estimation</h2>
       <p>None of these changes a number above; each is in docs/analysis.md under “Deviations from the frozen spec”.</p>

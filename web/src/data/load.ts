@@ -355,6 +355,12 @@ export function checkEventStudy(data: unknown): string[] {
   if (!isObject(data)) return ['is not a JSON object'];
   const p: string[] = [];
   for (const key of ['as_of', 'frozen_on', 'frozen_commit']) expectField(p, '', data, key, isString, 'a string');
+  for (const key of ['spec', 'findings']) {
+    const lines = data[key];
+    if (!Array.isArray(lines) || lines.length === 0 || !lines.every((line) => isString(line) && line.trim() !== '')) {
+      p.push(`${key}: should be a list of sentences`);
+    }
+  }
   const sample = data.sample;
   if (!isObject(sample)) p.push('sample: missing');
   else {

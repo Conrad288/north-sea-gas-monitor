@@ -338,7 +338,7 @@ their covariance (`src/ui/panels/eventStudy.ts`).
 - **Two sliders.** Outage size (5–160 mcm/d, starting at the sample's median first-message volume) and EU storage
   against its 5-year average (−40 to +40 pp, starting at today's gap from the file). Each shows its value in words
   for screen readers (`aria-valuetext`). A "Back to today's storage" link returns to today's gap.
-- **The result.** The fitted average move on day 0 in %, its 95% band, and the same in EUR/MWh at the last TTF
+- **The result.** The fitted average move at the first close after the news (day 0) in %, its 95% band, and the same in EUR/MWh at the last TTF
   close, labelled "an illustration". It is a live region, so a screen reader hears the new number.
 - **Outside the data.** If either slider is outside the range the sample covers, the number, band and EUR line turn
   grey, the bar beside them turns from orange to the reference grey, and a line says "Outside anything in the
@@ -354,8 +354,8 @@ their covariance (`src/ui/panels/eventStudy.ts`).
   the only signal: each chart has its title and n above it.
 - **Methods page (`#methods`).** A page of its own in place of the map (hash routing, so the back button works; the map
   is unmounted while it is open and set up again on the way back). Focus moves to its heading. It shows the funnel, the
-  model, every estimate table (horizons, the robustness grid, placebo, post-hoc), the event-time numbers as a table,
-  the permutation, the power, the weaknesses, the freeze date with a link to the freezing commit, and the credits.
+  frozen rules in brief, the model, every estimate table (horizons, the robustness grid, placebo, post-hoc), the
+  event-time numbers as a table, the permutation, the power, what the result does and doesn't show, the weaknesses, the freeze date with a link to the freezing commit, and the credits.
   Every number on it is read from the JSON. The grid is introduced as a stability check, not a search.
 
 ## Performance

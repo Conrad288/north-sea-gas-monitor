@@ -1,8 +1,23 @@
 {
-  "generated_at": "2026-12-10T01:18:52Z",
+  "generated_at": "2026-12-10T02:03:51Z",
   "as_of": "2026-12-08T00:00:00Z",
   "frozen_on": "2026-12-10",
   "frozen_commit": "10f620fa4824e1f3ab515f2eef6fbbbad204831c",
+  "spec": [
+    "Events: unplanned Gassco UMM outages, not withdrawn (Dismissed), first version present, first-message volume at least 10 mcm/d, capacity increases excluded; of events within 5 trading days of each other only the first.",
+    "Day 0: the first trading day whose close comes after the first message; a message at or after 17:05 Europe/Amsterdam (ICE Endex's settlement window) counts from the next trading day.",
+    "Outcome: the TTF front-month log return in %, from the close before day 0 to the close of day 0 (h = 1; also over 3 and 5 trading days); a window that crosses a contract roll is dropped.",
+    "Model: r = α + β·Lost + γ·(Lost × StorageGap) + δ'X + ε, with Lost in units of 10 mcm/d and StorageGap = EU storage % full minus its 5-year average on the gas day before day 0, in percentage points.",
+    "Controls X: Brent (BZ=F) and EUA (CO2.L) returns over the same window, month and weekday dummies; events without them are left out.",
+    "Ordinary least squares, HC3 standard errors, 95% t intervals. The robustness grid and the placebos were listed before any estimate."
+  ],
+  "findings": [
+    "Shows: over 87 unplanned outages (2021–2026), the TTF front-month moved on average +0.37% per 10 mcm/d lost by the first close after the news (95% band −0.92% to +1.65%): no clear effect.",
+    "Does not show that outages have no effect: this sample finds an effect only if it is about 1.8% per 10 mcm/d or more (80% of the time).",
+    "Cannot say whether tight storage changes the reaction: γ = +0.003 per percentage point of storage gap (95% band −0.045 to +0.052).",
+    "Checks: random dates give a β at least this far from 0 in 54% of 2,000 draws; planned maintenance announced a week ahead gives β = −0.42% (95% band −1.01% to +0.16%).",
+    "Not a forecast: a historical average. Outages outside 10–86 mcm/d or storage gaps outside −18.4 to +21.4 pp are extrapolations."
+  ],
   "sample": {
     "first_day0": "2021-12-01",
     "last_day0": "2026-11-27",

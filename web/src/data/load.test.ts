@@ -182,7 +182,12 @@ describe('loadSiteData', () => {
     const broken = copy(realEventStudy());
     (broken.calculator as {cov: unknown}).cov = [[1, 2], [3, 4]];
     delete (broken.main.beta as Partial<typeof broken.main.beta>).ci_low;
-    expect(checkEventStudy(broken)).toEqual(['main.beta.ci_low: missing', 'calculator.cov: should be a 3 x 3 list of numbers']);
+    (broken as {findings: unknown}).findings = ['fine', ''];
+    expect(checkEventStudy(broken)).toEqual([
+      'findings: should be a list of sentences',
+      'main.beta.ci_low: missing',
+      'calculator.cov: should be a 3 x 3 list of numbers',
+    ]);
   });
 
   it('loads prices.json when listed, and fails loudly if a listed file is missing', async () => {
