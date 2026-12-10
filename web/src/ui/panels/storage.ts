@@ -3,13 +3,20 @@ import type {StoragePoint} from '../../types/contracts';
 import {formatPct} from '../../format';
 
 /**
- * One plain sentence: "60.1% full, 19.8 pts below the 5-year average." Points = percentage points, the difference
- * between two "% full" values, rounded to one decimal like the values themselves.
+ * % full minus the 5-year average for the day, in points (percentage points: the difference between two "% full"
+ * values), rounded to one decimal like the values themselves; null without an average. The storage panel, its
+ * Simple sentence and the key-numbers strip all use this one number.
  */
+export function pointsVsAverage(point: StoragePoint): number | null {
+  if (point.avg5y_pct === null) return null;
+  return Math.round((point.eu_pct - point.avg5y_pct) * 10) / 10;
+}
+
+/** One plain sentence: "60.1% full, 19.8 pts below the 5-year average." */
 export function storageSentence(point: StoragePoint): string {
   const full = `${formatPct(point.eu_pct)} full`;
-  if (point.avg5y_pct === null) return `${full}; no 5-year average for this day.`;
-  const difference = Math.round((point.eu_pct - point.avg5y_pct) * 10) / 10;
+  const difference = pointsVsAverage(point);
+  if (difference === null) return `${full}; no 5-year average for this day.`;
   if (difference === 0) return `${full}, level with the 5-year average.`;
   return `${full}, ${Math.abs(difference).toFixed(1)} pts ${difference < 0 ? 'below' : 'above'} the 5-year average.`;
 }

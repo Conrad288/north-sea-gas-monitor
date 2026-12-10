@@ -1,6 +1,7 @@
-// The whole app: load the data once, then show the map with its headline, legend, panels and credits, or say
-// what went wrong. Around them: the Simple/Trader toggle, the guided tour, the glossary, and the map's summary and
-// table for screen readers and keyboard users.
+// The whole app: load the data once, then show the map with the key-numbers strip along the top and one section at a
+// time beside it (Today, Storage, Price, Simulate, About; Phase 4.5), or say what went wrong. Around them: the
+// Simple/Trader toggle, the guided tour, and the map's summary and table for screen readers and keyboard users. The
+// hash says which section is open (ui/nav/route.ts), so back, forward, reload and shared links all work.
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {DataLoadError, loadSimulatorParams, loadSiteData, type FileProblem, type SiteData} from './data/load';
 import {GlobeMap, type Focus} from './map/GlobeMap';
@@ -10,15 +11,12 @@ import {prepareMapData} from './map/layers';
 import {buildRings, dismissedList, inForceList, upcomingPlanned} from './map/outages';
 import {Headline} from './ui/Headline';
 import {Legend} from './ui/Legend';
-import {Credits} from './ui/Credits';
-import {Glossary} from './ui/Glossary';
 import {MapSummaryText, MapTable} from './ui/MapTable';
 import {mapSummary} from './ui/mapSummary';
 import {ErrorPanel} from './ui/ErrorPanel';
-import {EventStudyPanel, Freshness, NorwayPanel, OutagesPanel, PricePanel, StoragePanel} from './ui/panels/Panels';
+import {EventStudyPanel, NorwayPanel, OutagesPanel, PricePanel, StoragePanel} from './ui/panels/Panels';
 import {REDUCED_MOTION, SMALL_SCREEN, useHash, useMediaQuery, useNow} from './ui/hooks';
 import {MethodsPage} from './ui/Methods';
-import {METHODS_HASH} from './ui/methodsHash';
 import {useViewMode} from './ui/viewMode';
 import {ViewToggle} from './ui/ViewToggle';
 import {browserStorage} from './ui/storage';
@@ -30,6 +28,12 @@ import {decodeScenario, defaultScenario, encodeScenario, type Scenario} from './
 import {ScenarioError, simulate} from './sim/simulate';
 import {SimulatorPanel, type SimLoad} from './ui/sim/SimulatorPanel';
 import {hashAssetId, isSimHash, liveNominations, writeHash} from './ui/sim/simState';
+import {availableSections, parseHash, routeHash, type SectionId} from './ui/nav/route';
+import {keyAction} from './ui/nav/keys';
+import {keyNumbers} from './ui/nav/tiles';
+import {KeyNumbers} from './ui/nav/KeyNumbers';
+import {panelId, SectionTabs, tabId} from './ui/nav/SectionTabs';
+import {AboutSection} from './ui/nav/AboutSection';
 
 /** The app is in exactly one of these three states. */
 type AppState =
@@ -38,15 +42,16 @@ type AppState =
   | {status: 'ready'; data: SiteData};
 
 /**
- * Pixels the panel column covers on the right of a wide screen: its width plus its margin (styles.css, .panels:
- * width 320px, right 16px) plus a little air. Camera targets are centred in the rest.
+ * Pixels the side panel covers on the right of a wide screen: its width plus its margin (styles.css, .side: width
+ * 400px, right 16px) plus a little air. Camera targets are centred in the rest.
  */
-const PANEL_INSET = 344;
+const PANEL_INSET = 432;
 
 export default function App() {
   const [state, setState] = useState<AppState>({status: 'loading'});
   // #methods: the event study's methods page instead of the map (the map is set up again on the way back).
   const hash = useHash();
+  const route = parseHash(hash);
 
   // Runs once after the first render ([] = no dependencies): fetch every file, then store the result.
   useEffect(() => {
@@ -67,7 +72,7 @@ export default function App() {
 
   if (state.status === 'loading') return <p className="loading">Loading the network…</p>;
   if (state.status === 'error') return <ErrorPanel files={state.files} />;
-  if (hash === METHODS_HASH && state.data.event_study) {
+  if (route.view === 'methods' && state.data.event_study) {
     return <MethodsPage study={state.data.event_study} meta={state.data.meta} />;
   }
   return (
@@ -95,8 +100,22 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
   // Sorting the network, tracing the coastline, anchors and particle trips: once per data load.
   const mapData = useMemo(() => prepareMapData(data), [data]);
 
-  // The simulator (Phase 4): open while the hash is "#sim..."; its inputs file is fetched the first time it opens.
-  const simulating = isSimHash(hash);
+  // The open section (ui/nav/route.ts): Price only with price data or the event study; any other hash opens Today.
+  const sections = useMemo(() => availableSections(Boolean(data.prices || data.event_study)), [data]);
+  const route = parseHash(hash, sections);
+  const section: SectionId = route.view === 'site' ? route.section : 'today';
+  // The last simulation, so leaving Simulate and coming back reopens it.
+  const lastSim = useRef<string | null>(null);
+  if (route.view === 'site' && route.sim) lastSim.current = route.sim;
+  /** Open a section: a new history entry, so Back returns to the one before. */
+  const openSection = (id: SectionId) => {
+    if (id === section) return;
+    const target = id === 'simulate' && lastSim.current ? lastSim.current : routeHash({view: 'site', section: id, sim: null});
+    writeHash(target.slice(1), 'push');
+  };
+
+  // The simulator (Phase 4): open with the Simulate section; its inputs file is fetched the first time it opens.
+  const simulating = section === 'simulate';
   const [simLoad, setSimLoad] = useState<SimLoad | null>(null);
   useEffect(() => {
     if (!simulating || simLoad) return;
@@ -141,16 +160,20 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
   const openedHere = useRef(false);
   const openSimulator = () => {
     openedHere.current = true;
-    writeHash('sim', 'push');
+    writeHash(lastSim.current?.slice(1) ?? 'simulate', 'push');
   };
   const backToLive = () => {
     setPickProblem(null);
-    writeHash('', 'push');
+    writeHash('today', 'push');
   };
-  // Back from the simulator: focus returns to the button that opened it.
+  // Back from the simulator: focus returns to the button that opened it, unless the reader moved it (to a tab).
   const wasSimulating = useRef(simulating);
   useEffect(() => {
-    if (wasSimulating.current && !simulating) document.querySelector<HTMLButtonElement>('.simulate-button')?.focus();
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (wasSimulating.current && !simulating && lost) {
+      (document.querySelector<HTMLElement>('.simulate-button') ?? document.getElementById(tabId(section)))?.focus();
+    }
+    if (!simulating) openedHere.current = false;
     wasSimulating.current = simulating;
   }, [simulating]);
   const records = data.outages.records;
@@ -189,6 +212,50 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
     [mapData, outages.inForce, data.nominations],
   );
 
+  // The key-numbers strip: the main number of each section, from the panels' own helpers.
+  const tiles = useMemo(
+    () =>
+      keyNumbers({
+        nominations: data.nominations,
+        inForce: outages.inForce,
+        outagesAsOf: data.outages.as_of,
+        storage: data.storage.series.at(-1)!,
+        prices: data.prices,
+        meta: data.meta,
+      }),
+    [data, outages.inForce],
+  );
+
+  // Keys 1-5 open the sections, "/" the asset search: never while typing or with a dialog open (keys.ts).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || document.querySelector('dialog[open]:modal')) return;
+      const action = keyAction(
+        {
+          key: event.key,
+          ctrlKey: event.ctrlKey,
+          altKey: event.altKey,
+          metaKey: event.metaKey,
+          target: event.target instanceof HTMLElement ? event.target : null,
+        },
+        sections,
+      );
+      if (!action) return;
+      if (action.kind === 'section') {
+        event.preventDefault();
+        openSection(action.section);
+      } else {
+        const search = document.getElementById('asset-search');
+        if (search) {
+          event.preventDefault();
+          search.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   // The guided tour: four cards filled from today's data.
   const tourSteps = useMemo(
     () =>
@@ -221,24 +288,86 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
     // Once per page load.
   }, []);
 
+  /** The open section's content. */
+  const sectionContent = (id: SectionId) => {
+    switch (id) {
+      case 'today':
+        return (
+          <>
+            <NorwayPanel nominations={data.nominations} flows={data.flows} meta={data.meta} mode={mode} />
+            <OutagesPanel
+              onSimulate={openSimulator}
+              asOf={data.outages.as_of}
+              meta={data.meta}
+              now={now}
+              inForce={outages.inForce}
+              upcoming={outages.upcoming}
+              dismissed={outages.dismissed}
+              showDismissed={showDismissed}
+              onShowDismissed={setShowDismissed}
+              names={mapData.names}
+              unplaced={outages.unplaced}
+              onSelect={flyTo}
+              mode={mode}
+            />
+          </>
+        );
+      case 'storage':
+        return <StoragePanel storage={data.storage} meta={data.meta} mode={mode} />;
+      case 'price':
+        return (
+          <>
+            {data.prices && <PricePanel prices={data.prices} mode={mode} />}
+            {data.event_study && <EventStudyPanel study={data.event_study} meta={data.meta} prices={data.prices} mode={mode} />}
+          </>
+        );
+      case 'simulate':
+        return (
+          <SimulatorPanel
+            load={simLoad ?? {status: 'loading'}}
+            scenario={sim.scenario}
+            result={sim.result}
+            problem={pickProblem ?? sim.problem}
+            today={data.nominations.gas_day}
+            fromSnapshot={live?.fromSnapshot ?? []}
+            onChange={changeScenario}
+            onBack={backToLive}
+            meta={data.meta}
+            mode={mode}
+            openedHere={openedHere.current}
+          />
+        );
+      case 'about':
+        return <AboutSection meta={data.meta} sections={sections} hasMethods={Boolean(data.event_study)} />;
+    }
+  };
+
   return (
     <div className={`site mode-${mode}`}>
-      <a className="skip-link" href="#panels">
-        Skip to the data panels
-      </a>
-      {/* Top right: the view and the tour. */}
-      <div className="toolbar">
-        <ViewToggle mode={mode} onChange={setMode} />
-        <button type="button" ref={tourButton} className="toolbar-button" onClick={() => showTourStep(0)}>
-          {TOUR_TEXT.buttons.start}
-        </button>
-      </div>
-      {/* Top left: what the map shows today, then how to read it. */}
-      <header className="overlay-left">
-        <Headline nominations={data.nominations} flows={data.flows} mode={mode} />
-        <Legend simulating={simulating} />
+      {/* Not a hash link: the hash is the router's (ui/nav/route.ts). */}
+      <button
+        type="button"
+        className="skip-link"
+        onClick={() => document.getElementById(panelId(section))?.focus()}
+      >
+        Skip to the open section
+      </button>
+      {/* Along the top: the four key numbers, then the view and the tour. */}
+      <header className="topbar">
+        <KeyNumbers tiles={tiles} active={section} onOpen={openSection} />
+        <div className="toolbar">
+          <ViewToggle mode={mode} onChange={setMode} />
+          <button type="button" ref={tourButton} className="toolbar-button" onClick={() => showTourStep(0)}>
+            {TOUR_TEXT.buttons.start}
+          </button>
+        </div>
       </header>
       <main>
+        {/* Top left of the map: what it shows today, then how to read it. */}
+        <div className="overlay-left">
+          <Headline nominations={data.nominations} flows={data.flows} mode={mode} />
+          <Legend simulating={simulating} />
+        </div>
         <section className="map-area" aria-label="Map" aria-describedby="map-summary">
           <GlobeMap
             mapData={mapData}
@@ -262,51 +391,24 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
             <MapTable summary={summary} />
           </div>
         </section>
-        <section className="panels" id="panels" aria-label="Data panels" tabIndex={-1}>
-          {/* While simulating, the simulator replaces the outage panel and comes first. */}
-          {simulating && (
-            <SimulatorPanel
-              load={simLoad ?? {status: 'loading'}}
-              scenario={sim.scenario}
-              result={sim.result}
-              problem={pickProblem ?? sim.problem}
-              today={data.nominations.gas_day}
-              fromSnapshot={live?.fromSnapshot ?? []}
-              onChange={changeScenario}
-              onBack={backToLive}
-              meta={data.meta}
-              mode={mode}
-              openedHere={openedHere.current}
-            />
-          )}
-          <NorwayPanel nominations={data.nominations} flows={data.flows} meta={data.meta} mode={mode} />
-          {!simulating && (
-            <OutagesPanel
-              onSimulate={openSimulator}
-              asOf={data.outages.as_of}
-              meta={data.meta}
-              now={now}
-              inForce={outages.inForce}
-              upcoming={outages.upcoming}
-              dismissed={outages.dismissed}
-              showDismissed={showDismissed}
-              onShowDismissed={setShowDismissed}
-              names={mapData.names}
-              unplaced={outages.unplaced}
-              onSelect={flyTo}
-              mode={mode}
-            />
-          )}
-          <StoragePanel storage={data.storage} meta={data.meta} mode={mode} />
-          {data.prices && <PricePanel prices={data.prices} mode={mode} />}
-          {data.event_study && <EventStudyPanel study={data.event_study} meta={data.meta} prices={data.prices} mode={mode} />}
-          <Freshness meta={data.meta} />
+        {/* One section at a time (the WAI-ARIA tabs pattern: SectionTabs.tsx). */}
+        <section className="side" aria-label="Sections">
+          <SectionTabs sections={sections} active={section} onSelect={openSection} />
+          {sections.map((id) => (
+            <div
+              key={id}
+              className="tabpanel"
+              role="tabpanel"
+              id={panelId(id)}
+              aria-labelledby={tabId(id)}
+              tabIndex={0}
+              hidden={id !== section}
+            >
+              {id === section && sectionContent(id)}
+            </div>
+          ))}
         </section>
       </main>
-      <footer className="corner">
-        <Glossary />
-        <Credits meta={data.meta} />
-      </footer>
       {tourStep !== null && <Tour steps={tourSteps} step={tourStep} onStep={showTourStep} onClose={closeTour} />}
     </div>
   );

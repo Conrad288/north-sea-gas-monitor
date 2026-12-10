@@ -1,6 +1,7 @@
-// "Simulate an outage": the panel that replaces the outage panel while the simulator is open (#sim=...). Pick an
-// asset (here or on the map) or a preset; set the size, duration and start; read what would happen to the landing
-// points, to EU storage and, from the event study, the price range. Every number comes from src/sim/ (pure, tested)
+// "Simulate an outage": the Simulate section's panel (#simulate, #sim=...). Pick an asset (here or on the map) or a
+// preset; set the size, duration and start; read what would happen to the landing points, to EU storage and, from the
+// event study, the price range. With a scenario the result's sentence and storage chart come first, right under the
+// asset, so they fit on one screen with the inputs below them (Phase 4.5, docs/design.md "Navigation"). Every number comes from src/sim/ (pure, tested)
 // and every assumption is listed under it. Words: "would", never "will"; no number without its band or "up to";
 // anything outside the data is flagged as an extrapolation.
 import {useEffect, useId, useRef, useState, type ReactNode} from 'react';
@@ -33,8 +34,8 @@ interface SimulatorPanelProps {
   meta: MetaFile;
   mode: ViewMode;
   /**
-   * Opened by the "Simulate an outage" button: move focus (and the page) to the panel. Opened from a link, focus
-   * moves without scrolling, so a phone still shows the map first.
+   * Opened by the "Simulate an outage" button: move focus to the panel's first line. Opened from the tabs, a key or
+   * a link, focus stays where it is (on the tab, so the arrow keys keep working).
    */
   openedHere?: boolean;
 }
@@ -52,8 +53,10 @@ export function SimulatorPanel(props: SimulatorPanelProps) {
   const entry = meta.datasets.simulator_params;
   const intro = useRef<HTMLParagraphElement>(null);
   const [picking, setPicking] = useState(scenario === null);
-  // Opening the simulator moves focus to its first line, so a keyboard or screen-reader user lands in it.
-  useEffect(() => intro.current?.focus({preventScroll: !props.openedHere}), []);
+  // Opened by the button: focus moves to the panel's first line, so a keyboard or screen-reader user lands in it.
+  useEffect(() => {
+    if (props.openedHere) intro.current?.focus();
+  }, []);
   // A new asset (from a preset, the list, the map or the URL) closes the list; no asset opens it.
   const assetId = scenario?.assetId ?? null;
   useEffect(() => setPicking(assetId === null), [assetId]);
@@ -64,6 +67,27 @@ export function SimulatorPanel(props: SimulatorPanelProps) {
     setPicking(false);
     onChange(defaultScenario(id));
   };
+  // The presets move below the result once there is one (a new place in the page), so focus follows the pressed one.
+  const presetFocus = useRef(false);
+  useEffect(() => {
+    if (!presetFocus.current) return;
+    presetFocus.current = false;
+    document.querySelector<HTMLButtonElement>('.sim-preset[aria-pressed="true"]')?.focus();
+  });
+  const presets = (
+    <>
+      <h3 className="sim-h">Presets</h3>
+      <ul className="sim-presets">
+        {PRESETS.map((p) => (
+          <li key={p.id}>
+            <button type="button" className="sim-preset" aria-pressed={p === preset} onClick={() => { presetFocus.current = true; setPicking(false); onChange(p.scenario); }}>
+              {p.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 
   return (
     <Panel
@@ -83,16 +107,7 @@ export function SimulatorPanel(props: SimulatorPanelProps) {
       {load.status === 'error' && <p className="panel-warning" role="alert">The simulator could not load: {load.message}</p>}
       {load.status === 'ready' && (
         <>
-          <h3 className="sim-h">Presets</h3>
-          <ul className="sim-presets">
-            {PRESETS.map((p) => (
-              <li key={p.id}>
-                <button type="button" className="sim-preset" aria-pressed={p === preset} onClick={() => { setPicking(false); onChange(p.scenario); }}>
-                  {p.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+          {!(scenario && asset && result) && presets}
           <h3 className="sim-h">Asset</h3>
           {asset && !picking ? (
             <p className="sim-chosen">
@@ -107,8 +122,11 @@ export function SimulatorPanel(props: SimulatorPanelProps) {
           {problem && <p className="panel-warning" role="status">{problem}</p>}
           {scenario && asset && result && (
             <>
+              <ResultLead result={result} trader={trader} />
+              <h3 className="sim-h">Inputs</h3>
               <Controls scenario={scenario} result={result} params={load.params} today={props.today} onChange={onChange} trader={trader} />
               {preset?.note && <p className="panel-detail sim-preset-note">{preset.note}</p>}
+              {presets}
               <Results result={result} params={load.params} trader={trader} fromSnapshot={props.fromSnapshot} />
             </>
           )}
@@ -252,6 +270,19 @@ function Controls({scenario, result, params, today, onChange, trader}: {scenario
 // Results
 // ------------------------------------------------------------------------------------------------------------
 
+/** The result's first lines: the sentence and the storage chart (above the inputs, so they fit on one screen). */
+function ResultLead({result, trader}: {result: SimResult; trader: boolean}) {
+  return (
+    <div className="sim-lead">
+      <p className="panel-lead sim-sentence" role="status" aria-live="polite">
+        {trader ? result.sentence.trader : result.sentence.simple}
+      </p>
+      <h3 className="sim-h">EU storage</h3>
+      <SimStorageChart storage={result.storage} />
+    </div>
+  );
+}
+
 function Results({result, params, trader, fromSnapshot}: {result: SimResult; params: SimulatorParamsFile; trader: boolean; fromSnapshot: string[]}) {
   const {physical, storage, price} = result;
   const cut = physical.mode === 'cut';
@@ -260,10 +291,7 @@ function Results({result, params, trader, fromSnapshot}: {result: SimResult; par
   const others = result.flags.filter((f) => f.level !== 'extrapolation');
   return (
     <div className="sim-results">
-      <p className="panel-lead sim-sentence" role="status" aria-live="polite">
-        {trader ? result.sentence.trader : result.sentence.simple}
-      </p>
-
+      <h3 className="sim-h">Landing points</h3>
       <table className="estimate-table sim-table">
         <caption>
           Landing points, mcm/d{fromSnapshot.length ? ` (${fromSnapshot.join(', ')}: the simulator's own snapshot)` : ''}
@@ -301,8 +329,7 @@ function Results({result, params, trader, fromSnapshot}: {result: SimResult; par
         </p>
       )}
 
-      <h3 className="sim-h">EU storage</h3>
-      <SimStorageChart storage={storage} />
+      <h3 className="sim-h">EU storage on key dates</h3>
       <table className="estimate-table">
         <caption>% full{trader ? ' (range: each past gas year’s own profile)' : ''}</caption>
         <thead>

@@ -74,6 +74,18 @@ export function Panel({title, summary, source, children}: PanelProps) {
   );
 }
 
+/**
+ * "More detail": the long parts of a section (the exit table, the event study's small multiples and estimates),
+ * folded so that each section's lead, main number and main chart fit on one screen (Phase 4.5, docs/design.md
+ * "Navigation"). The browser's own disclosure: a click or Enter on the line opens it.
+ */
+export const MoreDetail = ({children}: {children: ReactNode}) => (
+  <details className="more-detail">
+    <summary>More detail</summary>
+    <div className="more-detail-body">{children}</div>
+  </details>
+);
+
 export const AsOf = ({timestamp}: {timestamp: string | undefined}) =>
   timestamp ? (
     <>
@@ -176,7 +188,9 @@ export function NorwayPanel({nominations, flows, meta, mode}: NorwayPanelProps) 
             are nominated at <span className="num">{formatMcmd(nominations.norway_total_mcmd)}</span> today.
           </p>
           {sparkline('Measured (six points), last 90 gas days, mcm/d')}
-          <ExitTable rows={rows} nominations={nominations} flows={flows} measuredDay={measuredDay} />
+          <MoreDetail>
+            <ExitTable rows={rows} nominations={nominations} flows={flows} measuredDay={measuredDay} />
+          </MoreDetail>
         </>
       )}
     </Panel>
@@ -618,6 +632,7 @@ export function EventStudyPanel({study, meta, prices, mode}: EventStudyPanelProp
           )}
         </div>
       </div>
+      <MoreDetail>
       {trader && (
         <table className="estimate-table">
           <caption>
@@ -655,6 +670,7 @@ export function EventStudyPanel({study, meta, prices, mode}: EventStudyPanelProp
         titles={EVENT_TIME_TITLES}
         caption={trader ? 'Mean move around the news, %, with 95% band' : 'How the price moved around the news, on average'}
       />
+      </MoreDetail>
       <p className="panel-detail methods-link">
         {/* "./#methods", not "#methods" or "/#methods": axe (Lighthouse) reads those as a skip link with no target.
             It is the same page, so only the hash changes and nothing reloads. */}

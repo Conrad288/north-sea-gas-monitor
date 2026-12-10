@@ -91,7 +91,7 @@ a {
   border: 0;
 }
 
-/* The first Tab on the page: jump past the map to the panels. Hidden until focused. */
+/* The first Tab on the page: jump past the strip and the map to the open section. Hidden until focused. */
 .skip-link {
   position: fixed;
   top: 8px;
@@ -102,6 +102,8 @@ a {
   border: 1px solid var(--accent);
   border-radius: 4px;
   color: var(--text);
+  font: inherit;
+  cursor: pointer;
   transform: translateY(-200%);
 }
 
@@ -110,19 +112,152 @@ a {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
-   Top right: Simple / Trader and the tour, above the panels
+   The page (Phase 4.5, docs/design.md "Navigation"): a top bar (the key numbers, then Simple / Trader and the tour),
+   and under it the map with one section beside it. A grid, so the map starts under the bar whatever its height.
    --------------------------------------------------------------------------------------------------------------- */
 
-.toolbar {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 5;
-  width: 320px;
+.site {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+
+.topbar {
+  position: relative;
+  z-index: 5; /* the as-of tooltips open over the map */
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: var(--panel-solid);
+  border-bottom: 1px solid var(--border);
+}
+
+.toolbar {
+  display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: auto;
+  flex: none;
+}
+
+main {
+  position: relative;
+  min-height: 0;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   The key-numbers strip: four tiles, each a button that opens its section; the as-of shows on hover and focus.
+   --------------------------------------------------------------------------------------------------------------- */
+
+.key-strip {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile-item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 280px;
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  width: 100%;
+  padding: 4px 12px 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tile:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* The open section's tiles: a cyan bar under them, like the view toggle (not colour alone: also the tab). */
+.tile.active {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.tile-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-4);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+
+.tile-status {
+  font-size: var(--fs-4);
+  color: var(--text-2);
+}
+
+.tile-status.status-unplanned {
+  color: var(--unplanned);
+}
+
+.tile-status.status-planned {
+  color: var(--planned);
+}
+
+.tile-value {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-value > .num:first-child {
+  font-size: var(--fs-1);
+}
+
+.tile-unit {
+  font-size: var(--fs-4);
+  color: var(--text-2);
+}
+
+.tile-extra {
+  font-size: var(--fs-4);
+  color: var(--text-2);
+}
+
+/* Source and as-of: under the tile on hover or keyboard focus. Always in the page, so it is the tile's description
+   for screen readers (aria-describedby) even while out of sight. */
+.tile-asof {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 6;
+  width: max-content;
+  max-width: 320px;
+  padding: 4px 8px;
+  background: var(--panel-solid);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: var(--fs-4);
+  color: var(--text-2);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tile-item:hover .tile-asof,
+.tile-item:focus-within .tile-asof {
+  visibility: visible;
 }
 
 .view-toggle {
@@ -173,10 +308,10 @@ a {
   color: var(--text);
 }
 
-/* Wide screens: the map takes the whole window; headline, legend, credits and panels float on top of it.
-   deck.gl fills its parent (.map), which fills .map-area. */
+/* Wide screens: the map takes everything under the top bar; headline, legend and the open section float on top of
+   it. deck.gl fills its parent (.map), which fills .map-area. */
 .map-area {
-  position: fixed;
+  position: absolute;
   inset: 0;
 }
 
@@ -198,11 +333,11 @@ a {
    --------------------------------------------------------------------------------------------------------------- */
 
 .overlay-left {
-  position: fixed;
+  position: absolute;
   z-index: 2; /* above the map, which comes later in the page */
   top: 16px;
   left: 16px;
-  right: 368px; /* clear of the panels (320 + 16 + 32 of air) */
+  right: 448px; /* clear of the side panel (400 + 16 + 32 of air) */
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -361,17 +496,8 @@ a {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
-   Bottom right of the map, beside the panels: Glossary, Sources & credits. Dialogs (Credits, Glossary, MapTable).
+   Dialogs (Credits and Glossary, opened from About; MapTable)
    --------------------------------------------------------------------------------------------------------------- */
-
-.corner {
-  position: fixed;
-  z-index: 2;
-  right: 368px; /* clear of the panels, like .overlay-left */
-  bottom: 12px;
-  display: flex;
-  gap: 8px;
-}
 
 .dialog {
   width: min(560px, calc(100vw - 32px));
@@ -630,20 +756,119 @@ a {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
-   Panels: a column on the right of a wide screen
+   The side panel on the right of a wide screen: the section tabs, then the open section, which scrolls on its own
+   if it is longer than the window (each section's lead, number and chart fit without it: docs/design.md).
    --------------------------------------------------------------------------------------------------------------- */
 
-.panels {
-  position: fixed;
-  top: 56px; /* below the toolbar */
+.side {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
   right: 16px;
   bottom: 16px;
-  width: 320px;
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tabs {
+  display: flex;
+  flex: none;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.tab {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px 4px;
+  background: none;
+  border: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-3);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+/* The open tab: a tint AND a cyan bar under it, as the view toggle. */
+.tab[aria-selected='true'] {
+  background: rgba(77, 208, 225, 0.14);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.tab-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabpanel {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
   overflow-y: auto;
   scrollbar-width: thin;
+}
+
+.tabpanel[hidden] {
+  display: none;
+}
+
+.tabpanel:focus-visible {
+  outline-offset: -2px;
+}
+
+/* "More detail": the long parts of a section, folded (Panels.tsx MoreDetail). */
+.more-detail {
+  margin: 8px 0 0;
+}
+
+.more-detail > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: var(--fs-4);
+}
+
+.more-detail-body {
+  margin-top: 4px;
+}
+
+/* About: links to the methods and the two dialogs, the pipeline's freshness, the keyboard. */
+.about h2 {
+  margin: 0 0 8px;
+}
+
+.about-links {
+  margin: 8px 0;
+  padding-left: 16px;
+  color: var(--text-2);
+}
+
+.about-links li + li {
+  margin-top: 6px;
 }
 
 .panel {
@@ -1412,11 +1637,33 @@ a {
     overflow: visible;
   }
 
-  /* One column, in page order: toolbar, headline and legend, the map, the panels, then glossary and credits. */
+  /* One column, in page order: the top bar, headline and legend, the map, then the open section. */
+  .site {
+    display: block;
+    height: auto;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  /* The strip: a compact row that scrolls sideways. */
+  .key-strip {
+    flex: 1 1 100%;
+    order: 2;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tile-item {
+    flex: 0 0 auto;
+    max-width: none;
+  }
+
   .toolbar {
-    position: static;
-    width: auto;
-    padding: 12px 12px 0;
+    margin-left: 0;
   }
 
   .map-area {
@@ -1431,16 +1678,14 @@ a {
     pointer-events: auto;
   }
 
-  .panels {
+  .side {
     position: static;
     width: auto;
-    padding: 8px 12px 0;
-    overflow: visible;
+    padding: 8px 12px 16px;
   }
 
-  .corner {
-    position: static;
-    padding: 8px 12px 16px;
+  .tabpanel {
+    overflow: visible;
   }
 
   .map-tools {
@@ -1522,8 +1767,8 @@ a {
 .sim-banner {
   position: absolute;
   bottom: 12px;
-  /* Centred in the part of the map the panels leave free (App.tsx PANEL_INSET, 344 px). */
-  left: calc(50% - 172px);
+  /* Centred in the part of the map the side panel leaves free (App.tsx PANEL_INSET, 432 px). */
+  left: calc(50% - 216px);
   transform: translateX(-50%);
   margin: 0;
   padding: 4px 12px;

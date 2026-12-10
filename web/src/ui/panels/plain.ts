@@ -3,6 +3,7 @@
 import type {StoragePoint} from '../../types/contracts';
 import {formatDay, formatEur, formatMcmd, formatPct} from '../../format';
 import type {dayChange} from './prices';
+import {pointsVsAverage} from './storage';
 
 /**
  * Norway panel: what the title line's figure is ("328.8 mcm/d today"), without repeating it (Phase 3a: the title
@@ -21,9 +22,9 @@ export function outagesPlain(count: number, totalMcmd: number): string {
 /** Storage panel: how full, and whether that is more or less than usual for the date (the 5-year average). */
 export function storagePlain(point: StoragePoint): {full: string; comparison: string | null} {
   const full = `Europe's gas stores are ${formatPct(point.eu_pct)} full`;
-  if (point.avg5y_pct === null) return {full: `${full}.`, comparison: null};
-  // The same rounding as storageSentence: one decimal of percentage points.
-  const difference = Math.round((point.eu_pct - point.avg5y_pct) * 10) / 10;
+  // The same number as storageSentence: one decimal of percentage points.
+  const difference = pointsVsAverage(point);
+  if (difference === null) return {full: `${full}.`, comparison: null};
   const comparison = difference === 0 ? 'level with' : difference < 0 ? 'below' : 'above';
   return {full: `${full},`, comparison};
 }
