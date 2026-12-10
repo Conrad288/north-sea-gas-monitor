@@ -4,6 +4,7 @@ Usage:
     python -m pipeline.run --job hourly   # outages (Gassco UMM feed) and same-day nominations (Gassco), independently
     python -m pipeline.run --job daily    # storage (GIE AGSI+), flows (ENTSOG) and TTF prices (Yahoo), independently
     python -m pipeline.run --job topology # network.geojson from Sodir + pipeline/config (by hand only)
+    python -m pipeline.run --job event_data  # Phase 3: GIE EU history + events.csv in data/history/ (by hand only)
 
 hourly and daily match the two GitHub Actions schedules described in docs/architecture.md. topology is not
 scheduled: the network changes rarely, and its config is checked by hand, so it runs when that config changes.
@@ -21,7 +22,7 @@ import argparse
 import logging
 import sys
 from collections.abc import Callable, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -227,12 +228,38 @@ def run_topology() -> None:
     publish.publish_network(network, publish.PUBLIC_DIR)
 
 
+def run_event_data() -> None:
+    """Manual job (Phase 3): the event study's data set in data/history/.
+
+    1. GIE AGSI+ EU aggregate from 2016-01-01 to yesterday -> data/history/gie_eu_daily.csv (the storage gap needs
+       the five years before the first event). Every response body is cached in data/raw/gie/ first.
+    2. The committed UMM stores + prices.json + that file -> data/history/events.csv (pipeline/analysis/events.py),
+       and the counts (threads -> events -> main sample, per exclusion reason) in the log.
+    3. docs/events-review.md, the hand-check sheet (boxes unticked: Conrad ticks them).
+    Nothing is estimated here: the main specification is frozen before any regression runs (docs/analysis.md).
+    """
+    from pipeline.analysis import events, storage_gap
+
+    today = utc_now().date()
+    history = storage_gap.fetch_history(end=today - timedelta(days=1))
+    path = storage_gap.write_history(history)
+    logger.info("Wrote %s: %d gas days, %s to %s", path.name, len(history), history["gas_day"].iloc[0],
+                history["gas_day"].iloc[-1])
+    messages = events.load_messages()
+    table = events.build(storage_history=storage_gap.load_history(), messages=messages)
+    events.write_csv(table)
+    events.REVIEW_PATH.write_text(events.review_sheet(table, f"{today}"), encoding="utf-8")
+    logger.info("Wrote %s: %d events\n%s", events.EVENTS_PATH.name, len(table),
+                events.describe(table, events.n_threads(messages)))
+
+
 # One entry per job. hourly and daily are scheduled: adding one of those means adding it to the workflow files
-# too. topology is run by hand only.
+# too. topology and event_data are run by hand only.
 JOBS: dict[str, Callable[[], None]] = {
     "hourly": run_hourly,
     "daily": run_daily,
     "topology": run_topology,
+    "event_data": run_event_data,
 }
 
 
@@ -245,7 +272,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--job",
         required=True,
         choices=sorted(JOBS),
-        help="Which job to run: hourly and daily are scheduled, topology is run by hand.",
+        help="Which job to run: hourly and daily are scheduled; topology and event_data are run by hand.",
     )
     return parser.parse_args(argv)
 

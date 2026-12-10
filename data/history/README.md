@@ -13,6 +13,8 @@ dataset.
 | `gassco_atom_quarantine/` | Atom feed entries whose UMM the parser could not read, one JSON file each | hourly job | [below](#gassco_atom_quarantine) |
 | `acer_gassco_umm_messages.csv` | Gassco UMMs from ACER's export, published 2021-07-16 to 2026-12-04 | `scripts/build_acer_history.py` (one-off) | [below](#acer_gassco_umm_messagescsv) |
 | `gassco_nominations_daily.csv` | Gassco's aggregated exit nominations, one row per gas day and exit, from gas day 2026-12-09 | hourly job, `python -m pipeline.run --job hourly` | [below](#gassco_nominations_dailycsv) |
+| `gie_eu_daily.csv` | GIE AGSI+ EU aggregate storage, one row per gas day from 2016-01-01 | `python -m pipeline.run --job event_data` | [below](#gie_eu_dailycsv) |
+| `events.csv` | The Phase 3 event data set: one row per outage event (incident × type), with every exclusion reason | `python -m pipeline.run --job event_data` | [below](#eventscsv) |
 
 Both UMM files hold `UmmMessage` records (`pipeline/models.py`): one row per published message version
 and interval, timestamps converted to UTC, everything else as published (negative capacities stay
@@ -91,3 +93,27 @@ rows counts such a message twice. Choosing one row per message is transform work
   `other`, or `ncs-total` for Gassco's "Sum Exit Nominations NCS"), `gassco_name` (the entry title as published),
   `nomination_mcmd` (as published: MSm3 for the gas day = mcm/d), `updated_at` (UTC; the feed time of the run that
   first saw that value).
+
+## gie_eu_daily.csv
+
+- **Source:** GIE AGSI+ (`https://agsi.gie.eu/api?type=eu`), the EU aggregate. Data: GIE (Gas Infrastructure
+  Europe) AGSI+. Needs `GIE_API_KEY`.
+- **Why it is kept:** the event study's storage gap (EU % full against the same day's 5-year average) needs every
+  day since 2016, and the estimates should be reproducible from the repository without an API key.
+- **How it is written:** rewritten whole on each `event_data` run, from 2016-01-01 to yesterday
+  (`pipeline/analysis/storage_gap.py`). The run stops if a gas day is repeated or missing.
+- **Columns:** `gas_day`, `status` (as published: `C` confirmed, `E` estimated; the latest days are usually `E` and
+  can still be revised), `full_pct`, `gas_in_storage_twh`, `working_gas_volume_twh`.
+
+## events.csv
+
+- **What it is:** derived data, not a snapshot of a source: the Phase 3 event set built from the two UMM files above,
+  `data/public/prices.json` (TTF) and `gie_eu_daily.csv`. Committed so the frozen specification (docs/analysis.md),
+  the hand-check (docs/events-review.md) and the estimates all point at the same rows.
+- **Built by:** `python -m pipeline.run --job event_data` (`pipeline/analysis/events.py`), which also rewrites
+  docs/events-review.md (and resets its boxes).
+- **Rows:** every event, main sample or not. `excluded_reason` is empty for the main sample, otherwise the first rule
+  the event fails (order and rules: the module docstring). Booleans are written `true`/`false`; read the file with
+  `events.read_csv`.
+- **Volumes** are Gassco's unavailable capacity in mcm/d, as published; storage gap in percentage points; times UTC
+  except `day0` and `storage_gap_day` (dates).
