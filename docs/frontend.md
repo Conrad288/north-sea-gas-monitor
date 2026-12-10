@@ -118,7 +118,8 @@ The tour and the glossary are text files: change the words there and nothing els
 
 **Tour** (`src/content/tour.ts`, `TOUR_TEXT`): one entry per card (`network`, `landing`, `outage` and `noOutage`,
 `traders`), each a `title` and a `body` list (one paragraph per string), plus the button labels and "Step {step} of
-{count}".
+{count}". A card with a claim from outside the site's data has `sources` (label and URL each), shown as a "Source"
+line of links under its text (card 1 since Phase 3a).
 - Words in `{braces}` are filled from today's data. The comment above each card lists the ones it can use (e.g.
   `{today}`, `{byCountry}`, `{volume}`). A placeholder that is not on the list would show as written, and
   `tourSteps.test.ts` fails ("has four cards, every placeholder filled").

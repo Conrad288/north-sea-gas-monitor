@@ -167,7 +167,10 @@ nomination and the latest measured flow with its gas day.
 At the default North Sea view 2.3 drew every pipeline with the same weight: a tangle. 2.5 gives every pipeline a `tier`
 (`network.geojson`, written by the topology job): **trunk** = a member of `gassled-area-d` (Lovdata Area D, the
 dry-gas export system), a line ending at a landing point, Polarled or Langeled North; **feeder** = everything else
-(field tie-ins, rich-gas lines). The list: `data/raw/reports/phase-2.5/topology-tier.txt` (17 trunks, 17 feeders).
+(field tie-ins, the smaller rich-gas lines). The list: `data/raw/reports/phase-2.5/topology-tier.txt` (17 trunks, 17
+feeders). Phase 3a (Conrad's decision): Åsgard Transport and Statpipe rich gas are trunks too, the big rich-gas lines
+into Kårstø, like Polarled into Nyhamna; named in `TRUNK_NAMED` with the reason (`pipeline/transform/topology.py`). 19
+trunks, 15 feeders since then.
 
 | | Trunk | Feeder |
 |---|---|---|
@@ -278,8 +281,13 @@ conversion, and none was found that fits a per-day figure without assumptions of
 Four short cards that move the camera, shown on a first visit and afterwards from "Take the tour" (top right). Text
 in `src/content/tour.ts`, logic in `src/ui/tour/tourSteps.ts` (pure, tested), the card in `src/ui/tour/Tour.tsx`:
 
-1. "Norway is Europe's largest gas supplier by pipeline": the North Sea view; today's nominations total. (The title
-   is the brief's wording; the card makes no share claim of its own.)
+1. "Norway was the EU's top gas supplier in 2025": the North Sea view; a sourced line ("Almost one third of all EU gas
+   imports came from Norway, and 52.1% (by value) of the EU's imports of gas not shipped as LNG"), then today's
+   nominations total. A "Source" line links the two pages: Council of the EU, "Where does the EU's gas come from?"
+   (last review 2 March 2026) and Eurostat, "EU imports of energy products decreased again in 2025" (25 March 2026).
+   Phase 3a replaced the unsourced 2.5 title ("Norway is Europe's largest gas supplier by pipeline"). Eurostat's
+   52.1% is a share of trade value of "natural gas in the gaseous state" (CN 27112100, not LNG); the card says "by
+   value" and "not shipped as LNG" rather than "pipeline gas", which Eurostat does not write.
 2. "Gas flows to 7 landing points": the camera fits the landing points; today's nominations summed by country.
 3. "When a field or plant goes offline": the camera flies to the first outage in force in the panel's order
    (unplanned first, then by volume) that the map can place; one line on planned against unplanned. With nothing in

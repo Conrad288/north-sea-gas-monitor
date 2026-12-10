@@ -520,6 +520,11 @@ a {
   color: var(--text-2);
 }
 
+.tour p.tour-source {
+  color: var(--muted);
+  font-size: var(--fs-4);
+}
+
 .tour-actions {
   display: flex;
   align-items: center;
@@ -791,6 +796,21 @@ a {
 .exit-table tfoot td {
   border-top: 1px solid var(--border);
   color: var(--text);
+}
+
+/* The footnote mark on a measured value that is not Norway-only, and the line under the table it points to. */
+.footnote-mark {
+  /* A slot of the same width on every measured value, marked or not, so the column's numbers stay aligned. */
+  display: inline-block;
+  width: 0.7em;
+  text-align: left;
+  color: var(--text-2);
+}
+
+.table-note {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-4);
 }
 
 .outage-list {

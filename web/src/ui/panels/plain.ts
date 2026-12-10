@@ -4,9 +4,12 @@ import type {StoragePoint} from '../../types/contracts';
 import {formatDay, formatEur, formatMcmd, formatPct} from '../../format';
 import type {dayChange} from './prices';
 
-/** Norway panel: "328.8 mcm/d (million cubic metres a day) of Norwegian gas is scheduled to flow today." */
-export const norwayPlain = (ncsTotal: number): string =>
-  `${formatMcmd(ncsTotal)} mcm/d (million cubic metres a day) of Norwegian gas is scheduled to flow today.`;
+/**
+ * Norway panel: what the title line's figure is ("328.8 mcm/d today"), without repeating it (Phase 3a: the title
+ * and the sentence both said it).
+ */
+export const norwayPlain = (): string =>
+  'That is the Norwegian gas scheduled to flow today, in million cubic metres a day (mcm/d).';
 
 /** Outages panel: how many are in force and how much capacity they take offline. */
 export function outagesPlain(count: number, totalMcmd: number): string {

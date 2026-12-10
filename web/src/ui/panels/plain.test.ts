@@ -4,8 +4,9 @@ import {dayChange} from './prices';
 import {prices, storage} from '../../test/fixtures';
 
 describe('Simple view sentences', () => {
-  it('Norway: the total with its unit in words', () => {
-    expect(norwayPlain(328.8)).toBe('328.8 mcm/d (million cubic metres a day) of Norwegian gas is scheduled to flow today.');
+  it('Norway: the unit in words, without repeating the figure the title line shows', () => {
+    expect(norwayPlain()).toBe('That is the Norwegian gas scheduled to flow today, in million cubic metres a day (mcm/d).');
+    expect(norwayPlain()).not.toMatch(/\d/);
   });
 
   it('outages: none, one, several', () => {

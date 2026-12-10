@@ -477,10 +477,14 @@ def pipeline_gassled(topology: Topology) -> dict[str, bool]:
     return {pid: links[0].gassled == "true" for pid, links in pipeline_rows(topology).items()}
 
 
-# The map's hierarchy (Phase 2.5): which pipelines are drawn as trunks. The group and the two named lines are
+# The map's hierarchy (Phase 2.5): which pipelines are drawn as trunks. The group and the named lines are
 # topology ids; the rule itself is in pipeline_tiers.
 TRUNK_GROUP = "gassled-area-d"
-TRUNK_NAMED = ("polarled", "langeled-north")
+# Named trunks: the big lines that are not last in a landing row. Polarled and Langeled North carry gas from the
+# Norwegian Sea and Nyhamna south. Åsgard Transport and Statpipe rich gas are the big rich-gas lines into Kårstø, the
+# Kårstø counterpart of Polarled into Nyhamna (Conrad's decision, Phase 3a): a rich-gas line ends at a plant, so the
+# landing-row rule alone leaves them feeders.
+TRUNK_NAMED = ("polarled", "langeled-north", "aasgard-transport", "statpipe-rich-gas")
 
 
 def pipeline_tiers(
@@ -490,8 +494,9 @@ def pipeline_tiers(
 
     Trunk = a member of `group` (Gassled area D, the dry-gas export system), the last pipeline of a row that ends
     at a landing point (the line that lands the gas), or one of `named` (Polarled and Langeled North: the main
-    lines from the Norwegian Sea, which are not last in a landing row). Feeder = every other pipeline: the lines
-    from fields to plants, hubs and trunks. A rule on the rows, not a list, so a new row places its line itself.
+    lines from the Norwegian Sea, which are not last in a landing row; Åsgard Transport and Statpipe rich gas: the
+    big rich-gas lines into Kårstø). Feeder = every other pipeline: the lines from fields to plants, hubs and
+    trunks. A rule on the rows, not a list, so a new row places its line itself.
     """
     trunks = set(named)
     for link in topology.links:

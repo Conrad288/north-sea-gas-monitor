@@ -286,7 +286,8 @@ export type NetworkFeatureProperties = {
   direction: PipelineDirection | null;
   /**
    * Pipelines only (links take their pipeline's). "trunk": a main export line (Gassled area D, a line ending at a
-   * landing point, Polarled, Langeled North), drawn bright and wide; "feeder": every other line, thin and faint.
+   * landing point, Polarled, Langeled North, Åsgard Transport, Statpipe rich gas), drawn bright and wide; "feeder":
+   * every other line, thin and faint.
    */
   tier: PipelineTier | null;
 };

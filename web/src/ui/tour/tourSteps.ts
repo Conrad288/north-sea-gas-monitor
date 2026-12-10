@@ -8,10 +8,18 @@ import {formatDay, formatEur, formatMcmd} from '../../format';
 import {storageSentence} from '../panels/storage';
 import {readKey, writeKey, type KeyValueStore} from '../storage';
 
+/** A page a card's claim comes from, linked on the card's "Source" line. */
+export interface TourSource {
+  label: string;
+  url: string;
+}
+
 export interface TourStep {
   title: string;
   /** Short paragraphs. */
   body: string[];
+  /** The pages behind a claim that is not from the site's own data (card 1); none on the other cards. */
+  sources?: TourSource[];
   /** Where the camera goes for this card (a cut instead of a flight under reduced motion). */
   camera: FocusTarget;
 }
@@ -69,6 +77,7 @@ export function buildTourSteps(input: TourInput): TourStep[] {
     {
       title: text.network.title,
       body: fill(text.network.body, {today: formatMcmd(nominations.ncs_total_mcmd)}),
+      sources: text.network.sources,
       camera: {kind: 'north-sea'},
     },
     {

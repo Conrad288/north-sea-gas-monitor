@@ -49,6 +49,19 @@ export function Tour({steps, step, onStep, onClose}: TourProps) {
         {current.body.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
+        {current.sources && current.sources.length > 0 && (
+          <p className="tour-source">
+            {TOUR_TEXT.source}:{' '}
+            {current.sources.map((source, i) => (
+              <span key={source.url}>
+                {i > 0 && '; '}
+                <a href={source.url} target="_blank" rel="noopener noreferrer">
+                  {source.label}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
       <div className="tour-actions">
         <button type="button" className="tour-skip" onClick={onClose}>

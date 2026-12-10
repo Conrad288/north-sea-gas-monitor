@@ -187,18 +187,18 @@ def test_group_members_and_named_lines_are_trunks(tmp_path: Path) -> None:
 
 
 def test_committed_config_tiers() -> None:
-    """The real tier list (docs/design.md, "Hierarchy"): area D, the lines that land gas, Polarled."""
+    """The real tier list (docs/design.md, "Hierarchy"): area D, the lines that land gas, the named lines."""
     tiers = topology.pipeline_tiers(topology.load_topology())
     trunks = sorted(pid for pid, tier in tiers.items() if tier == "trunk")
     assert trunks == [
-        "baltic-pipe", "europipe-dornum-emden", "europipe-i", "europipe-ii", "flags", "franpipe", "fuka",
-        "langeled-north", "langeled-south", "norpipe-gas", "oseberg-gasstransport", "polarled", "statpipe-dry-gas",
-        "vesterled", "zeepipe-i", "zeepipe-iia", "zeepipe-iib",
+        "aasgard-transport", "baltic-pipe", "europipe-dornum-emden", "europipe-i", "europipe-ii", "flags",
+        "franpipe", "fuka", "langeled-north", "langeled-south", "norpipe-gas", "oseberg-gasstransport", "polarled",
+        "statpipe-dry-gas", "statpipe-rich-gas", "vesterled", "zeepipe-i", "zeepipe-iia", "zeepipe-iib",
     ]
     assert sorted(pid for pid, tier in tiers.items() if tier == "feeder") == [
-        "aasgard-transport", "gina-krog-gasseksport", "gina-krog-gassimport", "gjoea-gassror",
+        "gina-krog-gasseksport", "gina-krog-gassimport", "gjoea-gassror",
         "heidrun-gasstransport", "johan-sverdrup-gassror", "kvitebjoern-gassror", "martin-linge-gassror",
-        "norne-gasstransport", "ormen-lange-pipelines", "skarv-gassror", "snoehvit-gassror", "statpipe-rich-gas",
+        "norne-gasstransport", "ormen-lange-pipelines", "skarv-gassror", "snoehvit-gassror",
         "tampen-link", "troll-gassror", "troll-to-area-g", "visund-gas",
     ]
 

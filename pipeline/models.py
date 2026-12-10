@@ -702,7 +702,8 @@ class NetworkFeatureProperties(BaseModel):
     # pipeline/transform/topology.py, orient_pipelines, has the rule.
     direction: PipelineDirection | None
     # Pipelines only (links take their pipeline's): "trunk" = a main export line (Gassled area D, a line ending at
-    # a landing point, Polarled, Langeled North); "feeder" = every other line. Drawn brighter and wider vs thin.
+    # a landing point, Polarled, Langeled North, and the rich-gas lines into Kårstø: Åsgard Transport, Statpipe rich
+    # gas); "feeder" = every other line. Drawn brighter and wider vs thin.
     tier: PipelineTier | None
 
     @model_validator(mode="after")

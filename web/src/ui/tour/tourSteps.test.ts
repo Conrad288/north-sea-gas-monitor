@@ -39,9 +39,21 @@ describe('tour steps', () => {
   });
 
   it('card 1: the network, with today\'s nominations total, at the North Sea view', () => {
-    expect(steps[0]!.title).toBe("Norway is Europe's largest gas supplier by pipeline");
-    expect(steps[0]!.body[0]).toContain('125.3 mcm/d');
+    expect(steps[0]!.title).toBe("Norway was the EU's top gas supplier in 2025");
+    expect(steps[0]!.body[0]).toBe(
+      "Almost one third of all EU gas imports came from Norway, and 52.1% (by value) of the EU's imports of gas not " +
+        'shipped as LNG.',
+    );
+    expect(steps[0]!.body[1]).toContain('125.3 mcm/d');
     expect(steps[0]!.camera).toEqual({kind: 'north-sea'});
+  });
+
+  it("card 1 cites its two sources; the cards built from the site's own data cite none", () => {
+    expect(steps[0]!.sources?.map((s) => s.url)).toEqual([
+      'https://www.consilium.europa.eu/en/infographics/eu-gas-supply/',
+      'https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260325-3',
+    ]);
+    expect(steps.slice(1).map((s) => s.sources)).toEqual([undefined, undefined, undefined]);
   });
 
   it('card 2: the landing points, nominations summed by country, largest first', () => {

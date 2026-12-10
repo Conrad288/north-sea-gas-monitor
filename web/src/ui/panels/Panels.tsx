@@ -69,18 +69,32 @@ export interface ExitRow {
   measured: number | null;
   /** nominations.json's note (e.g. St Fergus: Vesterled only, not comparable with ENTSOG), shown on the name. */
   note: string | null;
+  /**
+   * The measured value is not Norway-only: flows.json has a note on the point (Easington: can include non-Norwegian
+   * gas; St Fergus: includes UK-sector gas; pipeline/config/points.yaml has the evidence). Marked in the table.
+   */
+  measuredNotNorwayOnly: boolean;
 }
+
+/** The line under the exit table that the footnote mark points to (Trader view). */
+export const MEASURED_FOOTNOTE =
+  "* Not Norway-only: ENTSOG measures the whole UK entry point. Easington can include non-Norwegian gas and St Fergus " +
+  "includes UK-sector gas, so the measured figure can be above Gassco's. That gap is not an error.";
 
 /** The table rows, in nominations.json's order (the six points, St Fergus, then SEGAL and other). */
 export function exitRows(nominations: NominationsFile, flows: FlowsFile): ExitRow[] {
-  const measured = new Map(flows.points.map((p) => [p.landing_point_id, p.flow_mcmd]));
-  return nominations.exits.map((exit) => ({
-    id: exit.id,
-    name: exit.name,
-    today: exit.nomination_mcmd,
-    measured: exit.kind === 'landing_point' ? (measured.get(exit.id) ?? null) : null,
-    note: exit.note,
-  }));
+  const points = new Map(flows.points.map((p) => [p.landing_point_id, p]));
+  return nominations.exits.map((exit) => {
+    const point = exit.kind === 'landing_point' ? points.get(exit.id) : undefined;
+    return {
+      id: exit.id,
+      name: exit.name,
+      today: exit.nomination_mcmd,
+      measured: point?.flow_mcmd ?? null,
+      note: exit.note,
+      measuredNotNorwayOnly: point?.note != null,
+    };
+  });
 }
 
 interface NorwayPanelProps {
@@ -117,7 +131,8 @@ export function NorwayPanel({nominations, flows, meta, mode}: NorwayPanelProps) 
     >
       {mode === 'simple' ? (
         <>
-          <p className="panel-lead">{norwayPlain(nominations.ncs_total_mcmd)}</p>
+          {/* The figure is in the title line (summary) already: the sentence says what it is, not the number again. */}
+          <p className="panel-lead">{norwayPlain()}</p>
           <p className="panel-detail">
             It comes ashore at {landingCount} <Term id="landing-point">landing points</Term>, most of it through{' '}
             <Term id="gassled">Gassled</Term> pipelines.
@@ -152,38 +167,51 @@ interface ExitTableProps {
 
 /** Trader view: today's nomination and the latest measured flow, exit by exit, with both totals. */
 function ExitTable({rows, nominations, flows, measuredDay}: ExitTableProps) {
+  const marked = (row: ExitRow) => row.measured !== null && row.measuredNotNorwayOnly;
   return (
-    <table className="exit-table">
-      <caption>By exit, mcm/d</caption>
-      <thead>
-        <tr>
-          <th scope="col">Exit</th>
-          <th scope="col">Today</th>
-          <th scope="col">Measured {measuredDay}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.id}>
-            <th scope="row">{row.note ? <Definition term={row.name}>{row.note}</Definition> : row.name}</th>
-            <td className="num">{formatMcmd(row.today)}</td>
-            <td className="num">{row.measured === null ? '–' : formatMcmd(row.measured)}</td>
+    <>
+      <table className="exit-table">
+        <caption>By exit, mcm/d</caption>
+        <thead>
+          <tr>
+            <th scope="col">Exit</th>
+            <th scope="col">Today</th>
+            <th scope="col">Measured {measuredDay}</th>
           </tr>
-        ))}
-      </tbody>
-      <tfoot>
-        <tr>
-          <th scope="row"><Term id="landing-point">Six landing points</Term></th>
-          <td className="num">{formatMcmd(nominations.norway_total_mcmd)}</td>
-          <td className="num">{formatMcmd(flows.norway_total_mcmd)}</td>
-        </tr>
-        <tr>
-          <th scope="row">All exits (Gassco sum)</th>
-          <td className="num">{formatMcmd(nominations.ncs_total_mcmd)}</td>
-          <td className="num">–</td>
-        </tr>
-      </tfoot>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <th scope="row">{row.note ? <Definition term={row.name}>{row.note}</Definition> : row.name}</th>
+              <td className="num">{formatMcmd(row.today)}</td>
+              <td className="num">
+                {row.measured === null ? '–' : formatMcmd(row.measured)}
+                <span className="footnote-mark" aria-hidden="true">{marked(row) ? '*' : ''}</span>
+                {marked(row) && <span className="visually-hidden"> (not Norway-only, see the note under the table)</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row"><Term id="landing-point">Six landing points</Term></th>
+            <td className="num">{formatMcmd(nominations.norway_total_mcmd)}</td>
+            <td className="num">
+              {formatMcmd(flows.norway_total_mcmd)}
+              <span className="footnote-mark" aria-hidden="true" />
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">All exits (Gassco sum)</th>
+            <td className="num">{formatMcmd(nominations.ncs_total_mcmd)}</td>
+            <td className="num">
+              –<span className="footnote-mark" aria-hidden="true" />
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+      {rows.some(marked) && <p className="table-note">{MEASURED_FOOTNOTE}</p>}
+    </>
   );
 }
 

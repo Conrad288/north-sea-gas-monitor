@@ -9,13 +9,27 @@ export const TOUR_TEXT = {
   /** Shown on each card: "Step 1 of 4". */
   stepCount: 'Step {step} of {count}',
   buttons: {next: 'Next', back: 'Back', done: 'Done', skip: 'Skip tour', start: 'Take the tour'},
+  /** The word before a card's sources (a card with `sources` shows "Source: <links>"). */
+  source: 'Source',
 
-  /** Card 1, the network. Placeholders: {today} (all exits, mcm/d). */
+  /**
+   * Card 1, the network. Placeholders: {today} (all exits, mcm/d). The first line is sourced: each figure is in the
+   * page cited below it (opened 2026-12-09). Council of the EU: "Norway was the top supplier of gas to the EU in 2025,
+   * providing almost one third of all gas imports." Eurostat: "Norway was the major partner for natural gas in the
+   * gaseous state, as imports reached 52.1%", in a chart of "% of trade value". Gas "in the gaseous state" is the CN
+   * code 27112100, as against liquefied (27111100): that is what "not shipped as LNG" says.
+   */
   network: {
-    title: "Norway is Europe's largest gas supplier by pipeline",
+    title: "Norway was the EU's top gas supplier in 2025",
     body: [
+      "Almost one third of all EU gas imports came from Norway, and 52.1% (by value) of the EU's imports of gas not " +
+        'shipped as LNG.',
       'Shippers have scheduled {today} mcm/d (million cubic metres a day) to leave Norway through these pipelines today.',
       'Bright lines are the main export pipelines; faint ones bring gas in from the fields.',
+    ],
+    sources: [
+      {label: 'Council of the EU, 2026', url: 'https://www.consilium.europa.eu/en/infographics/eu-gas-supply/'},
+      {label: 'Eurostat, 25 Mar 2026', url: 'https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260325-3'},
     ],
   },
 

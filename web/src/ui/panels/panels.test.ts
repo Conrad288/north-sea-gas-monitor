@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {exitRows, outageFreshness} from './Panels';
+import {exitRows, MEASURED_FOOTNOTE, outageFreshness} from './Panels';
 import {creditLines} from '../Credits';
 import {NOW, flows, meta, nominations} from '../../test/fixtures';
 
@@ -25,12 +25,27 @@ describe('outageFreshness (the line under the outage title)', () => {
 describe('exitRows (the Norway panel table)', () => {
   it("pairs each exit's nomination with its measured flow; SEGAL and other have no measured point", () => {
     expect(exitRows(nominations, flows)).toEqual([
-      {id: 'dornum', name: 'Dornum', today: 70.1, measured: 67.4, note: null},
-      {id: 'easington', name: 'Easington', today: 40, measured: null, note: null},
-      {id: 'st-fergus', name: 'St. Fergus', today: 3.8, measured: null, note: 'Vesterled only.'},
-      {id: 'segal', name: 'Fields delivering into SEGAL', today: 10.7, measured: null, note: null},
-      {id: 'other', name: 'Other exit nominations', today: 0.7, measured: null, note: null},
+      {id: 'dornum', name: 'Dornum', today: 70.1, measured: 67.4, note: null, measuredNotNorwayOnly: false},
+      {id: 'easington', name: 'Easington', today: 40, measured: null, note: null, measuredNotNorwayOnly: false},
+      {id: 'st-fergus', name: 'St. Fergus', today: 3.8, measured: null, note: 'Vesterled only.', measuredNotNorwayOnly: true},
+      {id: 'segal', name: 'Fields delivering into SEGAL', today: 10.7, measured: null, note: null, measuredNotNorwayOnly: false},
+      {id: 'other', name: 'Other exit nominations', today: 0.7, measured: null, note: null, measuredNotNorwayOnly: false},
     ]);
+  });
+
+  it('flags the measured values that are not Norway-only (a flows.json note on the point), as on the live data', () => {
+    const live = {
+      ...flows,
+      points: [
+        ...flows.points,
+        {landing_point_id: 'easington', name: 'Easington', country: 'GB', flow_mcmd: 73.97, status: 'Provisional' as const,
+          in_norway_total: true, note: 'Winter values can include some non-Norwegian gas.'},
+      ],
+    };
+    const rows = exitRows(nominations, live);
+    expect(rows.filter((r) => r.measuredNotNorwayOnly).map((r) => r.id)).toEqual(['easington', 'st-fergus']);
+    expect(rows.find((r) => r.id === 'easington')!.measured).toBe(73.97);
+    expect(MEASURED_FOOTNOTE).toMatch(/^\* Not Norway-only/);
   });
 });
 
