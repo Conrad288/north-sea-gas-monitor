@@ -7,6 +7,7 @@ import {formatSigned} from '../format';
 import {EventTimeCharts} from './charts/Charts';
 import {EVENT_TIME_TITLES} from './panels/Panels';
 import {betaUnit, coefficientCell, leadSentence, sampleYears, signedPp, stepWords} from './panels/eventStudy';
+import {SimulatorMethods} from './sim/SimulatorMethods';
 
 const REPO = 'https://github.com/Conrad288/north-sea-gas-monitor';
 
@@ -321,6 +322,7 @@ export function MethodsPage({study, meta}: {study: EventStudyFile; meta: MetaFil
         Code: <a href={`${REPO}/blob/main/pipeline/analysis/event_study.py`} target="_blank" rel="noreferrer">pipeline/analysis/event_study.py</a>{' '}
         and <a href={`${REPO}/blob/main/notebooks/03_event_study.ipynb`} target="_blank" rel="noreferrer">notebooks/03_event_study.ipynb</a>.
       </p>
+      <SimulatorMethods meta={meta} />
       <p className="methods-back">
         <a href="#">← Back to the map</a>
       </p>

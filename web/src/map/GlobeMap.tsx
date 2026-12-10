@@ -5,6 +5,8 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import DeckGL from '@deck.gl/react';
 import {_GlobeView as GlobeView, FlyToInterpolator, type PickingInfo} from '@deck.gl/core';
 import {buildLayers, particleLayer, pulseLayer, ringLayer, trunkOf, type LandingPointView, type MapData} from './layers';
+import {parentId} from './particles';
+import type {Layer} from '@deck.gl/core';
 import type {Ring} from './outages';
 import {centreLeftOfInset, focusTargetView, type FocusTarget} from './camera';
 import {EUROPE_VIEW, FLY_TO, DETAIL_ZOOM, RINGS, ZOOM_LIMITS, northSeaView, type CameraView} from './style';
@@ -53,9 +55,13 @@ interface GlobeMapProps {
   focus: Focus | null;
   /** Called if deck.gl cannot draw (e.g. no WebGL); the app then shows the error panel. */
   onRenderError: (message: string) => void;
+  /** A simulation's layers (simOverlay.ts), drawn over the rings. */
+  simOverlay?: Layer[];
+  /** While simulating: a click on a field, plant, pipeline or landing point picks it (its topology id). */
+  onPick?: (id: string) => void;
 }
 
-export function GlobeMap({mapData, rings, particles, reducedMotion, insetRight, focus, onRenderError}: GlobeMapProps) {
+export function GlobeMap({mapData, rings, particles, reducedMotion, insetRight, focus, onRenderError, simOverlay, onPick}: GlobeMapProps) {
   const container = useRef<HTMLDivElement>(null);
   /** The map's size in pixels (the window on a wide screen, the top of the page on a phone). */
   const size = () => ({
@@ -117,8 +123,17 @@ export function GlobeMap({mapData, rings, particles, reducedMotion, insetRight, 
     return buildLayers(mapData, zoomedIn, {
       particles: showParticles ? mapData.tripSets.map((set) => particleLayer(set, seconds)) : [],
       rings: [ringLayer(rings), ...(pulsing ? [pulseLayer(pulseRings, phase)] : [])],
+      sim: simOverlay ?? [],
     });
-  }, [mapData, zoomedIn, rings, pulseRings, showParticles, pulsing, seconds]);
+  }, [mapData, zoomedIn, rings, pulseRings, showParticles, pulsing, seconds, simOverlay]);
+
+  /** The topology id of what a click hit, for picking an asset to simulate. */
+  const pickedId = (info: PickingInfo): string | null => {
+    if (!info.object || !info.layer) return null;
+    if (info.layer.id === 'landing-points') return (info.object as LandingPointView).id;
+    if (info.layer.id === 'outage-rings') return null;
+    return parentId((info.object as NetworkFeature).properties);
+  };
 
   /** Turn deck.gl's picking result into what the tooltip needs, or null when the mouse is over nothing pickable. */
   const toHover = (info: PickingInfo): Hover | null => {
@@ -145,7 +160,11 @@ export function GlobeMap({mapData, rings, particles, reducedMotion, insetRight, 
         onViewStateChange={({viewState}) => setZoomedIn(viewState.zoom >= DETAIL_ZOOM)}
         onHover={(info) => setHover(toHover(info))}
         // On a touch screen there is no hover: a tap shows the tooltip instead.
-        onClick={(info) => setHover(toHover(info))}
+        onClick={(info) => {
+          setHover(toHover(info));
+          const id = onPick ? pickedId(info) : null;
+          if (id) onPick!(id);
+        }}
         // Thin lines are hard to hit exactly: pick anything within 6 px of the cursor.
         pickingRadius={6}
         getCursor={({isDragging, isHovering}) => (isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab')}

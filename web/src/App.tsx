@@ -2,7 +2,7 @@
 // what went wrong. Around them: the Simple/Trader toggle, the guided tour, the glossary, and the map's summary and
 // table for screen readers and keyboard users.
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {DataLoadError, loadSiteData, type FileProblem, type SiteData} from './data/load';
+import {DataLoadError, loadSimulatorParams, loadSiteData, type FileProblem, type SiteData} from './data/load';
 import {GlobeMap, type Focus} from './map/GlobeMap';
 import type {FocusTarget} from './map/camera';
 import {FLY_TO} from './map/style';
@@ -25,6 +25,11 @@ import {browserStorage} from './ui/storage';
 import {Tour} from './ui/tour/Tour';
 import {buildTourSteps, markTourSeen, shouldAutoStartTour} from './ui/tour/tourSteps';
 import {TOUR_TEXT} from './content/tour';
+import {simLayers, simRoles} from './map/simOverlay';
+import {decodeScenario, defaultScenario, encodeScenario, type Scenario} from './sim/scenario';
+import {ScenarioError, simulate} from './sim/simulate';
+import {SimulatorPanel, type SimLoad} from './ui/sim/SimulatorPanel';
+import {hashAssetId, isSimHash, liveNominations, writeHash} from './ui/sim/simState';
 
 /** The app is in exactly one of these three states. */
 type AppState =
@@ -68,13 +73,14 @@ export default function App() {
   return (
     <Site
       data={state.data}
+      hash={hash}
       onRenderError={(message) => setState({status: 'error', files: [{file: 'map (WebGL)', problems: [message]}]})}
     />
   );
 }
 
 /** The loaded site. A component of its own, because hooks (useState...) cannot be called after App's early returns. */
-function Site({data, onRenderError}: {data: SiteData; onRenderError: (message: string) => void}) {
+function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRenderError: (message: string) => void}) {
   const smallScreen = useMediaQuery(SMALL_SCREEN);
   const reducedMotion = useMediaQuery(REDUCED_MOTION);
   // The browser clock, refreshed every minute: decides which outages are "in force now".
@@ -88,6 +94,65 @@ function Site({data, onRenderError}: {data: SiteData; onRenderError: (message: s
 
   // Sorting the network, tracing the coastline, anchors and particle trips: once per data load.
   const mapData = useMemo(() => prepareMapData(data), [data]);
+
+  // The simulator (Phase 4): open while the hash is "#sim..."; its inputs file is fetched the first time it opens.
+  const simulating = isSimHash(hash);
+  const [simLoad, setSimLoad] = useState<SimLoad | null>(null);
+  useEffect(() => {
+    if (!simulating || simLoad) return;
+    setSimLoad({status: 'loading'});
+    loadSimulatorParams()
+      .then((params) => setSimLoad({status: 'ready', params}))
+      .catch((error: unknown) => setSimLoad({status: 'error', message: error instanceof Error ? error.message : String(error)}));
+  }, [simulating, simLoad]);
+  const simParams = simLoad?.status === 'ready' ? simLoad.params : null;
+  const live = useMemo(() => (simParams ? liveNominations(simParams, data.nominations) : null), [simParams, data.nominations]);
+  const [pickProblem, setPickProblem] = useState<string | null>(null);
+  const sim = useMemo(() => {
+    if (!simulating || !simParams || !live) return {scenario: null, result: null, problem: null};
+    const scenario = decodeScenario(hash, simParams);
+    const asked = hashAssetId(hash);
+    if (!scenario) {
+      const asset = asked ? simParams.assets.find((a) => a.id === asked) : undefined;
+      const problem = !asked ? null : asset ? `${asset.name} is not modelled: ${asset.reason}` : `"${asked}" is not in the simulator.`;
+      return {scenario: null, result: null, problem};
+    }
+    try {
+      return {scenario, result: simulate(simParams, live.values, scenario, data.nominations.gas_day), problem: null};
+    } catch (error) {
+      return {scenario, result: null, problem: error instanceof ScenarioError ? error.message : String(error)};
+    }
+  }, [simulating, simParams, live, hash, data.nominations.gas_day]);
+  const simOverlay = useMemo(
+    () => (sim.result && simParams ? simLayers(simRoles(sim.result, simParams), mapData) : undefined),
+    [sim.result, simParams, mapData],
+  );
+  const changeScenario = (scenario: Scenario) => {
+    setPickProblem(null);
+    writeHash(encodeScenario(scenario), 'replace');
+  };
+  /** A click on the map while simulating: pick that asset, or say why it cannot be simulated. */
+  const pickOnMap = (id: string) => {
+    if (!simParams) return;
+    const asset = simParams.assets.find((a) => a.id === id);
+    if (asset?.modelled) changeScenario(defaultScenario(id));
+    else setPickProblem(asset ? `${asset.name} is not modelled: ${asset.reason}` : `${mapData.names.get(id) ?? id} is not in the simulator.`);
+  };
+  const openedHere = useRef(false);
+  const openSimulator = () => {
+    openedHere.current = true;
+    writeHash('sim', 'push');
+  };
+  const backToLive = () => {
+    setPickProblem(null);
+    writeHash('', 'push');
+  };
+  // Back from the simulator: focus returns to the button that opened it.
+  const wasSimulating = useRef(simulating);
+  useEffect(() => {
+    if (wasSimulating.current && !simulating) document.querySelector<HTMLButtonElement>('.simulate-button')?.focus();
+    wasSimulating.current = simulating;
+  }, [simulating]);
   const records = data.outages.records;
   const outages = useMemo(
     () => ({
@@ -110,6 +175,13 @@ function Site({data, onRenderError}: {data: SiteData; onRenderError: (message: s
     const position = mapData.anchors.get(topologyId);
     if (position) moveCamera({kind: 'position', position});
   };
+
+  // A new asset in the simulator: show the whole North Sea, so the asset and the landing points it reaches are both
+  // in view (a fly-to on the asset alone would leave the continent's landing points off screen).
+  const simAssetId = sim.scenario?.assetId ?? null;
+  useEffect(() => {
+    if (simAssetId) moveCamera({kind: 'north-sea'});
+  }, [simAssetId]);
 
   // What the map shows, in words (screen readers) and as a table ("View as table").
   const summary = useMemo(
@@ -140,9 +212,10 @@ function Site({data, onRenderError}: {data: SiteData; onRenderError: (message: s
     tourButton.current?.focus();
   };
 
-  // First visit: start the tour once the opening flight has landed (at once under reduced motion).
+  // First visit: start the tour once the opening flight has landed (at once under reduced motion). Not over a
+  // shared simulation link: whoever sent it wants the simulation seen first.
   useEffect(() => {
-    if (!shouldAutoStartTour(browserStorage())) return;
+    if (!shouldAutoStartTour(browserStorage()) || isSimHash(window.location.hash)) return;
     const timer = window.setTimeout(() => setTourStep(0), reducedMotion ? 0 : FLY_TO.delay + FLY_TO.duration);
     return () => window.clearTimeout(timer);
     // Once per page load.
@@ -163,40 +236,67 @@ function Site({data, onRenderError}: {data: SiteData; onRenderError: (message: s
       {/* Top left: what the map shows today, then how to read it. */}
       <header className="overlay-left">
         <Headline nominations={data.nominations} flows={data.flows} mode={mode} />
-        <Legend />
+        <Legend simulating={simulating} />
       </header>
       <main>
         <section className="map-area" aria-label="Map" aria-describedby="map-summary">
           <GlobeMap
             mapData={mapData}
-            rings={outages.rings}
+            rings={simulating ? [] : outages.rings}
             particles={!smallScreen}
             reducedMotion={reducedMotion}
             insetRight={smallScreen ? 0 : PANEL_INSET}
             focus={focus}
             onRenderError={onRenderError}
+            simOverlay={simulating ? simOverlay : undefined}
+            onPick={simulating ? pickOnMap : undefined}
           />
+          {simulating && (
+            <p className="sim-banner">
+              <strong>Simulation</strong>
+              {sim.result ? `: ${sim.result.resolved.asset.name} ${sim.result.resolved.mode === 'cut' ? 'offline' : 'run harder'}` : ''}. Not live data.
+            </p>
+          )}
           <MapSummaryText summary={summary} />
           <div className="map-tools">
             <MapTable summary={summary} />
           </div>
         </section>
         <section className="panels" id="panels" aria-label="Data panels" tabIndex={-1}>
+          {/* While simulating, the simulator replaces the outage panel and comes first. */}
+          {simulating && (
+            <SimulatorPanel
+              load={simLoad ?? {status: 'loading'}}
+              scenario={sim.scenario}
+              result={sim.result}
+              problem={pickProblem ?? sim.problem}
+              today={data.nominations.gas_day}
+              fromSnapshot={live?.fromSnapshot ?? []}
+              onChange={changeScenario}
+              onBack={backToLive}
+              meta={data.meta}
+              mode={mode}
+              openedHere={openedHere.current}
+            />
+          )}
           <NorwayPanel nominations={data.nominations} flows={data.flows} meta={data.meta} mode={mode} />
-          <OutagesPanel
-            asOf={data.outages.as_of}
-            meta={data.meta}
-            now={now}
-            inForce={outages.inForce}
-            upcoming={outages.upcoming}
-            dismissed={outages.dismissed}
-            showDismissed={showDismissed}
-            onShowDismissed={setShowDismissed}
-            names={mapData.names}
-            unplaced={outages.unplaced}
-            onSelect={flyTo}
-            mode={mode}
-          />
+          {!simulating && (
+            <OutagesPanel
+              onSimulate={openSimulator}
+              asOf={data.outages.as_of}
+              meta={data.meta}
+              now={now}
+              inForce={outages.inForce}
+              upcoming={outages.upcoming}
+              dismissed={outages.dismissed}
+              showDismissed={showDismissed}
+              onShowDismissed={setShowDismissed}
+              names={mapData.names}
+              unplaced={outages.unplaced}
+              onSelect={flyTo}
+              mode={mode}
+            />
+          )}
           <StoragePanel storage={data.storage} meta={data.meta} mode={mode} />
           {data.prices && <PricePanel prices={data.prices} mode={mode} />}
           {data.event_study && <EventStudyPanel study={data.event_study} meta={data.meta} prices={data.prices} mode={mode} />}

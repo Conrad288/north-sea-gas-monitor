@@ -64,13 +64,13 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `.nvmrc` | The Node major version CI uses (26, the current LTS). |
 | `tsconfig.json` | TypeScript settings: `strict`, plus `noUncheckedIndexedAccess` (an array lookup may be `undefined`). |
 | `vite.config.ts` | Vite: the React plugin, `base` from `BASE_PATH`, the chunk-size warning limit. |
-| `scripts/copy-data.mjs` | Copies `data/public/*.json` and `network.geojson` into `web/public/data/`; fails if one of the six files the site needs is missing (flows, meta, network, nominations, outages, storage). `prices.json` and `event_study.json` are optional. |
+| `scripts/copy-data.mjs` | Copies `data/public/*.json` and `network.geojson` into `web/public/data/`; fails if one of the six files the site needs is missing (flows, meta, network, nominations, outages, storage). `prices.json`, `event_study.json` and `simulator_params.json` are optional. |
 | `scripts/build-geo.mjs` | One-off: builds `public/geo/` from Natural Earth downloads. Not part of the build. |
 | `public/geo/` | The land files and `SOURCE.md` (URLs, version, checksums, what was changed and why). |
 | `src/main.tsx` | Mounts `<App/>` into the page. |
 | `src/App.tsx` | Loads the data once; shows "Loading", the error panel, or `<Site>`: skip link, toolbar (view toggle, tour button), header (headline, legend), `main` (map, panels), footer (Glossary, Sources & credits). `<Site>` holds the page's state (now, the dismissed toggle, the camera target, the view, the tour card). |
-| `src/data/load.ts` | Fetches each file and checks the fields the site reads; lists every problem it finds. Optional datasets (prices, event_study) are fetched only when meta.json lists them, so a missing one is no 404. |
-| `src/types/contracts.ts` | TypeScript copies of the pydantic models (FlowsFile, NominationsFile, OutagesFile, StorageFile, PricesFile, MetaFile, NetworkFile). Compile-time only. |
+| `src/data/load.ts` | Fetches each file and checks the fields the site reads; lists every problem it finds. Optional datasets (prices, event_study) are fetched only when meta.json lists them, so a missing one is no 404. `loadSimulatorParams()` fetches simulator_params.json (and checks its graph) only when the simulator opens. |
+| `src/types/contracts.ts` | TypeScript copies of the pydantic models (FlowsFile, NominationsFile, OutagesFile, StorageFile, PricesFile, EventStudyFile, SimulatorParamsFile, MetaFile, NetworkFile). Compile-time only. |
 | `src/format.ts` | Number and time formats: `67.4` mcm/d, `60.1%`, `680.6 TWh`, `2026-12-08 05:00 UTC`, `2026-12-08 06:00 Oslo`. |
 | `src/map/style.ts` | Every colour, width, radius, ring and particle setting, camera position, and `northSeaView()` (fits the view to the map area). |
 | `src/map/layers.ts` | Pure functions: data → deck.gl layers. Sorts the network, joins flows, traces coastlines; ring, pulse and particle layers. |
@@ -79,11 +79,24 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/map/outages.ts` | Which outages are in force now, the panel lists, the 48 h staleness check, and the rings (summed per asset). |
 | `src/map/particles.ts` | Which lines get particles, the final-trunk rule, and the TripsLayer timestamps. |
 | `src/map/camera.ts` | Camera targets centred in the part of the map the panels leave free; the zoom for "fly to an outage"; `FocusTarget` (a position, the North Sea, the landing points, Europe) for the tour. |
-| `src/map/GlobeMap.tsx` | The deck.gl component: GlobeView, the two fly-tos, zoom switch, animation clock, hover/tap → tooltip. |
+| `src/map/GlobeMap.tsx` | The deck.gl component: GlobeView, the two fly-tos, zoom switch, animation clock, hover/tap → tooltip; while simulating, the simulation's layers and click-to-pick. |
+| `src/map/simOverlay.ts` | The map during a simulation: which lines and points are cut, rerouted, a bottleneck, and each landing point's change (`simRoles`, pure), and their deck.gl layers. |
+| `src/sim/flow.ts` | Maximum flow (Edmonds-Karp) with the arcs of a minimum cut: how much gas can go round a cut or out of an uprated field, and what stops more. Pure. |
+| `src/sim/network.ts` | The physical side: the default cut, who loses gas (A-split), rerouting round a cut and an uprate's way out, capacities raised to today's nominations (A-conflict), pipes with no published capacity. Pure. |
+| `src/sim/storage.ts` | The storage side: the loss through LNG cover and the lag to TWh at 11.111 kWh/Sm³, the path against the baseline, the key dates, the arithmetic line. Pure. |
+| `src/sim/price.ts` | The price range β·L + γ·L·G with its band from the covariance, the event study's ranges, the lead sentence. Pure. |
+| `src/sim/scenario.ts` | The scenario (asset, cut or uprate, size, duration, start, LNG, lag, EU only, baseline), the presets, and the `#sim=` URL both ways. Pure. |
+| `src/sim/simulate.ts` | One scenario in, everything shown out: the defaults filled in, the three results, the flags and the Simple and Trader sentences. Pure. |
+| `src/ui/sim/SimulatorPanel.tsx` | The simulator panel: presets, the asset, the inputs, the result, the flags and the assumptions. |
+| `src/ui/sim/AssetPicker.tsx` | The asset search: grouped by kind, accents ignored, arrow keys, unmodelled assets with their reason. |
+| `src/ui/sim/SimStorageChart.tsx` | The storage chart with and without the shock, the 5-year band, the shock's days and the key dates. |
+| `src/ui/sim/AssumptionList.tsx` | The assumptions list, compact in the panel and in full on the methods page. |
+| `src/ui/sim/SimulatorMethods.tsx` | "How the simulator works" on the methods page, generated from simulator_params.json. |
+| `src/ui/sim/simState.ts` | The `#sim` hash (is it open, which asset), `writeHash` (push to open and close, replace on each change) and today's nominations for the simulator. |
 | `src/ui/Headline.tsx` | "Norway → Europe gas today: 328.9 mcm/d" with its source, gas day and update time; the measured line under it (Trader). |
 | `src/ui/headlineText.ts` | The headline's words and its definition, from nominations.json and flows.json. Pure. |
 | `src/ui/Legend.tsx` | The legend: four plain lines (bright lines, faint lines, dot size, orange ring). |
-| `src/ui/Definition.tsx` | A word with a dotted underline that shows a note on hover, focus and click (the headline's definition, exit notes, the disabled "Simulate an outage"). |
+| `src/ui/Definition.tsx` | A word with a dotted underline that shows a note on hover, focus and click (the headline's definition, exit notes). |
 | `src/ui/Term.tsx` | `<Term id="gas-day">gas day</Term>`: a Definition whose text comes from the glossary, with its source. |
 | `src/ui/Glossary.tsx` | The "Glossary" button and dialog listing every term. |
 | `src/ui/Credits.tsx` | The "Sources & credits" button and dialog: every dataset's name, source link, as-of and credit from meta.json (Sodir's NLOD text, GIE's credit, the Yahoo label), plus Natural Earth. |
@@ -106,7 +119,7 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/ui/panels/storage.ts` | The storage sentence ("60.1% full, 19.8 pts below the 5-year average.") and the 12-month window. |
 | `src/ui/charts/Charts.tsx` | The SVG charts (sparkline, storage band, the event study's event-time small multiples) with their crosshair. |
 | `src/ui/charts/paths.ts` | Chart maths: scales, line paths with gaps for nulls, the band shape, a y domain that always holds 0. |
-| `src/ui/hooks.ts` | `useAnimationClock`, `useMediaQuery` (phone width, reduced motion), `useNow` (the clock, each minute), `useHash` (the URL's hash: the methods page). |
+| `src/ui/hooks.ts` | `useAnimationClock`, `useMediaQuery` (phone width, reduced motion), `useNow` (the clock, each minute), `useHash` (the URL's hash: the methods page and the simulator). |
 | `src/ui/Tooltip.tsx` | `tooltipContent()` (plain-words text for what is under the mouse) and the floating box. |
 | `src/ui/ErrorPanel.tsx` | Lists which file failed and why, instead of a blank globe. |
 | `src/styles.css` | The one stylesheet: the palette and type scale (`:root`; Simple one step bigger), panel and legend positions, dialogs, the tour card, the phone layout. |
@@ -170,7 +183,10 @@ The state that exists:
 | `Site` | `showDismissed` | the "Show dismissed" checkbox | dismissed rings and rows appear, dimmed |
 | `Site` | `focus` | a click on an outage row; a tour card | GlobeMap flies to that asset (or the tour card's view) |
 | `Site` | `mode` (`useViewMode`) | the Simple / Trader buttons | the headline and panels re-render in that view; saved to localStorage |
-| `Site` | `tourStep` | first visit (after the opening flight), "Take the tour", Next / Back / Skip | the tour card shows that step and the camera moves to it |
+| `Site` | `tourStep` | first visit (after the opening flight; not over a `#sim` link), "Take the tour", Next / Back / Skip | the tour card shows that step and the camera moves to it |
+| `App` / `Site` | `hash` (`useHash`) | "Simulate an outage", any input in the simulator, "Back to live", the Back button | `#sim…`: the simulator panel replaces the outage panel, its layers go on the map; the scenario is decoded from the hash and simulated (memoised on the hash) |
+| `Site` | `simLoad` | the first time the simulator opens | simulator_params.json is fetched once; loading and error are shown in the panel |
+| `Site` | `pickProblem` | a click on the map on something the simulator cannot model | the panel says why |
 | `Definition` | `open` | hover, focus, click, Escape | its note shows or hides |
 | `Site` | `smallScreen`, `reducedMotion` (`useMediaQuery`) | the window crosses 768 px; the OS motion setting changes | phone layout, no particles; no animation at all |
 | `GlobeMap` | `initialViewState` | 0.5 s after the globe appears; on each `focus` | deck.gl starts a fly-to (or jumps, under reduced motion) |
@@ -344,6 +360,25 @@ five named in docs/design.md.
   data, the clamp note and "Use today's gap anyway" when today's gap was moved, the three windows in Trader, every robustness and post-hoc row, the frozen rules and the findings lines on the
   methods page.
 - `src/ui/panels/storage.test.ts`: the storage sentence (below, above, level, no average); the 12-month window.
+- `src/sim/flow.test.ts`: a textbook maximum flow and its minimum cut; conservation at inner nodes; Infinity as no
+  limit behind a finite source; an unreachable sink.
+- `src/sim/network.test.ts`: on a five-node network checked by hand (`src/test/simFixture.ts`): the A-split order,
+  nobody losing more than it receives, rerouting up to the spare capacity and the bottleneck, a landing-point cut, no
+  rerouting for a field or plant, a capacity raised to the nominations, an uprate's bottleneck and unknown pipes. On
+  every modelled asset of the real network, cut and uprated: mass balance, no capacity exceeded (edges and nodes),
+  every unknown capacity used is flagged.
+- `src/sim/storage.test.ts`: the TWh arithmetic, one day's loss per shock day, the lag and a later start, LNG cover,
+  an uprate adding gas, the spread shifted with it, the key dates, a shock past the end of the path, never below empty.
+- `src/sim/price.test.ts`: the event study's numbers; β·L + γ·L·G and its band against a hand calculation; "no clear
+  reaction" vs "moved about"; volume and duration outside the data flagged; the gap clamp and its note.
+- `src/sim/scenario.test.ts`: the `#sim=` URL round-trips every preset and every setting; defaults left out; unknown
+  and unmodelled assets refused; values pulled into range; the presets' capacities are capacities.csv's.
+- `src/sim/simulate.test.ts`: EU-only counting, the flags, an unmodelled asset refused with its reason, a start date
+  moved into the path; every preset runs; which presets are extrapolations; never "will", for any asset.
+- `src/ui/sim/sim.test.tsx`: the hash helpers and `writeHash` (push, replace, the event); today's nominations; the
+  asset search; the map roles (cut, rerouted, bottleneck, changes; an uprate); the panel rendered to HTML for every
+  preset in both views (sentence, table, storage, price or its absence, the extrapolation grey, every assumption id,
+  GIE's credit, no "will"); loading and error; the working "Simulate an outage" button; the legend's simulation key.
 - `src/ui/Tooltip.test.ts`: the plain-words text for pipelines (trunk and unknown-direction lines included), fields,
   landing points and rings (UTC and Oslo times, last update, UMM id, "Dismissed").
 - `src/map/style.test.ts`: the North Sea view zooms out for smaller map areas, and keeps its zoom beside the panels.

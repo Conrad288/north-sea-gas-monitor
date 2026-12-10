@@ -49,7 +49,7 @@ import {
   sliderDefaults,
 } from './eventStudy';
 
-interface PanelProps {
+export interface PanelProps {
   title: string;
   /** The one figure shown even when the panel is collapsed. */
   summary: ReactNode;
@@ -58,7 +58,7 @@ interface PanelProps {
   children: ReactNode;
 }
 
-function Panel({title, summary, source, children}: PanelProps) {
+export function Panel({title, summary, source, children}: PanelProps) {
   return (
     <section className="panel" aria-label={title}>
       {/* <details>/<summary>: the browser's own collapsible box; click the title line to fold it. */}
@@ -74,7 +74,7 @@ function Panel({title, summary, source, children}: PanelProps) {
   );
 }
 
-const AsOf = ({timestamp}: {timestamp: string | undefined}) =>
+export const AsOf = ({timestamp}: {timestamp: string | undefined}) =>
   timestamp ? (
     <>
       {' '}· as of <span className="num">{formatUtc(timestamp)}</span>
@@ -409,6 +409,8 @@ interface OutagesPanelProps {
   unplaced: string[];
   onSelect: (topologyId: string) => void;
   mode: ViewMode;
+  /** Open the simulator (#sim). */
+  onSimulate: () => void;
 }
 
 /** The freshness line with "message" as the glossary term (UMM). */
@@ -425,7 +427,7 @@ function withMessageTerm(line: string) {
 }
 
 export function OutagesPanel(props: OutagesPanelProps) {
-  const {asOf, meta, now, inForce, upcoming, dismissed, showDismissed, onShowDismissed, names, unplaced, onSelect, mode} = props;
+  const {asOf, meta, now, inForce, upcoming, dismissed, showDismissed, onShowDismissed, names, unplaced, onSelect, mode, onSimulate} = props;
   const trader = mode === 'trader';
   const total = inForce.reduce((sum, o) => sum + o.volume_mcmd, 0);
   const nameOf = (o: Outage) => names.get(o.topology_id) ?? o.asset_name;
@@ -488,18 +490,19 @@ export function OutagesPanel(props: OutagesPanelProps) {
         <ul className="outage-list">{dismissed.map((o) => row(o, o.end.slice(0, 10)))}</ul>
       )}
       {unplaced.length > 0 && <p className="panel-warning">Not on the map (no place for): {unplaced.join(', ')}</p>}
-      {/* Phase 4's place: a button that exists but does nothing yet, and says so on hover and focus. */}
+      {/* Phase 4: the simulator replaces this panel while it is open (#sim). */}
       <div className="simulate">
-        <Definition term="Simulate an outage" buttonClassName="simulate-button" unavailable>
-          {SIMULATE_COMING_SOON}
-        </Definition>
+        <button type="button" className="simulate-button" onClick={onSimulate}>
+          Simulate an outage
+        </button>
+        <p className="panel-detail">{SIMULATE_NOTE}</p>
       </div>
     </Panel>
   );
 }
 
-/** The "Simulate an outage" button's box (Phase 4 will replace the button). */
-export const SIMULATE_COMING_SOON = 'Coming soon: switch off a field or pipeline and see storage and price effects';
+/** Under the "Simulate an outage" button. */
+export const SIMULATE_NOTE = 'Take a field, plant or pipeline offline and see where gas stops, what it does to EU storage and what past outages did to the price.';
 
 // ------------------------------------------------------------------------------------------------------------
 // What happens to the price? (Phase 3: the event study)

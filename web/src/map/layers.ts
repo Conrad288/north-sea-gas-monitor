@@ -483,10 +483,14 @@ export const particleLayer = (set: TripSet, seconds: number) =>
     currentTime: loopTime(set, seconds),
   });
 
-/** Layers that are only there sometimes: particles (above the pipelines) and outage rings (above the dots). */
+/**
+ * Layers that are only there sometimes: particles (above the pipelines), outage rings (above the dots) and a
+ * simulation (simOverlay.ts: above the rings, under the labels).
+ */
 export interface Overlays {
   particles: Layer[];
   rings: Layer[];
+  sim?: Layer[];
 }
 
 /**
@@ -504,6 +508,7 @@ export function buildLayers(map: MapData, zoomedIn: boolean, overlays: Overlays 
     facilityLayer(map.network.facilities),
     landingPointLayer(map.landingPoints, zoomedIn),
     ...overlays.rings,
+    ...(overlays.sim ?? []),
     facilityLabelLayer(map.facilityLabels, zoomedIn),
     landingLabelLayer(map.landingPoints, zoomedIn),
   ];

@@ -325,8 +325,8 @@ operator names it: the gas day (Regulation (EU) 2017/459, Article 3), outage mes
 ## Hooks for Phases 3 and 4
 - "What happens to the price?" (Phase 3, filled): shown only when `meta.json` lists `event_study`. Described under
   "What happens to the price? (Phase 3)" below.
-- "Simulate an outage": still a disabled button in the outage panel (`aria-disabled`, so it stays focusable) whose note,
-  on hover and focus, says "Coming soon: switch off a field or pipeline and see storage and price effects". Phase 4.
+- "Simulate an outage" (Phase 4, filled): a button in the outage panel that opens the simulator. Described under
+  "Simulate an outage (Phase 4)" below.
 
 ## What happens to the price? (Phase 3)
 How the TTF front-month moved, historically, on the day Gassco first announced an unplanned outage. Every number
@@ -362,6 +362,46 @@ their covariance (`src/ui/panels/eventStudy.ts`).
   frozen rules in brief, the model, every estimate table (horizons, the robustness grid, placebo, post-hoc), the
   event-time numbers as a table, the permutation, the power, what the result does and doesn't show, the weaknesses, the freeze date with a link to the freezing commit, and the credits.
   Every number on it is read from the JSON. The grid is introduced as a stability check, not a search.
+
+## Simulate an outage (Phase 4)
+Take a field, plant, pipeline or landing point offline (or run a field or plant harder) and see what would follow:
+which landing points receive less and how much could go round, EU storage over the coming year, and what the event
+study saw in past outages of that size. Every number comes from `simulator_params.json` and `web/src/sim/` (pure,
+tested); every assumption is listed under it with its id, value and source.
+- **Where it lives.** `#sim` opens it with no asset chosen; `#sim=kollsnes&d=3` is a scenario, so a scenario can be
+  shared (defaults are left out of the URL; values out of range are pulled into range; an unknown or unmodelled asset
+  is named, not run). Opening and closing make a history entry (the Back button works); every change of an input
+  replaces the current one, so Back does not step through slider moves. `simulator_params.json` (310 kB) is fetched
+  the first time the simulator opens, not with the page.
+- **The panel.** It replaces the outage panel and moves to the top of the column, with "← Back to live". Top to
+  bottom: presets; the asset (a search box over every asset, grouped by kind, accents ignored, arrow keys between
+  results; unmodelled assets listed with their reason) or a click on the map; offline / run harder; size, duration,
+  start date; Settings (extra LNG cover 0–100 %, transport lag 0–3 days with why 0 is the default, EU landing points
+  only, the storage baseline with or without 2022). Then the result: one sentence (Simple: plain; Trader: the
+  numbers), the landing-point table (Simple: today, change, after; Trader: today, lost, rerouted ≤, after), what stops
+  more gas, the storage chart and key-date table (1 Feb, 1 Apr, 1 Nov; Trader adds the range), the arithmetic, the
+  price range, the flags, and the assumptions.
+- **Words.** "would", never "will" (tested on every asset and every flag); rerouted and extra gas are "up to"; the
+  price range is the event study's ("In past outages of this size, the front-month price showed no clear reaction
+  (range a% to b%)"), never a forecast. Out of the event study's range (size 10–86 mcm/d, duration 0.3–15 days), the
+  price block turns grey like the Phase 3 panel and says "Extrapolation: the size is outside anything in the
+  2021–2026 data"; the flag list says the same with the range. A storage gap outside the data uses the closest
+  observed one, with the same note as Phase 4a. An uprate gets no price range (the event study looked at outages).
+- **The map.** The live outage rings are hidden (the legend's ring line becomes the simulation key) and a banner
+  says "Simulation: … Not live data." The cut asset is vermilion (#f06040): a dashed line for a pipeline, a ring for
+  a node. Landing points that lose gas get a vermilion ring sized by the loss and a "−46.5" label on the side away
+  from their own label; those that gain get a near-white ring and "+12.0". Lines rerouted or extra gas would use are
+  near-white (#ebf5ff); where more cannot get through is yellow (#f0e442) and dotted. The three differ in lightness
+  and dash as well as hue, so colour is never the only signal, and the panel lists the same things in words. The
+  camera shows the whole North Sea, so the asset and the landing points it reaches are both in view.
+- **Accessibility.** Opening moves focus to the panel's first line (without scrolling when opened from a link, so a
+  phone shows the map first); "Back to live" returns focus to the button. The sentence is a live region. Inputs have
+  labels; sliders say their value in words. The tour does not start over a shared simulation link. Reduced motion:
+  camera moves are cuts, as everywhere. Lighthouse accessibility 100 (desktop and mobile; the simulator, the asset
+  list and the methods page).
+- **Methods page.** "How the simulator works" closes `#methods`, generated from the same file: how many capacities
+  have a source, which assets cannot be modelled and why, every assumption in full, and the presets with their
+  sizes, capacity sources and whether the event study's data covers them.
 
 ## Performance
 Smooth on a laptop; a simple fallback on mobile.

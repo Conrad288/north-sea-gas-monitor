@@ -8,10 +8,10 @@ import {bandPath, extent, linear, linePath, nearestIndex, zeroDomain, type Serie
 import {formatPct, formatSigned} from '../../format';
 
 /** Chart width in SVG units = the panel's inner width in pixels, so 1 unit = 1 px and strokes stay crisp. */
-const WIDTH = 292;
+export const WIDTH = 292;
 
 /** Hover/keyboard state shared by the charts: which day the crosshair is on, or null. `width`: the SVG's viewBox width. */
-function useCrosshair(count: number, x: (i: number) => number, width = WIDTH) {
+export function useCrosshair(count: number, x: (i: number) => number, width = WIDTH) {
   const [active, setActive] = useState<number | null>(null);
   const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -34,7 +34,7 @@ function useCrosshair(count: number, x: (i: number) => number, width = WIDTH) {
 }
 
 /** The readout line above a chart: the hovered day's values, or the default caption. */
-const Readout = ({children}: {children: ReactNode}) => <div className="chart-readout">{children}</div>;
+export const Readout = ({children}: {children: ReactNode}) => <div className="chart-readout">{children}</div>;
 
 /** A dot with a ring in the panel colour, so it stays readable where it sits on a line. */
 const EndDot = ({cx, cy, className}: {cx: number; cy: number; className: string}) => (

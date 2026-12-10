@@ -72,7 +72,7 @@ export interface ClosestGap {
  * The closest storage gap the sample saw (Phase 4a). The ends are rounded INTO the range (up at the low end, down at
  * the high end) so the clamped value is never an extrapolation itself: −18.42 → −18.4, not −18.5.
  */
-export function closestObservedGap(calc: Calculator, gapPp: number): ClosestGap {
+export function closestObservedGap(calc: Pick<Calculator, 'gap_range_pp'>, gapPp: number): ClosestGap {
   const [low, high] = calc.gap_range_pp;
   const input = Math.round(gapPp * 10) / 10;
   if (gapPp < low) return {gap: Math.ceil(low * 10) / 10, input, outside: 'below'};
