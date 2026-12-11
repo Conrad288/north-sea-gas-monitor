@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-11T13:23:37Z",
-  "as_of": "2026-12-11T13:23:10Z",
+  "generated_at": "2026-12-11T14:23:39Z",
+  "as_of": "2026-12-11T14:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-11",
-  "updated_at": "2026-12-11T13:23:10Z",
+  "updated_at": "2026-12-11T14:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -22,7 +22,7 @@
       "name": "Emden",
       "gassco_name": "Exit Nomination Emden (MSm3)",
       "country": "DE",
-      "nomination_mcmd": 68.5,
+      "nomination_mcmd": 69.0,
       "in_norway_total": true,
       "note": "Gassco's Principles call this exit the aggregated Europipe Metering Station."
     },
@@ -62,7 +62,7 @@
       "name": "Easington",
       "gassco_name": "Exit Nomination Easington (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 67.0,
+      "nomination_mcmd": 66.5,
       "in_norway_total": true,
       "note": null
     },
@@ -82,7 +82,7 @@
       "name": "Fields delivering into SEGAL",
       "gassco_name": "Exit Nomination Fields Delivering into SEGAL (MSm3)",
       "country": null,
-      "nomination_mcmd": 11.9,
+      "nomination_mcmd": 11.5,
       "in_norway_total": false,
       "note": "Gjøa Gas Pipe, Knarr Gas Pipeline and Tampen Link into the UK SEGAL system, landed at St Fergus (Gassco, Principles for publication on umm.gassco.no)."
     },
@@ -97,6 +97,6 @@
       "note": "Field injection points and Norwegian exit points (Gassco, Principles for publication on umm.gassco.no). Not exported."
     }
   ],
-  "ncs_total_mcmd": 336.5,
+  "ncs_total_mcmd": 336.1,
   "norway_total_mcmd": 319.4
 }
