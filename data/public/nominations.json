@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-10T20:23:42Z",
-  "as_of": "2026-12-10T20:23:10Z",
+  "generated_at": "2026-12-11T05:23:46Z",
+  "as_of": "2026-12-11T05:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
-  "gas_day": "2026-12-10",
-  "updated_at": "2026-12-10T20:23:10Z",
+  "gas_day": "2026-12-11",
+  "updated_at": "2026-12-11T05:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -22,7 +22,7 @@
       "name": "Emden",
       "gassco_name": "Exit Nomination Emden (MSm3)",
       "country": "DE",
-      "nomination_mcmd": 68.2,
+      "nomination_mcmd": 68.5,
       "in_norway_total": true,
       "note": "Gassco's Principles call this exit the aggregated Europipe Metering Station."
     },
@@ -32,7 +32,7 @@
       "name": "Nybro (Baltic Pipe)",
       "gassco_name": "Exit Nomination Nybro (MSm3)",
       "country": "DK",
-      "nomination_mcmd": 21.5,
+      "nomination_mcmd": 21.1,
       "in_norway_total": true,
       "note": null
     },
@@ -42,7 +42,7 @@
       "name": "Dunkerque",
       "gassco_name": "Exit Nomination Dunkerque (MSm3)",
       "country": "FR",
-      "nomination_mcmd": 50.4,
+      "nomination_mcmd": 50.5,
       "in_norway_total": true,
       "note": null
     },
@@ -52,7 +52,7 @@
       "name": "Zeebrugge",
       "gassco_name": "Exit Nomination Zeebrugge (MSm3)",
       "country": "BE",
-      "nomination_mcmd": 44.9,
+      "nomination_mcmd": 44.8,
       "in_norway_total": true,
       "note": null
     },
@@ -62,7 +62,7 @@
       "name": "Easington",
       "gassco_name": "Exit Nomination Easington (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 69.0,
+      "nomination_mcmd": 65.7,
       "in_norway_total": true,
       "note": null
     },
@@ -72,7 +72,7 @@
       "name": "St. Fergus",
       "gassco_name": "Exit Nomination St.Fergus (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 4.09,
+      "nomination_mcmd": 3.6,
       "in_norway_total": false,
       "note": "Gassco's St Fergus exit is Vesterled only (Norwegian gas); ENTSOG's St. Fergus entry also takes UK-sector gas, so the two are not comparable."
     },
@@ -82,7 +82,7 @@
       "name": "Fields delivering into SEGAL",
       "gassco_name": "Exit Nomination Fields Delivering into SEGAL (MSm3)",
       "country": null,
-      "nomination_mcmd": 10.9,
+      "nomination_mcmd": 12.0,
       "in_norway_total": false,
       "note": "Gjøa Gas Pipe, Knarr Gas Pipeline and Tampen Link into the UK SEGAL system, landed at St Fergus (Gassco, Principles for publication on umm.gassco.no)."
     },
@@ -92,11 +92,11 @@
       "name": "Other exit nominations",
       "gassco_name": "Exit Nomination Other Exit Nominations (MSm3)",
       "country": null,
-      "nomination_mcmd": 0.7,
+      "nomination_mcmd": 1.6,
       "in_norway_total": false,
       "note": "Field injection points and Norwegian exit points (Gassco, Principles for publication on umm.gassco.no). Not exported."
     }
   ],
-  "ncs_total_mcmd": 337.1,
-  "norway_total_mcmd": 321.4
+  "ncs_total_mcmd": 335.3,
+  "norway_total_mcmd": 318.0
 }
