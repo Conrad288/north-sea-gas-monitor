@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T12:23:41Z",
+  "generated_at": "2026-12-11T04:23:33Z",
   "as_of": "2026-12-10T12:16:00Z",
   "records": [
     {
@@ -127,20 +127,6 @@
       "updated_at": "2026-09-08T12:02:26.347Z",
       "status": "Active",
       "incident_id": "2026-303"
-    },
-    {
-      "id": "2026-310",
-      "asset_id": "kollsnes",
-      "topology_id": "kollsnes",
-      "asset_name": "Kollsnes",
-      "type": "planned",
-      "start": "2026-09-08T04:00:00Z",
-      "end": "2026-09-12T04:00:00Z",
-      "volume_mcmd": 29.0,
-      "published_at": "2026-09-07T07:31:00Z",
-      "updated_at": "2026-09-07T07:32:09.390Z",
-      "status": "Active",
-      "incident_id": "2026-310"
     },
     {
       "id": "2026-31",
