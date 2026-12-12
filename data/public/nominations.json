@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-12T08:23:39Z",
-  "as_of": "2026-12-12T08:23:10Z",
+  "generated_at": "2026-12-12T10:23:43Z",
+  "as_of": "2026-12-12T10:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-12",
-  "updated_at": "2026-12-12T08:23:10Z",
+  "updated_at": "2026-12-12T10:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -12,7 +12,7 @@
       "name": "Dornum",
       "gassco_name": "Exit Nomination Dornum (MSm3)",
       "country": "DE",
-      "nomination_mcmd": 64.09,
+      "nomination_mcmd": 64.59,
       "in_norway_total": true,
       "note": null
     },
@@ -22,7 +22,7 @@
       "name": "Emden",
       "gassco_name": "Exit Nomination Emden (MSm3)",
       "country": "DE",
-      "nomination_mcmd": 69.7,
+      "nomination_mcmd": 69.2,
       "in_norway_total": true,
       "note": "Gassco's Principles call this exit the aggregated Europipe Metering Station."
     },
@@ -97,6 +97,6 @@
       "note": "Field injection points and Norwegian exit points (Gassco, Principles for publication on umm.gassco.no). Not exported."
     }
   ],
-  "ncs_total_mcmd": 335.6,
+  "ncs_total_mcmd": 335.7,
   "norway_total_mcmd": 322.69
 }
