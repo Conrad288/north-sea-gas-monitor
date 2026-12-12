@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-12T05:23:39Z",
+  "generated_at": "2026-12-12T06:23:41Z",
   "checked_at": "2026-12-11T22:45:04Z",
-  "outages_checked_at": "2026-12-12T05:23:40Z",
+  "outages_checked_at": "2026-12-12T06:23:42Z",
   "datasets": {
     "outages": {
       "name": "Norwegian gas outages (UMM)",
@@ -28,7 +28,7 @@
     },
     "nominations": {
       "name": "Norwegian exit nominations, gas day in progress",
-      "as_of": "2026-12-12T05:23:10Z",
+      "as_of": "2026-12-12T06:23:10Z",
       "source_url": "https://umm.gassco.no/realTimeAtom.xml"
     },
     "prices": {
