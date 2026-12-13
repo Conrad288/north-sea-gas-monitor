@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T22:43:01Z",
+  "generated_at": "2026-12-13T09:47:39Z",
   "as_of": "2026-12-12T05:00:00Z",
   "source": "ENTSOG Transparency Platform",
   "unit": "mcm/d",
@@ -767,7 +767,7 @@
     },
     {
       "gas_day": "2026-11-05",
-      "norway_total_mcmd": 298.44,
+      "norway_total_mcmd": 298.43,
       "points": {
         "dornum": 70.22,
         "emden": 71.27,
