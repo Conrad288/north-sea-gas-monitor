@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T04:23:43Z",
-  "as_of": "2026-12-10T12:16:00Z",
+  "generated_at": "2026-12-14T12:23:35Z",
+  "as_of": "2026-12-14T11:29:00Z",
   "records": [
     {
       "id": "2026-92",
@@ -1913,10 +1913,10 @@
       "asset_name": "Visund",
       "type": "planned",
       "start": "2026-11-16T05:00:00Z",
-      "end": "2027-01-01T05:00:00Z",
+      "end": "2027-01-26T05:00:00Z",
       "volume_mcmd": 13.2,
       "published_at": "2026-11-10T14:35:00Z",
-      "updated_at": "2026-11-19T12:25:00Z",
+      "updated_at": "2026-12-14T11:29:00Z",
       "status": "Active",
       "incident_id": "2026-367"
     },
@@ -2236,10 +2236,10 @@
       "type": "planned",
       "start": "2027-01-13T05:00:00Z",
       "end": "2027-01-15T05:00:00Z",
-      "volume_mcmd": 13.0,
+      "volume_mcmd": 9.0,
       "published_at": "2025-10-30T13:22:00Z",
-      "updated_at": "2026-06-23T08:07:00Z",
-      "status": "Active",
+      "updated_at": "2026-12-14T11:29:00Z",
+      "status": "Dismissed",
       "incident_id": "2027-59"
     },
     {
@@ -2255,6 +2255,20 @@
       "updated_at": "2026-11-23T14:15:00Z",
       "status": "Active",
       "incident_id": "2027-116"
+    },
+    {
+      "id": "2027-123",
+      "asset_id": "visund",
+      "topology_id": "visund",
+      "asset_name": "Visund",
+      "type": "planned",
+      "start": "2027-01-26T05:00:00Z",
+      "end": "2027-01-28T05:00:00Z",
+      "volume_mcmd": 9.4,
+      "published_at": "2026-12-14T11:29:00Z",
+      "updated_at": "2026-12-14T11:29:00Z",
+      "status": "Active",
+      "incident_id": "2027-123"
     },
     {
       "id": "2027-36",
@@ -3258,9 +3272,9 @@
       "type": "planned",
       "start": "2027-09-01T04:00:00Z",
       "end": "2027-09-02T04:00:00Z",
-      "volume_mcmd": 22.0,
+      "volume_mcmd": 23.7,
       "published_at": "2026-06-23T08:07:00Z",
-      "updated_at": "2026-09-21T12:23:00Z",
+      "updated_at": "2026-12-14T11:29:00Z",
       "status": "Active",
       "incident_id": "2027-85"
     },
@@ -3517,6 +3531,20 @@
       "incident_id": "2027-57"
     },
     {
+      "id": "2027-124",
+      "asset_id": "aasgard",
+      "topology_id": "aasgard",
+      "asset_name": "AAsgard",
+      "type": "planned",
+      "start": "2027-09-21T04:00:00Z",
+      "end": "2027-09-22T04:00:00Z",
+      "volume_mcmd": 10.9,
+      "published_at": "2026-12-14T11:29:00Z",
+      "updated_at": "2026-12-14T11:29:00Z",
+      "status": "Active",
+      "incident_id": "2027-124"
+    },
+    {
       "id": "2026-67",
       "asset_id": "aasgard",
       "topology_id": "aasgard",
@@ -3636,9 +3664,9 @@
       "type": "planned",
       "start": "2027-09-22T04:00:00Z",
       "end": "2027-09-23T04:00:00Z",
-      "volume_mcmd": 23.1,
+      "volume_mcmd": 26.2,
       "published_at": "2025-10-30T13:22:00Z",
-      "updated_at": "2026-11-23T14:15:00Z",
+      "updated_at": "2026-12-14T11:29:00Z",
       "status": "Active",
       "incident_id": "2027-62"
     },
@@ -3935,6 +3963,20 @@
       "updated_at": "2026-10-06T06:32:00Z",
       "status": "Dismissed",
       "incident_id": "2027-8"
+    },
+    {
+      "id": "2028-82",
+      "asset_id": "aasgard",
+      "topology_id": "aasgard",
+      "asset_name": "AAsgard",
+      "type": "planned",
+      "start": "2028-02-01T05:00:00Z",
+      "end": "2028-02-03T05:00:00Z",
+      "volume_mcmd": 6.9,
+      "published_at": "2026-12-14T11:29:00Z",
+      "updated_at": "2026-12-14T11:29:00Z",
+      "status": "Active",
+      "incident_id": "2028-82"
     },
     {
       "id": "2028-75",
@@ -4770,9 +4812,9 @@
       "type": "planned",
       "start": "2028-09-20T04:00:00Z",
       "end": "2028-09-21T04:00:00Z",
-      "volume_mcmd": 13.5,
+      "volume_mcmd": 20.6,
       "published_at": "2026-10-29T12:31:00Z",
-      "updated_at": "2026-11-23T14:15:00Z",
+      "updated_at": "2026-12-14T11:29:00Z",
       "status": "Active",
       "incident_id": "2028-14"
     },
