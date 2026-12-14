@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T09:23:44Z",
-  "checked_at": "2026-12-13T22:43:36Z",
+  "generated_at": "2026-12-14T10:14:09Z",
+  "checked_at": "2026-12-14T10:14:09Z",
   "outages_checked_at": "2026-12-14T09:23:45Z",
   "datasets": {
     "outages": {
@@ -17,7 +17,7 @@
     },
     "flows": {
       "name": "Norwegian pipeline exports",
-      "as_of": "2026-12-12T05:00:00Z",
+      "as_of": "2026-12-13T05:00:00Z",
       "source_url": "https://transparency.entsog.eu"
     },
     "network": {
