@@ -1,21 +1,7 @@
 {
-  "generated_at": "2026-12-14T12:23:35Z",
+  "generated_at": "2026-12-15T04:23:50Z",
   "as_of": "2026-12-14T11:29:00Z",
   "records": [
-    {
-      "id": "2026-92",
-      "asset_id": "nyhamna",
-      "topology_id": "nyhamna",
-      "asset_name": "Nyhamna",
-      "type": "planned",
-      "start": "2026-07-04T04:00:00Z",
-      "end": "2026-09-16T04:00:00Z",
-      "volume_mcmd": 19.8,
-      "published_at": "2025-10-08T10:20:00Z",
-      "updated_at": "2026-09-02T12:20:00Z",
-      "status": "Active",
-      "incident_id": "2026-92"
-    },
     {
       "id": "2026-259",
       "asset_id": "ormen-lange",
@@ -141,20 +127,6 @@
       "updated_at": "2025-10-08T10:20:00Z",
       "status": "Dismissed",
       "incident_id": "2026-41"
-    },
-    {
-      "id": "2026-315",
-      "asset_id": "fields-delivering-into-segal",
-      "topology_id": "fields-delivering-into-segal",
-      "asset_name": "Fields Delivering into SEGAL",
-      "type": "unplanned",
-      "start": "2026-09-15T13:31:00Z",
-      "end": "2026-09-16T04:00:00Z",
-      "volume_mcmd": 5.8,
-      "published_at": "2026-09-15T13:50:45.867Z",
-      "updated_at": "2026-09-15T13:50:45.867Z",
-      "status": "Active",
-      "incident_id": "2026-315"
     },
     {
       "id": "2026-126",
