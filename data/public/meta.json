@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T15:23:47Z",
-  "checked_at": "2026-12-14T22:44:50Z",
+  "generated_at": "2026-12-15T16:14:55Z",
+  "checked_at": "2026-12-15T16:14:55Z",
   "outages_checked_at": "2026-12-15T15:23:47Z",
   "datasets": {
     "outages": {
@@ -17,7 +17,7 @@
     },
     "flows": {
       "name": "Norwegian pipeline exports",
-      "as_of": "2026-12-14T05:00:00Z",
+      "as_of": "2026-12-15T05:00:00Z",
       "source_url": "https://transparency.entsog.eu"
     },
     "network": {
@@ -33,7 +33,7 @@
     },
     "prices": {
       "name": "TTF front-month gas price",
-      "as_of": "2026-12-11T00:00:00Z",
+      "as_of": "2026-12-14T00:00:00Z",
       "source_url": "https://finance.yahoo.com/quote/TTF%3DF/",
       "credit": "TTF front-month, ICE Endex, via Yahoo Finance (TTF=F), end-of-day, unofficial"
     },
