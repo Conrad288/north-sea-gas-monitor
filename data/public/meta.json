@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T22:23:45Z",
-  "checked_at": "2026-12-15T16:14:55Z",
+  "generated_at": "2026-12-15T22:44:31Z",
+  "checked_at": "2026-12-15T22:44:31Z",
   "outages_checked_at": "2026-12-15T22:23:46Z",
   "datasets": {
     "outages": {
@@ -11,7 +11,7 @@
     },
     "storage": {
       "name": "EU gas storage",
-      "as_of": "2026-12-14T05:00:00Z",
+      "as_of": "2026-12-15T05:00:00Z",
       "source_url": "https://agsi.gie.eu",
       "credit": "Data: GIE (Gas Infrastructure Europe) AGSI+"
     },
@@ -45,7 +45,7 @@
     },
     "simulator_params": {
       "name": "Shock simulator inputs",
-      "as_of": "2026-12-14T05:00:00Z",
+      "as_of": "2026-12-15T05:00:00Z",
       "source_url": "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/pipeline/config/capacities.csv",
       "credit": "Capacities and nominations: Gassco · Storage: Data: GIE (Gas Infrastructure Europe) AGSI+ · Price range: the event study on this site"
     }
