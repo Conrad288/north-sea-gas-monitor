@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-15T13:23:49Z",
-  "as_of": "2026-12-15T13:23:10Z",
+  "generated_at": "2026-12-15T14:23:46Z",
+  "as_of": "2026-12-15T14:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-15",
-  "updated_at": "2026-12-15T13:23:10Z",
+  "updated_at": "2026-12-15T14:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -52,7 +52,7 @@
       "name": "Zeebrugge",
       "gassco_name": "Exit Nomination Zeebrugge (MSm3)",
       "country": "BE",
-      "nomination_mcmd": 44.5,
+      "nomination_mcmd": 44.6,
       "in_norway_total": true,
       "note": null
     },
@@ -62,7 +62,7 @@
       "name": "Easington",
       "gassco_name": "Exit Nomination Easington (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 63.2,
+      "nomination_mcmd": 63.8,
       "in_norway_total": true,
       "note": null
     },
@@ -72,7 +72,7 @@
       "name": "St. Fergus",
       "gassco_name": "Exit Nomination St.Fergus (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 1.9,
+      "nomination_mcmd": 2.29,
       "in_norway_total": false,
       "note": "Gassco's St Fergus exit is Vesterled only (Norwegian gas); ENTSOG's St. Fergus entry also takes UK-sector gas, so the two are not comparable."
     },
@@ -82,7 +82,7 @@
       "name": "Fields delivering into SEGAL",
       "gassco_name": "Exit Nomination Fields Delivering into SEGAL (MSm3)",
       "country": null,
-      "nomination_mcmd": 15.6,
+      "nomination_mcmd": 15.4,
       "in_norway_total": false,
       "note": "Gjøa Gas Pipe, Knarr Gas Pipeline and Tampen Link into the UK SEGAL system, landed at St Fergus (Gassco, Principles for publication on umm.gassco.no)."
     },
@@ -97,6 +97,6 @@
       "note": "Field injection points and Norwegian exit points (Gassco, Principles for publication on umm.gassco.no). Not exported."
     }
   ],
-  "ncs_total_mcmd": 339.7,
-  "norway_total_mcmd": 319.7
+  "ncs_total_mcmd": 340.6,
+  "norway_total_mcmd": 320.4
 }
