@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-15T22:23:45Z",
-  "as_of": "2026-12-15T22:23:10Z",
+  "generated_at": "2026-12-16T00:23:37Z",
+  "as_of": "2026-12-16T00:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-15",
-  "updated_at": "2026-12-15T22:23:10Z",
+  "updated_at": "2026-12-16T00:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -52,7 +52,7 @@
       "name": "Zeebrugge",
       "gassco_name": "Exit Nomination Zeebrugge (MSm3)",
       "country": "BE",
-      "nomination_mcmd": 44.6,
+      "nomination_mcmd": 44.4,
       "in_norway_total": true,
       "note": null
     },
@@ -97,6 +97,6 @@
       "note": "Field injection points and Norwegian exit points (Gassco, Principles for publication on umm.gassco.no). Not exported."
     }
   ],
-  "ncs_total_mcmd": 340.5,
-  "norway_total_mcmd": 320.59
+  "ncs_total_mcmd": 340.3,
+  "norway_total_mcmd": 320.39
 }
