@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T16:14:31Z",
-  "as_of": "2026-12-15T05:00:00Z",
+  "generated_at": "2026-12-16T22:44:11Z",
+  "as_of": "2026-12-16T05:00:00Z",
   "source": "ENTSOG Transparency Platform",
   "unit": "mcm/d",
   "conversion": {
@@ -8,14 +8,14 @@
     "reference": "Sm3 at 15 °C and 1.01325 bar of normalised Norwegian sales gas at 40 MJ (11.111 kWh) gross calorific value per Sm3. ENTSOG energy (kWh) is on a gross calorific value basis, combustion reference 25 °C.",
     "source_url": "https://www.norskpetroleum.no/en/calculator/about-energy-calculator"
   },
-  "latest_gas_day": "2026-12-14",
-  "norway_total_mcmd": 323.33,
+  "latest_gas_day": "2026-12-15",
+  "norway_total_mcmd": 313.53,
   "points": [
     {
       "landing_point_id": "dornum",
       "name": "Dornum",
       "country": "DE",
-      "flow_mcmd": 66.62,
+      "flow_mcmd": 67.56,
       "status": "Provisional",
       "in_norway_total": true,
       "note": null
@@ -24,7 +24,7 @@
       "landing_point_id": "emden",
       "name": "Emden",
       "country": "DE",
-      "flow_mcmd": 70.98,
+      "flow_mcmd": 62.29,
       "status": "Provisional",
       "in_norway_total": true,
       "note": null
@@ -33,7 +33,7 @@
       "landing_point_id": "zeebrugge",
       "name": "Zeebrugge",
       "country": "BE",
-      "flow_mcmd": 43.37,
+      "flow_mcmd": 43.13,
       "status": "Confirmed",
       "in_norway_total": true,
       "note": null
@@ -42,7 +42,7 @@
       "landing_point_id": "dunkerque",
       "name": "Dunkerque",
       "country": "FR",
-      "flow_mcmd": 48.54,
+      "flow_mcmd": 49.74,
       "status": "Provisional",
       "in_norway_total": true,
       "note": null
@@ -51,7 +51,7 @@
       "landing_point_id": "easington",
       "name": "Easington",
       "country": "GB",
-      "flow_mcmd": 68.2,
+      "flow_mcmd": 66.08,
       "status": "Provisional",
       "in_norway_total": true,
       "note": "Winter values can include some non-Norwegian gas; ENTSOG's Easington entry exceeded Gassco's Easington exit capacity on 30% of gas days since 2021."
@@ -60,7 +60,7 @@
       "landing_point_id": "nybro",
       "name": "Nybro (Baltic Pipe)",
       "country": "DK",
-      "flow_mcmd": 25.62,
+      "flow_mcmd": 24.72,
       "status": "Provisional",
       "in_norway_total": true,
       "note": null
@@ -69,26 +69,13 @@
       "landing_point_id": "st-fergus",
       "name": "St. Fergus",
       "country": "GB",
-      "flow_mcmd": 49.05,
+      "flow_mcmd": 49.22,
       "status": "Provisional",
       "in_norway_total": false,
       "note": "Includes UK-sector gas landed at St. Fergus, so it is not a Norway-only figure and is not in the Norway total."
     }
   ],
   "history": [
-    {
-      "gas_day": "2026-09-16",
-      "norway_total_mcmd": 261.59,
-      "points": {
-        "dornum": 63.67,
-        "emden": 80.77,
-        "zeebrugge": 42.28,
-        "dunkerque": 47.86,
-        "easington": 15.97,
-        "nybro": 11.05,
-        "st-fergus": 46.37
-      }
-    },
     {
       "gas_day": "2026-09-17",
       "norway_total_mcmd": 242.37,
@@ -1244,6 +1231,19 @@
         "easington": 68.2,
         "nybro": 25.62,
         "st-fergus": 49.05
+      }
+    },
+    {
+      "gas_day": "2026-12-15",
+      "norway_total_mcmd": 313.53,
+      "points": {
+        "dornum": 67.56,
+        "emden": 62.29,
+        "zeebrugge": 43.13,
+        "dunkerque": 49.74,
+        "easington": 66.08,
+        "nybro": 24.72,
+        "st-fergus": 49.22
       }
     }
   ]
