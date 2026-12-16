@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T04:23:50Z",
+  "generated_at": "2026-12-16T04:23:35Z",
   "as_of": "2026-12-14T11:29:00Z",
   "records": [
     {
@@ -141,48 +141,6 @@
       "updated_at": "2026-09-10T11:20:00Z",
       "status": "Active",
       "incident_id": "2026-126"
-    },
-    {
-      "id": "2026-21",
-      "asset_id": "kollsnes",
-      "topology_id": "kollsnes",
-      "asset_name": "Kollsnes",
-      "type": "planned",
-      "start": "2026-09-16T04:00:00Z",
-      "end": "2026-09-17T04:00:00Z",
-      "volume_mcmd": 30.0,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2026-09-15T08:46:00Z",
-      "status": "Active",
-      "incident_id": "2026-21"
-    },
-    {
-      "id": "2026-316",
-      "asset_id": "troll",
-      "topology_id": "troll",
-      "asset_name": "Troll",
-      "type": "unplanned",
-      "start": "2026-09-16T04:00:00Z",
-      "end": "2026-09-17T04:00:00Z",
-      "volume_mcmd": 25.0,
-      "published_at": "2026-09-15T14:31:27.023Z",
-      "updated_at": "2026-09-16T18:46:34.983Z",
-      "status": "Active",
-      "incident_id": "2026-316"
-    },
-    {
-      "id": "2026-42",
-      "asset_id": "nyhamna",
-      "topology_id": "nyhamna",
-      "asset_name": "Nyhamna",
-      "type": "planned",
-      "start": "2026-09-16T04:00:00Z",
-      "end": "2026-09-17T04:00:00Z",
-      "volume_mcmd": 34.8,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2026-09-15T08:46:00Z",
-      "status": "Active",
-      "incident_id": "2026-42"
     },
     {
       "id": "2026-317",
