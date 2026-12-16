@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T22:44:31Z",
+  "generated_at": "2026-12-16T09:58:45Z",
   "as_of": "2026-12-15T05:00:00Z",
   "nodes": [
     {
@@ -1112,7 +1112,7 @@
       "name": "Emden",
       "country": "DE",
       "eu": true,
-      "nomination_mcmd": 69.3
+      "nomination_mcmd": 72.7
     },
     {
       "id": "zeebrugge",
@@ -1126,35 +1126,35 @@
       "name": "Dunkerque",
       "country": "FR",
       "eu": true,
-      "nomination_mcmd": 50.9
+      "nomination_mcmd": 50.0
     },
     {
       "id": "easington",
       "name": "Easington",
       "country": "GB",
       "eu": false,
-      "nomination_mcmd": 64.09
+      "nomination_mcmd": 66.4
     },
     {
       "id": "nybro",
       "name": "Nybro (Baltic Pipe)",
       "country": "DK",
       "eu": true,
-      "nomination_mcmd": 24.5
+      "nomination_mcmd": 22.2
     },
     {
       "id": "st-fergus",
       "name": "St. Fergus",
       "country": "GB",
       "eu": false,
-      "nomination_mcmd": 2.29
+      "nomination_mcmd": 2.9
     },
     {
       "id": "segal",
       "name": "SEGAL (St Fergus)",
       "country": "GB",
       "eu": false,
-      "nomination_mcmd": 15.1
+      "nomination_mcmd": 16.0
     }
   ],
   "assets": [
@@ -4090,11 +4090,11 @@
     }
   ],
   "nominations": {
-    "gas_day": "2026-12-15",
-    "as_of": "2026-12-15T22:23:10Z",
+    "gas_day": "2026-12-16",
+    "as_of": "2026-12-16T05:23:10Z",
     "source_url": "https://umm.gassco.no/realTimeAtom.xml",
-    "other_mcmd": 2.4,
-    "ncs_total_mcmd": 340.5
+    "other_mcmd": 1.4,
+    "ncs_total_mcmd": 343.4
   },
   "baseline": {
     "start_day": "2026-12-14",
@@ -10695,8 +10695,8 @@
     {
       "id": "A-nominations",
       "label": "Today's flows",
-      "value": "Gassco's exit nominations for gas day 2026-12-15 (or newer, when the site has it)",
-      "detail": "Only the flow at each landing point is known. Flows inside the network are not published, so none is assumed. Gassco's 'other' exit (2.4 mcm/d) is not modelled.",
+      "value": "Gassco's exit nominations for gas day 2026-12-16 (or newer, when the site has it)",
+      "detail": "Only the flow at each landing point is known. Flows inside the network are not published, so none is assumed. Gassco's 'other' exit (1.4 mcm/d) is not modelled.",
       "source": "Gassco, aggregated exit nominations (umm.gassco.no)",
       "source_url": "https://umm.gassco.no/realTimeAtom.xml"
     },
@@ -10728,7 +10728,7 @@
       "id": "A-conflict",
       "label": "Data that disagree",
       "value": "Where today's nominations exceed a published capacity, the nomination is used as the capacity",
-      "detail": "Today: Zeebrugge: 44.6 mcm/d nominated, published capacity 42.2; Zeepipe I (Sleipner Riser to Zeebrugge): 44.6 mcm/d nominated, published capacity 42.2; Europipe II (Kårstø to Nybro tee on Europipe II): 91.7 mcm/d nominated, published capacity 73.5.",
+      "detail": "Today: Zeebrugge: 44.6 mcm/d nominated, published capacity 42.2; Zeepipe I (Sleipner Riser to Zeebrugge): 44.6 mcm/d nominated, published capacity 42.2; Europipe II (Kårstø to Nybro tee on Europipe II): 89.4 mcm/d nominated, published capacity 73.5.",
       "source": "nominations.json against capacities.csv",
       "source_url": "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/pipeline/config/capacities.csv"
     },
