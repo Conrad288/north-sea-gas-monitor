@@ -797,6 +797,39 @@ class PowerResult(BaseModel):
     n: int = Field(ge=1)
 
 
+class StudyEvent(BaseModel):
+    """One event of the main sample as the site shows it beside the model (Phase 4.6): display data, not an estimate.
+
+    Every number comes from events.csv and prices.json through the code the regression uses: the move is the main
+    specification's h = 1 return (pipeline/analysis/market.window_return), from the close of day -1 to the close of
+    day 0, the first close after the news. A window that crosses a contract roll has no clean move (null), as in the
+    regression.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    event_id: str = Field(min_length=1)
+    asset_name: str = Field(min_length=1)  # as the UMM names it ("Kaarstoe")
+    topology_id: str | None  # pipeline/config/topology.csv id; the site shows that asset's name
+    day0: TradingDay
+    first_volume_mcmd: float = Field(gt=0, allow_inf_nan=False)
+    expected_duration_days: NonNegative | None  # event_stop - event_start of the first message; null when unknown
+    storage_gap_pp: Finite | None  # the regression's StorageGap: EU % full minus its 5-year average, gas day before day 0
+    move_pct: Finite | None  # 100 x ln(close day 0 / close day -1)
+    move_eur_mwh: Finite | None  # close day 0 - close day -1, EUR/MWh
+    in_regression: bool  # used by the main h = 1 regression (not dropped for a roll or missing controls)
+
+    @model_validator(mode="after")
+    def _move(self) -> StudyEvent:
+        if (self.move_pct is None) != (self.move_eur_mwh is None):
+            raise ValueError(f"{self.event_id}: move_pct and move_eur_mwh are both set or both null")
+        if self.move_pct is not None and self.move_eur_mwh is not None and self.move_pct * self.move_eur_mwh < 0:
+            raise ValueError(f"{self.event_id}: the % and EUR/MWh moves have opposite signs")
+        if self.in_regression and self.move_pct is None:
+            raise ValueError(f"{self.event_id}: an event in the regression has a move")
+        return self
+
+
 class EventStudyFile(BaseModel):
     """data/public/event_study.json: the event study's estimates, written by `--job event_study` (run by hand).
 
@@ -825,9 +858,19 @@ class EventStudyFile(BaseModel):
     permutation: PermutationResult
     power: PowerResult
     post_hoc: list[Estimate]  # checks found after estimation (docs/analysis.md, "Deviations"); not the result
+    # Every main-sample event, by day 0 (Phase 4.6): what the price actually did, shown beside the model's range.
+    events: list[StudyEvent]
 
     @model_validator(mode="after")
     def _consistent(self) -> EventStudyFile:
+        if len(self.events) != self.sample.n_events:
+            raise ValueError("events must list every main-sample event")
+        if len({e.event_id for e in self.events}) != len(self.events):
+            raise ValueError("event ids repeat")
+        if [e.day0 for e in self.events] != sorted(e.day0 for e in self.events):
+            raise ValueError("events are sorted by day 0")
+        if sum(e.in_regression for e in self.events) != self.main.n:
+            raise ValueError("in_regression must mark exactly the main regression's events")
         if [e.h for e in self.horizons] != [1, 3, 5] or self.horizons[0] != self.main:
             raise ValueError("horizons must be h = 1, 3, 5 with the main estimate first")
         if self.main.h != 1 or self.main.units != "pct_per_10_mcmd":
@@ -1122,6 +1165,17 @@ class SimConversion(BaseModel):
         return self
 
 
+class SimRangeEvents(BaseModel):
+    """Event ids at the ends of the simulator's observed ranges (SimPrice.range_events)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    volume_low: str
+    volume_high: str
+    duration_low: str
+    duration_high: str
+
+
 class SimPrice(BaseModel):
     """The event study's numbers the simulator's price range needs (event_study.json's calculator and sample)."""
 
@@ -1142,6 +1196,12 @@ class SimPrice(BaseModel):
     first_day0: date
     last_day0: date
     n_events: int = Field(ge=1)
+    # event_study.json's events, copied unchanged (Phase 4.6): the closest real outages shown beside the range, and
+    # the outage named when a shock is outside the data.
+    events: list[StudyEvent]
+    # The event at each end of the observed ranges: lost_range_mcmd (events in the regression) and duration_range_days
+    # (the events duration_range_days is taken from). Ties: the latest day 0.
+    range_events: SimRangeEvents
 
     @model_validator(mode="after")
     def _shapes(self) -> SimPrice:
@@ -1151,7 +1211,21 @@ class SimPrice(BaseModel):
             low, high = getattr(self, name)
             if low > high:
                 raise ValueError(f"{name} is not (low, high)")
+        by_id = {e.event_id: e for e in self.events}
+        r = self.range_events
+        checks = ((r.volume_low, "first_volume_mcmd", self.lost_range_mcmd[0]),
+                  (r.volume_high, "first_volume_mcmd", self.lost_range_mcmd[1]),
+                  (r.duration_low, "expected_duration_days", self.duration_range_days[0]),
+                  (r.duration_high, "expected_duration_days", self.duration_range_days[1]))
+        for event_id, column, bound in checks:
+            event = by_id.get(event_id)
+            if event is None:
+                raise ValueError(f"range event {event_id} is not in events")
+            value = getattr(event, column)
+            if value is None or abs(value - bound) > 1e-3:
+                raise ValueError(f"range event {event_id}: {column} {value} is not the range's end {bound}")
         return self
+
 
 
 class Assumption(BaseModel):

@@ -41,7 +41,15 @@ export interface Preset {
   note?: string;
 }
 
-/** The brief's presets, plus docs/plan.md's "Troll offline in September". Checked against capacities.csv in tests. */
+/** Troll's planned September 2027 maintenance (docs/domain.md: 2–18 September, Argus, late 2025) and its overrun. */
+export const TROLL_PLANNED = {first: '2027-09-02', last: '2027-09-18'} as const;
+export const TROLL_OVERRUN_DAYS = 7;
+
+/**
+ * The brief's presets, and Troll's September maintenance overrunning by a week (Phase 4.6). Planned maintenance itself
+ * is never a preset (A-planned): the baseline already contains each year's maintenance season, and the event study
+ * looked at unplanned outages. Checked against capacities.csv in tests.
+ */
 export const PRESETS: Preset[] = [
   {id: 'kollsnes-3d', label: 'Troll/Kollsnes offline 3 days', scenario: {...defaultScenario('kollsnes'), durationDays: 3},
     note: 'Kollsnes processes Troll, Kvitebjørn and Visund gas, so a Kollsnes outage takes Troll offline too.'},
@@ -50,10 +58,11 @@ export const PRESETS: Preset[] = [
   {id: 'kaarstoe-5d', label: 'Kårstø offline 5 days', scenario: {...defaultScenario('kaarstoe'), durationDays: 5}},
   {id: 'troll-plus-10', label: 'Run Troll harder (+10 mcm/d)',
     scenario: {...defaultScenario('troll'), mode: 'uprate', volume: DEFAULT_UPRATE_MCMD, durationDays: 7}},
-  {id: 'troll-september', label: 'Troll offline in September',
-    scenario: {...defaultScenario('troll'), durationDays: 17, start: '2027-09-02'},
-    note: "Gassco's maintenance plan had Troll offline 2-18 September 2027 (Argus, late 2025; docs/domain.md). A " +
-      'planned outage is known months ahead, and the event study looked at unplanned ones.'},
+  {id: 'troll-overrun', label: "Troll's September maintenance overruns by a week",
+    scenario: {...defaultScenario('troll'), durationDays: TROLL_OVERRUN_DAYS, start: '2027-09-19'},
+    note: "Gassco's maintenance plan had Troll offline 2–18 September 2027 (Argus, late 2025; docs/domain.md). The " +
+      'planned works are already in the storage baseline, which averages past years with their maintenance; this ' +
+      'preset adds only the week after Troll was due back, from 19 September (A-planned).'},
 ];
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

@@ -387,10 +387,36 @@ tested); every assumption is listed under it with its id, value and source.
   price range, the flags, and the assumptions.
 - **Words.** "would", never "will" (tested on every asset and every flag); rerouted and extra gas are "up to"; the
   price range is the event study's ("In past outages of this size, the front-month price showed no clear reaction
-  (range a% to b%)"), never a forecast. Out of the event study's range (size 10–86 mcm/d, duration 0.3–15 days), the
-  price block turns grey like the Phase 3 panel and says "Extrapolation: the size is outside anything in the
-  2021–2026 data"; the flag list says the same with the range. A storage gap outside the data uses the closest
-  observed one, with the same note as Phase 4a. An uprate gets no price range (the event study looked at outages).
+  (range a% to b%)"), never a forecast. A storage gap outside the data uses the closest observed one, with the same
+  note as Phase 4a. An uprate gets no price range (the event study looked at outages).
+- **No band outside the data (Phase 4.6).** Out of the event study's range (size 10–86 mcm/d, duration 0.3–15 days)
+  the price block shows no number and no band, not even a greyed one: "Outside the data: the largest outage in the
+  sample was 86 mcm/d (Kårstø, 23 Sep 2024). The model can't say what a 158.3 mcm/d outage would do." (or the
+  smallest, longest or shortest, by the same rule; Trader: "Outside the sample: max first-message volume 86 mcm/d
+  …"). Why: β·L + γ·L·G is a straight line fitted to 10–86 mcm/d, and a 158 mcm/d outage (Troll or Kollsnes whole)
+  is a different event, one the market has not had in the sample; a greyed band still reads as an answer, and a
+  reader who skips the grey takes the number home. The flag list says the same with the range (A-sample). The
+  outage named is the one at that end of the range (`range_events` in `simulator_params.json`).
+- **Real outages beside the model (Phase 4.6).** Under the range, or in its place outside the data, "Closest real
+  outages by size": up to three outages of the event study's main sample, nearest in first-message volume (ties: the
+  more recent), each with its date, asset, size and what the front-month did by the first close after the news
+  ("+5.0% (+1.77 EUR/MWh)"; "no clean price move" when the contract rolled that day). Every number comes from
+  `event_study.json`'s `events` (copied unchanged into `simulator_params.json`): the main specification's own h = 1
+  return, computed by the regression's code, and the closes in `prices.json`. Three real outcomes next to a band
+  show how wide the spread of reactions is, which the band alone hides.
+- **Planned and unplanned presets (Phase 4.6).** A planned outage is not a preset: the baseline is today's storage
+  plus the average net injection of past gas years, which already include each year's maintenance season, so
+  simulating planned work counts it twice; and the event study looked at unplanned outages only (A-planned). What
+  is not planned is work that overruns, so the September preset is "Troll's September maintenance overruns by a
+  week": Troll offline for 7 days from 19 September 2027, the day after its planned works end (2–18 September 2027,
+  docs/domain.md).
+- **When UK gas counts (Phase 4.6).** By default the UK's landing points count, and the storage sentence says so:
+  "EU storage, counting gas meant for the UK (assuming the UK replaces it from the continent), would be …" (Trader:
+  "pp EU storage, counting UK-bound gas"). With "EU landing points only" it says "EU storage" (A-eu).
+- **Baseline without 2022 (Phase 4.6).** The ex2022 variant uses the complete gas years with no day in 2022
+  (2023/24–2025/26) for its profile, its spread and its 5-year band alike. Its band used to take calendar years, so
+  the set of years changed on 1 January and the gap jumped 7.5 points; now no variant jumps there (tested). The
+  default ("all") is unchanged.
 - **The map.** The live outage rings are hidden (the legend's ring line becomes the simulation key) and a banner
   says "Simulation: … Not live data." The cut asset is vermilion (#f06040): a dashed line for a pipeline, a ring for
   a node. Landing points that lose gas get a vermilion ring sized by the loss and a "−46.5" label on the side away

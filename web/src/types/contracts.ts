@@ -204,6 +204,29 @@ export interface EventStudyFile {
   };
   /** Checks found after estimation (docs/analysis.md, "Deviations"); not the result. */
   post_hoc: Estimate[];
+  /** Every main-sample event, by day 0 (Phase 4.6): what the price actually did, shown beside the model. */
+  events: StudyEvent[];
+}
+
+/**
+ * pydantic `StudyEvent`: one main-sample event as the site shows it beside the model. Display data from events.csv
+ * and prices.json; the move is the main specification's h = 1 return (close of day −1 to close of day 0, the first
+ * close after the news), null when that window crosses a contract roll.
+ */
+export interface StudyEvent {
+  event_id: string;
+  /** As the UMM names it ("Kaarstoe"); the site shows the topology asset's name when it has one. */
+  asset_name: string;
+  topology_id: string | null;
+  day0: string;
+  first_volume_mcmd: number;
+  /** Null when unknown. */
+  expected_duration_days: number | null;
+  /** The regression's StorageGap (pp): EU % full minus its 5-year average on the gas day before day 0. */
+  storage_gap_pp: number | null;
+  move_pct: number | null;
+  move_eur_mwh: number | null;
+  in_regression: boolean;
 }
 
 // ------------------------------------------------------------------------------------------------------------
@@ -370,6 +393,10 @@ export interface SimPrice {
   first_day0: string;
   last_day0: string;
   n_events: number;
+  /** event_study.json's events, copied unchanged. */
+  events: StudyEvent[];
+  /** The event at each end of lost_range_mcmd and duration_range_days (ties: the latest day 0). */
+  range_events: {volume_low: string; volume_high: string; duration_low: string; duration_high: string};
 }
 
 /** pydantic `Assumption`: one line of the Assumptions panel and of "How the simulator works". */

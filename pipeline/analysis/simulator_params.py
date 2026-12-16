@@ -11,8 +11,10 @@ Five parts, each from committed files only (no network request, so the daily job
 2. Reachability: which exits each asset can reach, and which exits it alone supplies (every route passes it). Only
    those exits' nominations are known to flow through an asset; upstream flows are not asserted.
 3. The baseline EU storage path: today's level (storage.json) plus the average daily net injection or withdrawal on
-   each calendar day over the last 5 complete gas years (data/history/gie_eu_daily.csv), and a variant without 2022.
-4. The price block: event_study.json's calculator, and the range of expected durations in its main sample.
+   each calendar day over the last 5 complete gas years (data/history/gie_eu_daily.csv), and a variant without 2022
+   (the complete gas years with no day in 2022, for its profile, spread and 5-year band alike).
+4. The price block: event_study.json's calculator, its events (the real outages shown beside the range) and the range
+   of expected durations in its main sample.
 5. The assumptions list, shown in the simulator and on the methods page.
 
 Units: mcm/d (= MSm3/d), TWh, % full. 1 mcm = 11.111 GWh at 40 MJ/Sm3 (points.yaml, norskpetroleum.no).
@@ -48,6 +50,8 @@ from pipeline.models import (
     SimNode,
     SimNominations,
     SimPrice,
+    SimRangeEvents,
+    StudyEvent,
     SimulatorParamsFile,
     StorageBaseline,
     StorageFile,
@@ -86,7 +90,10 @@ EU_COUNTRIES = frozenset({"AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", 
 SEGAL_COUNTRY = "GB"
 
 GAS_YEARS = 5  # the baseline profile: the last 5 complete gas years (1 Oct - 30 Sep)
-EXCLUDED_YEAR = 2022  # the robustness variant leaves out every calendar day of 2022 (docs/analysis.md)
+# The robustness variant leaves out 2022 (docs/analysis.md), when Europe filled storage at any price: it uses only the
+# complete gas years with no day in 2022, for its profile, its spread and its 5-year band (Phase 4.6). Leaving out
+# calendar days instead changed which gas years the band averaged on 1 January, and the gap jumped 7.5 points.
+EXCLUDED_YEAR = 2022
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -529,65 +536,79 @@ def _same_day(year: int, month: int, day: int) -> date:
     return storage.band_source_day(date(2024, month, day), calendar_year)
 
 
-def profile_net(net: Mapping[date, float], years: list[int], month: int, day: int, exclude_year: int | None) -> list[float]:
-    """The net change on (month, day) in each of these gas years, leaving out calendar year exclude_year."""
-    values = []
-    for year in years:
-        when = _same_day(year, month, day)
-        if exclude_year is not None and when.year == exclude_year:
-            continue
-        values.append(net[when])
-    return values
+def profile_net(net: Mapping[date, float], years: list[int], month: int, day: int) -> list[float]:
+    """The net change on (month, day) in each of these gas years."""
+    return [net[_same_day(year, month, day)] for year in years]
 
 
-def bands(pct: Mapping[date, float], days: list[date], exclude_year: int | None) -> dict[date, tuple[float, float, float] | None]:
+def bands(pct: Mapping[date, float], days: list[date]) -> dict[date, tuple[float, float, float] | None]:
     """(min, avg, max) of % full on the same calendar day in the 5 calendar years before each day (storage.json's
-    band, storage.five_year_bands), leaving out exclude_year. None if one of those years has no value."""
+    band, storage.five_year_bands). None if one of those years has no value."""
     out: dict[date, tuple[float, float, float] | None] = {}
     for day in days:
-        years = [y for y in range(day.year - storage.BAND_YEARS, day.year) if y != exclude_year]
-        values = [pct.get(storage.band_source_day(day, y)) for y in years]
-        if any(v is None for v in values):
-            out[day] = None
-            continue
-        numbers = [float(v) for v in values]  # type: ignore[arg-type]
-        out[day] = (min(numbers), round(sum(numbers) / len(numbers), 2), max(numbers))
+        years = list(range(day.year - storage.BAND_YEARS, day.year))
+        out[day] = _min_avg_max([pct.get(storage.band_source_day(day, y)) for y in years])
     return out
+
+
+def gas_year_bands(pct: Mapping[date, float], days: list[date], years: list[int]) -> dict[date, tuple[float, float, float] | None]:
+    """(min, avg, max) of % full on the same day in these gas years: the same years on every day of the path, so the
+    band cannot jump when the calendar year changes (the ex2022 variant)."""
+    return {day: _min_avg_max([pct.get(_same_day(y, day.month, day.day)) for y in years]) for day in days}
+
+
+def _min_avg_max(values: list[float | None]) -> tuple[float, float, float] | None:
+    if not values or any(v is None for v in values):
+        return None
+    numbers = [float(v) for v in values]  # type: ignore[arg-type]
+    return (min(numbers), round(sum(numbers) / len(numbers), 2), max(numbers))
+
+
+def gas_years_without(years: list[int], calendar_year: int) -> list[int]:
+    """The gas years with no day in calendar_year (gas year y runs 1 Oct y - 30 Sep y+1)."""
+    return [y for y in years if calendar_year not in (y, y + 1)]
 
 
 def baseline_variant(variant: str, twh: Mapping[date, float], pct: Mapping[date, float], start_day: date,
                      end_day: date, capacity_twh: float) -> BaselineVariant:
-    """One variant: today's level plus the mean net change per calendar day; the spread from each year's own path."""
-    years = complete_gas_years(start_day)
-    exclude = EXCLUDED_YEAR if variant == "ex2022" else None
+    """One variant: today's level plus the mean net change per calendar day; the spread from each year's own path.
+
+    "all": the last 5 complete gas years; its band is storage.json's (the 5 calendar years before each day), which on
+    every day of the path covers the same 5 gas years as the profile. "ex2022": the complete gas years with no day in
+    2022, for the profile, the spread and the band alike.
+    """
+    complete = complete_gas_years(start_day)
+    years = complete if variant == "all" else gas_years_without(complete, EXCLUDED_YEAR)
     net = net_by_day(twh, years)
-    # The gas years used whole for the spread: for ex2022, those with no day in 2022.
-    whole = [y for y in years if exclude is None or exclude not in (y, y + 1)]
     days = [start_day + timedelta(days=i) for i in range((end_day - start_day).days + 1)]
     level = twh[start_day]
-    central, per_year = [level], {y: [level] for y in whole}
+    central, per_year = [level], {y: [level] for y in years}
     for day in days[1:]:
-        values = profile_net(net, years, day.month, day.day, exclude)
+        values = profile_net(net, years, day.month, day.day)
         central.append(central[-1] + sum(values) / len(values))
-        for year in whole:
+        for year in years:
             per_year[year].append(per_year[year][-1] + net[_same_day(year, day.month, day.day)])
-    band = bands(pct, days, exclude)
+    band = bands(pct, days) if variant == "all" else gas_year_bands(pct, days, years)
     out_days = []
     for i, day in enumerate(days):
         to_pct = lambda value: round(value / capacity_twh * 100, 2)  # noqa: E731
-        paths = [central[i], *(per_year[y][i] for y in whole)]
+        paths = [central[i], *(per_year[y][i] for y in years)]
         b = band[day]
         out_days.append(BaselineDay(
             date=day, twh=round(central[i], 2), pct=to_pct(central[i]), low_pct=to_pct(min(paths)),
             high_pct=to_pct(max(paths)), avg5y_pct=b[1] if b else None, min5y_pct=b[0] if b else None,
             max5y_pct=b[2] if b else None,
         ))
-    label = ("Average of the last 5 complete gas years" if exclude is None
-             else "Average of the last 5 complete gas years, without 2022")
-    band_note = ("EU % full on the same day in the 5 calendar years before" if exclude is None else
-                 "EU % full on the same day in the 5 calendar years before, without 2022 (4 years where 2022 is one)")
-    return BaselineVariant(id=variant, label=label, gas_years=[gas_year_label(y) for y in years],
-                           spread_years=[gas_year_label(y) for y in whole], band_note=band_note, days=out_days)
+    labels = [gas_year_label(y) for y in years]
+    if variant == "all":
+        label = "Average of the last 5 complete gas years"
+        band_note = "EU % full on the same day in the 5 calendar years before"
+    else:
+        label = f"Without 2022: gas years {labels[0]} to {labels[-1]}"
+        band_note = (f"EU % full on the same day in gas years {labels[0]} to {labels[-1]} (the complete gas years with "
+                     f"no day in 2022)")
+    return BaselineVariant(id=variant, label=label, gas_years=labels, spread_years=labels, band_note=band_note,
+                           days=out_days)
 
 
 def build_baseline(history: pd.DataFrame, storage_file: StorageFile) -> StorageBaseline:
@@ -620,12 +641,32 @@ def duration_range(table: pd.DataFrame) -> tuple[float, float]:
     return float(values.min()), float(values.max())
 
 
+def _end_event(events: list[StudyEvent], value, highest: bool) -> str:
+    """The event at one end of a range: the lowest or highest value, ties broken by the latest day 0."""
+    candidates = [e for e in events if value(e) is not None]
+    best = (max if highest else min)(value(e) for e in candidates)
+    return max((e for e in candidates if value(e) == best), key=lambda e: e.day0).event_id
+
+
+def range_events(events: list[StudyEvent]) -> SimRangeEvents:
+    """Which outage sits at each end of the observed ranges: volumes over the regression's events (lost_range_mcmd),
+    durations over the main sample without the events that are not news (duration_range)."""
+    in_regression = [e for e in events if e.in_regression]
+    news = [e for e in events if e.event_id not in event_study.NOT_NEWS_EVENTS]
+    volume = lambda e: e.first_volume_mcmd  # noqa: E731
+    duration = lambda e: e.expected_duration_days  # noqa: E731
+    return SimRangeEvents(volume_low=_end_event(in_regression, volume, False),
+                          volume_high=_end_event(in_regression, volume, True),
+                          duration_low=_end_event(news, duration, False), duration_high=_end_event(news, duration, True))
+
+
 def build_price(study: EventStudyFile, table: pd.DataFrame) -> SimPrice:
     c = study.calculator
     return SimPrice(as_of=study.as_of, alpha=c.alpha, beta=c.beta, gamma=c.gamma, cov=c.cov, t_critical=c.t_critical,
                     lost_unit_mcmd=c.lost_unit_mcmd, lost_range_mcmd=c.lost_range_mcmd, gap_range_pp=c.gap_range_pp,
                     duration_range_days=duration_range(table), first_day0=study.sample.first_day0,
-                    last_day0=study.sample.last_day0, n_events=study.main.n)
+                    last_day0=study.sample.last_day0, n_events=study.main.n, events=study.events,
+                    range_events=range_events(study.events))
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -715,9 +756,12 @@ def build_assumptions(capacities: list[CapacityRecord], conversion: SimConversio
                           "respond, so the storage effect is a 'before anyone reacts' figure.",
                    source="docs/analysis.md, 'Storage balance and simulator'", source_url=study_url),
         Assumption(id="A-eu", label="Which landing points count",
-                   value="All by default; option: EU landing points only",
-                   detail=f"{', '.join(uk)} are in the UK. Their gas reaches the EU only partly, through the UK's "
-                          "interconnectors to Belgium and the Netherlands.",
+                   value="All by default, counting gas meant for the UK against EU storage; option: EU landing "
+                         "points only",
+                   detail=f"{', '.join(uk)} are in the UK. By default a loss there counts against EU storage, assuming "
+                          "the UK replaces it from the continent through its interconnectors to Belgium and the "
+                          "Netherlands, and the storage sentence says so. With 'EU landing points only' it is left "
+                          "out, and the sentence says 'EU storage'.",
                    source="Model rule (web/src/sim/)", source_url=None),
         Assumption(id="A-baseline", label="Storage without the shock",
                    value=(f"Today's EU storage ({baseline.start_twh:g} TWh, {baseline.start_pct:g}% on "
@@ -745,10 +789,18 @@ def build_assumptions(capacities: list[CapacityRecord], conversion: SimConversio
         Assumption(id="A-sample", label="What the data covers",
                    value=(f"Cuts of {price.lost_range_mcmd[0]:g}-{price.lost_range_mcmd[1]:g} mcm/d lasting "
                           f"{low:.1f}-{high:.1f} days"),
-                   detail="Bigger or longer shocks are outside the sample: the price range is greyed out and marked "
-                          "'extrapolation'. Durations leave out the Hammerfest LNG fire (549 days), which reached the "
-                          "data 14 months late.",
+                   detail="Outside these ranges the event study has no outage to learn from, so no price range is "
+                          "shown: the panel names the largest (or smallest, longest, shortest) outage in the sample and "
+                          "lists the closest real outages by size, with what the front-month did. Durations leave out "
+                          "the Hammerfest LNG fire (549 days), which reached the data 14 months late.",
                    source="events.csv, event_study.json", source_url=study_url),
+        Assumption(id="A-planned", label="Planned outages",
+                   value="No preset simulates planned maintenance; one simulates an overrun of it",
+                   detail="Planned work is already in the baseline: the average net injection of past gas years "
+                          "includes each year's normal maintenance season, so simulating a planned outage would count "
+                          "it twice. The event study also covers unplanned outages only. What is not planned is work "
+                          "that runs late, hence the preset 'Troll's September maintenance overruns by a week'.",
+                   source="docs/design.md 'Simulate an outage'; event_study.json", source_url=study_url),
         Assumption(id="A-uprate", label="Running an asset harder",
                    value="Extra gas goes out up to the spare capacity on its routes; the rest cannot be exported",
                    detail="No price range for an uprate: the event study looked at outages only.",

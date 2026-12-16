@@ -114,6 +114,11 @@ Brief: `data/raw/prompts/phase-4.6-review-fixes.md` (not committed). Report:
 - [x] Queued data runs start from the branch tip; on a rebase conflict `scripts/commit_data.sh` re-runs the job on
       the new tip instead of failing (docs/architecture.md "Two runs, one tip"; Phase 4.6a). Phase 1 stays open: the
       daily run of 2026-12-13 22:41 UTC also failed (report)
+- [x] Simulator honesty (Phase 4.6b; docs/design.md "Simulate an outage"): real outages beside the model
+      (`events` in event_study.json, estimates unchanged); no number and no band outside the data, the sample's
+      largest outage named instead; "Troll's September maintenance overruns by a week" replaces "Troll offline in
+      September" (A-planned); the storage sentence says when UK gas is counted (A-eu); the ex2022 baseline on gas
+      years, no jump on 1 January
 
 ## Phase 5: polish and interview pack (week 10)
 

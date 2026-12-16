@@ -46,6 +46,7 @@ from pipeline.models import (
     EventTimeCurve,
     PermutationResult,
     PowerResult,
+    StudyEvent,
 )
 
 logger = logging.getLogger(__name__)
@@ -534,6 +535,45 @@ def power(main_fit: Fit, d: Design, mkt: Market, sample: pd.DataFrame) -> Power:
 
 
 # ---------------------------------------------------------------------------------------------------
+# The events beside the model (Phase 4.6: display data, no new definition)
+# ---------------------------------------------------------------------------------------------------
+
+
+def _number(value: object) -> float | None:
+    """A float, or None for NaN or a missing value."""
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return None
+    return float(value)  # type: ignore[arg-type]
+
+
+def study_events(sample: pd.DataFrame, mkt: Market, d_main: Design) -> list[StudyEvent]:
+    """Every main-sample event with what the front-month did, by day 0.
+
+    The move is the main specification's h = 1 return, computed by the same code (Market.ttf_return_pct, i.e.
+    market.window_return): from the close of day -1 to the close of day 0. Its EUR/MWh version is the difference of the
+    same two closes, and is null exactly when the return is (a window that crosses a roll). The storage gap is the
+    regression's (Market.gap_before). Nothing here enters an estimate.
+    """
+    used = set(d_main.frame["event_id"])
+    out = []
+    for _, row in sample.sort_values(["day0", "event_id"]).iterrows():
+        i = int(row["_day0_index"])
+        pct = _number(mkt.ttf_return_pct(i, MAIN_H))
+        eur = None if pct is None else float(mkt.closes[i + MAIN_H - 1] - mkt.closes[i - 1])
+        topology_id = row["topology_id"] if isinstance(row["topology_id"], str) and row["topology_id"] else None
+        duration = _number(row["expected_duration_days"])
+        out.append(StudyEvent(
+            event_id=row["event_id"], asset_name=row["asset_name"], topology_id=topology_id, day0=row["day0"],
+            first_volume_mcmd=float(row["first_volume_mcmd"]),
+            expected_duration_days=None if duration is None else _r(duration, 3),
+            storage_gap_pp=None if (gap := _number(mkt.gap_before(row["day0"]))) is None else _r(gap, 3),
+            move_pct=None if pct is None else _r(pct, 4), move_eur_mwh=None if eur is None else _r(eur, 4),
+            in_regression=row["event_id"] in used,
+        ))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------
 # Everything at once
 # ---------------------------------------------------------------------------------------------------
 
@@ -556,6 +596,7 @@ class Results:
     last_day0: date
     n_main_events: int
     median_lost_mcmd: float  # the main regression's median first-message volume
+    events: list[StudyEvent]  # every main-sample event with its move (display data, Phase 4.6)
 
 
 def run(mkt: Market | None = None, events: pd.DataFrame | None = None, n_boot: int = N_BOOTSTRAP,
@@ -587,6 +628,7 @@ def run(mkt: Market | None = None, events: pd.DataFrame | None = None, n_boot: i
         last_day0=max(sample["day0"]),
         n_main_events=len(sample),
         median_lost_mcmd=float(d_main.frame["lost"].median() * LOST_UNIT_MCMD),
+        events=study_events(sample, mkt, d_main),
     )
 
 
@@ -780,5 +822,6 @@ def build_file(res: Results, generated_at: datetime) -> EventStudyFile:
             sigma_daily_pct=_r(res.power.sigma_daily_pct), sd_lost=_r(res.power.sd_lost), n=res.power.n,
         ),
         post_hoc=[estimate(f, f"post-hoc-{i + 1}") for i, f in enumerate(res.post_hoc)],
+        events=res.events,
     )
     return EventStudyFile.model_validate({**file.model_dump(), "findings": finding_lines(file)})

@@ -8,7 +8,8 @@ import {ScenarioError, simulate} from './simulate';
 const params = realSimulatorParams();
 const noms = snapshotNominations(params);
 const today = params.nominations.gas_day;
-const words = (r: ReturnType<typeof simulate>) => [r.sentence.simple, r.sentence.trader, r.price?.sentence ?? '', ...r.flags.map((f) => f.text)];
+const words = (r: ReturnType<typeof simulate>) => [r.sentence.simple, r.sentence.trader, r.price?.sentence.simple ?? '',
+  r.price?.sentence.trader ?? '', ...(r.price?.closest.map((c) => c.text.simple) ?? []), ...r.flags.map((f) => f.text)];
 
 describe('simulate on the hand-checked network', () => {
   const tiny = tinyParams();
@@ -44,17 +45,42 @@ describe('simulate on the hand-checked network', () => {
 });
 
 describe('simulate on the real network', () => {
-  it('runs every preset with a sentence, a storage path and (for a cut) a price band', () => {
+  it('runs every preset with a sentence, a storage path and (for a cut) a price band or "Outside the data"', () => {
     for (const preset of PRESETS) {
       const r = simulate(params, noms, preset.scenario, today);
       expect(r.sentence.simple.length, preset.id).toBeGreaterThan(40);
       expect(r.storage.path.length).toBe(params.baseline.variants[0]!.days.length);
       if (preset.scenario.mode === 'cut') {
-        expect(r.price!.low).toBeLessThanOrEqual(r.price!.mean);
-        expect(r.price!.high).toBeGreaterThanOrEqual(r.price!.mean);
-        expect(r.price!.sentence).toMatch(/^In past outages of this size, the front-month price/);
+        const price = r.price!;
+        expect(price.closest.length, preset.id).toBe(3);
+        if (price.range) {
+          expect(price.range.low).toBeLessThanOrEqual(price.range.mean);
+          expect(price.range.high).toBeGreaterThanOrEqual(price.range.mean);
+          expect(price.sentence.simple).toMatch(/^In past outages of this size, the front-month price/);
+        } else {
+          expect(price.sentence.simple, preset.id).toMatch(/^Outside the data: /);
+        }
       }
     }
+  });
+
+  it('shows no band for Kollsnes (158.3 mcm/d) and a band for Nyhamna 2 weeks (inside the data)', () => {
+    const run = (id: string) => simulate(params, noms, PRESETS.find((p) => p.id === id)!.scenario, today).price!;
+    const kollsnes = run('kollsnes-3d');
+    expect(kollsnes.range).toBeNull();
+    expect(kollsnes.sentence.simple).toMatch(/^Outside the data: the largest outage in the sample was 86 mcm\/d \(Kårstø, 23 Sep 2024\)\. The model can't say what a 158\.3 mcm\/d outage would do\.$/);
+    expect(run('nyhamna-2w').range).not.toBeNull();
+  });
+
+  it('says when gas meant for the UK is counted, and not when only EU landing points count', () => {
+    const scenario = {...defaultScenario('kollsnes'), durationDays: 3};
+    const all = simulate(params, noms, scenario, today).sentence;
+    const eu = simulate(params, noms, {...scenario, euOnly: true}, today).sentence;
+    expect(all.simple).toContain('EU storage, counting gas meant for the UK (assuming the UK replaces it from the continent), would be');
+    expect(all.trader).toContain('pp EU storage, counting UK-bound gas)');
+    expect(eu.simple).toContain(' EU storage would be ');
+    expect(eu.simple).not.toContain('meant for the UK');
+    expect(eu.trader).toContain('pp EU storage)');
   });
 
   it('flags the presets the event study did not see as extrapolations', () => {
@@ -63,7 +89,7 @@ describe('simulate on the real network', () => {
     expect(ids('kollsnes-3d')).toEqual(['volume-extrapolation']); // 158.3 > 86 mcm/d
     expect(ids('kaarstoe-5d')).toEqual(['volume-extrapolation']); // 97.6
     expect(ids('nyhamna-2w')).toEqual([]); // 80 mcm/d for 14 days: inside
-    expect(ids('troll-september')).toEqual(['volume-extrapolation', 'duration-extrapolation']); // 141.6, 17 days
+    expect(ids('troll-overrun')).toEqual(['volume-extrapolation']); // 141.6 mcm/d for 7 days: the size only
   });
 
   it('never says "will", in any sentence or flag, for any asset', () => {

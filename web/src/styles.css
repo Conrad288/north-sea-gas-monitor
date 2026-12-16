@@ -2327,6 +2327,32 @@ main {
   color: var(--text);
 }
 
+/* Outside the data (Phase 4.6): no number and no band, so the block has the reference colour, not the result's. */
+.move.sim-price-outside {
+  border-left-color: var(--reference);
+}
+
+/* The closest real outages by size: under the range, or in its place outside the data. */
+.sim-closest {
+  margin-top: 8px;
+}
+
+.sim-closest ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  font-size: var(--fs-4);
+  color: var(--text-2);
+}
+
+.sim-closest li + li {
+  margin-top: 2px;
+}
+
+.sim-closest .num {
+  color: var(--text);
+  white-space: nowrap;
+}
+
 .sim-baseline {
   stroke: var(--accent);
   stroke-width: 1.5;

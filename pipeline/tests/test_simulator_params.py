@@ -237,17 +237,17 @@ def test_baseline_adds_the_mean_daily_change_and_spreads_over_each_year() -> Non
     assert [k.date for k in baseline.key_dates] == [date(2027, 2, 1), date(2027, 4, 1), date(2027, 11, 1)]
     full, ex2022 = baseline.variants
     assert full.gas_years == ["2021/22", "2022/23", "2023/24", "2024/25", "2025/26"]
-    assert ex2022.spread_years == ["2023/24", "2024/25", "2025/26"]
+    assert ex2022.gas_years == ex2022.spread_years == ["2023/24", "2024/25", "2025/26"]
     by_day = {d.date: d for d in full.days}
     k = (date(2027, 4, 1) - START).days
     day = by_day[date(2027, 4, 1)]
     assert day.twh == pytest.approx(level + 3.0 * k)  # mean of 1, 2, 3, 4, 5
     assert day.low_pct == pytest.approx((level + 1.0 * k) / 100, abs=0.01)
     assert day.high_pct == pytest.approx((level + 5.0 * k) / 100, abs=0.01)
-    # Without 2022: Oct-Dec days drop gas year 2022/23's 2022 days (mean of 1, 3, 4, 5); Jan-Sep days drop 2021/22's.
+    # Without 2022: the gas years with no day in 2022 (2023/24-2025/26: mean of 3, 4, 5) on every day of the path.
     ex = {d.date: d for d in ex2022.days}
-    assert ex[START + timedelta(days=1)].twh == pytest.approx(level + 3.25)
-    assert ex[date(2027, 1, 2)].twh - ex[date(2027, 1, 1)].twh == pytest.approx(3.5, abs=0.011)
+    assert ex[START + timedelta(days=1)].twh == pytest.approx(level + 4.0)
+    assert ex[date(2027, 1, 2)].twh - ex[date(2027, 1, 1)].twh == pytest.approx(4.0, abs=0.011)
 
 
 def test_baseline_bands_are_the_same_day_in_the_years_before() -> None:
@@ -258,9 +258,30 @@ def test_baseline_bands_are_the_same_day_in_the_years_before() -> None:
     day = next(d for d in baseline.variants[0].days if d.date == date(2027, 4, 1))
     values = [pct[date(y, 4, 1)] for y in range(2022, 2027)]
     assert (day.min5y_pct, day.avg5y_pct, day.max5y_pct) == (min(values), round(sum(values) / 5, 2), max(values))
-    ex = next(d for d in baseline.variants[1].days if d.date == date(2027, 4, 1))
-    four = [pct[date(y, 4, 1)] for y in (2023, 2024, 2025, 2026)]
-    assert ex.avg5y_pct == round(sum(four) / 4, 2)
+    # ex2022: the same day in its own gas years (2023/24-2025/26), so 1 Apr 2027 averages 1 Apr 2024, 2025 and 2026 ...
+    ex = {d.date: d for d in baseline.variants[1].days}
+    three = [pct[date(y, 4, 1)] for y in (2024, 2025, 2026)]
+    assert ex[date(2027, 4, 1)].avg5y_pct == round(sum(three) / 3, 2)
+    # ... and 31 Dec 2026 averages 31 Dec 2023, 2024 and 2025: the same gas years on both sides of 1 January.
+    dec = [pct[date(y, 12, 31)] for y in (2023, 2024, 2025)]
+    assert ex[date(2026, 12, 31)].avg5y_pct == round(sum(dec) / 3, 2)
+
+
+def _gap_steps(variant) -> dict[date, float]:
+    """Day-on-day change of the gap (baseline % minus its 5-year average), points."""
+    days = [d for d in variant.days if d.avg5y_pct is not None]
+    return {b.date: (b.pct - b.avg5y_pct) - (a.pct - a.avg5y_pct) for a, b in zip(days, days[1:], strict=False)}
+
+
+def test_no_variant_jumps_on_1_january(content) -> None:
+    """Phase 4 report, "Baseline check": ex2022's gap jumped 7.5 points on 1 January when its band used calendar years.
+    On the real data, 1 January's step in the gap is no bigger than the largest step on any other day."""
+    for variant in content.baseline.variants:
+        steps = _gap_steps(variant)
+        new_year = next(d for d in steps if (d.month, d.day) == (1, 1))
+        others = max(abs(v) for d, v in steps.items() if d != new_year)
+        assert abs(steps[new_year]) <= others, (variant.id, steps[new_year], others)
+        assert abs(steps[new_year]) < 1.0, variant.id
 
 
 def test_gas_year_and_key_date_rules() -> None:
@@ -307,6 +328,18 @@ def test_price_block_is_the_event_study_calculator(content) -> None:
     assert (p.alpha, p.beta, p.gamma, p.cov, p.t_critical) == (c.alpha, c.beta, c.gamma, c.cov, c.t_critical)
     assert (p.lost_range_mcmd, p.gap_range_pp) == (c.lost_range_mcmd, c.gap_range_pp)
     assert p.n_events == study.main.n
+    assert p.events == study.events  # copied unchanged: every outage the simulator shows is one of the study's
+
+
+def test_range_events_name_the_outage_at_each_end(content) -> None:
+    p = content.price
+    by_id = {e.event_id: e for e in p.events}
+    largest = by_id[p.range_events.volume_high]
+    assert largest.in_regression and largest.first_volume_mcmd == p.lost_range_mcmd[1]
+    assert (largest.asset_name, str(largest.day0)) == ("Kaarstoe", "2024-09-23")  # 86 mcm/d, the sample's largest
+    assert by_id[p.range_events.volume_low].first_volume_mcmd == p.lost_range_mcmd[0]
+    assert by_id[p.range_events.duration_high].expected_duration_days == pytest.approx(p.duration_range_days[1], abs=1e-3)
+    assert p.range_events.duration_high not in event_study.NOT_NEWS_EVENTS
 
 
 def test_conversion_is_points_yaml_factor(content) -> None:
@@ -326,7 +359,9 @@ def test_assumptions_cover_the_model_rules(content) -> None:
     ids = [a.id for a in content.assumptions]
     assert ids == ["A-conversion", "A-capacity", "A-cut", "A-nominations", "A-routing", "A-split", "A-spare",
                    "A-conflict", "A-reroute", "A-lag", "A-lng", "A-demand", "A-eu", "A-baseline", "A-capacity-eu",
-                   "A-price", "A-gap", "A-sample", "A-uprate"]
+                   "A-price", "A-gap", "A-sample", "A-planned", "A-uprate"]
+    eu = next(a for a in content.assumptions if a.id == "A-eu")
+    assert "counting gas meant for the UK" in eu.value and "replaces it from the continent" in eu.detail
     lag = next(a for a in content.assumptions if a.id == "A-lag")
     assert "3-7 days" in lag.detail
 

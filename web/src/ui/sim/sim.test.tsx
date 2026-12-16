@@ -132,11 +132,22 @@ describe('the simulator panel', () => {
         expect(words).toContain('TWh/mcm');
         for (const a of params.assumptions) expect(words).toContain(a.id);
         expect(words).toContain('Data: GIE (Gas Infrastructure Europe) AGSI+');
-        if (result.price) {
-          expect(words).toContain('In past outages of this size, the front-month price');
+        if (result.price?.range) {
+          expect(words).toContain(text(mode === 'simple' ? result.price.sentence.simple : result.price.sentence.trader));
           expect(words).toContain('95% band');
-          expect(html.includes('move extrapolated')).toBe(result.price.extrapolation);
-          expect(words.includes('Extrapolation:')).toBe(result.flags.some((f) => f.level === 'extrapolation'));
+          expect(words).not.toContain('Outside the data:');
+        } else if (result.price) {
+          // Outside the data (Phase 4.6): no number and no band, the sample's end named, the closest real outages.
+          expect(words).toContain(text(mode === 'simple' ? result.price.sentence.simple : result.price.sentence.trader));
+          const priceBlock = words.slice(words.indexOf(' Price '), words.indexOf(' Flags '));
+          expect(priceBlock).toContain('No price range');
+          expect(priceBlock).not.toContain('95% band');
+          expect(html).not.toContain('move-number');
+          expect(words.includes('Outside the data:')).toBe(result.flags.some((f) => f.level === 'extrapolation'));
+        }
+        if (result.price) {
+          expect(words).toContain('Closest real outages by size');
+          for (const c of result.price.closest) expect(words).toContain(text(mode === 'simple' ? c.text.simple : c.text.trader));
         } else {
           expect(words).toContain('No price range');
         }

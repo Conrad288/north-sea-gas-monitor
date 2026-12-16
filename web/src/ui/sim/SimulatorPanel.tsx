@@ -3,11 +3,12 @@
 // event study, the price range. With a scenario the result's sentence and storage chart come first, right under the
 // asset, so they fit on one screen with the inputs below them (Phase 4.5, docs/design.md "Navigation"). Every number comes from src/sim/ (pure, tested)
 // and every assumption is listed under it. Words: "would", never "will"; no number without its band or "up to";
-// anything outside the data is flagged as an extrapolation.
+// outside the data there is no price range at all, only the outage at the sample's end and the closest real outages.
 import {useEffect, useId, useRef, useState, type ReactNode} from 'react';
 import type {MetaFile, SimulatorParamsFile} from '../../types/contracts';
 import {LIMITS, PRESETS, defaultScenario, encodeScenario, type Preset, type Scenario} from '../../sim/scenario';
 import type {Flag, SimResult} from '../../sim/simulate';
+import type {PriceResult} from '../../sim/price';
 import {formatDay, formatSigned} from '../../format';
 import {AsOf, Panel} from '../panels/Panels';
 import {band} from '../panels/eventStudy';
@@ -41,7 +42,7 @@ interface SimulatorPanelProps {
 }
 
 const one = (value: number): string => (Math.round(value * 10) / 10).toFixed(1);
-const FLAG_WORDS: Record<Flag['level'], string> = {extrapolation: 'Extrapolation', warning: 'Check', info: 'Note'};
+const FLAG_WORDS: Record<Flag['level'], string> = {extrapolation: 'Outside the data', warning: 'Check', info: 'Note'};
 
 /** The preset this scenario is, if any (for aria-pressed and its note). */
 export const activePreset = (scenario: Scenario | null): Preset | undefined =>
@@ -283,6 +284,27 @@ function ResultLead({result, trader}: {result: SimResult; trader: boolean}) {
   );
 }
 
+/**
+ * The closest real outages by size (Phase 4.6): what the front-month actually did after each, from event_study.json's
+ * events. Shown under the range, or in its place outside the data.
+ */
+function ClosestOutages({price, trader}: {price: PriceResult; trader: boolean}) {
+  if (!price.closest.length) return null;
+  return (
+    <div className="sim-closest">
+      <p className="move-caption">Closest real outages by size, {price.closest.length} of the event study&apos;s sample</p>
+      <ul>
+        {price.closest.map((c) => (
+          <li key={c.event.event_id}>
+            <span className="num">{trader ? c.event.day0 : formatDay(c.event.day0)}</span> · {c.name} ·{' '}
+            <span className="num">{Math.round(c.event.first_volume_mcmd * 10) / 10} mcm/d</span>: {trader ? c.text.trader : c.text.simple}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Results({result, params, trader, fromSnapshot}: {result: SimResult; params: SimulatorParamsFile; trader: boolean; fromSnapshot: string[]}) {
   const {physical, storage, price} = result;
   const cut = physical.mode === 'cut';
@@ -364,20 +386,14 @@ function Results({result, params, trader, fromSnapshot}: {result: SimResult; par
       </p>
 
       <h3 className="sim-h">Price</h3>
-      {price ? (
-        <div className={`move${price.extrapolation ? ' extrapolated' : ''}`}>
+      {price?.range ? (
+        <div className="move sim-price">
           <p className="move-caption">The event study&apos;s range for an outage of this size: what happened before, not a forecast</p>
-          <p className="sim-price-sentence">{price.sentence}</p>
+          <p className="sim-price-sentence">{trader ? price.sentence.trader : price.sentence.simple}</p>
           <p className="move-number">
-            <span className="num">{band(price.low, price.high)}</span>
+            <span className="num">{band(price.range.low, price.range.high)}</span>
             <span className="move-band">95% band, front-month TTF, day of the news</span>
           </p>
-          {price.extrapolation && (
-            <p className="move-warning">
-              Extrapolation: {!price.volumeInside && !price.durationInside ? 'the size and the duration are' : !price.volumeInside ? 'the size is' : 'the duration is'}{' '}
-              outside anything in the {params.price.first_day0.slice(0, 4)}–{params.price.last_day0.slice(0, 4)} data.
-            </p>
-          )}
           {trader && (
             <p className="move-eur">
               β·L + γ·L·G with L = <span className="num">{one(result.resolved.volume / params.price.lost_unit_mcmd)}</span> (×10 mcm/d),
@@ -385,6 +401,15 @@ function Results({result, params, trader, fromSnapshot}: {result: SimResult; par
               γ <span className="num">{params.price.gamma.toFixed(4)}</span>, HC3 covariance, t = <span className="num">{params.price.t_critical.toFixed(2)}</span>.
             </p>
           )}
+          <ClosestOutages price={price} trader={trader} />
+        </div>
+      ) : price ? (
+        <div className="move sim-price sim-price-outside">
+          <p className="move-caption">No price range: the model has no outage like this to learn from</p>
+          {price.outside.map((o) => (
+            <p key={o.kind} className="sim-price-sentence">{trader ? o.text.trader : o.text.simple}</p>
+          ))}
+          <ClosestOutages price={price} trader={trader} />
         </div>
       ) : (
         <p className="panel-detail">No price range: the event study looked at outages only.</p>

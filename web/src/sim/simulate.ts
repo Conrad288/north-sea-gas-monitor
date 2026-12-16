@@ -2,7 +2,8 @@
 // the flags and the plain sentence (Simple and Trader wording). Pure, tested in simulate.test.ts.
 //
 // Wording rules (Phase 4 brief): never "will" (a simulation says what "would" follow from its inputs); no single
-// number without its band or "up to"; anything outside the data is flagged as an extrapolation.
+// number without its band or "up to"; no price range at all outside the data (Phase 4.6), only the closest real outages.
+// The storage sentence says when gas meant for the UK is counted against EU storage (the default, A-eu).
 import type {SimAsset, SimulatorParamsFile} from '../types/contracts';
 import {formatDay} from '../format';
 import {Network, type Nominations, type PhysicalResult} from './network';
@@ -108,7 +109,8 @@ export function simulate(params: SimulatorParamsFile, nominations: Nominations, 
   if (mode === 'cut') {
     // The storage gap on the start date (Phase 4 brief), without the shock: the baseline vs its 5-year average.
     const gap = storageGapOn(params, resolved.baseline, resolved.start);
-    if (gap) price = priceRange(params.price, volume, gap.gap, resolved.durationDays, formatDay(gap.date));
+    const names = new Map([...network.assets.values()].map((a) => [a.id, a.name]));
+    if (gap) price = priceRange(params.price, volume, gap.gap, resolved.durationDays, formatDay(gap.date), names);
   }
 
   flags.push(...physicalFlags(physical, asset));
@@ -170,14 +172,25 @@ function priceFlags(params: SimulatorParamsFile, price: PriceResult, resolved: R
   const p = params.price;
   if (!price.volumeInside) {
     flags.push({id: 'volume-extrapolation', level: 'extrapolation', assumption: 'A-sample',
-      text: `A ${one(resolved.volume)} mcm/d cut is outside the outages the event study saw (${p.lost_range_mcmd[0]}–${p.lost_range_mcmd[1]} mcm/d): the price range is an extrapolation.`});
+      text: `A ${one(resolved.volume)} mcm/d cut is outside the outages the event study saw (${p.lost_range_mcmd[0]}–${p.lost_range_mcmd[1]} mcm/d): no price range is shown.`});
   }
   if (!price.durationInside) {
     flags.push({id: 'duration-extrapolation', level: 'extrapolation', assumption: 'A-sample',
-      text: `Past outages in the data lasted ${one(p.duration_range_days[0])} to ${one(p.duration_range_days[1])} days; ${days(resolved.durationDays)} is outside that: the price range is an extrapolation.`});
+      text: `Past outages in the data lasted ${one(p.duration_range_days[0])} to ${one(p.duration_range_days[1])} days; ${days(resolved.durationDays)} is outside that: no price range is shown.`});
   }
   if (price.gapNote) flags.push({id: 'gap-clamped', level: 'info', assumption: 'A-gap', text: price.gapNote});
   return flags;
+}
+
+/**
+ * What "EU storage" means in the sentence (A-eu): with the UK's landing points counted (the default), a loss there is
+ * counted against EU storage on the assumption that the UK replaces it from the continent, and the sentence says so.
+ */
+export function storageWords(euOnly: boolean): {simple: string; trader: string} {
+  return euOnly
+    ? {simple: 'EU storage', trader: 'EU storage'}
+    : {simple: 'EU storage, counting gas meant for the UK (assuming the UK replaces it from the continent),',
+      trader: 'EU storage, counting UK-bound gas'};
 }
 
 function sentences(physical: PhysicalResult, storage: StorageResult, resolved: Resolved, countedLoss: number): {simple: string; trader: string} {
@@ -186,10 +199,11 @@ function sentences(physical: PhysicalResult, storage: StorageResult, resolved: R
   const when = `from ${formatDay(start)}`;
   const [shockText, baseText] = key ? pctPair(key) : ['', ''];
   const keyText = key
-    ? `on ${formatDay(key.date)} EU storage would be ${shockText}% full instead of ${baseText}% (${signedPoints(key.deltaPp)}; ` +
-      `range ${one(key.shockLow)}–${one(key.shockHigh)}%)`
+    ? `on ${formatDay(key.date)} ${storageWords(resolved.euOnly).simple} would be ${shockText}% full instead of ${baseText}% ` +
+      `(${signedPoints(key.deltaPp)}; range ${one(key.shockLow)}–${one(key.shockHigh)}%)`
     : '';
   const keyTrader = key ? `${key.label.split(' (')[0]}: ${shockText}% vs ${baseText}% base` : '';
+  const store = storageWords(resolved.euOnly).trader;
   const reached = physical.exits.filter((x) => x.lost > 0.05).map((x) => x.name);
   const gained = physical.exits.filter((x) => x.added > 0.05).map((x) => x.name);
   const counted = resolved.euOnly ? 'EU landing points' : 'the landing points';
@@ -202,7 +216,7 @@ function sentences(physical: PhysicalResult, storage: StorageResult, resolved: R
         `${one(physical.exported)} mcm/d could reach ${list(gained) || 'no landing point'}${blocked}. That is up to ` +
         `${two(-storage.totalTwh)} TWh more in storage: ${keyText}.`,
       trader: `${asset.name} +${one(physical.volume)} mcm/d × ${days(durationDays)} ${when}: exported ≤ ${one(physical.exported)}, ` +
-        `blocked ${one(physical.blocked)} mcm/d; +${two(-storage.totalTwh)} TWh (${two(-storage.totalPp)} pp EU storage); ${keyTrader}.`,
+        `blocked ${one(physical.blocked)} mcm/d; +${two(-storage.totalTwh)} TWh (${two(-storage.totalPp)} pp ${store}); ${keyTrader}.`,
     };
   }
   const reroute = physical.rerouted > 0.05 ? ` Up to ${one(physical.rerouted)} mcm/d could go round it.` : ' None of it can go round the cut.';
@@ -215,6 +229,6 @@ function sentences(physical: PhysicalResult, storage: StorageResult, resolved: R
       `${days(storage.days)}, and ${keyText}.`,
     trader: `${asset.name} −${one(physical.volume)} mcm/d × ${days(durationDays)} ${when}: gross −${one(physical.lost)}, ` +
       `rerouted ≤ ${one(physical.rerouted)}, net ${countedLoss >= 0 ? '−' : '+'}${one(Math.abs(countedLoss))} mcm/d; ` +
-      `${countedLoss >= 0 ? '−' : '+'}${two(Math.abs(storage.totalTwh))} TWh (${two(Math.abs(storage.totalPp))} pp EU storage); ${keyTrader}.`,
+      `${countedLoss >= 0 ? '−' : '+'}${two(Math.abs(storage.totalTwh))} TWh (${two(Math.abs(storage.totalPp))} pp ${store}); ${keyTrader}.`,
   };
 }

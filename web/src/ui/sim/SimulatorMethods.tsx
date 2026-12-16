@@ -95,7 +95,7 @@ function SimulatorFacts({params}: {params: Extract<SimLoad, {status: 'ready'}>['
                     {preset.scenario.mode === 'uprate'
                       ? 'No price range (outages only)'
                       : outside.length
-                        ? `No: an extrapolation (${outside.map((f) => (f.id === 'volume-extrapolation' ? 'size' : 'duration')).join(', ')})`
+                        ? `No: no price range (${outside.map((f) => (f.id === 'volume-extrapolation' ? 'size' : 'duration')).join(', ')} outside the data)`
                         : 'Yes'}
                   </td>
                 </tr>

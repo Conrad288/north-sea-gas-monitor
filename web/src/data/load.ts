@@ -413,7 +413,23 @@ export function checkEventStudy(data: unknown): string[] {
     if (!isObject(value)) p.push(`${block}: missing`);
     else for (const key of keys) expectField(p, `${block}.`, value, key, isNumber, 'a number');
   }
+  checkStudyEvents(p, 'events', data.events);
   return firstFew(p);
+}
+
+/** The events shown beside the model (Phase 4.6): event_study.json's `events` and simulator_params.json's copy. */
+function checkStudyEvents(p: string[], where: string, events: unknown): void {
+  if (!Array.isArray(events)) return void p.push(`${where}: missing or not a list`);
+  events.forEach((e: unknown, i) => {
+    if (!isObject(e)) return void p.push(`${where}[${i}]: not an object`);
+    for (const key of ['event_id', 'asset_name', 'day0']) expectField(p, `${where}[${i}].`, e, key, isString, 'a string');
+    expectField(p, `${where}[${i}].`, e, 'topology_id', orNull(isString), 'a string or null');
+    expectField(p, `${where}[${i}].`, e, 'first_volume_mcmd', isNumber, 'a number');
+    for (const key of ['expected_duration_days', 'storage_gap_pp', 'move_pct', 'move_eur_mwh']) {
+      expectField(p, `${where}[${i}].`, e, key, orNull(isNumber), 'a number or null');
+    }
+    expectField(p, `${where}[${i}].`, e, 'in_regression', isBoolean, 'true or false');
+  });
 }
 
 const isStringList: Check = (v) => Array.isArray(v) && v.every((s) => typeof s === 'string');
@@ -496,6 +512,13 @@ export function checkSimulatorParams(data: unknown): string[] {
     const cov = price.cov;
     if (!Array.isArray(cov) || cov.length !== 3 || !cov.every((row) => Array.isArray(row) && row.length === 3 && row.every((v) => isNumber(v)))) {
       p.push('price.cov: should be a 3 x 3 list of numbers');
+    }
+    checkStudyEvents(p, 'price.events', price.events);
+    const ends = price.range_events;
+    const ids = new Set(Array.isArray(price.events) ? (price.events as unknown[]).map((e) => (isObject(e) ? e.event_id : null)) : []);
+    if (!isObject(ends)) p.push('price.range_events: missing');
+    else for (const key of ['volume_low', 'volume_high', 'duration_low', 'duration_high']) {
+      if (!ids.has(ends[key])) p.push(`price.range_events.${key}: ${JSON.stringify(ends[key])} is not one of price.events`);
     }
   }
   (data.assumptions as unknown[]).forEach((a, i) => {

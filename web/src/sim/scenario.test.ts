@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {realSimulatorParams} from '../test/realData';
-import {PRESETS, decodeScenario, defaultScenario, encodeScenario, type Scenario} from './scenario';
+import {PRESETS, TROLL_OVERRUN_DAYS, TROLL_PLANNED, decodeScenario, defaultScenario, encodeScenario, type Scenario} from './scenario';
 
 const params = realSimulatorParams();
 
@@ -54,13 +54,23 @@ describe('presets', () => {
     }
   });
 
-  it('match the brief: durations, the uprate and the September start', () => {
+  it('match the brief: durations, the uprate and the September overrun', () => {
     const byId = Object.fromEntries(PRESETS.map((p) => [p.id, p.scenario]));
     expect(byId['kollsnes-3d']!.durationDays).toBe(3);
     expect(byId['nyhamna-2w']!.durationDays).toBe(14);
     expect(byId['europipe-ii-1w']!.durationDays).toBe(7);
     expect(byId['kaarstoe-5d']!.durationDays).toBe(5);
     expect(byId['troll-plus-10']).toMatchObject({mode: 'uprate', volume: 10});
-    expect(byId['troll-september']).toMatchObject({start: '2027-09-02', durationDays: 17});
+    // Troll's planned works end on 18 September 2027 (docs/domain.md); the overrun is the 7 days after it.
+    expect(byId['troll-overrun']).toMatchObject({assetId: 'troll', mode: 'cut', start: '2027-09-19', durationDays: TROLL_OVERRUN_DAYS});
+    const dayAfter = new Date(`${TROLL_PLANNED.last}T00:00:00Z`);
+    dayAfter.setUTCDate(dayAfter.getUTCDate() + 1);
+    expect(byId['troll-overrun']!.start).toBe(dayAfter.toISOString().slice(0, 10));
+    expect(TROLL_OVERRUN_DAYS).toBe(7);
+    // A planned outage is never a preset (A-planned): no preset starts inside the planned window.
+    for (const p of PRESETS) {
+      const start = p.scenario.start;
+      if (start) expect(start >= TROLL_PLANNED.first && start <= TROLL_PLANNED.last, p.id).toBe(false);
+    }
   });
 });

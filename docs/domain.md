@@ -14,7 +14,9 @@ one of the main supply-side drivers of TTF, Europe's benchmark gas price. Items 
   mostly at 325–350 mcm/d (MNI, Sept 2024).
 - Troll is the largest gas field, about 129 mcm/d of capacity. In late 2025, Gassco's
   schedule had Troll offline 2–18 September 2027, the heaviest maintenance month
-  since September 2024 (Argus). Gassco revises these schedules.
+  since September 2024 (Argus,
+  https://www.argusmedia.com/en/news-and-insights/latest-market-news/2748681-norwegian-september-2027-gas-works-set-to-be-heavy;
+  dates re-checked 2026-12-16). Gassco revises these schedules.
 - Processing plants (**verify**): Kollsnes near Bergen (Troll, plus Kvitebjørn and Visund),
   Kårstø north of Stavanger, Nyhamna (Ormen Lange, and Aasta Hansteen via Polarled).
   Hammerfest LNG (Snøhvit) exports LNG by ship, not by pipeline.

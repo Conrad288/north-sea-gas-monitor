@@ -55,7 +55,9 @@ def synthetic_market(n_days: int = 900, n_events: int = 110, seed: int = 7) -> t
             for name in ("brent", "eua")}
     mkt = es.Market(days=days, closes=closes, rolls=np.zeros(n_days, bool), controls=ctrl, storage_gap=gap_by_gas_day)
     sample = pd.DataFrame({"event_id": [f"s{i}" for i in range(len(positions))], "_day0_index": positions,
-                           "day0": [days[i] for i in positions], "first_volume_mcmd": lost * es.LOST_UNIT_MCMD})
+                           "day0": [days[i] for i in positions], "first_volume_mcmd": lost * es.LOST_UNIT_MCMD,
+                           "asset_name": "Troll", "topology_id": "troll",
+                           "expected_duration_days": [1.5 if i % 3 else math.nan for i in range(len(positions))]})
     return mkt, sample
 
 
@@ -249,6 +251,7 @@ def synthetic_results() -> es.Results:
                 ("  left after planned", 110), ("main sample", 110)],
         post_hoc=[es.fit(d, "post hoc: x", 1)], last_close_day=mkt.days[-1], first_day0=min(sample["day0"]),
         last_day0=max(sample["day0"]), n_main_events=len(sample), median_lost_mcmd=35.0,
+        events=es.study_events(sample, mkt, d),
     )
 
 
@@ -312,6 +315,43 @@ def test_contract_rejects_inconsistent_numbers() -> None:
         EventTimeCurve.model_validate({**curve, "points": points})
 
 
+def test_study_events_reuse_the_main_h1_return() -> None:
+    """events (Phase 4.6): each move is the regression's own h = 1 return; a roll window has none and is not used."""
+    mkt, sample = synthetic_market(n_events=20)
+    rolled = int(sample["_day0_index"].iloc[3])
+    mkt.rolls[rolled] = True
+    d = es.design(sample, mkt, 1)
+    events = es.study_events(sample.iloc[::-1], mkt, d)  # any input order: out by day 0
+    assert [e.day0 for e in events] == sorted(sample["day0"])
+    by_id = {e.event_id: e for e in events}
+    for _, row in sample.iterrows():
+        e, i = by_id[row["event_id"]], int(row["_day0_index"])
+        r = market.window_return(mkt.closes, mkt.rolls, i, 1)
+        if i == rolled:
+            assert math.isnan(r) and e.move_pct is None and e.move_eur_mwh is None and not e.in_regression
+            continue
+        assert e.move_pct == pytest.approx(100 * r, abs=1e-4)
+        assert e.move_eur_mwh == pytest.approx(mkt.closes[i] - mkt.closes[i - 1], abs=1e-4)
+        assert e.in_regression and e.storage_gap_pp == pytest.approx(mkt.gap_before(row["day0"]), abs=1e-3)
+    assert sum(e.in_regression for e in events) == len(d.frame)
+    assert sum(e.expected_duration_days is None for e in events) == sum(sample["expected_duration_days"].isna())
+
+
+def test_contract_rejects_inconsistent_events() -> None:
+    data = es.build_file(synthetic_results(), datetime(2026, 12, 10, tzinfo=UTC)).model_dump(mode="json")
+    events = data["events"]
+    with pytest.raises(ValidationError, match="every main-sample event"):
+        EventStudyFile.model_validate({**data, "events": events[1:]})
+    with pytest.raises(ValidationError, match="sorted by day 0"):
+        EventStudyFile.model_validate({**data, "events": [events[1], events[0], *events[2:]]})
+    flipped = {**events[0], "move_eur_mwh": -events[0]["move_eur_mwh"]}
+    with pytest.raises(ValidationError, match="opposite signs"):
+        EventStudyFile.model_validate({**data, "events": [flipped, *events[1:]]})
+    no_move = {**events[0], "move_pct": None, "move_eur_mwh": None}
+    with pytest.raises(ValidationError, match="in the regression has a move"):
+        EventStudyFile.model_validate({**data, "events": [no_move, *events[1:]]})
+
+
 def test_publish_event_study_writes_file_and_credited_meta_entry(tmp_path) -> None:
     content = es.build_file(synthetic_results(), datetime(2026, 12, 10, tzinfo=UTC))
     first = publish.publish_event_study(content, tmp_path)
@@ -332,3 +372,29 @@ def test_committed_event_study_json_matches_the_contract() -> None:
     content = EventStudyFile.model_validate_json(path.read_bytes())
     assert content.frozen_on == es.FROZEN_ON
     assert content.sample.n_events >= content.main.n
+
+
+def test_committed_events_come_from_events_csv_and_prices_json() -> None:
+    """No invented numbers: every event shown on the site is a main-sample row of events.csv, and its move is the
+    h = 1 return of the committed prices.json, recomputed here with market.window_return."""
+    content = EventStudyFile.model_validate_json((publish.PUBLIC_DIR / "event_study.json").read_bytes())
+    ttf = market.load_ttf()
+    mkt = es.Market.from_frames(ttf, {}, storage_gap.load_history())
+    table = es.load_events(mkt).set_index("event_id")
+    main = table[table["excluded_reason"] == ""]
+    assert {e.event_id for e in content.events} == set(main.index)
+    for e in content.events:
+        row = main.loc[e.event_id]
+        assert (e.asset_name, e.day0, e.first_volume_mcmd) == (row["asset_name"], row["day0"], row["first_volume_mcmd"])
+        if pd.isna(row["expected_duration_days"]):
+            assert e.expected_duration_days is None
+        else:
+            assert e.expected_duration_days == pytest.approx(row["expected_duration_days"], abs=1e-3)
+        i = int(row["_day0_index"])
+        r = market.window_return(mkt.closes, mkt.rolls, i, 1)
+        if math.isnan(r):
+            assert e.move_pct is None and bool(row["crosses_roll_h1"])
+        else:
+            assert e.move_pct == pytest.approx(100 * r, abs=1e-4)
+            assert e.move_eur_mwh == pytest.approx(mkt.closes[i] - mkt.closes[i - 1], abs=1e-4)
+        assert e.storage_gap_pp == pytest.approx(row["storage_gap_pp"], abs=0.01)
