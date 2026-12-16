@@ -1,3 +1,6 @@
 # data/history/ CSVs are committed byte for byte, with no line-ending conversion: some ACER remarks
 # contain line breaks inside quoted fields (one with CRLF), and core.autocrlf would rewrite them.
 data/history/*.csv -text
+
+# Shell scripts run on Linux runners: always LF, whatever core.autocrlf says on a Windows laptop.
+*.sh text eol=lf

@@ -27,7 +27,12 @@ jobs:
     env:
       QUARANTINE_DIR: data/history/gassco_atom_quarantine
     steps:
+      # The branch tip when the job starts, not github.sha (the commit when the run was triggered): a run queued in
+      # the data-writer group behind another one must start from the data that one pushed, or it rebuilds the same
+      # files from stale data and its push conflicts (run 48763147290, 2026-12-11; docs/architecture.md "Automation").
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v7
         with:
@@ -76,28 +81,13 @@ jobs:
 
       - name: Commit and push data changes
         if: ${{ !cancelled() && (steps.job.outcome == 'success' || steps.job.outcome == 'failure') }}
+        # scripts/commit_data.sh commits data/public and data/history and pushes, never with --force. If another run
+        # pushed the same files meanwhile, it resets to the new tip and runs the job again there (3 attempts).
         run: |
-          git add data/public data/history
-          if git diff --cached --quiet; then
-            echo "No changes in data/public or data/history: nothing to commit"
-            exit 0
-          fi
-          git status --short
           # GitHub's documented identity for the Actions bot (actions/checkout README; user id 41898282).
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "data: hourly update $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          for attempt in 1 2 3; do
-            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
-              echo "Pushed to $GITHUB_REF_NAME on attempt $attempt"
-              exit 0
-            fi
-            git rebase --abort 2>/dev/null || true
-            echo "Push attempt $attempt failed"
-            sleep $((attempt * 10))
-          done
-          echo "::error::Could not push the data commit after 3 attempts (never forced)"
-          exit 1
+          bash scripts/commit_data.sh "data: hourly update $(date -u +%Y-%m-%dT%H:%M:%SZ)" python -m pipeline.run --job hourly
 
       - name: Fail the run if the job failed or the quarantine grew
         if: ${{ !cancelled() }}

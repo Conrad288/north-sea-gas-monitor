@@ -75,11 +75,14 @@ the committed JSON.
 | `deploy.yml` | a push to `main` touching `web/**`; by hand; when "Hourly outages" or "Daily storage and flows" completes successfully (`workflow_run`) | | in `web/`: `npm ci`, `npm run build` with `BASE_PATH=/north-sea-gas-monitor/`; `upload-pages-artifact` + `deploy-pages` | none (permissions `contents: read`, `pages: write`, `id-token: write`) |
 
 **The trigger chain:** cron-job.org → `hourly.yml` / `daily.yml` → `workflow_run` → `deploy.yml`.
-1. An external scheduler (cron-job.org) starts `hourly.yml` at hh:23 through GitHub's `workflow_dispatch` API;
-   the Actions log shows those runs at hh:23:11 every hour since 2026-12-09 09:23 UTC. GitHub's own `schedule`
-   stays as a backup and runs late under load (its 22:41 UTC daily run of 2026-12-08 started at 07:04 UTC the
-   next morning); the shared `data-writer` group keeps two runs from overlapping. The schedule and the token
-   live in cron-job.org, not in this repository. As of 2026-12-09 `daily.yml` runs on GitHub's `schedule` only.
+1. Two triggers start each data workflow. An external scheduler (cron-job.org) starts `hourly.yml` at hh:23 and
+   `daily.yml` at 22:41 UTC through GitHub's `workflow_dispatch` API (the Actions log shows the hourly ones at
+   hh:23:11 since 2026-12-09 09:23 UTC, the daily ones at 22:41 every day since 2026-12-09). GitHub's own
+   `schedule` fires too, but late and irregularly: from 2026-12-09 to 12-14 the hourly cron ran 1-2 times a day
+   (out of 24), and the 22:41 daily one started between 07:04 and 11:57 UTC the next morning. When it does fire
+   in the same minute as cron-job.org, the shared `data-writer` group keeps the two runs from overlapping, and
+   "Two runs, one tip" below keeps the second from failing. The schedule and the token live in cron-job.org, not
+   in this repository.
 2. The data job runs the pipeline and commits `data/public/` (above).
 3. When "Hourly outages" or "Daily storage and flows" completes successfully, `workflow_run` starts
    `deploy.yml`. It checks out `main`, rebuilds the site with the new JSON and publishes it. If the data job
@@ -91,12 +94,25 @@ the committed JSON.
 
 - **Why these times:** minute 23 instead of :00 because GitHub delays top-of-hour runs under load. The
   daily run comes after GIE's 23:00 CET update. Any run can still start late (see Gotchas).
-- **What gets committed:** after the job, `git add data/public data/history` and nothing else (the
-  `data/raw/` cache stays on the runner). No changes means no commit. Otherwise the bot commits as
-  `github-actions[bot]` with "data: hourly update <UTC timestamp>" or "data: daily update <UTC date>",
-  then pushes with up to 3 tries of `git pull --rebase` + `git push`, never `--force`. The daily job
-  moves `meta.json`'s `checked_at` on every run in which a dataset succeeded, so there is at least
-  one commit a day.
+- **What gets committed:** after the job, `scripts/commit_data.sh` (shared by both workflows) runs
+  `git add data/public data/history` and nothing else (the `data/raw/` cache stays on the runner). No changes
+  means no commit. Otherwise the bot commits as `github-actions[bot]` with "data: hourly update <UTC timestamp>"
+  or "data: daily update <UTC date>", then fetches, rebases on the branch and pushes, up to 3 tries, never
+  `--force`. The daily job moves `meta.json`'s `checked_at` on every run in which a dataset succeeded, so there
+  is at least one commit a day.
+- **Two runs, one tip:** the group queues the second of two runs started together, but a queued run used to
+  check out `github.sha`, the commit when it was *triggered*, not the branch tip when it *starts*. If the first
+  run pushed while the second waited, the second rebuilt the same files (meta.json, nominations.json, the
+  nominations history) from stale data and its rebase conflicted three times: run 48763147290 on 2026-12-11
+  10:23 UTC, after the cron-job.org run had pushed e4f452e at 10:23:49. Nothing was lost (the other run had
+  written that hour), but it recurs whenever both triggers fire together. Two fixes (Phase 4.6a): both workflows check
+  out `ref: ${{ github.ref_name }}`, the tip when the job starts; and if a rebase still conflicts (the other run
+  pushed during this one), `scripts/commit_data.sh` aborts it, resets to `origin/main`, runs the same job again
+  there (its command is the script's argument; daily.yml gives that step `GIE_API_KEY` for it) and commits what
+  that run changes. A re-run that changes nothing ends green with "another run already wrote this data"; a re-run
+  that fails still commits what it wrote and turns the run red. Regenerating beats merging: the files are the
+  job's output, and a hand-merged JSON would match no source. `pipeline/tests/test_commit_data.py` plays the race
+  with a bare remote, two clones and a stub job.
 - **No overlap:** both data workflows use `concurrency: {group: data-writer, cancel-in-progress: false}`,
   so they never run or push at the same time. GitHub keeps at most one run pending per group: a run
   queued behind a running one replaces an older pending run, which shows as cancelled.

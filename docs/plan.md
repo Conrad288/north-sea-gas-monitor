@@ -106,6 +106,15 @@ Why: docs/design.md "Navigation".
 **Done when:** the four key numbers are seen at once, any section is one click or key away, nothing is found by
 scrolling.
 
+## Phase 4.6: review fixes
+
+Brief: `data/raw/prompts/phase-4.6-review-fixes.md` (not committed). Report:
+`data/raw/reports/phase-4.6-review-fixes.md`. From Claude's review of Phases 4 and 4.5 (2026-12-13).
+
+- [x] Queued data runs start from the branch tip; on a rebase conflict `scripts/commit_data.sh` re-runs the job on
+      the new tip instead of failing (docs/architecture.md "Two runs, one tip"; Phase 4.6a). Phase 1 stays open: the
+      daily run of 2026-12-13 22:41 UTC also failed (report)
+
 ## Phase 5: polish and interview pack (week 10)
 
 - [ ] README with architecture diagram, data sources, how to run
