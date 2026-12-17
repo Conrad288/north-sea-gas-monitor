@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-17T05:23:45Z",
-  "as_of": "2026-12-17T05:23:10Z",
+  "generated_at": "2026-12-17T06:23:47Z",
+  "as_of": "2026-12-17T06:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-17",
-  "updated_at": "2026-12-17T05:23:10Z",
+  "updated_at": "2026-12-17T06:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -82,7 +82,7 @@
       "name": "Fields delivering into SEGAL",
       "gassco_name": "Exit Nomination Fields Delivering into SEGAL (MSm3)",
       "country": null,
-      "nomination_mcmd": 15.8,
+      "nomination_mcmd": 15.9,
       "in_norway_total": false,
       "note": "Gjøa Gas Pipe, Knarr Gas Pipeline and Tampen Link into the UK SEGAL system, landed at St Fergus (Gassco, Principles for publication on umm.gassco.no)."
     },
