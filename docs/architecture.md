@@ -69,7 +69,7 @@ the committed JSON.
 
 | Workflow | When (cron in UTC) | Oslo time | Runs | Secret |
 |----------|--------------------|-----------|------|--------|
-| `ci.yml` | every push and pull request to `main` | | job `test`: `pip install -e ".[dev]"`, `pytest`; job `web` (in `web/`): `npm ci`, `npm run typecheck`, `npm run test`, `npm run build` | none |
+| `ci.yml` | every push and pull request to `main` | | job `test`: `pip install -e ".[dev]"`, `pytest`; job `web` (in `web/`): `npm ci`, `npm run typecheck`, `npm run test`, `npm run build`; job `e2e` (only when the push touched `web/`, decided by job `changes`): `npm ci`, Chromium from the cache or `npx playwright install --with-deps chromium`, `npm run e2e` (docs/frontend.md "Browser tests") | none |
 | `hourly.yml` | `23 * * * *`, minute 23 of every hour | hh:23 all year | `python -m pipeline.run --job hourly` (outages, then same-day nominations; each runs if the other fails) | none |
 | `daily.yml` | `41 22 * * *` | 23:41 in winter (CET), 00:41 in summer (CEST) | `python -m pipeline.run --job daily` (storage, flows, TTF prices, simulator inputs) | `GIE_API_KEY`, in the job step's env only |
 | `deploy.yml` | a push to `main` touching `web/**`; by hand; when "Hourly outages" or "Daily storage and flows" completes successfully (`workflow_run`) | | in `web/`: `npm ci`, `npm run build` with `BASE_PATH=/north-sea-gas-monitor/`; `upload-pages-artifact` + `deploy-pages` | none (permissions `contents: read`, `pages: write`, `id-token: write`) |

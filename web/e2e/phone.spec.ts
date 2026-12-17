@@ -1,0 +1,80 @@
+// The phone (390x844): the bottom sheet at peek shows the lead and ends on a clean line (Phase 4.6), a tap cycles
+// peek → half → full, a drag snaps back, a new section raises the sheet and moves the map; screenshots at peek and half
+// for Today, Storage and Simulate (Kollsnes). One page; sections by the URL hash.
+import type {Page} from '@playwright/test';
+import {expect, go, isPhone, open, shot, test} from './fixtures';
+
+/** The sheet's height name, its px, which of the open section's blocks its bottom edge cuts through, the handle. */
+const sheetState = (page: Page) =>
+  page.evaluate(() => {
+    const side = document.querySelector<HTMLElement>('.side')!;
+    const panel = side.querySelector<HTMLElement>('.tabpanel:not([hidden])')!;
+    const s = side.getBoundingClientRect();
+    const cut: string[] = [];
+    const blocks = panel.querySelectorAll<HTMLElement>(
+      ':scope > .panel > details > summary, :scope > .panel > details > .panel-body > *, :scope > .panel > .panel-source',
+    );
+    for (const el of blocks) {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.top < s.bottom - 1 && r.bottom > s.bottom + 1) cut.push(`${el.tagName.toLowerCase()}.${el.className}`);
+    }
+    const lead = panel.querySelector<HTMLElement>('.panel-lead, .about-lead, .sim-top p')?.getBoundingClientRect();
+    return {
+      height: side.className.match(/sheet-(\w+)/)?.[1],
+      px: Math.round(s.height),
+      cut,
+      leadInside: lead ? lead.height > 0 && lead.top >= s.top && lead.bottom <= s.bottom : false,
+      handle: document.querySelector('.sheet-handle')?.getAttribute('aria-label'),
+    };
+  });
+
+/** Tap the handle until the sheet is at this height (the cycle is peek → half → full → peek). */
+async function tapTo(page: Page, height: 'peek' | 'half' | 'full') {
+  for (let i = 0; i < 3 && (await sheetState(page)).height !== height; i++) {
+    await page.tap('.sheet-handle');
+    await page.waitForTimeout(300);
+  }
+  await expect.poll(async () => (await sheetState(page)).height).toBe(height);
+}
+
+test.beforeEach(({}, testInfo) => {
+  test.skip(!isPhone(testInfo), 'the sheet is the phone layout');
+});
+
+test('peek ends on a clean line and shows the lead; half; screenshots', async ({page}, testInfo) => {
+  await open(page, '#today');
+  for (const [name, hash] of [['today', '#today'], ['storage', '#storage'], ['simulate-kollsnes', '#sim=kollsnes&d=3']] as const) {
+    await go(page, hash);
+    await tapTo(page, 'peek');
+    const peek = await sheetState(page);
+    expect(peek.cut, `${name}: blocks cut by the sheet edge at peek`).toEqual([]);
+    expect(peek.px, name).toBeLessThanOrEqual(184);
+    if (name !== 'simulate-kollsnes') expect(peek.leadInside, `${name}: the lead at peek`).toBe(true);
+    await shot(page, testInfo, `${name}-peek`);
+    await tapTo(page, 'half');
+    await page.waitForTimeout(500); // the camera re-centres above the sheet (400 ms)
+    await shot(page, testInfo, `${name}-half`);
+  }
+});
+
+test('a tap cycles the heights, a drag snaps, a new section raises the sheet and moves the map', async ({page}) => {
+  await open(page, '');
+  const first = await sheetState(page);
+  expect([first.height, first.handle]).toEqual(['peek', 'Section panel: lead only. Show more']);
+  await page.tap('.sheet-handle');
+  await expect.poll(async () => (await sheetState(page)).handle).toBe('Section panel: half height. Show all');
+  await page.tap('.sheet-handle');
+  await expect.poll(async () => (await sheetState(page)).handle).toBe('Section panel: full height. Show the map');
+  expect((await sheetState(page)).leadInside).toBe(true);
+  // Drag the handle 550 px down: it snaps to peek.
+  const h = (await page.locator('.sheet-handle').boundingBox())!;
+  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2 + i * 55);
+  await page.mouse.up();
+  await expect.poll(async () => (await sheetState(page)).height).toBe('peek');
+  // A new section from the tab bar: the sheet rises to half and the map goes to Europe.
+  await page.tap('#tab-storage');
+  await expect.poll(async () => (await sheetState(page)).height).toBe('half');
+  await expect(page.locator('.map')).toHaveAttribute('data-camera', 'europe');
+});

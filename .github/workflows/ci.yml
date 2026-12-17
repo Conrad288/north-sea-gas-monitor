@@ -1,5 +1,6 @@
-# Tests on every push and pull request to main. No secrets: the tests never touch the network
-# (pipeline/tests/conftest.py). Pushes by the data workflows' GITHUB_TOKEN do not trigger this
+# Tests on every push and pull request to main: Python, the site's unit tests and build, and (when web/ changed) the
+# browser tests. No secrets: the tests never touch the network (pipeline/tests/conftest.py; the browser tests load
+# only the site's own build). Pushes by the data workflows' GITHUB_TOKEN do not trigger this
 # workflow (GitHub's rule against recursive runs), so it runs on human pushes only.
 name: CI
 
@@ -63,3 +64,81 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Did this push (or pull request) touch web/? The browser tests below run only then. A job of its own because a
+  # workflow-level `paths` filter would skip the Python tests too.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.diff.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the commit before the push, to diff against
+          persist-credentials: false
+
+      - name: Compare with the commit before
+        id: diff
+        env:
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # A new branch, a force push or an unknown commit: run the tests rather than guess.
+          if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "web=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -q '^web/'; then
+            echo "web=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "web=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The browser tests (web/e2e/, Playwright, Chromium only; docs/frontend.md "Browser tests"): `npm run e2e` builds the
+  # site and runs the suite against `vite preview`. The browser is cached by the lockfile's hash; its system libraries
+  # are installed every run (apt, not cacheable here). Screenshots and traces are uploaded only when a test fails.
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false # read-only job: no token left in the git config
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install exact dependencies from package-lock.json
+        run: npm ci
+
+      - name: Cache the Playwright browser
+        id: browser-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+
+      - name: Install Chromium and its system libraries
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium's system libraries (browser from the cache)
+        if: steps.browser-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Build and run the browser tests
+        run: npm run e2e
+
+      - name: Keep the screenshots and traces of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-output
+          path: web/e2e/output/
+          retention-days: 7

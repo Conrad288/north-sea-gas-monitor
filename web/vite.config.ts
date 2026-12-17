@@ -15,5 +15,7 @@ export default defineConfig(({mode}) => {
       // at 500 kB would fire on every build; warn instead if a chunk grows past 1.5 MB raw.
       chunkSizeWarningLimit: 1500,
     },
+    // vitest: the unit tests in src/ only; web/e2e/ is Playwright's (npm run e2e).
+    test: {include: ['src/**/*.test.{ts,tsx}']},
   };
 });

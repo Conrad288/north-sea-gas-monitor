@@ -27,3 +27,7 @@ __pycache__/
 # Frontend build copies (web/scripts/copy-data.mjs) and build output
 web/public/data/
 web/dist/
+
+# Browser tests (web/e2e/): screenshots, traces and reports stay local
+web/e2e/output/
+web/playwright-report/

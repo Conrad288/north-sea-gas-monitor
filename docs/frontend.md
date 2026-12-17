@@ -21,8 +21,9 @@ From `web/` (Node LTS; the version CI uses is in `web/.nvmrc`):
 ```
 npm ci              # install the exact versions in package-lock.json
 npm run dev         # copies data/public/ into web/public/data/, then serves http://localhost:5173
-npm run typecheck   # tsc --noEmit: type errors, no output files
+npm run typecheck   # tsc --noEmit for src/ and e2e/: type errors, no output files
 npm run test        # vitest: the unit tests in src/**/*.test.ts
+npm run e2e         # builds, serves the build with vite preview (port 4180) and runs the browser tests (below)
 npm run build       # copies the data, then writes the production site to web/dist/
 npm run preview     # serves web/dist/ at http://localhost:4173
 ```
@@ -175,7 +176,7 @@ covered and the camera stays) and draws the globe only in the strip above it (it
 and tab bar are opaque), fitting and centring every target in that strip. Not by shifting the camera, as for the
 desktop's side panel: a strip that short needs a zoomed-out globe, and the shift tilted Europe to the horizon. One effect handles a new target and a new
 inset together, so a section change that also raises the sheet makes one flight; a new inset alone re-centres the
-last target in 400 ms. The map element carries `data-camera` (the last target's kind) for the browser checks.
+last target in 400 ms. The map element carries `data-camera` (the last target's kind) for the browser tests (`e2e/camera.spec.ts`).
 
 ## Changing the words
 
@@ -375,6 +376,33 @@ splits polygons along a 10° grid so they curve with it (the faint seams noted i
 per trip set) → plants and hubs (small grey dots) → landing points (dot area ∝ flow; grey with "no data" if null) →
 outage rings and their pulse → landing-point labels (from zoom 3.2). Flow numbers are shown only at landing points,
 where ENTSOG measures them; see docs/design.md, "What the flow data can and cannot say".
+
+## Browser tests (`npm run e2e`, Phase 4.6)
+
+`web/e2e/` is a Playwright suite (`@playwright/test`, Chromium only, `web/playwright.config.ts`) that runs against
+the production build: `npm run e2e` builds, Playwright starts `vite preview` on port 4180 and runs two projects,
+`desktop` (1366×768) and `phone` (390×844, touch). It replaces the Phase 4.5 scratch scripts:
+
+| File | Checks |
+|------|--------|
+| `fixtures.ts` | Shared set-up: tour seen and Simple view unless a test says otherwise, reduced motion, and no page or console error by the end of any test (luma.gl's software-GL notes aside). `open` (a fresh load), `go` (another hash in the same page), `shot` (a screenshot to `e2e/output/screenshots/`). |
+| `fold.spec.ts` | Desktop: each section's lead, main number and main chart above the fold at 1366×768, unscrolled, in both views. |
+| `nav.spec.ts` | Desktop: tiles, number keys, the tab keys, Back / Forward / reload, typing in a field, the simulator keeping its scenario, `#methods` and `#sim=` links, a dialog keeping the keys, a tile's as-of, the skip link. |
+| `phone.spec.ts` | Phone: peek shows the lead and cuts no block in two (Today, Storage, Simulate), screenshots at peek and half; a tap cycles the heights, a drag snaps, a new section raises the sheet and moves the map. |
+| `camera.spec.ts` | Desktop: `#storage` and `#price` open on Europe and `#today` on the North Sea, with no other camera target on the way (the map's `data-camera`), with and without reduced motion. |
+| `asset-card.spec.ts` | Both: "/" and the search, the card, a schematic link leading to its pipeline, "Simulate this". |
+| `simulator.spec.ts` | Every preset renders a sentence and its link (desktop); Kollsnes 3 days shows "Outside the data" and no number or band, Nyhamna 2 weeks a band, both the closest real outages (both projects); a `#sim=` link round-trips through the inputs and a reload (desktop). |
+| `tour.spec.ts` | Both: four cards on a first visit, each pointing at its tile and tab; Done clears the highlights and returns focus. |
+
+**Speed.** A fresh page compiles the globe's shaders in software (SwiftShader: no GPU on CI) before its first
+frames, about 10 s on a laptop, so the tests load as few pages as they can and move between sections by the hash.
+Chromium needs `--enable-unsafe-swiftshader` for WebGL without a GPU; `--use-angle=swiftshader` is left out on
+purpose: with it every frame took about 2.4 s instead of 35 ms, and every click waits for frames.
+
+**Output.** Screenshots, traces of failed tests and the test results go to `web/e2e/output/` (gitignored). In CI
+(`ci.yml`, job `e2e`, on pushes and pull requests that touch `web/`) they are uploaded as an artifact only when a
+test fails. The browser is cached by `package-lock.json`'s hash; `@playwright/test` is pinned (1.65.2), so a new
+version means a new cache.
 
 ## Tests (`npm run test`)
 
