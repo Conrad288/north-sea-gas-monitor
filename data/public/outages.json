@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T14:23:47Z",
-  "as_of": "2026-12-17T14:14:00Z",
+  "generated_at": "2026-12-17T21:23:46Z",
+  "as_of": "2026-12-17T21:19:33.780Z",
   "records": [
     {
       "id": "2026-259",
@@ -2137,10 +2137,10 @@
       "asset_name": "Kollsnes",
       "type": "unplanned",
       "start": "2026-12-16T09:06:00Z",
-      "end": "2026-12-19T05:00:00Z",
+      "end": "2026-12-18T05:00:00Z",
       "volume_mcmd": 15.0,
       "published_at": "2026-12-16T09:06:38.357Z",
-      "updated_at": "2026-12-17T09:02:52.037Z",
+      "updated_at": "2026-12-17T21:16:38.977Z",
       "status": "Active",
       "incident_id": "2026-385"
     },
