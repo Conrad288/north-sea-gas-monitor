@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T12:23:39Z",
-  "as_of": "2026-12-17T12:23:00Z",
+  "generated_at": "2026-12-17T14:23:47Z",
+  "as_of": "2026-12-17T14:14:00Z",
   "records": [
     {
       "id": "2026-259",
@@ -1809,6 +1809,20 @@
       "incident_id": "2026-372"
     },
     {
+      "id": "2026-367",
+      "asset_id": "visund",
+      "topology_id": "visund",
+      "asset_name": "Visund",
+      "type": "planned",
+      "start": "2026-11-16T05:00:00Z",
+      "end": "2027-01-27T05:00:00Z",
+      "volume_mcmd": 13.2,
+      "published_at": "2026-11-10T14:35:00Z",
+      "updated_at": "2026-12-17T14:14:00Z",
+      "status": "Active",
+      "incident_id": "2026-367"
+    },
+    {
       "id": "2026-371",
       "asset_id": "kristin",
       "topology_id": "kristin",
@@ -2129,20 +2143,6 @@
       "updated_at": "2026-12-17T09:02:52.037Z",
       "status": "Active",
       "incident_id": "2026-385"
-    },
-    {
-      "id": "2026-367",
-      "asset_id": "visund",
-      "topology_id": "visund",
-      "asset_name": "Visund",
-      "type": "planned",
-      "start": "2027-01-01T05:00:00Z",
-      "end": "2027-01-27T05:00:00Z",
-      "volume_mcmd": 12.4,
-      "published_at": "2026-11-10T14:35:00Z",
-      "updated_at": "2026-12-17T12:23:00Z",
-      "status": "Active",
-      "incident_id": "2026-367"
     },
     {
       "id": "2027-59",
