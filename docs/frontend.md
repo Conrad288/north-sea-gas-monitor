@@ -82,7 +82,7 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/ui/nav/assets.ts` | "Find an asset": the index (network.geojson's features, schematic links folded into their pipeline, plus simulator assets the map does not draw), the search, the outages on an asset, the capacity line. Pure. |
 | `src/ui/nav/AssetSearch.tsx` | The search box in the top bar (WAI-ARIA combobox: Up, Down, Enter, Escape). |
 | `src/ui/nav/AssetCard.tsx` | The asset card: name and kind, today's nomination (landing points), capacity or "not modelled", outages in force, "Simulate this". |
-| `src/ui/nav/sheet.ts` | The phone's bottom sheet: three heights, the tap cycle and the snap after a drag. Pure. |
+| `src/ui/nav/sheet.ts` | The phone's bottom sheet: three heights (as styles.css draws them), the tap cycle and the snap after a drag, the peek height that ends on a clean line (`peekHeight`, from the section's measured blocks), and the map's bottom inset (`mapInsetBottom`: the sheet plus the tab bar). Pure. |
 | `src/data/load.ts` | Fetches each file and checks the fields the site reads; lists every problem it finds. Optional datasets (prices, event_study) are fetched only when meta.json lists them, so a missing one is no 404. `loadSimulatorParams()` fetches simulator_params.json (and checks its graph) only when the simulator opens. |
 | `src/types/contracts.ts` | TypeScript copies of the pydantic models (FlowsFile, NominationsFile, OutagesFile, StorageFile, PricesFile, EventStudyFile, SimulatorParamsFile, MetaFile, NetworkFile). Compile-time only. |
 | `src/format.ts` | Number and time formats: `67.4` mcm/d, `60.1%`, `680.6 TWh`, `2026-12-08 05:00 UTC`, `2026-12-08 06:00 Oslo`. |
@@ -92,7 +92,7 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/map/anchors.ts` | Where an outage ring sits for each feature id (point, field centroid, line middle, group mean). |
 | `src/map/outages.ts` | Which outages are in force now, the panel lists, the 48 h staleness check, and the rings (summed per asset). |
 | `src/map/particles.ts` | Which lines get particles, the final-trunk rule, and the TripsLayer timestamps. |
-| `src/map/camera.ts` | Camera targets centred in the part of the map the panels leave free; the zoom for "fly to an outage"; `FocusTarget` (a position, the North Sea, the landing points, Europe) for the tour. |
+| `src/map/camera.ts` | Camera targets fitted to and centred in the part of the map the panels leave free: `Insets` (right: the side panel on a wide screen, by shifting the camera, refined in a few steps because the globe is curved; bottom: the sheet and tab bar on a phone, by fitting to the strip above them, where GlobeMap draws the globe); the zoom for "fly to an outage"; `FocusTarget` (a position, the North Sea, the landing points, Europe); `projectPoint` for the tests. |
 | `src/map/GlobeMap.tsx` | The deck.gl component: GlobeView, the two fly-tos, zoom switch, animation clock, hover/tap → tooltip; while simulating, the simulation's layers and click-to-pick. |
 | `src/map/simOverlay.ts` | The map during a simulation: which lines and points are cut, rerouted, a bottleneck, and each landing point's change (`simRoles`, pure), and their deck.gl layers. |
 | `src/sim/flow.ts` | Maximum flow (Edmonds-Karp) with the arcs of a minimum cut: how much gas can go round a cut or out of an uprated field, and what stops more. Pure. |
@@ -165,7 +165,17 @@ Below 768 px the section becomes a bottom sheet (peek, half, full; `ui/nav/sheet
 bar along the bottom of the screen; the strip scrolls sideways and the legend folds behind "Map key".
 
 **The map follows the section** (`route.ts` `SECTION_CAMERA`): Today → the North Sea, Storage and Price → Europe,
-Simulate keeps its own moves, About stays. A cut under reduced motion, as every move (GlobeMap.tsx).
+Simulate keeps its own moves, About stays. A cut under reduced motion, as every move (GlobeMap.tsx). The opening
+flight goes to the section the page opened on (`App.tsx` `openingTarget`), not always the North Sea.
+
+**The camera on a phone (Phase 4.6).** `App.tsx` measures the map area and, after every change of what the sheet
+shows, where the open section's blocks end (`sheet.ts` `peekHeight`; peek is set inline at that height). GlobeMap
+gets `insetBottom` = the sheet's height plus the tab bar (`mapInsetBottom`; null at full height, when the map is
+covered and the camera stays) and draws the globe only in the strip above it (its GlobeView is that tall; the sheet
+and tab bar are opaque), fitting and centring every target in that strip. Not by shifting the camera, as for the
+desktop's side panel: a strip that short needs a zoomed-out globe, and the shift tilted Europe to the horizon. One effect handles a new target and a new
+inset together, so a section change that also raises the sheet makes one flight; a new inset alone re-centres the
+last target in 400 ms. The map element carries `data-camera` (the last target's kind) for the browser checks.
 
 ## Changing the words
 

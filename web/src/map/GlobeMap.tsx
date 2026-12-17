@@ -1,5 +1,5 @@
-// The globe: deck.gl's GlobeView, the camera (open on Europe, fly to the North Sea, fly to an outage or to a tour
-// card's view), the animation
+// The globe: deck.gl's GlobeView, the camera (open on Europe, fly to the open section's view, fly to an outage or to
+// a tour card's view, re-centre when the phone's sheet changes height), the animation
 // (particles and ring pulse), hover and tooltips. The layers themselves come from layers.ts.
 import {useEffect, useMemo, useRef, useState} from 'react';
 import DeckGL from '@deck.gl/react';
@@ -8,8 +8,8 @@ import {buildLayers, particleLayer, pulseLayer, ringLayer, trunkOf, type Landing
 import {parentId} from './particles';
 import type {Layer} from '@deck.gl/core';
 import type {Ring} from './outages';
-import {centreLeftOfInset, focusTargetView, type FocusTarget} from './camera';
-import {EUROPE_VIEW, FLY_TO, DETAIL_ZOOM, RINGS, ZOOM_LIMITS, northSeaView, type CameraView} from './style';
+import {focusTargetView, type FocusTarget} from './camera';
+import {EUROPE_VIEW, FLY_TO, DETAIL_ZOOM, RINGS, ZOOM_LIMITS, type CameraView} from './style';
 import {Tooltip, type HoverTarget} from '../ui/Tooltip';
 import {useAnimationClock} from '../ui/hooks';
 import type {NetworkFeature} from '../types/contracts';
@@ -52,6 +52,13 @@ interface GlobeMapProps {
   reducedMotion: boolean;
   /** Pixels on the right covered by the panels: camera targets are centred in the rest of the map. */
   insetRight: number;
+  /**
+   * Pixels at the bottom covered by the phone's sheet and tab bar (ui/nav/sheet.ts mapInsetBottom). When it changes,
+   * the camera re-centres the last target in the part left free. Null: the sheet covers the map; keep the view.
+   */
+  insetBottom?: number | null;
+  /** Where the opening flight goes: the open section's view (route.ts SECTION_CAMERA), the North Sea by default. */
+  openingTarget?: FocusTarget;
   focus: Focus | null;
   /** Called if deck.gl cannot draw (e.g. no WebGL); the app then shows the error panel. */
   onRenderError: (message: string) => void;
@@ -61,7 +68,8 @@ interface GlobeMapProps {
   onPick?: (id: string) => void;
 }
 
-export function GlobeMap({mapData, rings, particles, reducedMotion, insetRight, focus, onRenderError, simOverlay, onPick}: GlobeMapProps) {
+export function GlobeMap({mapData, rings, particles, reducedMotion, insetRight, insetBottom = 0, openingTarget = {kind: 'north-sea'},
+  focus, onRenderError, simOverlay, onPick}: GlobeMapProps) {
   const container = useRef<HTMLDivElement>(null);
   /** The map's size in pixels (the window on a wide screen, the top of the page on a phone). */
   const size = () => ({
@@ -83,31 +91,65 @@ export function GlobeMap({mapData, rings, particles, reducedMotion, insetRight, 
   const [zoomedIn, setZoomedIn] = useState(false);
   const [hover, setHover] = useState<Hover | null>(null);
 
-  // Once, after the first render (the map's size is known then): fly from Europe into the North Sea, or, under
-  // reduced motion, go straight there. Centred in the part of the map the panels leave free.
-  useEffect(() => {
+  // The insets now, read when a flight starts (the opening one starts after a delay, when a phone's peek height may
+  // have been measured since), and the last place the camera was sent, re-centred when the sheet changes height.
+  const insets = useRef({right: insetRight, bottom: insetBottom ?? 0});
+  if (insetBottom !== null) insets.current = {right: insetRight, bottom: insetBottom};
+  else insets.current = {...insets.current, right: insetRight};
+  // On a phone the globe is drawn only above the sheet (camera.ts focusTargetView says why): a view as tall as that
+  // strip. The sheet and the tab bar are opaque, so nothing is lost under them. At full height (null) the last strip
+  // stays.
+  const bottomNow = insets.current.bottom;
+  const stripHeight = bottomNow > 0 ? Math.max((container.current?.clientHeight ?? window.innerHeight) - bottomNow, 1) : null;
+  const views = useMemo(() => (stripHeight === null ? GLOBE : new GlobeView({id: 'globe', height: stripHeight})), [stripHeight]);
+  const lastTarget = useRef<FocusTarget>(openingTarget);
+  /** The last target's kind ("opening" until the first move), on the map element for the browser tests (web/e2e/). */
+  const [cameraKind, setCameraKind] = useState<string>('opening');
+  const openingPending = useRef(true);
+  const go = (target: FocusTarget, animate: boolean, duration: number) => {
     const {width, height} = size();
-    const target = centreLeftOfInset(northSeaView(width - insetRight, height), width, height, insetRight);
+    const view = focusTargetView(target, width, height, insets.current);
+    lastTarget.current = target;
+    setCameraKind(target.kind);
+    setInitialViewState(camera(view, animate && !reducedMotion, duration));
+    // A cut does not report a camera move (a flight does, frame by frame), so set the label switch here.
+    if (!animate || reducedMotion) setZoomedIn(view.zoom >= DETAIL_ZOOM);
+  };
+
+  // Once, after the first render (the map's size is known then): fly from Europe to the open section's view (the
+  // North Sea for Today, Europe for Storage and Price), or, under reduced motion, go straight there. Fitted to and
+  // centred in the part of the map the panels leave free.
+  useEffect(() => {
     if (reducedMotion) {
-      setInitialViewState(camera(target, false, 0));
-      setZoomedIn(target.zoom >= DETAIL_ZOOM);
+      openingPending.current = false;
+      go(openingTarget, false, 0);
       return;
     }
-    const timer = window.setTimeout(() => setInitialViewState(camera(target, true, FLY_TO.duration)), FLY_TO.delay);
+    const timer = window.setTimeout(() => {
+      if (!openingPending.current) return; // a click came first: it decides where the camera goes
+      openingPending.current = false;
+      go(openingTarget, true, FLY_TO.duration);
+    }, FLY_TO.delay);
     // Cleanup: if the component goes away before the timer fires (React dev mode mounts twice), cancel it.
     return () => window.clearTimeout(timer);
     // Deliberately once: a later change of window size or setting must not throw the reader back to this view.
   }, []);
 
-  // A click in the outage list or a tour card: fly there (cut there under reduced motion).
+  // A click in the outage list, a tour card or a new section: fly there (cut there under reduced motion). A new
+  // bottom inset alone (the phone's sheet changed height): re-centre the last target above the sheet, quickly. One
+  // effect for both, so a section change that also raises the sheet makes one flight, not two.
+  const seen = useRef({seq: focus?.seq ?? null, bottom: insetBottom});
   useEffect(() => {
-    if (!focus) return;
-    const {width, height} = size();
-    const view = focusTargetView(focus.target, width, height, insetRight);
-    setInitialViewState(camera(view, !reducedMotion, FLY_TO.focusDuration));
-    // A cut does not report a camera move (a flight does, frame by frame), so set the label switch here.
-    if (reducedMotion) setZoomedIn(view.zoom >= DETAIL_ZOOM);
-  }, [focus]);
+    const focusChanged = (focus?.seq ?? null) !== seen.current.seq;
+    const insetChanged = insetBottom !== seen.current.bottom;
+    seen.current = {seq: focus?.seq ?? null, bottom: insetBottom};
+    if (focusChanged && focus) {
+      openingPending.current = false;
+      go(focus.target, true, FLY_TO.focusDuration);
+    } else if (insetChanged && insetBottom !== null && !openingPending.current) {
+      go(lastTarget.current, true, FLY_TO.recentreDuration);
+    }
+  }, [focus, insetBottom]);
 
   // The clock runs only while something moves: particles, or the pulse of at least one in-force ring.
   const pulseRings = useMemo(() => rings.filter((ring) => !ring.dismissed), [rings]);
@@ -149,9 +191,9 @@ export function GlobeMap({mapData, rings, particles, reducedMotion, insetRight, 
   };
 
   return (
-    <div className="map" ref={container}>
+    <div className="map" ref={container} data-camera={cameraKind}>
       <DeckGL
-        views={GLOBE}
+        views={views}
         initialViewState={initialViewState}
         controller={true}
         layers={layers}

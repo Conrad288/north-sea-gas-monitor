@@ -452,7 +452,9 @@ order), the shortcuts are ignored while typing, and About lists them. A single h
 working (`#methods`, `#sim=...`) and makes Back, Forward and reload behave.
 
 **The map follows the section**: the North Sea for Today, Europe for Storage and Price (storage and prices are
-European), nothing for About, and Simulate keeps its own moves. Clicking an outage still flies to it.
+European), nothing for About, and Simulate keeps its own moves. Clicking an outage still flies to it. Opening a
+section by its link does the same from the start (Phase 4.6): `#storage` and `#price` fly from the globe straight to
+Europe, with no stop over the North Sea (reduced motion: a jump there).
 
 **Find an asset** answers "what about Troll?" without knowing which section holds it: a search over the map's own
 features (schematic links lead to their pipeline), a fly-to, and a small card with only what the site already has:
@@ -461,8 +463,11 @@ it, and "Simulate this".
 
 **The phone: a bottom sheet.** The old phone page put the map on top and the panels under it, so reading a panel
 hid the map and the tour scrolled the page back up. Now the map fills the screen under the top bar and the section
-is a sheet over its bottom at three heights: peek (the section's title line and lead sentence, 184 px), half, and
-full. The handle is a button ("Section panel: lead only. Show more"): a tap or Enter cycles the heights, a drag
+is a sheet over its bottom at three heights: peek (the section's title line and lead sentence, at most 184 px),
+half, and full. Peek ends on a clean line (Phase 4.6): it stops under the last block that fits whole, so a chart is
+shown whole or not at all, never cut through its labels. The camera centres its target in the map above the sheet
+and the tab bar, and re-centres it when the sheet changes height between peek and half; at half every landing point
+of the Today, Storage, Price and Simulate views stays above the sheet (tested on three phone sizes). The handle is a button ("Section panel: lead only. Show more"): a tap or Enter cycles the heights, a drag
 snaps to the nearest. The tabs are a bar along the bottom with icons over their labels, the strip a row that scrolls
 sideways, and the legend folds behind "Map key" so the map keeps its space. Picking an outage or an asset lowers the
 sheet to peek so the map shows it. Reduced motion: the sheet changes height at once.

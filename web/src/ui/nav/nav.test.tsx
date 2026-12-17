@@ -15,7 +15,7 @@ import {KeyNumbers} from './KeyNumbers';
 import {SECTION_CAMERA, SECTION_LABELS} from './route';
 import {buildAssetIndex, capacityLine, outagesOn, searchIndex} from './assets';
 import {AssetCard} from './AssetCard';
-import {nextSheet, PEEK_PX, SHEET_LABELS, sheetPx, snapSheet} from './sheet';
+import {mapInsetBottom, nextSheet, PEEK_PADDING_PX, PEEK_PX, peekHeight, SHEET_LABELS, sheetPx, snapSheet, TABBAR_PX} from './sheet';
 
 const text = (html: string) =>
   html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
@@ -284,13 +284,34 @@ describe('the phone sheet', () => {
 
   it('a drag snaps to the nearest height', () => {
     const available = 700;
+    // As styles.css draws them: half is 50% − tab bar / 2, full 100% − tab bar − 8 px.
     expect(sheetPx('peek', available)).toBe(PEEK_PX);
-    expect(sheetPx('half', available)).toBe(350);
-    expect(sheetPx('full', available)).toBe(692);
+    expect(sheetPx('half', available)).toBe(350 - TABBAR_PX / 2);
+    expect(sheetPx('full', available)).toBe(700 - TABBAR_PX - 8);
+    expect(sheetPx('peek', available, 150)).toBe(150);
     expect(snapSheet(100, available)).toBe('peek');
     expect(snapSheet(300, available)).toBe('half');
     expect(snapSheet(600, available)).toBe('full');
     expect(snapSheet(5000, available)).toBe('full');
+  });
+
+  it('peek ends after the last whole block, never through one (Phase 4.6)', () => {
+    const blocks = (...edges: [number, number][]) => edges.map(([top, bottom]) => ({top, bottom}));
+    // Title to 64, lead 70-110, paragraph 116-152, chart 170-260: the chart does not fit in 184, so peek ends under
+    // the paragraph, with the padding (152 + 8 < 170).
+    expect(peekHeight(blocks([24, 64], [70, 110], [116, 152], [170, 260]))).toBe(152 + PEEK_PADDING_PX);
+    // The chart starts 4 px under the paragraph: peek stops at the chart's top, not in it.
+    expect(peekHeight(blocks([24, 64], [70, 110], [116, 152], [156, 260]))).toBe(156);
+    // 178 + 8 > 184: that block would touch the edge.
+    expect(peekHeight(blocks([24, 64], [70, 110], [116, 152], [160, 178]))).toBe(160);
+    expect(peekHeight(blocks([24, 64], [0, 0], [70, 110]))).toBe(110 + PEEK_PADDING_PX); // a hidden block takes no room
+    expect(peekHeight(blocks([100, 300]))).toBe(PEEK_PX); // nothing fits: the old fixed height
+  });
+
+  it('the map\'s bottom inset is the sheet plus the tab bar, and none at full height', () => {
+    expect(mapInsetBottom('peek', 700, 160)).toBe(160 + TABBAR_PX);
+    expect(mapInsetBottom('half', 700)).toBe(sheetPx('half', 700) + TABBAR_PX);
+    expect(mapInsetBottom('full', 700)).toBeNull();
   });
 
   it('the handle says where the sheet is and what a press does', () => {

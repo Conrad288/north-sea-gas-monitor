@@ -119,6 +119,8 @@ Brief: `data/raw/prompts/phase-4.6-review-fixes.md` (not committed). Report:
       largest outage named instead; "Troll's September maintenance overruns by a week" replaces "Troll offline in
       September" (A-planned); the storage sentence says when UK gas is counted (A-eu); the ex2022 baseline on gas
       years, no jump on 1 January
+- [x] Navigation follow-ups (Phase 4.6c; docs/design.md "Navigation"): `#storage` and `#price` open on Europe; on a
+      phone the camera centres above the sheet and re-centres when it changes height; peek ends on a clean line
 
 ## Phase 5: polish and interview pack (week 10)
 

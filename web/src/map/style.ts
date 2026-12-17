@@ -233,5 +233,8 @@ function fitView(view: CameraView, width: number, height: number): CameraView {
 /** How far out and in the user may zoom. Beyond 7 the 1:50m coastline looks coarse. */
 export const ZOOM_LIMITS = {minZoom: 0.8, maxZoom: 7};
 
-/** Pause on the globe before the fly-to, the flight itself, and a flight to one outage, in milliseconds. */
-export const FLY_TO = {delay: 500, duration: 2500, focusDuration: 1600};
+/**
+ * Pause on the globe before the fly-to, the flight itself, a flight to one outage, and the short move that re-centres
+ * the view when the phone's sheet changes height, in milliseconds.
+ */
+export const FLY_TO = {delay: 500, duration: 2500, focusDuration: 1600, recentreDuration: 400};

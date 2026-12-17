@@ -2,7 +2,7 @@
 // time beside it (Today, Storage, Price, Simulate, About; Phase 4.5), or say what went wrong. Around them: the
 // Simple/Trader toggle, the guided tour, and the map's summary and table for screen readers and keyboard users. The
 // hash says which section is open (ui/nav/route.ts), so back, forward, reload and shared links all work.
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {DataLoadError, loadSimulatorParams, loadSiteData, type FileProblem, type SiteData} from './data/load';
 import {GlobeMap, type Focus} from './map/GlobeMap';
 import type {FocusTarget} from './map/camera';
@@ -32,7 +32,7 @@ import {availableSections, parseHash, routeHash, SECTION_CAMERA, type SectionId}
 import {buildAssetIndex, outagesOn, type AssetEntry} from './ui/nav/assets';
 import {AssetSearch, SEARCH_ID} from './ui/nav/AssetSearch';
 import {AssetCard} from './ui/nav/AssetCard';
-import {nextSheet, SHEET_LABELS, sheetPx, snapSheet, type SheetHeight} from './ui/nav/sheet';
+import {mapInsetBottom, nextSheet, PEEK_PX, peekHeight, SHEET_LABELS, sheetPx, snapSheet, type SheetHeight} from './ui/nav/sheet';
 import {keyAction} from './ui/nav/keys';
 import {keyNumbers} from './ui/nav/tiles';
 import {KeyNumbers} from './ui/nav/KeyNumbers';
@@ -108,6 +108,9 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
   const sections = useMemo(() => availableSections(Boolean(data.prices || data.event_study)), [data]);
   const route = parseHash(hash, sections);
   const section: SectionId = route.view === 'site' ? route.section : 'today';
+  // Where the map opens: the section's own view, so #storage and #price land on Europe without a stop over the North
+  // Sea (Phase 4.6). Read once: later sections move the camera themselves (below).
+  const [openingTarget] = useState<FocusTarget>(() => SECTION_CAMERA[section] ?? {kind: 'north-sea'});
   // The last simulation, so leaving Simulate and coming back reopens it.
   const lastSim = useRef<string | null>(null);
   if (route.view === 'site' && route.sim) lastSim.current = route.sim;
@@ -200,6 +203,10 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
   const [sheet, setSheet] = useState<SheetHeight>('peek');
   /** The sheet's height in px while it is dragged, or null. */
   const [dragPx, setDragPx] = useState<number | null>(null);
+  /** Peek's height, measured so the sheet ends after the last whole block (sheet.ts peekHeight; Phase 4.6). */
+  const [peekPx, setPeekPx] = useState(PEEK_PX);
+  /** The map area's height on a phone (the sheet's container), for the camera's bottom inset. */
+  const [mainPx, setMainPx] = useState<number | null>(null);
 
   /** A click in the outage list or a picked asset: fly the map to it (on a phone, lower the sheet to show it). */
   const flyTo = (topologyId: string) => {
@@ -383,6 +390,39 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
 
   // The sheet's handle: a tap (or Enter, Space) cycles the heights; a drag moves the sheet and snaps it on release.
   const sideRef = useRef<HTMLElement>(null);
+  // On a phone: measure the map area and where the open section's blocks end, after every change of what the sheet
+  // shows and on resize. Peek then ends on a clean line instead of cutting a chart in two.
+  useLayoutEffect(() => {
+    if (!smallScreen) return;
+    const measure = () => {
+      const side = sideRef.current;
+      if (!side) return;
+      setMainPx(side.parentElement?.clientHeight ?? window.innerHeight);
+      const panel = side.querySelector<HTMLElement>('.tabpanel:not([hidden])');
+      if (!panel) return;
+      const top = side.getBoundingClientRect().top - panel.scrollTop;
+      const blocks = panel.querySelectorAll<HTMLElement>(
+        ':scope > .panel > details > summary, :scope > .panel > details > .panel-body > *, :scope > .panel > .panel-source',
+      );
+      const list = blocks.length ? Array.from(blocks) : Array.from(panel.children as HTMLCollectionOf<HTMLElement>);
+      setPeekPx(peekHeight(list.map((el) => {
+        const r = el.getBoundingClientRect();
+        return {top: r.top - top, bottom: r.bottom - top};
+      })));
+    };
+    measure();
+    // Charts size themselves after their first render: measure again whenever the open section's content resizes.
+    const observer = new ResizeObserver(() => measure());
+    const open = sideRef.current?.querySelector('.tabpanel:not([hidden])');
+    for (const child of Array.from(open?.children ?? [])) observer.observe(child);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [smallScreen, section, mode, data, hash]);
+  /** What the sheet and the tab bar cover of the map, for the camera (null at full height: keep the view). */
+  const insetBottom = smallScreen && mainPx !== null ? mapInsetBottom(sheet, mainPx, peekPx) : 0;
   const drag = useRef<{startY: number; startPx: number; moved: boolean} | null>(null);
   /** A drag ends with a click on the handle too: that click must not also cycle the height. */
   const justDragged = useRef(false);
@@ -390,7 +430,7 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
   const handleProps = {
     onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
       justDragged.current = false;
-      drag.current = {startY: event.clientY, startPx: sheetPx(sheet, available()), moved: false};
+      drag.current = {startY: event.clientY, startPx: sheetPx(sheet, available(), peekPx), moved: false};
       event.currentTarget.setPointerCapture(event.pointerId);
     },
     onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -405,7 +445,7 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
       drag.current = null;
       if (d?.moved) {
         justDragged.current = true;
-        setSheet(snapSheet(d.startPx + d.startY - event.clientY, available()));
+        setSheet(snapSheet(d.startPx + d.startY - event.clientY, available(), peekPx));
         setDragPx(null);
       }
     },
@@ -458,6 +498,8 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
             particles={!smallScreen}
             reducedMotion={reducedMotion}
             insetRight={smallScreen ? 0 : PANEL_INSET}
+            insetBottom={insetBottom}
+            openingTarget={openingTarget}
             focus={focus}
             onRenderError={onRenderError}
             simOverlay={simulating ? simOverlay : undefined}
@@ -489,7 +531,7 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
           ref={sideRef}
           className={`side sheet-${sheet}${dragPx !== null ? ' dragging' : ''}`}
           aria-label="Sections"
-          style={smallScreen && dragPx !== null ? {height: dragPx} : undefined}
+          style={!smallScreen ? undefined : dragPx !== null ? {height: dragPx} : sheet === 'peek' ? {height: peekPx} : undefined}
         >
           {smallScreen && (
             <button type="button" className="sheet-handle" aria-label={SHEET_LABELS[sheet]} {...handleProps}>
