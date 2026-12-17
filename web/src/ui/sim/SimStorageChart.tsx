@@ -12,7 +12,9 @@ const shortDay = (iso: string): string => `${Number(iso.slice(8, 10))} ${MONTHS[
 
 export function SimStorageChart({storage}: {storage: StorageResult}) {
   const days = storage.path;
-  const height = 120;
+  // 104 (was 120): the result's sentence grew a clause in Phase 4.6 (when UK gas is counted), and the chart must still
+  // end above the fold at 1366x768 (e2e/fold.spec.ts).
+  const height = 104;
   const pad = {top: 6, right: 8, bottom: 16, left: 32};
   const x = linear([0, Math.max(days.length - 1, 1)], [pad.left, WIDTH - pad.right]);
   const y = linear([0, 100], [height - pad.bottom, pad.top]);

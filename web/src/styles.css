@@ -2302,6 +2302,11 @@ main {
   margin-top: 8px;
 }
 
+/* The heading between the result's sentence and its chart: a little tighter, so both fit above the fold. */
+.sim-lead .sim-h {
+  margin-top: 8px;
+}
+
 .sim-sentence {
   padding: 6px 8px;
   border-left: 2px solid var(--sim-cut);
