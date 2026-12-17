@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T00:19:55Z",
+  "generated_at": "2026-12-17T04:23:38Z",
   "as_of": "2026-12-17T00:18:48.923Z",
   "records": [
     {
@@ -101,20 +101,6 @@
       "incident_id": "2026-31"
     },
     {
-      "id": "2026-304",
-      "asset_id": "troll",
-      "topology_id": "troll",
-      "asset_name": "Troll",
-      "type": "planned",
-      "start": "2026-09-12T04:00:00Z",
-      "end": "2026-09-18T04:00:00Z",
-      "volume_mcmd": 18.2,
-      "published_at": "2026-09-03T11:09:00Z",
-      "updated_at": "2026-09-16T19:46:58.763Z",
-      "status": "Active",
-      "incident_id": "2026-304"
-    },
-    {
       "id": "2026-41",
       "asset_id": "nyhamna",
       "topology_id": "nyhamna",
@@ -141,20 +127,6 @@
       "updated_at": "2026-09-10T11:20:00Z",
       "status": "Active",
       "incident_id": "2026-126"
-    },
-    {
-      "id": "2026-317",
-      "asset_id": "troll",
-      "topology_id": "troll",
-      "asset_name": "Troll",
-      "type": "unplanned",
-      "start": "2026-09-17T04:00:00Z",
-      "end": "2026-09-18T04:00:00Z",
-      "volume_mcmd": 39.4,
-      "published_at": "2026-09-16T19:45:13.350Z",
-      "updated_at": "2026-09-16T19:45:13.350Z",
-      "status": "Active",
-      "incident_id": "2026-317"
     },
     {
       "id": "2026-292",
