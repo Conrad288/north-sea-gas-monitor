@@ -401,7 +401,9 @@ purpose: with it every frame took about 2.4 s instead of 35 ms, and every click 
 
 **Output.** Screenshots, traces of failed tests and the test results go to `web/e2e/output/` (gitignored). In CI
 (`ci.yml`, job `e2e`, on pushes and pull requests that touch `web/`) they are uploaded as an artifact only when a
-test fails. The browser is cached by `package-lock.json`'s hash; `@playwright/test` is pinned (1.65.2), so a new
+test fails. CI splits the suite into two shards (two jobs side by side, 2 workers each), and the phone project runs
+at device scale 1: the globe is drawn in software, and one job with every test took 6.8 min (4 workers in one job
+were slower still). The browser is cached by `package-lock.json`'s hash; `@playwright/test` is pinned (1.65.2), so a new
 version means a new cache.
 
 ## Tests (`npm run test`)

@@ -100,6 +100,12 @@ jobs:
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Two jobs side by side, each with half the tests (Playwright's --shard), to keep each under 5 minutes: the globe
+    # is drawn in software on the runner, and one job with every test took 6.8 min.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     defaults:
       run:
         working-directory: web
@@ -132,13 +138,13 @@ jobs:
         if: steps.browser-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      - name: Build and run the browser tests
-        run: npm run e2e
+      - name: Build and run the browser tests (shard ${{ matrix.shard }} of 2)
+        run: npm run e2e -- --shard=${{ matrix.shard }}/2
 
       - name: Keep the screenshots and traces of a failed run
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-output
+          name: e2e-output-${{ matrix.shard }}
           path: web/e2e/output/
           retention-days: 7

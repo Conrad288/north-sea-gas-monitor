@@ -12,8 +12,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 1 : 0,
-  // CI: one worker per vCPU of GitHub's Linux runner (4). With 2 the job took 6.8 min (tests 5.8), over its 5 min.
-  workers: CI ? 4 : undefined,
+  // CI: 2 workers per job, and ci.yml splits the suite into 2 shards (2 jobs side by side). The globe is drawn in
+  // software, so browsers compete for the CPU: 4 workers on one 4-vCPU runner ran past the job's 10 min limit, and 2
+  // workers in one job took 6.8 min.
+  workers: CI ? 2 : undefined,
   // A fresh page compiles the globe's shaders in software first (about 10 s on a laptop): tests load as few pages as
   // they can and move between sections by the URL hash.
   timeout: 120_000,
@@ -34,7 +36,8 @@ export default defineConfig({
     {name: 'desktop', use: {...devices['Desktop Chrome'], viewport: {width: 1366, height: 768}}},
     {
       name: 'phone',
-      use: {...devices['Desktop Chrome'], viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 2},
+      // Device scale 1, not a phone's 2 or 3: the layout is the same, and software WebGL draws a quarter of the pixels.
+      use: {...devices['Desktop Chrome'], viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 1},
     },
   ],
   webServer: {
