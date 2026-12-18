@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-18T05:23:49Z",
-  "as_of": "2026-12-18T05:23:10Z",
+  "generated_at": "2026-12-18T06:23:40Z",
+  "as_of": "2026-12-18T06:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-18",
-  "updated_at": "2026-12-18T05:23:10Z",
+  "updated_at": "2026-12-18T06:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -42,7 +42,7 @@
       "name": "Dunkerque",
       "gassco_name": "Exit Nomination Dunkerque (MSm3)",
       "country": "FR",
-      "nomination_mcmd": 50.8,
+      "nomination_mcmd": 50.7,
       "in_norway_total": true,
       "note": null
     },
@@ -97,6 +97,6 @@
       "note": "Field injection points and Norwegian exit points (Gassco, Principles for publication on umm.gassco.no). Not exported."
     }
   ],
-  "ncs_total_mcmd": 341.3,
-  "norway_total_mcmd": 322.79
+  "ncs_total_mcmd": 341.2,
+  "norway_total_mcmd": 322.69
 }
