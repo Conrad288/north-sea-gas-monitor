@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-18T08:23:46Z",
-  "as_of": "2026-12-18T08:14:31.410Z",
+  "generated_at": "2026-12-18T13:23:58Z",
+  "as_of": "2026-12-18T13:01:00Z",
   "records": [
     {
       "id": "2026-259",
@@ -3818,11 +3818,25 @@
       "type": "planned",
       "start": "2027-11-01T05:00:00Z",
       "end": "2027-11-03T05:00:00Z",
-      "volume_mcmd": 6.4,
+      "volume_mcmd": 6.0,
       "published_at": "2026-11-19T12:25:00Z",
-      "updated_at": "2026-11-19T12:25:00Z",
-      "status": "Active",
+      "updated_at": "2026-12-18T13:01:00Z",
+      "status": "Dismissed",
       "incident_id": "2027-114"
+    },
+    {
+      "id": "2028-67",
+      "asset_id": "kvitebjoern",
+      "topology_id": "kvitebjoern",
+      "asset_name": "Kvitebjoern",
+      "type": "planned",
+      "start": "2027-11-01T05:00:00Z",
+      "end": "2027-11-03T05:00:00Z",
+      "volume_mcmd": 6.0,
+      "published_at": "2026-10-29T12:31:00Z",
+      "updated_at": "2026-12-18T13:01:00Z",
+      "status": "Active",
+      "incident_id": "2028-67"
     },
     {
       "id": "2027-50",
@@ -4422,8 +4436,8 @@
       "end": "2028-06-16T04:00:00Z",
       "volume_mcmd": 5.4,
       "published_at": "2026-10-29T12:31:00Z",
-      "updated_at": "2026-10-29T12:31:00Z",
-      "status": "Active",
+      "updated_at": "2026-12-18T13:01:00Z",
+      "status": "Dismissed",
       "incident_id": "2028-66"
     },
     {
@@ -4943,20 +4957,6 @@
       "updated_at": "2026-10-29T12:31:00Z",
       "status": "Active",
       "incident_id": "2028-26"
-    },
-    {
-      "id": "2028-67",
-      "asset_id": "kvitebjoern",
-      "topology_id": "kvitebjoern",
-      "asset_name": "Kvitebjoern",
-      "type": "planned",
-      "start": "2028-11-01T05:00:00Z",
-      "end": "2028-11-03T05:00:00Z",
-      "volume_mcmd": 5.4,
-      "published_at": "2026-10-29T12:31:00Z",
-      "updated_at": "2026-10-29T12:31:00Z",
-      "status": "Active",
-      "incident_id": "2028-67"
     },
     {
       "id": "2028-73",
