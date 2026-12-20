@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T17:23:46Z",
+  "generated_at": "2026-12-20T04:23:50Z",
   "as_of": "2026-12-19T17:21:32.690Z",
   "records": [
     {
@@ -29,20 +29,6 @@
       "updated_at": "2026-01-08T12:26:00Z",
       "status": "Active",
       "incident_id": "2026-14"
-    },
-    {
-      "id": "2026-52",
-      "asset_id": "sleipner",
-      "topology_id": "sleipner",
-      "asset_name": "Sleipner",
-      "type": "planned",
-      "start": "2026-08-28T04:00:00Z",
-      "end": "2026-09-21T04:00:00Z",
-      "volume_mcmd": 11.3,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2026-09-17T11:54:00Z",
-      "status": "Active",
-      "incident_id": "2026-52"
     },
     {
       "id": "2026-6",
@@ -113,20 +99,6 @@
       "updated_at": "2026-09-10T11:20:00Z",
       "status": "Active",
       "incident_id": "2026-126"
-    },
-    {
-      "id": "2026-292",
-      "asset_id": "troll",
-      "topology_id": "troll",
-      "asset_name": "Troll",
-      "type": "planned",
-      "start": "2026-09-18T04:00:00Z",
-      "end": "2026-09-21T04:00:00Z",
-      "volume_mcmd": 53.4,
-      "published_at": "2026-08-24T11:18:00Z",
-      "updated_at": "2026-09-17T10:34:15.400Z",
-      "status": "Dismissed",
-      "incident_id": "2026-292"
     },
     {
       "id": "2026-318",
