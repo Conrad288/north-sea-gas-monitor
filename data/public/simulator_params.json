@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T22:43:37Z",
+  "generated_at": "2026-12-20T01:27:44Z",
   "as_of": "2026-12-19T05:00:00Z",
   "nodes": [
     {
@@ -1112,14 +1112,14 @@
       "name": "Emden",
       "country": "DE",
       "eu": true,
-      "nomination_mcmd": 71.9
+      "nomination_mcmd": 72.0
     },
     {
       "id": "zeebrugge",
       "name": "Zeebrugge",
       "country": "BE",
       "eu": true,
-      "nomination_mcmd": 43.8
+      "nomination_mcmd": 43.7
     },
     {
       "id": "dunkerque",
@@ -4091,7 +4091,7 @@
   ],
   "nominations": {
     "gas_day": "2026-12-19",
-    "as_of": "2026-12-19T21:23:10Z",
+    "as_of": "2026-12-19T23:23:10Z",
     "source_url": "https://umm.gassco.no/realTimeAtom.xml",
     "other_mcmd": 1.7,
     "ncs_total_mcmd": 330.4
@@ -11758,7 +11758,7 @@
       "id": "A-conflict",
       "label": "Data that disagree",
       "value": "Where today's nominations exceed a published capacity, the nomination is used as the capacity",
-      "detail": "Today: Zeebrugge: 43.8 mcm/d nominated, published capacity 42.2; Zeepipe I (Sleipner Riser to Zeebrugge): 43.8 mcm/d nominated, published capacity 42.2; Europipe II (Kårstø to Nybro tee on Europipe II): 87.6 mcm/d nominated, published capacity 73.5.",
+      "detail": "Today: Zeebrugge: 43.7 mcm/d nominated, published capacity 42.2; Zeepipe I (Sleipner Riser to Zeebrugge): 43.7 mcm/d nominated, published capacity 42.2; Europipe II (Kårstø to Nybro tee on Europipe II): 87.6 mcm/d nominated, published capacity 73.5.",
       "source": "nominations.json against capacities.csv",
       "source_url": "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/pipeline/config/capacities.csv"
     },
