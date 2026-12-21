@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T08:24:03Z",
+  "generated_at": "2026-12-21T04:23:44Z",
   "as_of": "2026-12-20T08:18:01.437Z",
   "records": [
     {
@@ -73,20 +73,6 @@
       "incident_id": "2026-31"
     },
     {
-      "id": "2026-41",
-      "asset_id": "nyhamna",
-      "topology_id": "nyhamna",
-      "asset_name": "Nyhamna",
-      "type": "planned",
-      "start": "2026-09-15T04:00:00Z",
-      "end": "2026-09-22T04:00:00Z",
-      "volume_mcmd": 51.8,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2025-10-08T10:20:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-41"
-    },
-    {
       "id": "2026-126",
       "asset_id": "norne",
       "topology_id": "norne",
@@ -115,20 +101,6 @@
       "incident_id": "2026-318"
     },
     {
-      "id": "2026-323",
-      "asset_id": "nyhamna",
-      "topology_id": "nyhamna",
-      "asset_name": "Nyhamna",
-      "type": "planned",
-      "start": "2026-09-18T04:00:00Z",
-      "end": "2026-09-22T04:00:00Z",
-      "volume_mcmd": 19.8,
-      "published_at": "2026-09-18T07:49:22.853Z",
-      "updated_at": "2026-09-18T07:49:22.853Z",
-      "status": "Active",
-      "incident_id": "2026-323"
-    },
-    {
       "id": "2026-132",
       "asset_id": "aasgard",
       "topology_id": "aasgard",
@@ -141,34 +113,6 @@
       "updated_at": "2026-02-19T12:33:00Z",
       "status": "Dismissed",
       "incident_id": "2026-132"
-    },
-    {
-      "id": "2026-52-A",
-      "asset_id": "sleipner",
-      "topology_id": "sleipner",
-      "asset_name": "Sleipner",
-      "type": "unplanned",
-      "start": "2026-09-21T04:00:00Z",
-      "end": "2026-09-22T04:00:00Z",
-      "volume_mcmd": 10.5,
-      "published_at": "2026-09-20T15:16:53.970Z",
-      "updated_at": "2026-09-20T15:16:53.970Z",
-      "status": "Active",
-      "incident_id": "2026-52"
-    },
-    {
-      "id": "2026-94",
-      "asset_id": "troll",
-      "topology_id": "troll",
-      "asset_name": "Troll",
-      "type": "planned",
-      "start": "2026-09-21T04:00:00Z",
-      "end": "2026-09-22T04:00:00Z",
-      "volume_mcmd": 14.6,
-      "published_at": "2025-10-20T12:25:00Z",
-      "updated_at": "2026-07-21T11:06:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-94"
     },
     {
       "id": "2026-111",
