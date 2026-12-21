@@ -22,11 +22,18 @@ before leaving for Canada if exams allow, phases 3–5 during the exchange.
 
 ## Phase 1: pipeline skeleton (weeks 2–3)
 
-- [ ] Source modules for Gassco, ENTSOG and GIE, with caching and tests
-- [ ] pydantic models for the JSON contracts; `python -m pipeline.run` writes `data/public/`
-- [ ] GitHub Actions: hourly (outages) and daily (flows, storage)
+- [x] Source modules for Gassco, ENTSOG and GIE, with caching and tests
+- [x] pydantic models for the JSON contracts; `python -m pipeline.run` writes `data/public/`
+- [x] GitHub Actions: hourly (outages) and daily (flows, storage)
 
 **Done when:** the JSON updates on its own for 3 days in a row without failing.
+Done 2026-12-21 (checked by Claude with `gh run list`): from 2026-12-14 to 2026-12-21 every daily run (16) and every
+hourly run was green. Two red runs before that, both handled as designed: the 2026-12-11 hourly push race (two
+triggers in one hour; fixed in Phase 4.6a) and the 2026-12-13 daily run, where ENTSOG answered HTTP 503 through all
+five tries for point ITP-00126, so flows.json was left as it was, storage and prices were committed, and the run
+failed loudly; the next night's run caught up. Two back-to-back hourly dispatches on 2026-12-21 (runs 50790582193,
+50790585168) both ended green (no new data, so the re-run path stayed untouched; it is covered by
+`pipeline/tests` race test).
 
 ## Phase 2: map, outages and storage = MVP (weeks 3–5)
 
