@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21T08:23:49Z",
-  "as_of": "2026-12-21T08:02:21.400Z",
+  "generated_at": "2026-12-21T15:23:52Z",
+  "as_of": "2026-12-21T14:29:00Z",
   "records": [
     {
       "id": "2026-259",
@@ -12,7 +12,7 @@
       "end": "2027-02-01T05:00:00Z",
       "volume_mcmd": 6.0,
       "published_at": "2026-07-09T05:34:00Z",
-      "updated_at": "2026-10-29T11:46:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
       "status": "Active",
       "incident_id": "2026-259"
     },
@@ -2103,6 +2103,20 @@
       "incident_id": "2027-59"
     },
     {
+      "id": "2027-126",
+      "asset_id": "aasgard",
+      "topology_id": "aasgard",
+      "asset_name": "AAsgard",
+      "type": "planned",
+      "start": "2027-01-14T05:00:00Z",
+      "end": "2027-01-16T05:00:00Z",
+      "volume_mcmd": 6.1,
+      "published_at": "2026-12-21T14:29:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Active",
+      "incident_id": "2027-126"
+    },
+    {
       "id": "2027-116",
       "asset_id": "troll",
       "topology_id": "troll",
@@ -2112,8 +2126,8 @@
       "end": "2027-01-24T05:00:00Z",
       "volume_mcmd": 11.0,
       "published_at": "2026-11-23T14:15:00Z",
-      "updated_at": "2026-11-23T14:15:00Z",
-      "status": "Active",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Dismissed",
       "incident_id": "2027-116"
     },
     {
@@ -2313,6 +2327,20 @@
       "incident_id": "2027-80"
     },
     {
+      "id": "2027-121",
+      "asset_id": "oseberg",
+      "topology_id": "oseberg",
+      "asset_name": "Oseberg",
+      "type": "planned",
+      "start": "2027-03-26T05:00:00Z",
+      "end": "2027-04-02T04:00:00Z",
+      "volume_mcmd": 6.3,
+      "published_at": "2026-11-27T12:46:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Active",
+      "incident_id": "2027-121"
+    },
+    {
       "id": "2027-21",
       "asset_id": "kristin",
       "topology_id": "kristin",
@@ -2325,20 +2353,6 @@
       "updated_at": "2026-11-20T13:51:00Z",
       "status": "Active",
       "incident_id": "2027-21"
-    },
-    {
-      "id": "2027-121",
-      "asset_id": "oseberg",
-      "topology_id": "oseberg",
-      "asset_name": "Oseberg",
-      "type": "planned",
-      "start": "2027-04-02T04:00:00Z",
-      "end": "2027-04-09T04:00:00Z",
-      "volume_mcmd": 5.8,
-      "published_at": "2026-11-27T12:46:00Z",
-      "updated_at": "2026-11-27T12:46:00Z",
-      "status": "Active",
-      "incident_id": "2027-121"
     },
     {
       "id": "2027-46",
@@ -2516,9 +2530,9 @@
       "type": "planned",
       "start": "2027-05-01T04:00:00Z",
       "end": "2027-05-03T04:00:00Z",
-      "volume_mcmd": 7.7,
+      "volume_mcmd": 8.1,
       "published_at": "2026-11-23T14:15:00Z",
-      "updated_at": "2026-11-23T14:15:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
       "status": "Active",
       "incident_id": "2027-119"
     },
@@ -2544,10 +2558,10 @@
       "type": "planned",
       "start": "2027-05-03T04:00:00Z",
       "end": "2027-05-04T04:00:00Z",
-      "volume_mcmd": 15.0,
+      "volume_mcmd": 15.5,
       "published_at": "2026-09-23T07:15:00Z",
-      "updated_at": "2026-11-23T14:15:00Z",
-      "status": "Active",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Dismissed",
       "incident_id": "2027-98"
     },
     {
@@ -2572,10 +2586,10 @@
       "type": "planned",
       "start": "2027-05-04T04:00:00Z",
       "end": "2027-05-06T04:00:00Z",
-      "volume_mcmd": 7.7,
+      "volume_mcmd": 8.1,
       "published_at": "2026-11-23T14:15:00Z",
-      "updated_at": "2026-11-23T14:15:00Z",
-      "status": "Active",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Dismissed",
       "incident_id": "2027-120"
     },
     {
@@ -2585,10 +2599,10 @@
       "asset_name": "Nyhamna",
       "type": "planned",
       "start": "2027-05-04T04:00:00Z",
-      "end": "2027-06-01T04:00:00Z",
+      "end": "2027-05-30T04:00:00Z",
       "volume_mcmd": 79.8,
       "published_at": "2025-10-30T13:22:00Z",
-      "updated_at": "2025-10-30T13:22:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
       "status": "Active",
       "incident_id": "2027-38"
     },
@@ -2613,10 +2627,10 @@
       "asset_name": "Ormen Lange",
       "type": "planned",
       "start": "2027-05-04T04:00:00Z",
-      "end": "2027-06-01T04:00:00Z",
-      "volume_mcmd": 20.2,
+      "end": "2027-05-30T04:00:00Z",
+      "volume_mcmd": 20.4,
       "published_at": "2025-10-30T13:22:00Z",
-      "updated_at": "2025-12-12T12:03:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
       "status": "Active",
       "incident_id": "2027-42"
     },
@@ -2663,20 +2677,6 @@
       "incident_id": "2027-61"
     },
     {
-      "id": "2027-93",
-      "asset_id": "gullfaks",
-      "topology_id": "gullfaks",
-      "asset_name": "Gullfaks",
-      "type": "planned",
-      "start": "2027-05-21T04:00:00Z",
-      "end": "2027-05-23T04:00:00Z",
-      "volume_mcmd": 7.9,
-      "published_at": "2026-08-21T08:30:00Z",
-      "updated_at": "2026-11-23T14:15:00Z",
-      "status": "Active",
-      "incident_id": "2027-93"
-    },
-    {
       "id": "2027-16",
       "asset_id": "kollsnes",
       "topology_id": "kollsnes",
@@ -2719,16 +2719,30 @@
       "incident_id": "2027-53"
     },
     {
+      "id": "2027-93",
+      "asset_id": "gullfaks",
+      "topology_id": "gullfaks",
+      "asset_name": "Gullfaks",
+      "type": "planned",
+      "start": "2027-05-25T04:00:00Z",
+      "end": "2027-05-27T04:00:00Z",
+      "volume_mcmd": 7.3,
+      "published_at": "2026-08-21T08:30:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Active",
+      "incident_id": "2027-93"
+    },
+    {
       "id": "2027-94",
       "asset_id": "troll",
       "topology_id": "troll",
       "asset_name": "Troll",
       "type": "planned",
       "start": "2027-05-26T04:00:00Z",
-      "end": "2027-05-30T04:00:00Z",
-      "volume_mcmd": 14.0,
+      "end": "2027-05-27T04:00:00Z",
+      "volume_mcmd": 14.5,
       "published_at": "2026-08-24T11:18:00Z",
-      "updated_at": "2026-10-15T07:32:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
       "status": "Active",
       "incident_id": "2027-94"
     },
@@ -2759,6 +2773,20 @@
       "updated_at": "2026-10-09T08:36:00Z",
       "status": "Active",
       "incident_id": "2027-106"
+    },
+    {
+      "id": "2027-127",
+      "asset_id": "troll",
+      "topology_id": "troll",
+      "asset_name": "Troll",
+      "type": "planned",
+      "start": "2027-05-27T04:00:00Z",
+      "end": "2027-05-30T04:00:00Z",
+      "volume_mcmd": 25.5,
+      "published_at": "2026-12-21T14:29:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Active",
+      "incident_id": "2027-127"
     },
     {
       "id": "2027-10",
@@ -2809,10 +2837,10 @@
       "asset_name": "Fields Delivering into SEGAL",
       "type": "planned",
       "start": "2027-05-31T04:00:00Z",
-      "end": "2027-07-07T04:00:00Z",
-      "volume_mcmd": 8.9,
+      "end": "2027-06-08T04:00:00Z",
+      "volume_mcmd": 8.8,
       "published_at": "2026-05-20T12:44:00Z",
-      "updated_at": "2026-10-23T11:47:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
       "status": "Active",
       "incident_id": "2027-81"
     },
@@ -2823,10 +2851,10 @@
       "asset_name": "Aasta Hansteen",
       "type": "planned",
       "start": "2027-06-01T04:00:00Z",
-      "end": "2027-06-08T04:00:00Z",
-      "volume_mcmd": 9.3,
+      "end": "2027-06-03T04:00:00Z",
+      "volume_mcmd": 18.8,
       "published_at": "2026-09-24T11:30:00Z",
-      "updated_at": "2026-11-23T14:15:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
       "status": "Active",
       "incident_id": "2027-102"
     },
@@ -2837,10 +2865,10 @@
       "asset_name": "Dvalin",
       "type": "planned",
       "start": "2027-06-01T04:00:00Z",
-      "end": "2027-06-08T04:00:00Z",
+      "end": "2027-06-04T04:00:00Z",
       "volume_mcmd": 9.0,
       "published_at": "2026-09-24T11:30:00Z",
-      "updated_at": "2026-12-10T12:16:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
       "status": "Active",
       "incident_id": "2027-103"
     },
@@ -2873,16 +2901,30 @@
       "incident_id": "2027-70"
     },
     {
+      "id": "2027-125",
+      "asset_id": "aasta-hansteen",
+      "topology_id": "aasta-hansteen",
+      "asset_name": "Aasta Hansteen",
+      "type": "planned",
+      "start": "2027-06-03T04:00:00Z",
+      "end": "2027-06-04T04:00:00Z",
+      "volume_mcmd": 14.9,
+      "published_at": "2026-12-21T14:29:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Active",
+      "incident_id": "2027-125"
+    },
+    {
       "id": "2027-65",
       "asset_id": "oseberg",
       "topology_id": "oseberg",
       "asset_name": "Oseberg",
       "type": "planned",
       "start": "2027-06-05T04:00:00Z",
-      "end": "2027-06-20T04:00:00Z",
-      "volume_mcmd": 11.9,
+      "end": "2027-06-19T04:00:00Z",
+      "volume_mcmd": 12.1,
       "published_at": "2025-11-04T06:56:00Z",
-      "updated_at": "2026-11-27T12:46:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
       "status": "Active",
       "incident_id": "2027-65"
     },
@@ -2955,6 +2997,20 @@
       "updated_at": "2026-11-19T12:25:00Z",
       "status": "Active",
       "incident_id": "2027-25"
+    },
+    {
+      "id": "2027-128",
+      "asset_id": "oseberg",
+      "topology_id": "oseberg",
+      "asset_name": "Oseberg",
+      "type": "planned",
+      "start": "2027-08-05T04:00:00Z",
+      "end": "2027-08-06T04:00:00Z",
+      "volume_mcmd": 10.3,
+      "published_at": "2026-12-21T14:29:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Active",
+      "incident_id": "2027-128"
     },
     {
       "id": "2027-19",
@@ -3069,20 +3125,6 @@
       "incident_id": "2027-28"
     },
     {
-      "id": "2027-107",
-      "asset_id": "gina-krog-import",
-      "topology_id": "gina-krog-gassimport",
-      "asset_name": "Gina Krog Import",
-      "type": "planned",
-      "start": "2027-08-31T04:00:00Z",
-      "end": "2027-09-05T04:00:00Z",
-      "volume_mcmd": 8.0,
-      "published_at": "2026-10-09T08:36:00Z",
-      "updated_at": "2026-10-09T08:36:00Z",
-      "status": "Active",
-      "incident_id": "2027-107"
-    },
-    {
       "id": "2027-110",
       "asset_id": "visund",
       "topology_id": "visund",
@@ -3132,9 +3174,9 @@
       "type": "planned",
       "start": "2027-09-01T04:00:00Z",
       "end": "2027-09-02T04:00:00Z",
-      "volume_mcmd": 23.7,
+      "volume_mcmd": 23.9,
       "published_at": "2026-06-23T08:07:00Z",
-      "updated_at": "2026-12-14T11:29:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
       "status": "Active",
       "incident_id": "2027-85"
     },
@@ -3151,6 +3193,20 @@
       "updated_at": "2026-08-24T11:18:00Z",
       "status": "Dismissed",
       "incident_id": "2027-89"
+    },
+    {
+      "id": "2027-107",
+      "asset_id": "gina-krog-import",
+      "topology_id": "gina-krog-gassimport",
+      "asset_name": "Gina Krog Import",
+      "type": "planned",
+      "start": "2027-09-02T04:00:00Z",
+      "end": "2027-09-07T04:00:00Z",
+      "volume_mcmd": 8.0,
+      "published_at": "2026-10-09T08:36:00Z",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Active",
+      "incident_id": "2027-107"
     },
     {
       "id": "2027-118",
@@ -3398,10 +3454,10 @@
       "type": "planned",
       "start": "2027-09-21T04:00:00Z",
       "end": "2027-09-22T04:00:00Z",
-      "volume_mcmd": 10.9,
+      "volume_mcmd": 10.7,
       "published_at": "2026-12-14T11:29:00Z",
-      "updated_at": "2026-12-14T11:29:00Z",
-      "status": "Active",
+      "updated_at": "2026-12-21T14:29:00Z",
+      "status": "Dismissed",
       "incident_id": "2027-124"
     },
     {
