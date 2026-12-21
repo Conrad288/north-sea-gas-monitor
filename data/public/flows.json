@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-20T22:45:03Z",
-  "as_of": "2026-12-20T05:00:00Z",
+  "generated_at": "2026-12-21T22:43:41Z",
+  "as_of": "2026-12-21T05:00:00Z",
   "source": "ENTSOG Transparency Platform",
   "unit": "mcm/d",
   "conversion": {
@@ -8,8 +8,8 @@
     "reference": "Sm3 at 15 °C and 1.01325 bar of normalised Norwegian sales gas at 40 MJ (11.111 kWh) gross calorific value per Sm3. ENTSOG energy (kWh) is on a gross calorific value basis, combustion reference 25 °C.",
     "source_url": "https://www.norskpetroleum.no/en/calculator/about-energy-calculator"
   },
-  "latest_gas_day": "2026-12-19",
-  "norway_total_mcmd": 310.79,
+  "latest_gas_day": "2026-12-20",
+  "norway_total_mcmd": 310.75,
   "points": [
     {
       "landing_point_id": "dornum",
@@ -24,7 +24,7 @@
       "landing_point_id": "emden",
       "name": "Emden",
       "country": "DE",
-      "flow_mcmd": 71.8,
+      "flow_mcmd": 76.11,
       "status": "Provisional",
       "in_norway_total": true,
       "note": null
@@ -33,7 +33,7 @@
       "landing_point_id": "zeebrugge",
       "name": "Zeebrugge",
       "country": "BE",
-      "flow_mcmd": 42.56,
+      "flow_mcmd": 43.31,
       "status": "Confirmed",
       "in_norway_total": true,
       "note": null
@@ -42,7 +42,7 @@
       "landing_point_id": "dunkerque",
       "name": "Dunkerque",
       "country": "FR",
-      "flow_mcmd": 39.98,
+      "flow_mcmd": 34.44,
       "status": "Provisional",
       "in_norway_total": true,
       "note": null
@@ -51,7 +51,7 @@
       "landing_point_id": "easington",
       "name": "Easington",
       "country": "GB",
-      "flow_mcmd": 67.95,
+      "flow_mcmd": 69.19,
       "status": "Provisional",
       "in_norway_total": true,
       "note": "Winter values can include some non-Norwegian gas; ENTSOG's Easington entry exceeded Gassco's Easington exit capacity on 30% of gas days since 2021."
@@ -60,7 +60,7 @@
       "landing_point_id": "nybro",
       "name": "Nybro (Baltic Pipe)",
       "country": "DK",
-      "flow_mcmd": 20.93,
+      "flow_mcmd": 20.15,
       "status": "Provisional",
       "in_norway_total": true,
       "note": null
@@ -69,26 +69,13 @@
       "landing_point_id": "st-fergus",
       "name": "St. Fergus",
       "country": "GB",
-      "flow_mcmd": 45.43,
+      "flow_mcmd": 48.75,
       "status": "Provisional",
       "in_norway_total": false,
       "note": "Includes UK-sector gas landed at St. Fergus, so it is not a Norway-only figure and is not in the Norway total."
     }
   ],
   "history": [
-    {
-      "gas_day": "2026-09-21",
-      "norway_total_mcmd": 257.62,
-      "points": {
-        "dornum": 62.23,
-        "emden": 82.13,
-        "zeebrugge": 42.62,
-        "dunkerque": 47.77,
-        "easington": 11.05,
-        "nybro": 11.82,
-        "st-fergus": 50.33
-      }
-    },
     {
       "gas_day": "2026-09-22",
       "norway_total_mcmd": 257.64,
@@ -613,7 +600,7 @@
       "gas_day": "2026-11-01",
       "norway_total_mcmd": 298.54,
       "points": {
-        "dornum": 67.61,
+        "dornum": 67.6,
         "emden": 71.66,
         "zeebrugge": 42.88,
         "dunkerque": 23.62,
@@ -626,7 +613,7 @@
       "gas_day": "2026-11-02",
       "norway_total_mcmd": 295.65,
       "points": {
-        "dornum": 66.1,
+        "dornum": 66.11,
         "emden": 73.32,
         "zeebrugge": 42.63,
         "dunkerque": 21.08,
@@ -637,9 +624,9 @@
     },
     {
       "gas_day": "2026-11-03",
-      "norway_total_mcmd": 295.33,
+      "norway_total_mcmd": 295.35,
       "points": {
-        "dornum": 66.42,
+        "dornum": 66.45,
         "emden": 75.91,
         "zeebrugge": 42.69,
         "dunkerque": 19.64,
@@ -663,9 +650,9 @@
     },
     {
       "gas_day": "2026-11-05",
-      "norway_total_mcmd": 298.43,
+      "norway_total_mcmd": 298.44,
       "points": {
-        "dornum": 70.22,
+        "dornum": 70.23,
         "emden": 71.27,
         "zeebrugge": 42.78,
         "dunkerque": 20.5,
@@ -676,9 +663,9 @@
     },
     {
       "gas_day": "2026-11-06",
-      "norway_total_mcmd": 294.03,
+      "norway_total_mcmd": 294.04,
       "points": {
-        "dornum": 66.49,
+        "dornum": 66.5,
         "emden": 76.15,
         "zeebrugge": 42.67,
         "dunkerque": 15.36,
@@ -689,9 +676,9 @@
     },
     {
       "gas_day": "2026-11-07",
-      "norway_total_mcmd": 291.91,
+      "norway_total_mcmd": 291.93,
       "points": {
-        "dornum": 66.17,
+        "dornum": 66.19,
         "emden": 76.5,
         "zeebrugge": 42.89,
         "dunkerque": 14.52,
@@ -702,7 +689,7 @@
     },
     {
       "gas_day": "2026-11-08",
-      "norway_total_mcmd": 292.59,
+      "norway_total_mcmd": 292.6,
       "points": {
         "dornum": 66.47,
         "emden": 75.78,
@@ -741,9 +728,9 @@
     },
     {
       "gas_day": "2026-11-11",
-      "norway_total_mcmd": 288.73,
+      "norway_total_mcmd": 288.74,
       "points": {
-        "dornum": 67.13,
+        "dornum": 67.14,
         "emden": 75.78,
         "zeebrugge": 43.72,
         "dunkerque": 9.2,
@@ -806,9 +793,9 @@
     },
     {
       "gas_day": "2026-11-16",
-      "norway_total_mcmd": 282.69,
+      "norway_total_mcmd": 282.71,
       "points": {
-        "dornum": 67.86,
+        "dornum": 67.88,
         "emden": 68.28,
         "zeebrugge": 43.24,
         "dunkerque": 9.55,
@@ -819,9 +806,9 @@
     },
     {
       "gas_day": "2026-11-17",
-      "norway_total_mcmd": 282.41,
+      "norway_total_mcmd": 282.43,
       "points": {
-        "dornum": 66.9,
+        "dornum": 66.92,
         "emden": 73.42,
         "zeebrugge": 43.04,
         "dunkerque": 9.68,
@@ -834,7 +821,7 @@
       "gas_day": "2026-11-18",
       "norway_total_mcmd": 286.41,
       "points": {
-        "dornum": 66.97,
+        "dornum": 66.96,
         "emden": 73.83,
         "zeebrugge": 41.97,
         "dunkerque": 10.32,
@@ -845,7 +832,7 @@
     },
     {
       "gas_day": "2026-11-19",
-      "norway_total_mcmd": 270.14,
+      "norway_total_mcmd": 270.13,
       "points": {
         "dornum": 66.87,
         "emden": 67.32,
@@ -858,9 +845,9 @@
     },
     {
       "gas_day": "2026-11-20",
-      "norway_total_mcmd": 261.02,
+      "norway_total_mcmd": 261.05,
       "points": {
-        "dornum": 66.29,
+        "dornum": 66.33,
         "emden": 64.57,
         "zeebrugge": 34.95,
         "dunkerque": 7.2,
@@ -871,9 +858,9 @@
     },
     {
       "gas_day": "2026-11-21",
-      "norway_total_mcmd": 258.09,
+      "norway_total_mcmd": 258.1,
       "points": {
-        "dornum": 64.35,
+        "dornum": 64.36,
         "emden": 56.8,
         "zeebrugge": 39.33,
         "dunkerque": 5.7,
@@ -897,9 +884,9 @@
     },
     {
       "gas_day": "2026-11-23",
-      "norway_total_mcmd": 290.9,
+      "norway_total_mcmd": 290.91,
       "points": {
-        "dornum": 68.73,
+        "dornum": 68.75,
         "emden": 66.04,
         "zeebrugge": 43.4,
         "dunkerque": 12.7,
@@ -910,9 +897,9 @@
     },
     {
       "gas_day": "2026-11-24",
-      "norway_total_mcmd": 287.06,
+      "norway_total_mcmd": 287.07,
       "points": {
-        "dornum": 67.99,
+        "dornum": 68.01,
         "emden": 66.73,
         "zeebrugge": 43.32,
         "dunkerque": 11.95,
@@ -923,9 +910,9 @@
     },
     {
       "gas_day": "2026-11-25",
-      "norway_total_mcmd": 284.22,
+      "norway_total_mcmd": 284.26,
       "points": {
-        "dornum": 64.43,
+        "dornum": 64.46,
         "emden": 68.26,
         "zeebrugge": 43.4,
         "dunkerque": 11.42,
@@ -936,9 +923,9 @@
     },
     {
       "gas_day": "2026-11-26",
-      "norway_total_mcmd": 278.58,
+      "norway_total_mcmd": 278.57,
       "points": {
-        "dornum": 66.1,
+        "dornum": 66.09,
         "emden": 68.51,
         "zeebrugge": 43.21,
         "dunkerque": 12.17,
@@ -962,9 +949,9 @@
     },
     {
       "gas_day": "2026-11-28",
-      "norway_total_mcmd": 295.1,
+      "norway_total_mcmd": 295.14,
       "points": {
-        "dornum": 67.41,
+        "dornum": 67.45,
         "emden": 67.72,
         "zeebrugge": 43.3,
         "dunkerque": 19.44,
@@ -975,9 +962,9 @@
     },
     {
       "gas_day": "2026-11-29",
-      "norway_total_mcmd": 301.77,
+      "norway_total_mcmd": 301.79,
       "points": {
-        "dornum": 67.45,
+        "dornum": 67.47,
         "emden": 67.58,
         "zeebrugge": 43.46,
         "dunkerque": 24.76,
@@ -988,7 +975,7 @@
     },
     {
       "gas_day": "2026-11-30",
-      "norway_total_mcmd": 307.45,
+      "norway_total_mcmd": 307.44,
       "points": {
         "dornum": 67.78,
         "emden": 67.91,
@@ -1230,7 +1217,7 @@
         "dunkerque": 49.02,
         "easington": 63.65,
         "nybro": 22.78,
-        "st-fergus": 44.49
+        "st-fergus": 44.47
       }
     },
     {
@@ -1243,7 +1230,20 @@
         "dunkerque": 39.98,
         "easington": 67.95,
         "nybro": 20.93,
-        "st-fergus": 45.43
+        "st-fergus": 45.48
+      }
+    },
+    {
+      "gas_day": "2026-12-20",
+      "norway_total_mcmd": 310.75,
+      "points": {
+        "dornum": 67.56,
+        "emden": 76.11,
+        "zeebrugge": 43.31,
+        "dunkerque": 34.44,
+        "easington": 69.19,
+        "nybro": 20.15,
+        "st-fergus": 48.75
       }
     }
   ]
