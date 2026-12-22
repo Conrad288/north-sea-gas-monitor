@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21T22:44:07Z",
-  "checked_at": "2026-12-21T22:44:07Z",
+  "generated_at": "2026-12-22T03:31:18Z",
+  "checked_at": "2026-12-22T03:31:21Z",
   "outages_checked_at": "2026-12-21T22:23:42Z",
   "datasets": {
     "outages": {
@@ -33,7 +33,7 @@
     },
     "prices": {
       "name": "TTF front-month gas price",
-      "as_of": "2026-12-18T00:00:00Z",
+      "as_of": "2026-12-21T00:00:00Z",
       "source_url": "https://finance.yahoo.com/quote/TTF%3DF/",
       "credit": "TTF front-month, ICE Endex, via Yahoo Finance (TTF=F), end-of-day, unofficial"
     },
