@@ -344,15 +344,18 @@ their covariance (`src/ui/panels/eventStudy.ts`).
   for screen readers (`aria-valuetext`). A "Back to today's storage" link returns to today's gap.
 - **The result.** The fitted average move at the first close after the news (day 0) in %, its 95% band, and the same in EUR/MWh at the last TTF
   close, labelled "an illustration". It is a live region, so a screen reader hears the new number.
-- **Outside the data.** If either slider is outside the range the sample covers, the number, band and EUR line turn
-  grey, the bar beside them turns from orange to the reference grey, and a line says "Outside anything in the
-  2021–2026 data: an extrapolation" and which input is outside. Today's storage gap (−20.1 pp on 2026-12-08) is below
-  the lowest gap in the sample (−18.4 pp). Phase 3d opened the panel greyed out; since Phase 4a (Conrad's decision) it
-  opens at the **closest observed gap** with a visible note: "Today's storage gap (−20.1 pts) is lower than anything
-  in 2021–2026; showing the closest observed case (−18.4 pts)." A "Use today's gap anyway" link moves the slider to
-  today's gap, which is still greyed as an extrapolation, as is any slider position outside the data. The clamp rounds
-  into the range (−18.42 → −18.4, never −18.5), so the opening number is never an extrapolation itself
-  (`closestObservedGap`, `clampNote` in `src/ui/panels/eventStudy.ts`).
+- **Outside the data (Phase 4.7).** The simulator's rule (below): if either slider is outside the range the sample
+  covers, there is no number, no band and no EUR line, not even greyed. For the size: "Outside the data: the largest
+  outage in the sample was 86 mcm/d (Kårstø, 23 Sep 2024). The model can't say what a 120 mcm/d outage would do." For
+  the storage gap, the same with the sample's lowest and highest gap. The three closest real outages by size are
+  listed under it, and under the number inside the data. Until 4.7 the number was greyed and called an extrapolation;
+  two rules on one site for the same model was one too many.
+- **Today's gap.** Since Phase 4a (Conrad's decision) the panel opens at the **closest observed gap** when today's is
+  outside the sample, with a visible note: "Today's storage gap (−20.1 pts) is lower than anything in 2021–2026;
+  showing the closest observed case (−18.4 pts)." "Use today's gap anyway (−20.1 pp: no estimate)" moves the slider
+  there, and the panel says why there is no number. The clamp rounds into the range (−18.42 → −18.4, never −18.5),
+  so the opening number is always inside the data (`closestObservedGap`, `clampNote` in
+  `src/ui/panels/eventStudy.ts`).
 - **Simple and Trader.** Simple: the plain lead, the sliders, the result, the two charts. Trader adds β in the lead,
   a table of β over 1, 3 and 5 trading days, and one line with γ, R², the smallest detectable effect, the placebo β
   and the random-date p.
@@ -433,6 +436,35 @@ tested); every assumption is listed under it with its id, value and source.
   have a source, which assets cannot be modelled and why, every assumption in full, and the presets with their
   sizes, capacity sources and whether the event study's data covers them.
 
+## Price outlook (Phase 4.7)
+
+A block under the TTF chart: how far the current front-month contract has typically moved, from the last close to its
+last trading day. Every number comes from `price_outlook.json` (docs/analysis.md, "Price outlook").
+
+- **A range, not a line.** Nobody can call TTF's direction from public data, and the one fundamental model tried
+  (storage) lost to "the price stays where it is" out of sample. A line would claim a direction the numbers do not
+  have, and readers remember the line and forget the band. So the fan has no line through its middle: only the last
+  close as a dot and the 50, 80 and 95% ranges opening from it.
+- **Only to expiry.** The next contract is a different product (January gas is not February gas), and the step between
+  them is the forward curve's to say. No source found lets the site show that curve, so the outlook stops at the
+  current contract's last trading day. Just after a roll it covers about a month; on the last day there is no range,
+  and the block says so.
+- **The label** "Price outlook: a range, not a prediction or advice" is the block's title line, shown even when the
+  block is folded. Never "will"; no number without its range.
+- **"An 80% chance"** is used only while the 80% to-expiry range passes its backtest (Kupiec, 5%). If it stops passing,
+  the sentence states the share of past ranges that held instead. The sentence says "closing between ... on" a date,
+  not "by" it, because the range is about that day's close; the price can be outside it on the way.
+- **Simple:** the sentence, the fan, the 80 and 95% ranges for 1 week and to expiry, and how often the 80% ranges held.
+  **Trader:** the 50% range too, EWMA volatility with λ, and under "More detail" the backtest table, the challenger's
+  verdict and why there is no forward curve.
+- **The fan.** One hue (the site's gas cyan), denser where the ranges overlap, each edge drawn so the bands do not
+  depend on shade alone. The x axis counts trading days. The crosshair gives a day's 80 and 95% range; the chart's
+  label for screen readers gives all three at the last day.
+- **Above the fold.** The lead (which holds the main range) and the fan end above 768 px at 1366×768 in both views,
+  under the TTF chart. That is why this lead is one step smaller than the others and the table comes after the fan.
+- **Methods page.** "Price outlook" is generated from the JSON: the freeze, the specification in brief, the backtest by
+  year, the challenger and what the outlook does not claim.
+
 ## Navigation (Phase 4.5)
 
 **The problem.** By Phase 4 every panel sat in one 320 px column: at 1366×768 the reader saw 696 px of a 2,485 px
@@ -467,7 +499,8 @@ is a sheet over its bottom at three heights: peek (the section's title line and 
 half, and full. Peek ends on a clean line (Phase 4.6): it stops under the last block that fits whole, so a chart is
 shown whole or not at all, never cut through its labels. The camera centres its target in the map above the sheet
 and the tab bar, and re-centres it when the sheet changes height between peek and half; at half every landing point
-of the Today, Storage, Price and Simulate views stays above the sheet (tested on three phone sizes). The handle is a button ("Section panel: lead only. Show more"): a tap or Enter cycles the heights, a drag
+of the Today, Storage, Price and Simulate views stays above the sheet (tested on three phone sizes). The simulation banner sits in the column
+under the headline (Phase 4.7; it used to be drawn over it). The handle is a button ("Section panel: lead only. Show more"): a tap or Enter cycles the heights, a drag
 snaps to the nearest. The tabs are a bar along the bottom with icons over their labels, the strip a row that scrolls
 sideways, and the legend folds behind "Map key" so the map keeps its space. Picking an outage or an asset lowers the
 sheet to peek so the map shows it. Reduced motion: the sheet changes height at once.

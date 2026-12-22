@@ -3,7 +3,7 @@
 //
 // Rules from the Phase 3 brief and docs/analysis.md ("The site's number"): every number is "historically, on
 // average" over the sample and comes with its 95% band; nothing says "will". An input outside what the sample saw
-// greys the number out and says it is an extrapolation. When beta's 95% interval contains 0 the panel says
+// gets no number and no band, only words and the closest real outages (Phase 4.7, the simulator's rule). When beta's 95% interval contains 0 the panel says
 // "No clear effect" first.
 import type {Calculator, Estimate, EventStudyFile} from '../../types/contracts';
 import {formatSigned} from '../../format';
@@ -18,7 +18,7 @@ export interface FittedMove {
   lostInside: boolean;
   /** The storage gap is within the gaps of the main regression. */
   gapInside: boolean;
-  /** Both: only then is the number an estimate rather than an extrapolation. */
+  /** Both: only then does the panel show the number. */
   inside: boolean;
 }
 
@@ -49,10 +49,6 @@ export const eurMove = (pct: number, price: number): number => price * (Math.exp
 /** "2021–2026": the years of the sample's first and last day 0. */
 export const sampleYears = (file: EventStudyFile): string =>
   `${file.sample.first_day0.slice(0, 4)}–${file.sample.last_day0.slice(0, 4)}`;
-
-/** The brief's wording for an input outside the data. */
-export const extrapolationText = (file: EventStudyFile): string =>
-  `Outside anything in the ${sampleYears(file)} data: an extrapolation`;
 
 /** The sliders. Outages: up to Kollsnes's capacity (about 160 mcm/d); storage gap: ±40 pp covers every gas day since 2021. */
 export const OUTAGE_SLIDER = {min: 5, max: 160, step: 1} as const;
@@ -133,17 +129,20 @@ export function gapWords(gapPp: number): string {
   return `${Math.abs(rounded).toFixed(1)} points ${rounded < 0 ? 'below' : 'above'} its 5-year average`;
 }
 
-/** Which input is outside the data, in words, with the range the data covers. */
-export function outsideWhat(file: EventStudyFile, move: FittedMove): string {
-  const calc = file.calculator;
-  const parts: string[] = [];
-  if (!move.lostInside) {
-    parts.push(`outages in the data: ${calc.lost_range_mcmd[0].toFixed(0)}–${calc.lost_range_mcmd[1].toFixed(0)} mcm/d`);
-  }
-  if (!move.gapInside) {
-    parts.push(`storage in the data: ${signedPp(calc.gap_range_pp[0])} to ${signedPp(calc.gap_range_pp[1])} against normal`);
-  }
-  return parts.join('; ');
+/**
+ * The storage slider outside the gaps the sample saw: the same words as the simulator's size and duration
+ * (sim/price.ts), or null inside. There is no number beside it (Phase 4.7).
+ */
+export function outsideGap(file: EventStudyFile, move: FittedMove, gapPp: number): {simple: string; trader: string} | null {
+  if (move.gapInside) return null;
+  const [low, high] = file.calculator.gap_range_pp;
+  const seen = (gap: number) => gapWords(gap).replace(' its 5-year average', '');
+  return {
+    simple:
+      `Outside the data: in the sample, EU storage was between ${seen(low)} and ${seen(high)} its 5-year average. ` +
+      `The model can't say what an outage would do with storage ${gapWords(gapPp)}.`,
+    trader: `Outside the sample: storage gap ${signedPp(low)} to ${signedPp(high)}; no estimate at ${signedPp(gapPp)}.`,
+  };
 }
 
 /** "+21.4 pp", "−18.4 pp". */

@@ -2,7 +2,7 @@
 // reduced motion (camera moves are cuts, so nothing waits on a flight), and a list of page errors and console errors
 // that must be empty when the test ends. `shot` saves a screenshot under e2e/output/screenshots/ (gitignored).
 import {test as base, expect, type Page, type TestInfo} from '@playwright/test';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -73,6 +73,15 @@ export async function shot(page: Page, testInfo: TestInfo, name: string): Promis
   await page.screenshot({path});
   return path;
 }
+
+/**
+ * Whether today's price_outlook.json has a range: on a contract's last trading day it has none until the next close
+ * (docs/analysis.md), and the site then says so instead of drawing the fan.
+ */
+export const outlookHasRange = (): boolean => {
+  const file = JSON.parse(readFileSync(new URL('../../data/public/price_outlook.json', import.meta.url), 'utf8')) as {fan: unknown[]};
+  return file.fan.length > 0;
+};
 
 /** The URL hash without "#". */
 export const hashOf = (page: Page): Promise<string> => page.evaluate(() => location.hash.replace(/^#/, ''));

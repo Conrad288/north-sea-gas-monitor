@@ -201,7 +201,9 @@ describe('loadSiteData', () => {
     expect(checkMeta(listed)).toEqual(['datasets.price_outlook.credit: missing']);
 
     const broken = copy(realPriceOutlook());
-    broken.horizons[0]!.bands.pop();
+    // Set here, not taken from the file: late in a contract's life it has no 5-day range.
+    const two = ([50, 80] as const).map((level) => ({level, low: 60, high: 70}));
+    broken.horizons[0] = {...broken.horizons[0]!, h: 5, target_date: '2026-12-29', bands: two, unavailable_reason: null};
     broken.backtest.rows.pop();
     delete (broken as Partial<typeof broken>).close;
     expect(checkPriceOutlook(broken)).toEqual([

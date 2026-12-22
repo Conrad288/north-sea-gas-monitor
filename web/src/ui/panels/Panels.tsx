@@ -31,18 +31,19 @@ import {ageHours, isCheckOverdue, UPCOMING_DAYS} from '../../map/outages';
 import {Definition} from '../Definition';
 import {Term} from '../Term';
 import type {ViewMode} from '../viewMode';
+import {closestOutages, outsideVolume} from '../../sim/price';
+import {ClosestOutages} from '../sim/ClosestOutages';
 import {norwayPlain, outagesPlain, pricePlain, storagePlain} from './plain';
 import {
   band,
   coefficientCell,
   eurMove,
-  extrapolationText,
   fittedMove,
   GAP_SLIDER,
   gapWords,
   leadSentence,
   OUTAGE_SLIDER,
-  outsideWhat,
+  outsideGap,
   sampleYears,
   signedPct,
   signedPp,
@@ -530,22 +531,31 @@ interface EventStudyPanelProps {
   meta: MetaFile;
   /** For the EUR/MWh illustration only (the last close); the panel works without it. */
   prices: PricesFile | null;
+  /** Topology id -> the asset's name on the map, for the real outages listed under the number. */
+  names?: ReadonlyMap<string, string>;
   mode: ViewMode;
 }
+
+const NO_NAMES: ReadonlyMap<string, string> = new Map();
 
 /**
  * How the TTF front-month moved, historically, on the day an unplanned Norwegian outage was announced: two sliders
  * (outage size, EU storage against its 5-year average), the fitted average move with its 95% band, and the event-time
  * small multiples. Every number comes from event_study.json (eventStudy.ts does the maths). Nothing is a forecast:
- * the words are "historically, on average", and an input outside the data is greyed out and called an extrapolation.
+ * the words are "historically, on average". An input outside the data gets no number and no band, as in the simulator
+ * (Phase 4.7): it says what the data covers. The closest real outages by size are listed either way.
  */
-export function EventStudyPanel({study, meta, prices, mode}: EventStudyPanelProps) {
+export function EventStudyPanel({study, meta, prices, names = NO_NAMES, mode}: EventStudyPanelProps) {
   const trader = mode === 'trader';
   const start = sliderDefaults(study);
   const [outage, setOutage] = useState(start.outage);
   const [gap, setGap] = useState(start.gap);
   const ids = {outage: useId(), gap: useId(), result: useId()};
   const move = fittedMove(study.calculator, outage, gap);
+  const outside = [
+    outsideVolume({events: study.events, range: study.calculator.lost_range_mcmd}, outage, names)?.text,
+    outsideGap(study, move, gap),
+  ].filter((text) => text !== null && text !== undefined);
   const entry = meta.datasets.event_study;
   const last = prices?.series.at(-1);
   const main = study.main;
@@ -599,7 +609,7 @@ export function EventStudyPanel({study, meta, prices, mode}: EventStudyPanelProp
             <>
               {start.note}{' '}
               <button type="button" className="link-button" onClick={() => setGap(start.todayGap)}>
-                Use today&apos;s gap anyway ({signedPp(start.todayGap)})
+                Use today&apos;s gap anyway ({signedPp(start.todayGap)}: no estimate)
               </button>
             </>
           ) : (
@@ -608,28 +618,35 @@ export function EventStudyPanel({study, meta, prices, mode}: EventStudyPanelProp
             </button>
           )}
         </p>
-        <div id={ids.result} className={`move${move.inside ? '' : ' extrapolated'}`} role="status" aria-live="polite">
-          <p className="move-caption">Historically, on average, at the first close after the news</p>
-          <p className="move-number">
-            <span className="num">{signedPct(move.mean)}</span>
-            <span className="move-band">
-              95% band <span className="num">{band(move.low, move.high)}</span>
-            </span>
-          </p>
-          {last && (
-            <p className="move-eur">
-              ≈ <span className="num">{formatSigned(eurMove(move.mean, last.close))}</span> EUR/MWh (band{' '}
-              <span className="num">{formatSigned(eurMove(move.low, last.close))}</span> to{' '}
-              <span className="num">{formatSigned(eurMove(move.high, last.close))}</span>) at the{' '}
-              <span className="num">{last.date}</span> close of <span className="num">{formatEur(last.close)}</span> EUR/MWh:
-              an illustration.
-            </p>
+        <div id={ids.result} className={`move study-move${move.inside ? '' : ' sim-price-outside'}`} role="status" aria-live="polite">
+          {move.inside ? (
+            <>
+              <p className="move-caption">Historically, on average, at the first close after the news</p>
+              <p className="move-number">
+                <span className="num">{signedPct(move.mean)}</span>
+                <span className="move-band">
+                  95% band <span className="num">{band(move.low, move.high)}</span>
+                </span>
+              </p>
+              {last && (
+                <p className="move-eur">
+                  ≈ <span className="num">{formatSigned(eurMove(move.mean, last.close))}</span> EUR/MWh (band{' '}
+                  <span className="num">{formatSigned(eurMove(move.low, last.close))}</span> to{' '}
+                  <span className="num">{formatSigned(eurMove(move.high, last.close))}</span>) at the{' '}
+                  <span className="num">{last.date}</span> close of <span className="num">{formatEur(last.close)}</span> EUR/MWh:
+                  an illustration.
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="move-caption">No price range: the model has no case like this to learn from</p>
+              {outside.map((text) => (
+                <p key={text.simple} className="sim-price-sentence">{trader ? text.trader : text.simple}</p>
+              ))}
+            </>
           )}
-          {!move.inside && (
-            <p className="move-warning">
-              {extrapolationText(study)} ({outsideWhat(study, move)}).
-            </p>
-          )}
+          <ClosestOutages closest={closestOutages(study, outage, names)} trader={trader} />
         </div>
       </div>
       <MoreDetail>

@@ -17,6 +17,7 @@ import {ErrorPanel} from './ui/ErrorPanel';
 import {EventStudyPanel, NorwayPanel, OutagesPanel, PricePanel, StoragePanel} from './ui/panels/Panels';
 import {REDUCED_MOTION, SMALL_SCREEN, useHash, useMediaQuery, useNow} from './ui/hooks';
 import {MethodsPage} from './ui/Methods';
+import {OutlookPanel} from './ui/outlook/OutlookPanel';
 import {useViewMode} from './ui/viewMode';
 import {ViewToggle} from './ui/ViewToggle';
 import {browserStorage} from './ui/storage';
@@ -77,7 +78,7 @@ export default function App() {
   if (state.status === 'loading') return <p className="loading">Loading the network…</p>;
   if (state.status === 'error') return <ErrorPanel files={state.files} />;
   if (route.view === 'methods' && state.data.event_study) {
-    return <MethodsPage study={state.data.event_study} meta={state.data.meta} />;
+    return <MethodsPage study={state.data.event_study} outlook={state.data.price_outlook} meta={state.data.meta} />;
   }
   return (
     <Site
@@ -362,7 +363,10 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
         return (
           <>
             {data.prices && <PricePanel prices={data.prices} mode={mode} />}
-            {data.event_study && <EventStudyPanel study={data.event_study} meta={data.meta} prices={data.prices} mode={mode} />}
+            {data.price_outlook && <OutlookPanel outlook={data.price_outlook} meta={data.meta} mode={mode} />}
+            {data.event_study && (
+              <EventStudyPanel study={data.event_study} meta={data.meta} prices={data.prices} names={mapData.names} mode={mode} />
+            )}
           </>
         );
       case 'simulate':
@@ -456,6 +460,14 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
     },
   };
 
+  /** "Simulation: ... Not live data.", while the map shows a simulation. */
+  const simBanner = simulating && (
+    <p className="sim-banner">
+      <strong>Simulation</strong>
+      {sim.result ? `: ${sim.result.resolved.asset.name} ${sim.result.resolved.mode === 'cut' ? 'offline' : 'run harder'}` : ''}. Not live data.
+    </p>
+  );
+
   return (
     <div className={`site mode-${mode}`}>
       {/* Not a hash link: the hash is the router's (ui/nav/route.ts). */}
@@ -481,6 +493,8 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
         {/* Top left of the map: what it shows today, then how to read it. */}
         <div className="overlay-left">
           <Headline nominations={data.nominations} flows={data.flows} mode={mode} />
+          {/* On a phone the banner follows the headline in this column, so the two cannot overlap however it wraps. */}
+          {smallScreen && simBanner}
           {/* On a phone the map is small: its key folds away, one tap to open. */}
           {smallScreen ? (
             <details className="legend-fold">
@@ -505,12 +519,7 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
             simOverlay={simulating ? simOverlay : undefined}
             onPick={simulating ? pickOnMap : undefined}
           />
-          {simulating && (
-            <p className="sim-banner">
-              <strong>Simulation</strong>
-              {sim.result ? `: ${sim.result.resolved.asset.name} ${sim.result.resolved.mode === 'cut' ? 'offline' : 'run harder'}` : ''}. Not live data.
-            </p>
-          )}
+          {!smallScreen && simBanner}
           {card && (
             <AssetCard
               entry={card}

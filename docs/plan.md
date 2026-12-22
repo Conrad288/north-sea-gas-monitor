@@ -33,7 +33,7 @@ triggers in one hour; fixed in Phase 4.6a) and the 2026-12-13 daily run, where E
 five tries for point ITP-00126, so flows.json was left as it was, storage and prices were committed, and the run
 failed loudly; the next night's run caught up. Two back-to-back hourly dispatches on 2026-12-21 (runs 50790582193,
 50790585168) both ended green (no new data, so the re-run path stayed untouched; it is covered by
-`pipeline/tests` race test).
+`pipeline/tests/test_commit_data.py`).
 
 ## Phase 2: map, outages and storage = MVP (weeks 3–5)
 
@@ -130,6 +130,23 @@ Brief: `data/raw/prompts/phase-4.6-review-fixes.md` (not committed). Report:
       phone the camera centres above the sheet and re-centres when it changes height; peek ends on a clean line
 - [x] The Phase 4.5 browser checks as a Playwright suite in `web/e2e/` (`npm run e2e`), with the simulator's checks
       added, and a CI job on pushes touching `web/` (Phase 4.6d; docs/frontend.md "Browser tests")
+
+## Phase 4.7: price outlook
+
+Brief: `data/raw/prompts/phase-4.7-price-outlook.md` (not committed). Report:
+`data/raw/reports/phase-4.7-price-outlook.md`.
+
+- [x] Forward curve: five candidates probed, none may be shown on the site, so the outlook stops at the current
+      contract's last trading day (Phase 4.7a; docs/data-sources.md "Candidates: TTF forward curve")
+- [x] Specification frozen in docs/analysis.md before any number (Phase 4.7b)
+- [x] `price_outlook.json`: the ranges, a rolling backtest with the Kupiec test, and a storage challenger against
+      "the price stays where it is"; last step of the daily job (Phase 4.7c)
+- [x] "Price outlook" on the Price tab and the methods page (Phase 4.7d; docs/design.md "Price outlook")
+- [x] Left over from 4.6: no number and no band outside the data in the Price section's calculator; the phone's
+      simulation banner no longer overlaps the headline (Phase 4.7d)
+
+**Done when:** the Price tab says how far the price has typically moved, how often such ranges held, and never which
+way the price goes.
 
 ## Phase 5: polish and interview pack (week 10)
 

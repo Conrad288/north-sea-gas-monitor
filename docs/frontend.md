@@ -36,7 +36,7 @@ pipeline/ (Python, GitHub Actions)
    ▼
 data/public/flows.json, meta.json, network.geojson,          committed: the source of truth
             nominations.json, outages.json, storage.json
-            prices.json, event_study.json (optional)
+            prices.json, event_study.json, price_outlook.json (optional)
    │ npm run dev | build  →  "predev" / "prebuild"  →  scripts/copy-data.mjs
    ▼
 web/public/data/*.json                                        gitignored build copy
@@ -69,7 +69,7 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `.nvmrc` | The Node major version CI uses (26, the current LTS). |
 | `tsconfig.json` | TypeScript settings: `strict`, plus `noUncheckedIndexedAccess` (an array lookup may be `undefined`). |
 | `vite.config.ts` | Vite: the React plugin, `base` from `BASE_PATH`, the chunk-size warning limit. |
-| `scripts/copy-data.mjs` | Copies `data/public/*.json` and `network.geojson` into `web/public/data/`; fails if one of the six files the site needs is missing (flows, meta, network, nominations, outages, storage). `prices.json`, `event_study.json` and `simulator_params.json` are optional. |
+| `scripts/copy-data.mjs` | Copies `data/public/*.json` and `network.geojson` into `web/public/data/`; fails if one of the six files the site needs is missing (flows, meta, network, nominations, outages, storage). `prices.json`, `event_study.json`, `price_outlook.json` and `simulator_params.json` are optional. |
 | `scripts/build-geo.mjs` | One-off: builds `public/geo/` from Natural Earth downloads. Not part of the build. |
 | `public/geo/` | The land files and `SOURCE.md` (URLs, version, checksums, what was changed and why). |
 | `src/main.tsx` | Mounts `<App/>` into the page. |
@@ -84,8 +84,8 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/ui/nav/AssetSearch.tsx` | The search box in the top bar (WAI-ARIA combobox: Up, Down, Enter, Escape). |
 | `src/ui/nav/AssetCard.tsx` | The asset card: name and kind, today's nomination (landing points), capacity or "not modelled", outages in force, "Simulate this". |
 | `src/ui/nav/sheet.ts` | The phone's bottom sheet: three heights (as styles.css draws them), the tap cycle and the snap after a drag, the peek height that ends on a clean line (`peekHeight`, from the section's measured blocks), and the map's bottom inset (`mapInsetBottom`: the sheet plus the tab bar). Pure. |
-| `src/data/load.ts` | Fetches each file and checks the fields the site reads; lists every problem it finds. Optional datasets (prices, event_study) are fetched only when meta.json lists them, so a missing one is no 404. `loadSimulatorParams()` fetches simulator_params.json (and checks its graph) only when the simulator opens. |
-| `src/types/contracts.ts` | TypeScript copies of the pydantic models (FlowsFile, NominationsFile, OutagesFile, StorageFile, PricesFile, EventStudyFile, SimulatorParamsFile, MetaFile, NetworkFile). Compile-time only. |
+| `src/data/load.ts` | Fetches each file and checks the fields the site reads; lists every problem it finds. Optional datasets (prices, event_study, price_outlook) are fetched only when meta.json lists them, so a missing one is no 404. `loadSimulatorParams()` fetches simulator_params.json (and checks its graph) only when the simulator opens. |
+| `src/types/contracts.ts` | TypeScript copies of the pydantic models (FlowsFile, NominationsFile, OutagesFile, StorageFile, PricesFile, EventStudyFile, PriceOutlookFile, SimulatorParamsFile, MetaFile, NetworkFile). Compile-time only. |
 | `src/format.ts` | Number and time formats: `67.4` mcm/d, `60.1%`, `680.6 TWh`, `2026-12-08 05:00 UTC`, `2026-12-08 06:00 Oslo`. |
 | `src/map/style.ts` | Every colour, width, radius, ring and particle setting, camera position, and `northSeaView()` (fits the view to the map area). |
 | `src/map/layers.ts` | Pure functions: data → deck.gl layers. Sorts the network, joins flows, traces coastlines; ring, pulse and particle layers. |
@@ -99,10 +99,11 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/sim/flow.ts` | Maximum flow (Edmonds-Karp) with the arcs of a minimum cut: how much gas can go round a cut or out of an uprated field, and what stops more. Pure. |
 | `src/sim/network.ts` | The physical side: the default cut, who loses gas (A-split), rerouting round a cut and an uprate's way out, capacities raised to today's nominations (A-conflict), pipes with no published capacity. Pure. |
 | `src/sim/storage.ts` | The storage side: the loss through LNG cover and the lag to TWh at 11.111 kWh/Sm³, the path against the baseline, the key dates, the arithmetic line. Pure. |
-| `src/sim/price.ts` | The price range β·L + γ·L·G with its band from the covariance, the event study's ranges, the lead sentence. Pure. |
+| `src/sim/price.ts` | The price range β·L + γ·L·G with its band from the covariance, the event study's ranges, the lead sentence; the "Outside the data" words and the closest real outages, shared with the Price section's calculator (`outsideVolume`, `closestOutages`). Pure. |
 | `src/sim/scenario.ts` | The scenario (asset, cut or uprate, size, duration, start, LNG, lag, EU only, baseline), the presets, and the `#sim=` URL both ways. Pure. |
 | `src/sim/simulate.ts` | One scenario in, everything shown out: the defaults filled in, the three results, the flags and the Simple and Trader sentences. Pure. |
 | `src/ui/sim/SimulatorPanel.tsx` | The simulator panel: presets, the asset, the inputs, the result, the flags and the assumptions. |
+| `src/ui/sim/ClosestOutages.tsx` | The closest real outages by size and what the price did after each; used by the simulator and the Price section's calculator. |
 | `src/ui/sim/AssetPicker.tsx` | The asset search: grouped by kind, accents ignored, arrow keys, unmodelled assets with their reason. |
 | `src/ui/sim/SimStorageChart.tsx` | The storage chart with and without the shock, the 5-year band, the shock's days and the key dates. |
 | `src/ui/sim/AssumptionList.tsx` | The assumptions list, compact in the panel and in full on the methods page. |
@@ -127,12 +128,15 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/content/countries.ts` | Country names for ISO codes ("GB" → "UK"). |
 | `src/ui/panels/Panels.tsx` | The five panels (Norway exports, outages, EU storage, TTF, and "What happens to the price?" when meta.json lists event_study: sliders, the fitted move with its band, the event-time charts) and the "pipeline checked" line. Each panel shows its source and as-of; Simple and Trader differ only here and in the headline. |
 | `src/ui/panels/eventStudy.ts` | The event-study panel's maths and words (Phase 3): the fitted move α + βL + γLG and its band from the covariance, the observed-range test, the EUR/MWh illustration, the slider defaults, the lead sentence ("No clear effect" when β's band includes 0), the funnel step names. Pure. |
-| `src/ui/Methods.tsx` | The methods page (`#methods`): how the event study was done, every number from event_study.json. |
+| `src/ui/outlook/outlook.ts` | The price outlook's words (Phase 4.7): the lead sentence ("80% chance" only while the backtest supports it), the horizon names, the ranges as text. Pure. |
+| `src/ui/outlook/OutlookPanel.tsx` | The "Price outlook" block in the Price section: label, lead, fan, ranges, backtest. |
+| `src/ui/outlook/OutlookMethods.tsx` | "Price outlook" on the methods page, generated from price_outlook.json. |
+| `src/ui/Methods.tsx` | The methods page (`#methods`): how the event study was done, every number from event_study.json; then the outlook's and the simulator's sections. |
 | `src/ui/methodsHash.ts` | The methods page's hash, in a module of its own so Panels.tsx and Methods.tsx share it without an import cycle. |
 | `src/ui/panels/plain.ts` | The Simple view's lead sentence for each panel. Pure. |
 | `src/ui/panels/prices.ts` | The TTF day change (EUR/MWh and %, flagged across a contract roll) and the 90-day window. |
 | `src/ui/panels/storage.ts` | The storage sentence ("60.1% full, 19.8 pts below the 5-year average."), `pointsVsAverage` (the one rounding the panel, its Simple sentence and the strip share) and the 12-month window. |
-| `src/ui/charts/Charts.tsx` | The SVG charts (sparkline, storage band, the event study's event-time small multiples) with their crosshair. |
+| `src/ui/charts/Charts.tsx` | The SVG charts (sparkline, storage band, the price outlook's fan, the event study's event-time small multiples) with their crosshair. |
 | `src/ui/charts/paths.ts` | Chart maths: scales, line paths with gaps for nulls, the band shape, a y domain that always holds 0. |
 | `src/ui/hooks.ts` | `useAnimationClock`, `useMediaQuery` (phone width, reduced motion), `useNow` (the clock, each minute), `useHash` (the URL's hash: the methods page and the simulator). |
 | `src/ui/Tooltip.tsx` | `tooltipContent()` (plain-words text for what is under the mouse) and the floating box. |
@@ -386,9 +390,10 @@ the production build: `npm run e2e` builds, Playwright starts `vite preview` on 
 | File | Checks |
 |------|--------|
 | `fixtures.ts` | Shared set-up: tour seen and Simple view unless a test says otherwise, reduced motion, and no page or console error by the end of any test (luma.gl's software-GL notes aside). `open` (a fresh load), `go` (another hash in the same page), `shot` (a screenshot to `e2e/output/screenshots/`). |
-| `fold.spec.ts` | Desktop: each section's lead, main number and main chart above the fold at 1366×768, unscrolled, in both views. |
+| `fold.spec.ts` | Desktop: each section's lead, main number and main chart above the fold at 1366×768, unscrolled, in both views; the price outlook's lead, range and fan too. |
+| `price.spec.ts` | Both: the outlook's label, lead, two ranges and fan, in Simple and Trader; the calculator with no number or band outside the data (size, storage gap) and a band inside; the outlook's tables on the methods page. |
 | `nav.spec.ts` | Desktop: tiles, number keys, the tab keys, Back / Forward / reload, typing in a field, the simulator keeping its scenario, `#methods` and `#sim=` links, a dialog keeping the keys, a tile's as-of, the skip link. |
-| `phone.spec.ts` | Phone: peek shows the lead and cuts no block in two (Today, Storage, Simulate), screenshots at peek and half; a tap cycles the heights, a drag snaps, a new section raises the sheet and moves the map. |
+| `phone.spec.ts` | Phone: peek shows the lead and cuts no block in two (Today, Storage, Simulate), screenshots at peek and half; a tap cycles the heights, a drag snaps, a new section raises the sheet and moves the map; the simulation banner clear of the headline, map key, top bar and sheet at three widths. |
 | `camera.spec.ts` | Desktop: `#storage` and `#price` open on Europe and `#today` on the North Sea, with no other camera target on the way (the map's `data-camera`), with and without reduced motion. |
 | `asset-card.spec.ts` | Both: "/" and the search, the card, a schematic link leading to its pipeline, "Simulate this". |
 | `simulator.spec.ts` | Every preset renders a sentence and its link (desktop); Kollsnes 3 days shows "Outside the data" and no number or band, Nyhamna 2 weeks a band, both the closest real outages (both projects); a `#sim=` link round-trips through the inputs and a reload (desktop). |
@@ -397,7 +402,9 @@ the production build: `npm run e2e` builds, Playwright starts `vite preview` on 
 **Speed.** A fresh page compiles the globe's shaders in software (SwiftShader: no GPU on CI) before its first
 frames, about 10 s on a laptop, so the tests load as few pages as they can and move between sections by the hash.
 Chromium needs `--enable-unsafe-swiftshader` for WebGL without a GPU; `--use-angle=swiftshader` is left out on
-purpose: with it every frame took about 2.4 s instead of 35 ms, and every click waits for frames.
+purpose: with it every frame took about 2.4 s instead of 35 ms, and every click waits for frames. Too many browsers at
+once starve each other: if tests time out on a laptop, run fewer (`npm run e2e -- --workers=4`; the whole suite
+then took 7 min on the laptop).
 
 **Output.** Screenshots, traces of failed tests and the test results go to `web/e2e/output/` (gitignored). In CI
 (`ci.yml`, job `e2e`, on pushes and pull requests that touch `web/`) they are uploaded as an artifact only when a
@@ -436,9 +443,12 @@ five named in docs/design.md.
   or at the closest observed gap with the clamp note when today's is outside the data (Phase 4a: below, above, inside,
   never rounded out of the range), the calculator's β and γ are the main estimate's.
 - `src/ui/panels/eventStudyPanel.test.tsx`: the panel and the methods page rendered to HTML (react-dom/server):
-  "Historically, on average", a band, GIE's credit, no "will", the greyed state exactly when an input is outside the
-  data, the clamp note and "Use today's gap anyway" when today's gap was moved, the three windows in Trader, every robustness and post-hoc row, the frozen rules and the findings lines on the
+  "Historically, on average", a band, GIE's credit, no "will", no number or band exactly when an input is outside the
+  data, the closest real outages, the clamp note and "Use today's gap anyway" when today's gap was moved, the three windows in Trader, every robustness and post-hoc row, the frozen rules and the findings lines on the
   methods page.
+- `src/ui/outlook/outlook.test.tsx`: "80% chance" only when the backtest passes; no range on the last trading day; the
+  label, ranges, credits and no "will" in both views; no line in the fan; every row of the methods tables, with the
+  year columns aligned.
 - `src/ui/panels/storage.test.ts`: the storage sentence (below, above, level, no average); the 12-month window.
 - `src/sim/flow.test.ts`: a textbook maximum flow and its minimum cut; conservation at inner nodes; Infinity as no
   limit behind a finite source; an unreachable sink.
@@ -450,7 +460,8 @@ five named in docs/design.md.
 - `src/sim/storage.test.ts`: the TWh arithmetic, one day's loss per shock day, the lag and a later start, LNG cover,
   an uprate adding gas, the spread shifted with it, the key dates, a shock past the end of the path, never below empty.
 - `src/sim/price.test.ts`: the event study's numbers; β·L + γ·L·G and its band against a hand calculation; "no clear
-  reaction" vs "moved about"; volume and duration outside the data flagged; the gap clamp and its note.
+  reaction" vs "moved about"; volume and duration outside the data flagged; the gap clamp and its note; the
+  Price section's calculator uses the same words and outage.
 - `src/sim/scenario.test.ts`: the `#sim=` URL round-trips every preset and every setting; defaults left out; unknown
   and unmodelled assets refused; values pulled into range; the presets' capacities are capacities.csv's.
 - `src/sim/simulate.test.ts`: EU-only counting, the flags, an unmodelled asset refused with its reason, a start date
@@ -545,6 +556,10 @@ Development only (not in the built site):
 No UI framework, state library or CSS framework.
 
 ## Bundle size
+
+`npm run build` (Phase 4.7): JavaScript 1,381 kB raw, 396.9 kB gzip (390.34 kB main chunk + 6.55 kB WebGL chunk);
+CSS 29.0 kB (6.5 kB gzip). Before Phase 4.7: 393.4 kB gzip (386.83 + 6.55). The outlook block,
+its fan, its methods section and the load check cost 3.5 kB gzip. The limit is 600 kB gzip.
 
 `npm run build` (Phase 4.5): JavaScript 1,359 kB raw, 390.5 kB gzip (384.0 kB main chunk + 6.5 kB WebGL chunk);
 CSS 28.1 kB (6.3 kB gzip). Before Phase 4.5: 385.5 kB gzip (378.95 + 6.55). The tabs, strip, router, search and

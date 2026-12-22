@@ -184,7 +184,7 @@ h = 5) has a β band that includes 0, and every β lies inside the main estimate
 ## Deviations from the frozen spec
 
 None in the estimation: every number in notebooks/03_event_study.ipynb sections 1-6 is the frozen specification as
-written. Three things were found after estimation (2026-12-10). They change no frozen number; each is shown next to
+written. Three things were found after estimation (2026-12-10), and one display rule changed later (note 4). They change no frozen number; each is shown next to
 the frozen result, not instead of it.
 
 1. **One main-sample event is not news (data).** `2020-16-unplanned` (Hammerfest LNG, the September 2020 fire):
@@ -205,6 +205,10 @@ the frozen result, not instead of it.
    (2023-177 on 2023-04-10, 2026-173 on 2026-04-06). At h = 1 both drop out under the complete-case rule (the LSE
    was closed too, so there is no EUA close). At h = 3 and 5 they are in, with windows one real trading day
    shorter. A future version should use ICE Endex's own calendar.
+4. **Outside the data the site shows no number (display only, Phase 4.7, 2026-12-22).** The specification ("The site's
+   number") labels a number outside the observed ranges an extrapolation and greys it out. The Price section now shows
+   none, only what the data covers and the closest real outages, the rule the simulator has had since Phase 4.6
+   (docs/design.md). No estimate changed.
 
 ## Weaknesses
 

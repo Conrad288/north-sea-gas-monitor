@@ -77,7 +77,7 @@ export const eventName = (event: StudyEvent, names: ReadonlyMap<string, string>)
   (event.topology_id !== null ? names.get(event.topology_id) : undefined) ?? event.asset_name;
 
 /** The real outages nearest in size: by distance in first-message volume, then the more recent. */
-export function closestOutages(price: SimPrice, volumeMcmd: number, names: ReadonlyMap<string, string>, count = CLOSEST_COUNT): ClosestOutage[] {
+export function closestOutages(price: Pick<SimPrice, 'events'>, volumeMcmd: number, names: ReadonlyMap<string, string>, count = CLOSEST_COUNT): ClosestOutage[] {
   return price.events
     .map((event) => ({event, distance: Math.abs(event.first_volume_mcmd - volumeMcmd)}))
     .sort((a, b) => a.distance - b.distance || b.event.day0.localeCompare(a.event.day0))
@@ -114,6 +114,24 @@ function outsideSentence(o: Omit<OutsideData, 'text'>): {simple: string; trader:
     trader: `Outside the sample: ${o.side === 'above' ? 'max' : 'min'} expected duration ${one(o.bound)} d (${o.name}, ` +
       `${o.event.day0}); no estimate for ${one(o.input)} d.`,
   };
+}
+
+/**
+ * The same rule for the Price section's calculator (Phase 4.7), from event_study.json alone: null when the size is
+ * inside the sample's range, else the outage at that end (the most recent one, if several share the size).
+ */
+export function outsideVolume(study: {events: StudyEvent[]; range: [number, number]}, volumeMcmd: number,
+  names: ReadonlyMap<string, string> = new Map()): OutsideData | null {
+  const [low, high] = study.range;
+  if (volumeMcmd >= low && volumeMcmd <= high) return null;
+  const side = volumeMcmd > high ? 'above' : 'below';
+  const bound = side === 'above' ? high : low;
+  const event = study.events
+    .filter((e) => e.in_regression)
+    .sort((a, b) => Math.abs(a.first_volume_mcmd - bound) - Math.abs(b.first_volume_mcmd - bound) || b.day0.localeCompare(a.day0))[0];
+  if (!event) return null;
+  const item = {kind: 'volume' as const, side: side as OutsideData['side'], input: volumeMcmd, bound, event, name: eventName(event, names)};
+  return {...item, text: outsideSentence(item)};
 }
 
 export function priceRange(price: SimPrice, volumeMcmd: number, gapPp: number, durationDays: number, gapDate: string,

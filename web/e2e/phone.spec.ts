@@ -57,6 +57,24 @@ test('peek ends on a clean line and shows the lead; half; screenshots', async ({
   }
 });
 
+test('the simulation banner does not overlap the headline or the map key (Phase 4.7)', async ({page}, testInfo) => {
+  // Three widths, because the headline wraps differently; one page.
+  await open(page, '#sim=kollsnes&d=3');
+  const banner = page.locator('.sim-banner');
+  await expect(banner).toContainText('Kollsnes offline');
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({width, height: 844});
+    const b = (await banner.boundingBox())!;
+    for (const other of ['.headline', '.legend-fold > summary', '.topbar', '.side']) {
+      const o = (await page.locator(other).boundingBox())!;
+      const apart = b.y + b.height <= o.y || o.y + o.height <= b.y || b.x + b.width <= o.x || o.x + o.width <= b.x;
+      expect(apart, `${width} px: banner ${JSON.stringify(b)}, ${other} ${JSON.stringify(o)}`).toBe(true);
+    }
+    expect(b.x + b.width, `${width} px: inside the screen`).toBeLessThanOrEqual(width);
+    if (width === 390) await shot(page, testInfo, 'simulate-banner');
+  }
+});
+
 test('a tap cycles the heights, a drag snaps, a new section raises the sheet and moves the map', async ({page}) => {
   await open(page, '');
   const first = await sheetState(page);

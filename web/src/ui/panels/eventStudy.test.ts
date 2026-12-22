@@ -4,11 +4,10 @@ import {
   clampNote,
   closestObservedGap,
   eurMove,
-  extrapolationText,
   fittedMove,
   gapWords,
   leadSentence,
-  outsideWhat,
+  outsideGap,
   sampleYears,
   sliderDefaults,
   stepWords,
@@ -138,11 +137,17 @@ describe('the published event_study.json', () => {
     expect(fittedMove(file.calculator, start.outage, start.gap).gapInside).toBe(true);
     expect(start.note === null).toBe(todayInside);
     if (todayInside) expect(start.gap).toBe(start.todayGap);
-    // Today's gap itself is still an extrapolation when it is outside, and the panel says which input is.
+    // Today's gap itself has no estimate when it is outside, and the panel says what the data covers.
     const today = fittedMove(file.calculator, start.outage, start.todayGap);
     expect(today.gapInside).toBe(todayInside);
-    if (!today.inside) expect(outsideWhat(file, today)).not.toBe('');
-    expect(extrapolationText(file)).toBe(`Outside anything in the ${sampleYears(file)} data: an extrapolation`);
+    expect(outsideGap(file, today, start.todayGap) === null).toBe(todayInside);
+    expect(outsideGap(file, fittedMove(file.calculator, start.outage, start.gap), start.gap)).toBeNull();
+    const far = outsideGap(file, fittedMove(file.calculator, start.outage, -40), -40)!;
+    expect(far.simple).toBe(
+      `Outside the data: in the sample, EU storage was between ${Math.abs(low).toFixed(1)} points below and ${high.toFixed(1)} points ` +
+        "above its 5-year average. The model can't say what an outage would do with storage 40.0 points below its 5-year average.",
+    );
+    expect(far.trader).toContain('no estimate at −40.0 pp');
     expect(sampleYears(file)).toMatch(/^\d{4}–\d{4}$/);
   });
 

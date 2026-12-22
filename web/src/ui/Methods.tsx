@@ -2,11 +2,12 @@
 // estimate, count and date on it comes from event_study.json (and meta.json for the credit), so the page cannot
 // drift from the data. The prose says what each number is; docs/analysis.md has the full frozen specification.
 import {useEffect, useRef} from 'react';
-import type {Estimate, EventStudyFile, MetaFile} from '../types/contracts';
+import type {Estimate, EventStudyFile, MetaFile, PriceOutlookFile} from '../types/contracts';
 import {formatSigned} from '../format';
 import {EventTimeCharts} from './charts/Charts';
 import {EVENT_TIME_TITLES} from './panels/Panels';
 import {betaUnit, coefficientCell, leadSentence, sampleYears, signedPp, stepWords} from './panels/eventStudy';
+import {OutlookMethods} from './outlook/OutlookMethods';
 import {SimulatorMethods} from './sim/SimulatorMethods';
 
 const REPO = 'https://github.com/Conrad288/north-sea-gas-monitor';
@@ -61,7 +62,7 @@ function EstimateTable({rows, caption, showNote = true}: {rows: Estimate[]; capt
   );
 }
 
-export function MethodsPage({study, meta}: {study: EventStudyFile; meta: MetaFile}) {
+export function MethodsPage({study, outlook, meta}: {study: EventStudyFile; outlook: PriceOutlookFile | null; meta: MetaFile}) {
   const heading = useRef<HTMLHeadingElement>(null);
   // A new page for a screen reader: move focus to its title (and to the top) when it opens.
   useEffect(() => {
@@ -192,8 +193,8 @@ export function MethodsPage({study, meta}: {study: EventStudyFile; meta: MetaFil
         its band comes from the covariance of the three. The data covers outages of{' '}
         <span className="num">{calc.lost_range_mcmd[0].toFixed(0)}–{calc.lost_range_mcmd[1].toFixed(0)}</span> mcm/d and
         storage from <span className="num">{signedPp(calc.gap_range_pp[0])}</span> to{' '}
-        <span className="num">{signedPp(calc.gap_range_pp[1])}</span> against normal; outside that the panel greys the
-        number out. On gas day <span className="num">{calc.today_gap_day}</span> EU storage was{' '}
+        <span className="num">{signedPp(calc.gap_range_pp[1])}</span> against normal; outside that the panel shows no
+        number, only the closest real outages. On gas day <span className="num">{calc.today_gap_day}</span> EU storage was{' '}
         <span className="num">{signedPp(calc.today_gap_pp)}</span> against normal.
       </p>
 
@@ -322,6 +323,7 @@ export function MethodsPage({study, meta}: {study: EventStudyFile; meta: MetaFil
         Code: <a href={`${REPO}/blob/main/pipeline/analysis/event_study.py`} target="_blank" rel="noreferrer">pipeline/analysis/event_study.py</a>{' '}
         and <a href={`${REPO}/blob/main/notebooks/03_event_study.ipynb`} target="_blank" rel="noreferrer">notebooks/03_event_study.ipynb</a>.
       </p>
+      {outlook && <OutlookMethods outlook={outlook} meta={meta} />}
       <SimulatorMethods meta={meta} />
       <p className="methods-back">
         <a href="#">← Back to the map</a>

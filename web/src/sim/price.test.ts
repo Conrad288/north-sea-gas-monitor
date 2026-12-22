@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import type {SimPrice} from '../types/contracts';
 import {realEventStudy, realSimulatorParams} from '../test/realData';
 import {formatSigned} from '../format';
-import {CLOSEST_COUNT, closestOutages, priceRange, sampleYears} from './price';
+import {CLOSEST_COUNT, closestOutages, outsideVolume, priceRange, sampleYears} from './price';
 
 const params = realSimulatorParams();
 const price = params.price;
@@ -90,6 +90,23 @@ describe('priceRange', () => {
     expect(result.gapNote).toContain(`is lower than anything in ${sampleYears(price)}`);
     expect(result.gapNote).toContain('10 Dec 2026');
     expect(priceRange(price, 50, gLow + 1, 3, 'x').gapNote).toBeNull();
+  });
+});
+
+describe('outsideVolume (the Price section\'s calculator)', () => {
+  const study = {events: realEventStudy().events, range: realEventStudy().calculator.lost_range_mcmd};
+
+  it('names the same outage in the same words as the simulator, above and below', () => {
+    for (const volume of [high + 34, low - 2]) {
+      const simulator = priceRange(price, volume, 0, midDuration, '2026-12-08', names).outside[0]!;
+      const calculator = outsideVolume(study, volume, names)!;
+      expect(calculator.event.event_id).toBe(simulator.event.event_id);
+      expect(calculator.text).toEqual(simulator.text);
+    }
+  });
+
+  it('is null anywhere inside the data, both ends included', () => {
+    for (const volume of [low, (low + high) / 2, high]) expect(outsideVolume(study, volume, names)).toBeNull();
   });
 });
 

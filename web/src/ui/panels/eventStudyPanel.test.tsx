@@ -29,12 +29,15 @@ describe('EventStudyPanel', () => {
     });
   }
 
-  it('opens on a gap the data saw: greyed only if the median outage is outside, and the clamp note when needed', () => {
+  it('opens on a gap the data saw: a number only if the median outage is inside, and the clamp note when needed', () => {
     const start = sliderDefaults(study);
     const inside = fittedMove(study.calculator, start.outage, start.gap).inside;
     const html = renderToStaticMarkup(<EventStudyPanel study={study} meta={meta} prices={null} mode="simple" />);
-    expect(html.includes('move extrapolated')).toBe(!inside);
-    expect(text(html).includes('an extrapolation')).toBe(!inside);
+    expect(html.includes('sim-price-outside')).toBe(!inside);
+    expect(text(html).includes('Outside the data:')).toBe(!inside);
+    expect(text(html).includes('95% band')).toBe(inside);
+    // Phase 4.7: the closest real outages are listed either way, as in the simulator.
+    expect(text(html)).toContain('Closest real outages by size, 3');
     // Phase 4a: today's gap outside the data -> the closest observed case, said in a visible note.
     if (start.note) {
       expect(text(html)).toContain(start.note);
@@ -52,7 +55,7 @@ describe('EventStudyPanel', () => {
 });
 
 describe('MethodsPage', () => {
-  const words = text(renderToStaticMarkup(<MethodsPage study={study} meta={meta} />));
+  const words = text(renderToStaticMarkup(<MethodsPage study={study} outlook={null} meta={meta} />));
 
   it('shows the freeze, every robustness and post-hoc row, the placebo, the permutation and the power', () => {
     expect(words).toContain(study.frozen_on);

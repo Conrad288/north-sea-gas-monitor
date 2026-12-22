@@ -1,11 +1,11 @@
 // The small charts, as plain SVG: a 90-day sparkline (Norway measured flow, TTF closes), EU storage against its
-// 5-year band, and the event study's event-time small multiples (Phase 3).
+// 5-year band, the price outlook's fan (Phase 4.7) and the event study's event-time small multiples (Phase 3).
 // The maths (scales, paths with gaps) is in paths.ts. Both charts have a crosshair: move the pointer over the chart,
 // or focus it (Tab) and use the arrow keys, and the readout line above it shows that day's values.
 import {useState, type KeyboardEvent, type PointerEvent, type ReactNode} from 'react';
-import type {EventTimeCurve, StoragePoint} from '../../types/contracts';
+import type {EventTimeCurve, OutlookFanPoint, OutlookLevel, StoragePoint} from '../../types/contracts';
 import {bandPath, extent, linear, linePath, nearestIndex, zeroDomain, type Series} from './paths';
-import {formatPct, formatSigned} from '../../format';
+import {formatDay, formatEur, formatPct, formatSigned} from '../../format';
 
 /** Chart width in SVG units = the panel's inner width in pixels, so 1 unit = 1 px and strokes stay crisp. */
 export const WIDTH = 292;
@@ -174,6 +174,86 @@ export function StorageChart({points}: {points: StoragePoint[]}) {
         <span><i className="key-line key-gas" />EU % full</span>
         <span><i className="key-line key-reference" />5-year average</span>
         <span><i className="key-band" />5-year range (min–max)</span>
+      </div>
+    </figure>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// Price outlook (Phase 4.7): the 50, 80 and 95% ranges from the last close to the contract's last trading day
+// ------------------------------------------------------------------------------------------------------------
+
+const FAN_LEVELS: OutlookLevel[] = [95, 80, 50]; // widest first, so the narrower ones are drawn on top
+
+interface OutlookFanProps {
+  /** The last close, EUR/MWh: where the fan starts. */
+  close: number;
+  closeDate: string;
+  /** price_outlook.json's fan: one point per trading day after the close. */
+  fan: OutlookFanPoint[];
+}
+
+/**
+ * Three shaded ranges opening from the last close. There is no line through the middle on purpose: a line would read
+ * as a forecast, and the outlook has no direction (docs/design.md, "Price outlook").
+ */
+export function OutlookFan({close, closeDate, fan}: OutlookFanProps) {
+  const height = 66;
+  const pad = {top: 6, right: 8, bottom: 6, left: 44};
+  // Day 0 is the close itself: every range starts there with no width.
+  const at = (level: OutlookLevel, end: 'low' | 'high') => [close, ...fan.map((p) => p.bands.find((b) => b.level === level)![end])];
+  const days = [closeDate, ...fan.map((p) => p.date)];
+  const [low, high] = extent([...at(95, 'low'), ...at(95, 'high')])!;
+  const x = linear([0, days.length - 1], [pad.left, WIDTH - pad.right]);
+  const y = linear([low, high], [height - pad.bottom, pad.top]);
+  const {active, svgProps} = useCrosshair(days.length, x);
+  const range = (i: number, level: OutlookLevel) => `${formatEur(at(level, 'low')[i]!)}–${formatEur(at(level, 'high')[i]!)}`;
+  const last = days.length - 1;
+
+  return (
+    <figure className="chart outlook-fan">
+      <Readout>
+        {active === null ? (
+          <>From the last close, EUR/MWh</>
+        ) : active === 0 ? (
+          <><span className="num">{closeDate}</span> · close <span className="num">{formatEur(close)}</span></>
+        ) : (
+          <>
+            <span className="num">{days[active]!.slice(5)}</span> · 80% <span className="num">{range(active, 80)}</span> · 95%{' '}
+            <span className="num">{range(active, 95)}</span>
+          </>
+        )}
+      </Readout>
+      <svg
+        viewBox={`0 0 ${WIDTH} ${height}`}
+        role="img"
+        aria-label={
+          `Range of the TTF close from ${formatDay(closeDate)} (${formatEur(close)} EUR/MWh) to ${formatDay(days[last]!)}: ` +
+          `by then 50% ${range(last, 50)}, 80% ${range(last, 80)}, 95% ${range(last, 95)} EUR/MWh`
+        }
+        {...svgProps}
+      >
+        {[low, close, high].map((tick) => (
+          <g key={tick}>
+            <line className="chart-grid" x1={pad.left} x2={tick === close ? pad.left + 4 : WIDTH - pad.right} y1={y(tick)} y2={y(tick)} />
+            <text className="chart-tick" x={pad.left - 6} y={y(tick)} dy="0.35em" textAnchor="end">{formatEur(tick)}</text>
+          </g>
+        ))}
+        {FAN_LEVELS.map((level) => (
+          <path key={level} className={`fan-band fan-${level}`} d={bandPath(at(level, 'low'), at(level, 'high'), x, y)} />
+        ))}
+        {active !== null && <line className="chart-crosshair" x1={x(active)} x2={x(active)} y1={pad.top} y2={height - pad.bottom} />}
+        <EndDot cx={x(0)} cy={y(close)} className="chart-gas-fill" />
+      </svg>
+      <div className="chart-axis">
+        <span>{closeDate}</span>
+        <span>{days[last]}</span>
+      </div>
+      <div className="chart-legend">
+        <span><i className="key-dot" />last close</span>
+        {[...FAN_LEVELS].reverse().map((level) => (
+          <span key={level}><i className={`key-band key-fan-${level}`} />{level}%</span>
+        ))}
       </div>
     </figure>
   );

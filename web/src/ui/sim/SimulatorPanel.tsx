@@ -8,7 +8,6 @@ import {useEffect, useId, useRef, useState, type ReactNode} from 'react';
 import type {MetaFile, SimulatorParamsFile} from '../../types/contracts';
 import {LIMITS, PRESETS, defaultScenario, encodeScenario, type Preset, type Scenario} from '../../sim/scenario';
 import type {Flag, SimResult} from '../../sim/simulate';
-import type {PriceResult} from '../../sim/price';
 import {formatDay, formatSigned} from '../../format';
 import {AsOf, Panel} from '../panels/Panels';
 import {band} from '../panels/eventStudy';
@@ -17,6 +16,7 @@ import type {ViewMode} from '../viewMode';
 import {AssetPicker, KIND_LABELS} from './AssetPicker';
 import {SimStorageChart} from './SimStorageChart';
 import {AssumptionList} from './AssumptionList';
+import {ClosestOutages} from './ClosestOutages';
 
 export type SimLoad = {status: 'loading'} | {status: 'error'; message: string} | {status: 'ready'; params: SimulatorParamsFile};
 
@@ -284,27 +284,6 @@ function ResultLead({result, trader}: {result: SimResult; trader: boolean}) {
   );
 }
 
-/**
- * The closest real outages by size (Phase 4.6): what the front-month actually did after each, from event_study.json's
- * events. Shown under the range, or in its place outside the data.
- */
-function ClosestOutages({price, trader}: {price: PriceResult; trader: boolean}) {
-  if (!price.closest.length) return null;
-  return (
-    <div className="sim-closest">
-      <p className="move-caption">Closest real outages by size, {price.closest.length} of the event study&apos;s sample</p>
-      <ul>
-        {price.closest.map((c) => (
-          <li key={c.event.event_id}>
-            <span className="num">{trader ? c.event.day0 : formatDay(c.event.day0)}</span> · {c.name} ·{' '}
-            <span className="num">{Math.round(c.event.first_volume_mcmd * 10) / 10} mcm/d</span>: {trader ? c.text.trader : c.text.simple}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function Results({result, params, trader, fromSnapshot}: {result: SimResult; params: SimulatorParamsFile; trader: boolean; fromSnapshot: string[]}) {
   const {physical, storage, price} = result;
   const cut = physical.mode === 'cut';
@@ -401,7 +380,7 @@ function Results({result, params, trader, fromSnapshot}: {result: SimResult; par
               γ <span className="num">{params.price.gamma.toFixed(4)}</span>, HC3 covariance, t = <span className="num">{params.price.t_critical.toFixed(2)}</span>.
             </p>
           )}
-          <ClosestOutages price={price} trader={trader} />
+          <ClosestOutages closest={price.closest} trader={trader} />
         </div>
       ) : price ? (
         <div className="move sim-price sim-price-outside">
@@ -409,7 +388,7 @@ function Results({result, params, trader, fromSnapshot}: {result: SimResult; par
           {price.outside.map((o) => (
             <p key={o.kind} className="sim-price-sentence">{trader ? o.text.trader : o.text.simple}</p>
           ))}
-          <ClosestOutages price={price} trader={trader} />
+          <ClosestOutages closest={price.closest} trader={trader} />
         </div>
       ) : (
         <p className="panel-detail">No price range: the event study looked at outages only.</p>

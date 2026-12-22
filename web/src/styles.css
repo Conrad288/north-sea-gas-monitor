@@ -1446,6 +1446,94 @@ main {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
+   Price outlook (Phase 4.7): the ranges as numbers, and the fan. One hue, darker where the ranges overlap.
+   --------------------------------------------------------------------------------------------------------------- */
+
+.outlook-label {
+  font-size: var(--fs-4);
+  color: var(--text-2);
+}
+
+.outlook-lead {
+  font-size: var(--fs-3); /* one step smaller than the other leads: a longer sentence, and it must fit above the fold */
+}
+
+.outlook-lead .num {
+  font-weight: 600;
+}
+
+.outlook-ranges {
+  margin: 8px 0 4px;
+}
+
+.outlook-ranges td {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.outlook-ranges td.outlook-none {
+  color: var(--text-2);
+  white-space: normal;
+}
+
+.outlook-date {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.outlook-after {
+  margin-top: 8px;
+}
+
+.outlook-fan .chart-legend {
+  margin-top: 0;
+}
+
+.fan-band {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 0.75;
+  stroke-opacity: 0.6;
+}
+
+.fan-95 {
+  fill-opacity: 0.16;
+}
+
+.fan-80 {
+  fill-opacity: 0.22;
+}
+
+.fan-50 {
+  fill-opacity: 0.34;
+}
+
+/* The legend's swatches: each level's colour as drawn, over the wider ranges under it. */
+.key-fan-95 {
+  background: rgba(77, 208, 225, 0.16);
+  outline: 1px solid rgba(77, 208, 225, 0.6);
+}
+
+.key-fan-80 {
+  background: rgba(77, 208, 225, 0.34);
+  outline: 1px solid rgba(77, 208, 225, 0.6);
+}
+
+.key-fan-50 {
+  background: rgba(77, 208, 225, 0.57);
+  outline: 1px solid rgba(77, 208, 225, 0.6);
+}
+
+.key-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
    What happens to the price? (Phase 3): sliders, the fitted move and the event-time small multiples
    --------------------------------------------------------------------------------------------------------------- */
 
@@ -1527,23 +1615,6 @@ main {
 
 .move-eur .num {
   white-space: nowrap; /* never break a date or a price at its hyphen or sign */
-}
-
-/* An input outside the data: the number is greyed out, and the line under it says why. */
-.move.extrapolated {
-  border-left-color: var(--reference);
-}
-
-.move.extrapolated .move-number > .num,
-.move.extrapolated .move-band,
-.move.extrapolated .move-eur {
-  color: var(--muted);
-}
-
-.move-warning {
-  margin-top: 6px !important;
-  font-size: var(--fs-4);
-  color: var(--text);
 }
 
 .estimate-table {
@@ -2455,14 +2526,11 @@ main {
 }
 
 @media (max-width: 767px) {
-  /* On a phone the headline sits above the map, so the top of the map is free and the landing points are not. */
+  /* On a phone the banner is in the column under the headline (App.tsx), not over the map's bottom, where the sheet is. */
   .sim-banner {
-    top: 8px;
-    bottom: auto;
-    left: 50%;
+    position: static;
+    transform: none;
     white-space: normal;
-    width: max-content;
-    max-width: calc(100% - 24px);
   }
 
   .sim-asset-list,
