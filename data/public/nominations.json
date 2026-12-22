@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-22T10:23:56Z",
-  "as_of": "2026-12-22T10:23:10Z",
+  "generated_at": "2026-12-22T13:23:56Z",
+  "as_of": "2026-12-22T13:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-22",
-  "updated_at": "2026-12-22T10:23:10Z",
+  "updated_at": "2026-12-22T13:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -62,7 +62,7 @@
       "name": "Easington",
       "gassco_name": "Exit Nomination Easington (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 58.5,
+      "nomination_mcmd": 58.4,
       "in_norway_total": true,
       "note": null
     },
@@ -97,6 +97,6 @@
       "note": "Field injection points and Norwegian exit points (Gassco, Principles for publication on umm.gassco.no). Not exported."
     }
   ],
-  "ncs_total_mcmd": 333.3,
-  "norway_total_mcmd": 313.79
+  "ncs_total_mcmd": 333.2,
+  "norway_total_mcmd": 313.69
 }
