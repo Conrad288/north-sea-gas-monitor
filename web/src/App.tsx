@@ -531,7 +531,12 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
             />
           )}
           <MapSummaryText summary={summary} />
-          <div className="map-tools">
+          {/* On a phone the button stays 8 px above the sheet. At full height the sheet hides the map, and the button too,
+              so the keyboard cannot reach a control nobody can see. */}
+          <div
+            className="map-tools"
+            style={!smallScreen ? undefined : insetBottom === null ? {visibility: 'hidden'} : {bottom: insetBottom + 8}}
+          >
             <MapTable summary={summary} />
           </div>
         </section>

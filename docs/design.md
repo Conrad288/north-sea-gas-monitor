@@ -499,7 +499,8 @@ is a sheet over its bottom at three heights: peek (the section's title line and 
 half, and full. Peek ends on a clean line (Phase 4.6): it stops under the last block that fits whole, so a chart is
 shown whole or not at all, never cut through its labels. The camera centres its target in the map above the sheet
 and the tab bar, and re-centres it when the sheet changes height between peek and half; at half every landing point
-of the Today, Storage, Price and Simulate views stays above the sheet (tested on three phone sizes). The simulation banner sits in the column
+of the Today, Storage, Price and Simulate views stays above the sheet (tested on three phone sizes). "View as table" stays 8 px above the
+sheet and is hidden with the map at full height. The simulation banner sits in the column
 under the headline (Phase 4.7; it used to be drawn over it). The handle is a button ("Section panel: lead only. Show more"): a tap or Enter cycles the heights, a drag
 snaps to the nearest. The tabs are a bar along the bottom with icons over their labels, the strip a row that scrolls
 sideways, and the legend folds behind "Map key" so the map keeps its space. Picking an outage or an asset lowers the

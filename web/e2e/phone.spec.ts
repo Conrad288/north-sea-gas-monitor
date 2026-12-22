@@ -75,6 +75,35 @@ test('the simulation banner does not overlap the headline or the map key (Phase 
   }
 });
 
+test('"View as table" is clear of the sheet at peek and half, and hidden at full', async ({page}, testInfo) => {
+  await open(page, '#price');
+  const button = page.getByRole('button', {name: 'View as table'});
+  for (const [hash, name] of [['#price', 'price'], ['#storage', 'storage']] as const) {
+    await go(page, hash);
+    for (const height of ['peek', 'half'] as const) {
+      await tapTo(page, height);
+      // Polled: the sheet's height is animated without reduced motion, and peek is measured after a section opens.
+      await expect.poll(async () => {
+        const b = (await button.boundingBox())!;
+        const side = (await page.locator('.side').boundingBox())!;
+        return Math.round(side.y - (b.y + b.height));
+      }, `${name}, ${height}: px between the button and the sheet`).toBeGreaterThanOrEqual(4);
+      // On top at its own four corners and centre: nothing covers it.
+      expect(await button.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return [[r.left + 3, r.top + 3], [r.right - 3, r.top + 3], [r.left + 3, r.bottom - 3], [r.right - 3, r.bottom - 3], [r.left + r.width / 2, r.top + r.height / 2]]
+          .every(([x, y]) => document.elementFromPoint(x!, y!) === el);
+      }), `${name}, ${height}: the whole button can be tapped`).toBe(true);
+      if (name === 'price') await shot(page, testInfo, `view-as-table-${height}`);
+    }
+  }
+  await button.tap();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await tapTo(page, 'full');
+  await expect(button).toBeHidden();
+});
+
 test('a tap cycles the heights, a drag snaps, a new section raises the sheet and moves the map', async ({page}) => {
   await open(page, '');
   const first = await sheetState(page);

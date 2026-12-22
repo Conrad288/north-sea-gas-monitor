@@ -2016,8 +2016,7 @@ main {
   }
 
   .map-tools {
-    left: 8px;
-    bottom: calc(184px + 8px);
+    left: 8px; /* its bottom follows the sheet's height (App.tsx) */
   }
 
   .asset-card {
