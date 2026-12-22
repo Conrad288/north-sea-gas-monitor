@@ -452,6 +452,134 @@ export interface PricesFile {
 }
 
 // ------------------------------------------------------------------------------------------------------------
+// price_outlook.json (Phase 4.7; docs/analysis.md, "Price outlook: frozen specification")
+// ------------------------------------------------------------------------------------------------------------
+
+export type OutlookLevel = 50 | 80 | 95;
+export type OutlookHorizonId = '5d' | 'expiry';
+
+/** pydantic `OutlookBand`: one interval, EUR/MWh. */
+export interface OutlookBand {
+  level: OutlookLevel;
+  low: number;
+  high: number;
+}
+
+/** pydantic `OutlookHorizon`: h, target_date and bands are given together, or a reason why there is no range. */
+export interface OutlookHorizon {
+  id: OutlookHorizonId;
+  label: string;
+  /** Trading days after the last close. */
+  h: number | null;
+  target_date: string | null;
+  /** 50, 80, 95, nested; empty without h. */
+  bands: OutlookBand[];
+  unavailable_reason: string | null;
+}
+
+/** pydantic `OutlookFanPoint`: the range on one future trading day. */
+export interface OutlookFanPoint {
+  date: string;
+  h: number;
+  bands: OutlookBand[];
+}
+
+/** pydantic `BacktestRow`: one interval at one horizon over the rolling-origin backtest. */
+export interface BacktestRow {
+  horizon: OutlookHorizonId;
+  level: OutlookLevel;
+  /** All origins (their windows overlap). */
+  n: number;
+  hits: number;
+  /** hits / n, 0 to 1. */
+  coverage: number;
+  /** EUR/MWh. */
+  mean_width: number;
+  /** Non-overlapping origins, for the Kupiec test. */
+  n_test: number;
+  hits_test: number;
+  kupiec_lr: number;
+  kupiec_p: number;
+  /** kupiec_p >= 0.05. */
+  passes: boolean;
+  by_year: {year: number; n: number; coverage: number}[];
+}
+
+/** pydantic `ChallengerRow`: the storage challenger against the random walk, out of sample. */
+export interface ChallengerRow {
+  horizon: OutlookHorizonId;
+  n: number;
+  first_origin: string;
+  last_origin: string;
+  /** Mean squared error of the log return, %^2. */
+  mse_challenger: number;
+  mse_random_walk: number;
+  ratio: number;
+  /** Diebold-Mariano: positive when the challenger did worse. */
+  dm_stat: number;
+  dm_p: number;
+  nw_lag: number;
+  lower_loss: boolean;
+  dm_rejects: boolean;
+  last_fit: {gap: number; gap_change_20d: number; n: number};
+}
+
+/** pydantic `PriceOutlookFile`: data/public/price_outlook.json (optional: the outlook block hides without it). */
+export interface PriceOutlookFile {
+  generated_at: UtcDatetime;
+  /** The last close's trading day at 00:00 UTC. */
+  as_of: UtcDatetime;
+  title: 'Price outlook: a range, not a prediction or advice';
+  frozen_on: string;
+  frozen_spec_commit: string;
+  spec: string[];
+  not_claimed: string[];
+  close_date: string;
+  /** EUR/MWh: the range's centre. */
+  close: number;
+  contract: {
+    started_on: string;
+    /** "2027-01". */
+    delivery_month: string;
+    /** "January 2027". */
+    label: string;
+    expected_last_trading_day: string;
+    trading_days_left: number;
+  };
+  volatility: {
+    lam: 0.94;
+    daily_pct: number;
+    annualized_pct: number;
+    realized_3m_annualized_pct: number;
+    n_standardized: number;
+    quantiles: {p: number; z: number}[];
+  };
+  /** 5d, then expiry. */
+  horizons: OutlookHorizon[];
+  /** Every trading day from the next one to the expiry horizon's target date. */
+  fan: OutlookFanPoint[];
+  backtest: {
+    start: string;
+    first_origin: string;
+    last_origin: string;
+    n_without_history: number;
+    /** 5d 50/80/95, then expiry 50/80/95. */
+    rows: BacktestRow[];
+  };
+  challenger: {
+    rule: string;
+    rows: ChallengerRow[];
+    shown: boolean;
+    verdict: string;
+    /** Only when shown. */
+    forecasts: {horizon: OutlookHorizonId; log_return_pct: number; price: number}[] | null;
+  };
+  /** No free source the site may show (docs/data-sources.md). */
+  forward_curve: null;
+  forward_curve_reason: string;
+}
+
+// ------------------------------------------------------------------------------------------------------------
 // flows.json
 // ------------------------------------------------------------------------------------------------------------
 

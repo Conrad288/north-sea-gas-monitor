@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T13:23:56Z",
+  "generated_at": "2026-12-22T13:57:56Z",
   "checked_at": "2026-12-22T03:31:21Z",
   "outages_checked_at": "2026-12-22T13:23:57Z",
   "datasets": {
@@ -48,6 +48,12 @@
       "as_of": "2026-12-21T05:00:00Z",
       "source_url": "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/pipeline/config/capacities.csv",
       "credit": "Capacities and nominations: Gassco · Storage: Data: GIE (Gas Infrastructure Europe) AGSI+ · Price range: the event study on this site"
+    },
+    "price_outlook": {
+      "name": "TTF price outlook (a range, not a prediction)",
+      "as_of": "2026-12-21T00:00:00Z",
+      "source_url": "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/docs/analysis.md",
+      "credit": "TTF prices: Yahoo Finance (TTF=F), unofficial · Storage gap: Data: GIE (Gas Infrastructure Europe) AGSI+"
     }
   }
 }

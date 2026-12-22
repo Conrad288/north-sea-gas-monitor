@@ -13,6 +13,7 @@ import type {
   NetworkFile,
   NominationsFile,
   OutagesFile,
+  PriceOutlookFile,
   PricesFile,
   SimulatorParamsFile,
   StorageFile,
@@ -120,6 +121,12 @@ export function checkMeta(data: unknown): string[] {
   if (eventStudy !== undefined) {
     if (!isObject(eventStudy)) p.push('datasets.event_study: should be an object');
     else for (const key of ['name', 'as_of', 'source_url', 'credit']) expectField(p, 'datasets.event_study.', eventStudy, key, isString, 'a string');
+  }
+  // Phase 4.7's price outlook: Yahoo's unofficial label and GIE's credit (the challenger's storage gap) come with it.
+  const outlook = data.datasets.price_outlook;
+  if (outlook !== undefined) {
+    if (!isObject(outlook)) p.push('datasets.price_outlook: should be an object');
+    else for (const key of ['name', 'as_of', 'source_url', 'credit']) expectField(p, 'datasets.price_outlook.', outlook, key, isString, 'a string');
   }
   // Phase 4's simulator inputs: the storage path is AGSI+ data, so GIE's credit comes with it.
   const simulator = data.datasets.simulator_params;
@@ -269,6 +276,8 @@ export interface SiteData {
   prices: PricesFile | null;
   /** Optional: Phase 3's event study, null when meta.json does not list an "event_study" dataset. */
   event_study: EventStudyFile | null;
+  /** Optional: Phase 4.7's price outlook, null when meta.json does not list a "price_outlook" dataset. */
+  price_outlook: PriceOutlookFile | null;
   /** The world at 1:50m with the North Sea box cut out. */
   land50m: BaseGeoFile;
   /** The North Sea box at 1:10m. */
@@ -331,6 +340,7 @@ async function fetchChecked(path: string, check: (data: unknown) => string[]): P
 const OPTIONAL = {
   prices: {path: 'data/prices.json', check: checkPrices},
   event_study: {path: 'data/event_study.json', check: checkEventStudy},
+  price_outlook: {path: 'data/price_outlook.json', check: checkPriceOutlook},
 } as const;
 
 const isNumberPair: Check = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => isNumber(n));
@@ -525,6 +535,65 @@ export function checkSimulatorParams(data: unknown): string[] {
     if (!isObject(a)) return void p.push(`assumptions[${i}]: not an object`);
     for (const key of ['id', 'label', 'value', 'detail', 'source']) expectField(p, `assumptions[${i}].`, a, key, isString, 'a string');
   });
+  return firstFew(p);
+}
+
+/** price_outlook.json (pydantic PriceOutlookFile): the outlook block and its methods section. Optional, like prices.json. */
+export function checkPriceOutlook(data: unknown): string[] {
+  if (!isObject(data)) return ['is not a JSON object'];
+  const p: string[] = [];
+  for (const key of ['as_of', 'title', 'frozen_on', 'frozen_spec_commit', 'close_date', 'forward_curve_reason']) {
+    expectField(p, '', data, key, isString, 'a string');
+  }
+  expectField(p, '', data, 'close', isNumber, 'a number (EUR/MWh)');
+  for (const key of ['spec', 'not_claimed']) expectField(p, '', data, key, isStringList, 'a list of sentences');
+  const block = (key: string, strings: string[], numbers: string[]) => {
+    const value = data[key];
+    if (!isObject(value)) return void p.push(`${key}: missing`);
+    for (const k of strings) expectField(p, `${key}.`, value, k, isString, 'a string');
+    for (const k of numbers) expectField(p, `${key}.`, value, k, isNumber, 'a number');
+  };
+  block('contract', ['label', 'started_on', 'expected_last_trading_day'], ['trading_days_left']);
+  block('volatility', [], ['lam', 'daily_pct', 'annualized_pct', 'realized_3m_annualized_pct', 'n_standardized']);
+  block('backtest', ['start', 'first_origin', 'last_origin'], ['n_without_history']);
+  block('challenger', ['rule', 'verdict'], []);
+  const bands = (path: string, value: unknown) => {
+    const levels = Array.isArray(value) ? value.map((b) => (isObject(b) && isNumber(b.low) && isNumber(b.high) ? b.level : null)) : [];
+    if (levels.join() !== '50,80,95') p.push(`${path}: should be the 50, 80 and 95% bands`);
+  };
+  const horizons = data.horizons;
+  if (!Array.isArray(horizons) || horizons.map((h) => (isObject(h) ? h.id : null)).join() !== '5d,expiry') {
+    p.push('horizons: should be 5d, then expiry');
+  } else {
+    horizons.forEach((h: Record<string, unknown>, i) => {
+      if (h.h === null) return void expectField(p, `horizons[${i}].`, h, 'unavailable_reason', isString, 'a reason');
+      expectField(p, `horizons[${i}].`, h, 'h', isNumber, 'a number or null');
+      expectField(p, `horizons[${i}].`, h, 'target_date', isString, 'a date string');
+      bands(`horizons[${i}].bands`, h.bands);
+    });
+  }
+  if (!Array.isArray(data.fan)) p.push('fan: missing or not a list');
+  else {
+    data.fan.forEach((point: unknown, i) => {
+      if (!isObject(point)) return void p.push(`fan[${i}]: not an object`);
+      expectField(p, `fan[${i}].`, point, 'date', isString, 'a date string');
+      bands(`fan[${i}].bands`, point.bands);
+    });
+  }
+  const table = (key: 'backtest' | 'challenger', count: number, numbers: string[], booleans: string[]) => {
+    const rows = isObject(data[key]) ? (data[key] as Record<string, unknown>).rows : null;
+    if (!Array.isArray(rows) || rows.length !== count) return void p.push(`${key}.rows: should be ${count} rows`);
+    rows.forEach((row: unknown, i) => {
+      if (!isObject(row)) return void p.push(`${key}.rows[${i}]: not an object`);
+      expectField(p, `${key}.rows[${i}].`, row, 'horizon', oneOf('5d', 'expiry'), '5d | expiry');
+      for (const k of numbers) expectField(p, `${key}.rows[${i}].`, row, k, isNumber, 'a number');
+      for (const k of booleans) expectField(p, `${key}.rows[${i}].`, row, k, isBoolean, 'true or false');
+      if (key === 'backtest' && !Array.isArray(row.by_year)) p.push(`${key}.rows[${i}].by_year: missing or not a list`);
+    });
+  };
+  table('backtest', 6, ['level', 'n', 'coverage', 'mean_width', 'n_test', 'kupiec_p'], ['passes']);
+  table('challenger', 2, ['n', 'mse_challenger', 'mse_random_walk', 'ratio', 'dm_stat', 'dm_p'], ['lower_loss', 'dm_rejects']);
+  if (isObject(data.challenger)) expectField(p, 'challenger.', data.challenger, 'shown', isBoolean, 'true or false');
   return firstFew(p);
 }
 

@@ -9,6 +9,7 @@ import type {
   NetworkFile,
   NominationsFile,
   OutagesFile,
+  PriceOutlookFile,
   PricesFile,
   SimulatorParamsFile,
   StorageFile,
@@ -23,5 +24,6 @@ export const realNominations = (): NominationsFile => read<NominationsFile>('nom
 export const realEventStudy = (): EventStudyFile => read<EventStudyFile>('event_study.json');
 export const realMeta = (): MetaFile => read<MetaFile>('meta.json');
 export const realPrices = (): PricesFile => read<PricesFile>('prices.json');
+export const realPriceOutlook = (): PriceOutlookFile => read<PriceOutlookFile>('price_outlook.json');
 export const realStorage = (): StorageFile => read<StorageFile>('storage.json');
 export const realSimulatorParams = (): SimulatorParamsFile => read<SimulatorParamsFile>('simulator_params.json');

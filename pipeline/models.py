@@ -7,7 +7,8 @@ The public contracts (`data/public/*.json`, docs/architecture.md) are at the end
 `OutagesFile` / `Outage` for outages.json, `StorageFile` / `StoragePoint` / `CountryStorage` for
 storage.json, `FlowsFile` / `LandingPointFlow` / `FlowDay` for flows.json, `NominationsFile` / `ExitNomination`
 for nominations.json, `PricesFile` / `PricePoint` for prices.json, `EventStudyFile` (and its parts) for
-event_study.json, `SimulatorParamsFile` (and its parts) for simulator_params.json, `NetworkFile` / `NetworkFeature`
+event_study.json, `SimulatorParamsFile` (and its parts) for simulator_params.json, `PriceOutlookFile` (and its parts)
+for price_outlook.json, `NetworkFile` / `NetworkFeature`
 / `NetworkFeatureProperties` for network.geojson and `MetaFile` / `DatasetMeta` for meta.json. Their
 timestamps are UTC and written as
 ISO 8601 with a "Z" (`UtcDatetime`); gas days are dates ("2026-12-06"). Changing one of them means
@@ -1304,6 +1305,317 @@ class SimulatorParamsFile(BaseModel):
                 raise ValueError(f"asset {asset.id}: unknown capacity row")
             if not set(asset.reaches) <= exit_ids:
                 raise ValueError(f"asset {asset.id}: reaches something that is not an exit")
+        return self
+
+
+# ---------------------------------------------------------------------------------------------------
+# price_outlook.json: a range for the current TTF front-month contract (pipeline/analysis/price_outlook.py, Phase 4.7;
+# docs/analysis.md, "Price outlook (Phase 4.7): frozen specification")
+# ---------------------------------------------------------------------------------------------------
+
+OUTLOOK_TITLE = "Price outlook: a range, not a prediction or advice"
+OutlookLevel = Literal[50, 80, 95]  # the intervals' nominal coverage, %
+OUTLOOK_LEVELS: tuple[OutlookLevel, ...] = (50, 80, 95)
+OutlookHorizonId = Literal["5d", "expiry"]  # 5 trading days; to the contract's last trading day (capped at 23)
+Price = Annotated[float, Field(gt=0, allow_inf_nan=False)]  # EUR/MWh
+Share = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
+PValue = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
+YearMonth = Annotated[str, Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
+
+
+class OutlookBand(BaseModel):
+    """One interval of the range: the price stayed inside it in about `level`% of comparable past cases."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    level: OutlookLevel
+    low: Price  # EUR/MWh
+    high: Price
+
+    @model_validator(mode="after")
+    def _ordered(self) -> OutlookBand:
+        if self.low > self.high:
+            raise ValueError(f"{self.level}% band: low {self.low} above high {self.high}")
+        return self
+
+
+def _check_bands(bands: list[OutlookBand], where: str) -> None:
+    """Bands come as 50, 80, 95 and nest: each wider interval holds the narrower one."""
+    if [b.level for b in bands] != list(OUTLOOK_LEVELS):
+        raise ValueError(f"{where}: bands must be the 50, 80 and 95% intervals in that order")
+    for inner, outer in zip(bands, bands[1:], strict=False):
+        if outer.low > inner.low or outer.high < inner.high:
+            raise ValueError(f"{where}: the {outer.level}% band must contain the {inner.level}% band")
+
+
+class OutlookHorizon(BaseModel):
+    """One horizon of today's outlook. No range (h null, bands empty) when the contract has too few days left."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: OutlookHorizonId
+    label: str
+    h: int | None = Field(default=None, ge=1, le=23)  # trading days after the last close
+    target_date: TradingDay | None = None  # the h-th trading day on Yahoo's (US) calendar
+    bands: list[OutlookBand]
+    unavailable_reason: str | None = None  # why there is no range (the contract stops trading first)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> OutlookHorizon:
+        if self.h is None:
+            if self.bands or self.target_date is not None or not self.unavailable_reason:
+                raise ValueError(f"horizon {self.id}: without h, no bands or target date, and a reason")
+        else:
+            if self.target_date is None or self.unavailable_reason is not None:
+                raise ValueError(f"horizon {self.id}: with h, a target date and no reason")
+            _check_bands(self.bands, f"horizon {self.id}")
+        return self
+
+
+class OutlookFanPoint(BaseModel):
+    """The range on one future trading day, for the fan chart from the last close to the contract's last day."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    date: TradingDay
+    h: int = Field(ge=1, le=23)
+    bands: list[OutlookBand]
+
+    @model_validator(mode="after")
+    def _nested(self) -> OutlookFanPoint:
+        _check_bands(self.bands, f"fan {self.date}")
+        return self
+
+
+class OutlookContract(BaseModel):
+    """The current front-month contract: where it starts in the data and when it stops trading."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    started_on: TradingDay  # the roll day (prices.json is_roll_day) it started on
+    delivery_month: YearMonth  # two months after the previous contract's last trading day
+    label: str  # "January 2027"
+    # Expected, not observed: two business days before the delivery month (pipeline/sources/prices.py, expiry), the
+    # rule behind is_roll_day, moved back to a trading day on Yahoo's calendar if needed.
+    expected_last_trading_day: TradingDay
+    trading_days_left: int = Field(ge=0)  # after the last close, up to and including the expected last trading day
+
+
+class ZQuantile(BaseModel):
+    """An empirical quantile of the standardized daily returns (fat tails: compare 1.28 for p = 0.90 if normal)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    p: float = Field(gt=0, lt=1)
+    z: Finite
+
+
+class OutlookVolatility(BaseModel):
+    """Today's EWMA volatility and the standardized-return quantiles the range uses."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    lam: Literal[0.94]  # RiskMetrics daily decay factor
+    daily_pct: NonNegative  # sigma of one day's log return, in %
+    annualized_pct: NonNegative  # daily x sqrt(252)
+    # Descriptive, not part of the model: the plain standard deviation of the last 63 within-contract daily returns
+    # (about 3 months), annualized the same way. A check on the EWMA, for the trader view.
+    realized_3m_annualized_pct: NonNegative
+    n_standardized: int = Field(ge=250)  # standardized returns behind the quantiles
+    quantiles: list[ZQuantile]
+
+
+class YearCoverage(BaseModel):
+    """Coverage of one interval at one horizon over the origins of one calendar year."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    year: int
+    n: int = Field(ge=1)
+    coverage: Share
+
+
+class BacktestRow(BaseModel):
+    """One interval at one horizon over the rolling-origin backtest (benchmark)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    horizon: OutlookHorizonId
+    level: OutlookLevel
+    n: int = Field(ge=1)  # all origins (windows overlap)
+    hits: int = Field(ge=0)
+    coverage: Share  # hits / n
+    mean_width: Price  # EUR/MWh, mean over all origins
+    n_test: int = Field(ge=1)  # non-overlapping origins used by the Kupiec test
+    hits_test: int = Field(ge=0)
+    kupiec_lr: NonNegative
+    kupiec_p: PValue
+    passes: bool  # kupiec_p >= 0.05: the coverage is consistent with the nominal level
+    by_year: list[YearCoverage]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> BacktestRow:
+        if self.hits > self.n or self.hits_test > self.n_test:
+            raise ValueError("more hits than origins")
+        if abs(self.coverage - self.hits / self.n) > 1e-9:
+            raise ValueError("coverage must be hits / n")
+        if self.passes != (self.kupiec_p >= 0.05):
+            raise ValueError("passes must say whether the Kupiec p-value is at least 0.05")
+        if sum(y.n for y in self.by_year) != self.n:
+            raise ValueError("by_year must split all origins")
+        return self
+
+
+class OutlookBacktest(BaseModel):
+    """The benchmark's rolling-origin backtest from 2022-01-03 (docs/analysis.md, frozen specification)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    start: TradingDay  # the first origin considered
+    first_origin: TradingDay  # the first origin with a range (250 standardized returns before it)
+    last_origin: TradingDay
+    n_without_history: int = Field(ge=0)  # origins from `start` with fewer than 250 standardized returns
+    rows: list[BacktestRow]  # 5d 50/80/95, then expiry 50/80/95
+
+    @model_validator(mode="after")
+    def _rows(self) -> OutlookBacktest:
+        if [(r.horizon, r.level) for r in self.rows] != [(h, lv) for h in ("5d", "expiry") for lv in OUTLOOK_LEVELS]:
+            raise ValueError("backtest rows must be 5d 50/80/95, then expiry 50/80/95")
+        return self
+
+
+class StorageCoefficients(BaseModel):
+    """The challenger's last fit (all data up to the last outcome): % per trading day per percentage point."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    gap: Finite
+    gap_change_20d: Finite
+    n: int = Field(ge=1)
+
+
+class ChallengerRow(BaseModel):
+    """The storage challenger against the random walk at one horizon, out of sample."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    horizon: OutlookHorizonId
+    n: int = Field(ge=1)  # out-of-sample origins
+    first_origin: TradingDay
+    last_origin: TradingDay
+    mse_challenger: NonNegative  # mean squared error of the log return, in %^2
+    mse_random_walk: NonNegative  # the random walk forecasts a log return of 0
+    ratio: NonNegative  # mse_challenger / mse_random_walk (below 1: the challenger did better)
+    dm_stat: Finite  # Diebold-Mariano, negative when the challenger's loss is lower
+    dm_p: PValue  # two-sided, standard normal
+    nw_lag: int = Field(ge=0)  # Newey-West (Bartlett) lag: h - 1
+    lower_loss: bool
+    dm_rejects: bool  # dm_p < 0.05
+    last_fit: StorageCoefficients
+
+    @model_validator(mode="after")
+    def _consistent(self) -> ChallengerRow:
+        if self.lower_loss != (self.mse_challenger < self.mse_random_walk):
+            raise ValueError("lower_loss must compare the two mean squared errors")
+        if self.dm_rejects != (self.dm_p < 0.05):
+            raise ValueError("dm_rejects must say whether the DM p-value is below 0.05")
+        return self
+
+
+class ChallengerForecast(BaseModel):
+    """The challenger's point forecast today (only when the pre-set rule lets it on the site)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    horizon: OutlookHorizonId
+    log_return_pct: Finite
+    price: Price
+
+
+def challenger_passes(rows: list[ChallengerRow]) -> bool:
+    """The pre-set rule (frozen spec): lower loss at both horizons and DM rejects at 5% at one horizon or more."""
+    return len(rows) == 2 and all(r.lower_loss for r in rows) and any(r.dm_rejects for r in rows)
+
+
+class OutlookChallenger(BaseModel):
+    """The storage-gap challenger, scored out of sample under a rule fixed before any number existed."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    rule: str
+    rows: list[ChallengerRow]  # 5d, then expiry
+    shown: bool  # the rule's verdict
+    verdict: str  # one plain sentence for the methods page
+    forecasts: list[ChallengerForecast] | None = None  # only when shown
+
+    @model_validator(mode="after")
+    def _verdict_follows_numbers(self) -> OutlookChallenger:
+        if [r.horizon for r in self.rows] != ["5d", "expiry"]:
+            raise ValueError("challenger rows must be 5d, then expiry")
+        if self.shown != challenger_passes(self.rows):
+            raise ValueError("shown must be the pre-set rule applied to the rows")
+        if self.shown != (self.forecasts is not None):
+            raise ValueError("forecasts are given exactly when the challenger is shown")
+        return self
+
+
+class PriceOutlookFile(BaseModel):
+    """data/public/price_outlook.json: a range for the current TTF front-month contract, its backtest and challenger.
+
+    Built by `--job price_outlook` and as the daily job's last step. as_of is prices.json's (the last close, 00:00
+    UTC). Nothing here says where the price goes: the central value is the last close, and every line is checked for
+    forecast language.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    generated_at: UtcDatetime
+    as_of: UtcDatetime
+    title: Literal["Price outlook: a range, not a prediction or advice"]
+    frozen_on: date  # the day the specification was frozen, before any number (docs/analysis.md)
+    frozen_spec_commit: str = Field(pattern=r"^[0-9a-f]{40}$")
+    spec: list[str] = Field(min_length=3, max_length=10)  # the frozen specification in plain lines
+    not_claimed: list[str] = Field(min_length=3, max_length=8)  # what the outlook does not claim
+    close_date: TradingDay
+    close: Price  # EUR/MWh: the central value (no drift)
+    contract: OutlookContract
+    volatility: OutlookVolatility
+    horizons: list[OutlookHorizon]  # 5d, then expiry
+    fan: list[OutlookFanPoint]  # every trading day from the next one to the expiry horizon's target date
+    backtest: OutlookBacktest
+    challenger: OutlookChallenger
+    forward_curve: None = None  # no free source the site may show (docs/data-sources.md); see forward_curve_reason
+    forward_curve_reason: str
+
+    @model_validator(mode="after")
+    def _consistent(self) -> PriceOutlookFile:
+        if [h.id for h in self.horizons] != ["5d", "expiry"]:
+            raise ValueError("horizons must be 5d, then expiry")
+        if self.as_of != datetime.combine(self.close_date, datetime.min.time(), tzinfo=UTC):
+            raise ValueError("as_of must be the last close's trading day at 00:00 UTC")
+        expiry = self.horizons[1]
+        if expiry.h is None:
+            if self.fan:
+                raise ValueError("no fan without an expiry horizon")
+        else:
+            if [p.h for p in self.fan] != list(range(1, expiry.h + 1)):
+                raise ValueError("the fan must hold every trading day up to the expiry horizon")
+            if self.fan[-1].date != expiry.target_date or self.fan[-1].bands != expiry.bands:
+                raise ValueError("the fan's last point must be the expiry horizon")
+            if any(b <= a for a, b in zip([self.close_date] + [p.date for p in self.fan],
+                                          [p.date for p in self.fan], strict=False)):
+                raise ValueError("fan dates must increase after the last close")
+        week = self.horizons[0]
+        if week.h is not None and (week.h != 5 or self.fan[4].bands != week.bands):
+            raise ValueError("the 5-day horizon must be the fan's fifth point")
+        if self.challenger.forecasts is not None and any(
+                f.horizon == h.id and h.h is None for f in self.challenger.forecasts for h in self.horizons):
+            raise ValueError("no challenger forecast for a horizon without a range")
+        texts = [*self.spec, *self.not_claimed, self.forward_curve_reason, self.challenger.rule,
+                 self.challenger.verdict, *(h.label for h in self.horizons),
+                 *(h.unavailable_reason or "" for h in self.horizons)]
+        for text in texts:
+            _no_will(text, "price_outlook.json")
         return self
 
 

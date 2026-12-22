@@ -1,0 +1,539 @@
+{
+  "generated_at": "2026-12-22T13:57:56Z",
+  "as_of": "2026-12-21T00:00:00Z",
+  "title": "Price outlook: a range, not a prediction or advice",
+  "frozen_on": "2026-12-21",
+  "frozen_spec_commit": "614351132e60791162a9d23503024ac3009f08e8",
+  "spec": [
+    "Target: the close of the current TTF front-month contract 5 trading days ahead and on its last trading day (at most 23 days ahead), never across a roll to the next contract.",
+    "Contract boundaries: the roll days in prices.json; returns are daily log returns within one contract.",
+    "Central value: the last close (a random walk, no direction). Volatility: EWMA of daily returns, lambda 0.94 (RiskMetrics), scaled by the square root of the horizon.",
+    "Fat tails: the bounds use the empirical quantiles of past standardized returns (at least 250), not the normal distribution.",
+    "Backtest: every trading day from 03 January 2022 as a starting point, with only what was known that day; the Kupiec test on non-overlapping windows.",
+    "Challenger: storage gap to the 5-year average, its 20-day change and delivery-month dummies (OLS, expanding window, out of sample from January 2023), against the random walk with the Diebold-Mariano test.",
+    "Frozen on 21 December 2026 (commit 6143511) before any number was computed."
+  ],
+  "not_claimed": [
+    "No direction: the centre of the range is the last close, and the range is how far the price has moved, not where it goes.",
+    "No fundamentals beyond storage, and storage only in the challenger, under its rule.",
+    "Nothing about news: an outage, a cold spell or a political event can move the price outside any range; the range assumes the next weeks are like the recent past.",
+    "Nothing past the current contract's last trading day: without a forward curve there is no price for the next contract.",
+    "Not advice. The prices are Yahoo's unofficial end-of-day series of the NYMEX TTF contract."
+  ],
+  "close_date": "2026-12-21",
+  "close": 66.4,
+  "contract": {
+    "started_on": "2026-11-30",
+    "delivery_month": "2027-01",
+    "label": "January 2027",
+    "expected_last_trading_day": "2026-12-30",
+    "trading_days_left": 6
+  },
+  "volatility": {
+    "lam": 0.94,
+    "daily_pct": 4.743,
+    "annualized_pct": 75.3,
+    "realized_3m_annualized_pct": 66.0,
+    "n_standardized": 1409,
+    "quantiles": [
+      {
+        "p": 0.025,
+        "z": -1.972
+      },
+      {
+        "p": 0.1,
+        "z": -1.215
+      },
+      {
+        "p": 0.25,
+        "z": -0.615
+      },
+      {
+        "p": 0.75,
+        "z": 0.661
+      },
+      {
+        "p": 0.9,
+        "z": 1.229
+      },
+      {
+        "p": 0.975,
+        "z": 1.958
+      }
+    ]
+  },
+  "horizons": [
+    {
+      "id": "5d",
+      "label": "1 week (5 trading days)",
+      "h": 5,
+      "target_date": "2026-12-29",
+      "bands": [
+        {
+          "level": 50,
+          "low": 62.2,
+          "high": 71.22
+        },
+        {
+          "level": 80,
+          "low": 58.37,
+          "high": 75.65
+        },
+        {
+          "level": 95,
+          "low": 53.87,
+          "high": 81.73
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "id": "expiry",
+      "label": "To the contract's last trading day",
+      "h": 6,
+      "target_date": "2026-12-30",
+      "bands": [
+        {
+          "level": 50,
+          "low": 61.82,
+          "high": 71.7
+        },
+        {
+          "level": 80,
+          "low": 57.66,
+          "high": 76.59
+        },
+        {
+          "level": 95,
+          "low": 52.8,
+          "high": 83.36
+        }
+      ],
+      "unavailable_reason": null
+    }
+  ],
+  "fan": [
+    {
+      "date": "2026-12-22",
+      "h": 1,
+      "bands": [
+        {
+          "level": 50,
+          "low": 64.49,
+          "high": 68.51
+        },
+        {
+          "level": 80,
+          "low": 62.68,
+          "high": 70.39
+        },
+        {
+          "level": 95,
+          "low": 60.47,
+          "high": 72.86
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "h": 2,
+      "bands": [
+        {
+          "level": 50,
+          "low": 63.71,
+          "high": 69.41
+        },
+        {
+          "level": 80,
+          "low": 61.2,
+          "high": 72.11
+        },
+        {
+          "level": 95,
+          "low": 58.17,
+          "high": 75.72
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "h": 3,
+      "bands": [
+        {
+          "level": 50,
+          "low": 63.13,
+          "high": 70.11
+        },
+        {
+          "level": 80,
+          "low": 60.09,
+          "high": 73.46
+        },
+        {
+          "level": 95,
+          "low": 56.47,
+          "high": 77.99
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "h": 4,
+      "bands": [
+        {
+          "level": 50,
+          "low": 62.63,
+          "high": 70.7
+        },
+        {
+          "level": 80,
+          "low": 59.17,
+          "high": 74.61
+        },
+        {
+          "level": 95,
+          "low": 55.07,
+          "high": 79.95
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "h": 5,
+      "bands": [
+        {
+          "level": 50,
+          "low": 62.2,
+          "high": 71.22
+        },
+        {
+          "level": 80,
+          "low": 58.37,
+          "high": 75.65
+        },
+        {
+          "level": 95,
+          "low": 53.87,
+          "high": 81.73
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "h": 6,
+      "bands": [
+        {
+          "level": 50,
+          "low": 61.82,
+          "high": 71.7
+        },
+        {
+          "level": 80,
+          "low": 57.66,
+          "high": 76.59
+        },
+        {
+          "level": 95,
+          "low": 52.8,
+          "high": 83.36
+        }
+      ]
+    }
+  ],
+  "backtest": {
+    "start": "2022-01-03",
+    "first_origin": "2022-02-16",
+    "last_origin": "2026-12-14",
+    "n_without_history": 31,
+    "rows": [
+      {
+        "horizon": "5d",
+        "level": 50,
+        "n": 923,
+        "hits": 444,
+        "coverage": 0.4810400866738895,
+        "mean_width": 9.79,
+        "n_test": 212,
+        "hits_test": 97,
+        "kupiec_lr": 1.53,
+        "kupiec_p": 0.2161,
+        "passes": true,
+        "by_year": [
+          {
+            "year": 2022,
+            "n": 165,
+            "coverage": 0.4909
+          },
+          {
+            "year": 2023,
+            "n": 191,
+            "coverage": 0.5497
+          },
+          {
+            "year": 2024,
+            "n": 191,
+            "coverage": 0.4136
+          },
+          {
+            "year": 2025,
+            "n": 192,
+            "coverage": 0.474
+          },
+          {
+            "year": 2026,
+            "n": 184,
+            "coverage": 0.4783
+          }
+        ]
+      },
+      {
+        "horizon": "5d",
+        "level": 80,
+        "n": 923,
+        "hits": 708,
+        "coverage": 0.7670639219934995,
+        "mean_width": 19.02,
+        "n_test": 212,
+        "hits_test": 167,
+        "kupiec_lr": 0.196,
+        "kupiec_p": 0.6577,
+        "passes": true,
+        "by_year": [
+          {
+            "year": 2022,
+            "n": 165,
+            "coverage": 0.7333
+          },
+          {
+            "year": 2023,
+            "n": 191,
+            "coverage": 0.7853
+          },
+          {
+            "year": 2024,
+            "n": 191,
+            "coverage": 0.7382
+          },
+          {
+            "year": 2025,
+            "n": 192,
+            "coverage": 0.8281
+          },
+          {
+            "year": 2026,
+            "n": 184,
+            "coverage": 0.7446
+          }
+        ]
+      },
+      {
+        "horizon": "5d",
+        "level": 95,
+        "n": 923,
+        "hits": 865,
+        "coverage": 0.9371614301191766,
+        "mean_width": 34.73,
+        "n_test": 212,
+        "hits_test": 197,
+        "kupiec_lr": 1.713,
+        "kupiec_p": 0.1906,
+        "passes": true,
+        "by_year": [
+          {
+            "year": 2022,
+            "n": 165,
+            "coverage": 0.903
+          },
+          {
+            "year": 2023,
+            "n": 191,
+            "coverage": 0.9476
+          },
+          {
+            "year": 2024,
+            "n": 191,
+            "coverage": 0.9634
+          },
+          {
+            "year": 2025,
+            "n": 192,
+            "coverage": 0.9375
+          },
+          {
+            "year": 2026,
+            "n": 184,
+            "coverage": 0.9293
+          }
+        ]
+      },
+      {
+        "horizon": "expiry",
+        "level": 50,
+        "n": 1144,
+        "hits": 598,
+        "coverage": 0.5227272727272727,
+        "mean_width": 13.81,
+        "n_test": 58,
+        "hits_test": 25,
+        "kupiec_lr": 1.107,
+        "kupiec_p": 0.2927,
+        "passes": true,
+        "by_year": [
+          {
+            "year": 2022,
+            "n": 209,
+            "coverage": 0.4785
+          },
+          {
+            "year": 2023,
+            "n": 239,
+            "coverage": 0.4979
+          },
+          {
+            "year": 2024,
+            "n": 239,
+            "coverage": 0.5565
+          },
+          {
+            "year": 2025,
+            "n": 240,
+            "coverage": 0.5208
+          },
+          {
+            "year": 2026,
+            "n": 217,
+            "coverage": 0.5576
+          }
+        ]
+      },
+      {
+        "horizon": "expiry",
+        "level": 80,
+        "n": 1144,
+        "hits": 920,
+        "coverage": 0.8041958041958042,
+        "mean_width": 27.14,
+        "n_test": 58,
+        "hits_test": 43,
+        "kupiec_lr": 1.167,
+        "kupiec_p": 0.2801,
+        "passes": true,
+        "by_year": [
+          {
+            "year": 2022,
+            "n": 209,
+            "coverage": 0.7321
+          },
+          {
+            "year": 2023,
+            "n": 239,
+            "coverage": 0.8285
+          },
+          {
+            "year": 2024,
+            "n": 239,
+            "coverage": 0.8494
+          },
+          {
+            "year": 2025,
+            "n": 240,
+            "coverage": 0.8042
+          },
+          {
+            "year": 2026,
+            "n": 217,
+            "coverage": 0.7972
+          }
+        ]
+      },
+      {
+        "horizon": "expiry",
+        "level": 95,
+        "n": 1144,
+        "hits": 1084,
+        "coverage": 0.9475524475524476,
+        "mean_width": 51.51,
+        "n_test": 58,
+        "hits_test": 55,
+        "kupiec_lr": 0.004,
+        "kupiec_p": 0.9522,
+        "passes": true,
+        "by_year": [
+          {
+            "year": 2022,
+            "n": 209,
+            "coverage": 0.9234
+          },
+          {
+            "year": 2023,
+            "n": 239,
+            "coverage": 0.9205
+          },
+          {
+            "year": 2024,
+            "n": 239,
+            "coverage": 0.9916
+          },
+          {
+            "year": 2025,
+            "n": 240,
+            "coverage": 0.9542
+          },
+          {
+            "year": 2026,
+            "n": 217,
+            "coverage": 0.9447
+          }
+        ]
+      }
+    ]
+  },
+  "challenger": {
+    "rule": "Fixed before any number existed: the storage challenger is shown only if its out-of-sample mean squared error is lower than the random walk's at both horizons and the Diebold-Mariano test rejects equal accuracy at 5% at one horizon or more.",
+    "rows": [
+      {
+        "horizon": "5d",
+        "n": 758,
+        "first_origin": "2023-01-03",
+        "last_origin": "2026-12-14",
+        "mse_challenger": 98.8528,
+        "mse_random_walk": 85.5148,
+        "ratio": 1.156,
+        "dm_stat": 1.935,
+        "dm_p": 0.053,
+        "nw_lag": 4,
+        "lower_loss": false,
+        "dm_rejects": false,
+        "last_fit": {
+          "gap": -0.0205,
+          "gap_change_20d": -0.15417,
+          "n": 1128
+        }
+      },
+      {
+        "horizon": "expiry",
+        "n": 935,
+        "first_origin": "2023-01-03",
+        "last_origin": "2026-11-25",
+        "mse_challenger": 339.0076,
+        "mse_random_walk": 140.5625,
+        "ratio": 2.4118,
+        "dm_stat": 3.364,
+        "dm_p": 0.0008,
+        "nw_lag": 22,
+        "lower_loss": false,
+        "dm_rejects": true,
+        "last_fit": {
+          "gap": -0.01748,
+          "gap_change_20d": -0.09336,
+          "n": 1400
+        }
+      }
+    ],
+    "shown": false,
+    "verdict": "The storage challenger did not beat \"the price stays where it is\" under the pre-set rule: its out-of-sample squared error was 1.16 times the random walk's at 5 days (DM p = 0.053, no clear difference) and 2.41 times to expiry (DM p < 0.001, clearly worse). The site shows only the range.",
+    "forecasts": null
+  },
+  "forward_curve": null,
+  "forward_curve_reason": "No free source of a TTF forward curve allows display on this site: Yahoo, ICE Endex, EEX and CME limit use to personal viewing or forbid republication (Phase 4.7a probe, docs/data-sources.md). So the outlook covers only the current contract up to its last trading day."
+}

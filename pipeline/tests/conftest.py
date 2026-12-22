@@ -8,6 +8,8 @@ Stated exceptions for reading (read-only):
 - The outage transform reads the committed pipeline/config/asset_aliases.csv (rule 5, topology_id), so the
   synthetic UMM stores use only asset names that are in it.
 - The nominations transform reads the committed pipeline/config/points.yaml (names, countries, the Norway total).
+- test_price_outlook.py reads data/public/prices.json (the trading calendar against its missing weekdays) and checks
+  the committed price_outlook.json against its model; everything else there is synthetic.
 - test_simulator_params.py reads the committed pipeline/config/ (capacities.csv, sim_junctions.csv, the topology),
   data/history/ (gie_eu_daily.csv, events.csv, both UMM stores) and storage.json, nominations.json and
   event_study.json in data/public/, to check the simulator's inputs against them; the job itself writes to tmp_path.
@@ -176,13 +178,15 @@ DAILY_STEP_NAMES = tuple(run.DAILY_STEPS)
 
 @pytest.fixture(autouse=True)
 def _daily_without_simulator_params(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Every test: the daily job runs without its simulator_params step.
+    """Every test: the daily job runs without its simulator_params and price_outlook steps.
 
-    That step reads files the other steps do not write (nominations.json, event_study.json) and the committed config
-    and history; the daily-job tests run in an empty data/public/ in tmp_path, where it would fail. It is tested on
-    its own in test_simulator_params.py.
+    Those steps read files the other steps do not write (nominations.json, event_study.json; the committed
+    prices.json, storage.json and history); the daily-job tests run in an empty data/public/ in tmp_path, where they
+    would fail or read the real files. They are tested on their own in test_simulator_params.py and
+    test_price_outlook.py.
     """
     monkeypatch.delitem(run.DAILY_STEPS, "simulator_params", raising=False)
+    monkeypatch.delitem(run.DAILY_STEPS, "price_outlook", raising=False)
 
 
 @pytest.fixture(autouse=True)

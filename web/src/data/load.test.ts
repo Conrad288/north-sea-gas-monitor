@@ -7,6 +7,7 @@ import {
   checkNetwork,
   checkNominations,
   checkOutages,
+  checkPriceOutlook,
   checkPrices,
   checkSimulatorParams,
   checkStorage,
@@ -15,7 +16,7 @@ import {
   loadSiteData,
 } from './load';
 import {copy, flows, land, meta, network, nominations, outages, prices, storage} from '../test/fixtures';
-import {realEventStudy, realMeta, realSimulatorParams} from '../test/realData';
+import {realEventStudy, realMeta, realPriceOutlook, realSimulatorParams} from '../test/realData';
 
 describe('checkFlows', () => {
   it('accepts a good file', () => {
@@ -190,6 +191,30 @@ describe('loadSiteData', () => {
       'main.beta.ci_low: missing',
       'calculator.cov: should be a 3 x 3 list of numbers',
     ]);
+  });
+
+  it('checks a listed price_outlook entry (both credits) and file', () => {
+    expect(checkPriceOutlook(realPriceOutlook())).toEqual([]);
+    const listed = copy(realMeta());
+    expect(checkMeta(listed)).toEqual([]);
+    delete listed.datasets.price_outlook!.credit;
+    expect(checkMeta(listed)).toEqual(['datasets.price_outlook.credit: missing']);
+
+    const broken = copy(realPriceOutlook());
+    broken.horizons[0]!.bands.pop();
+    broken.backtest.rows.pop();
+    delete (broken as Partial<typeof broken>).close;
+    expect(checkPriceOutlook(broken)).toEqual([
+      'close: missing',
+      'horizons[0].bands: should be the 50, 80 and 95% bands',
+      'backtest.rows: should be 6 rows',
+    ]);
+
+    // A contract with no trading days left has no range: a reason instead, and an empty fan.
+    const expired = copy(realPriceOutlook());
+    expired.horizons = expired.horizons.map((h) => ({...h, h: null, target_date: null, bands: [], unavailable_reason: 'expires today'}));
+    expired.fan = [];
+    expect(checkPriceOutlook(expired)).toEqual([]);
   });
 
   it('checks the simulator_params entry (GIE credit included) and file, and loads the file on demand', async () => {

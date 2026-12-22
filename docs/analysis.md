@@ -428,6 +428,45 @@ pipeline.run --job price_outlook` and as the last step of the daily job, after p
 - Nothing past the current contract's expiry: without a forward curve there is no price for the next contract.
 - Not advice. The prices are Yahoo's unofficial end-of-day series (docs/data-sources.md).
 
+## Price outlook: results (run of 2026-12-22, prices to 2026-12-21)
+
+First computed on 2026-12-21, after the specification above was committed (`6143511`, 11:45 UTC). The daily job
+recomputes everything, so `price_outlook.json` and the methods page move on from the numbers here.
+
+**Backtest of the range.** Origins from 2022-02-16 to 2026-12-14 (5 days; 31 earlier origins had fewer than 250
+standardized returns). Coverage and width over all origins, Kupiec test on the non-overlapping ones:
+
+| Horizon | Range | Coverage | Origins | Kupiec p (non-overlapping) | Mean width, EUR/MWh | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5 trading days | 50% | 48.1% | 923 | 0.216 (212) | 9.79 | 49.1 | 55.0 | 41.4 | 47.4 | 47.8 |
+| 5 trading days | 80% | 76.7% | 923 | 0.658 (212) | 19.02 | 73.3 | 78.5 | 73.8 | 82.8 | 74.5 |
+| 5 trading days | 95% | 93.7% | 923 | 0.191 (212) | 34.73 | 90.3 | 94.8 | 96.3 | 93.8 | 92.9 |
+| To expiry | 50% | 52.3% | 1,144 | 0.293 (58) | 13.81 | 47.9 | 49.8 | 55.6 | 52.1 | 55.8 |
+| To expiry | 80% | 80.4% | 1,144 | 0.280 (58) | 27.14 | 73.2 | 82.8 | 84.9 | 80.4 | 79.7 |
+| To expiry | 95% | 94.8% | 1,144 | 0.952 (58) | 51.51 | 92.3 | 92.0 | 99.2 | 95.4 | 94.5 |
+
+No range is rejected at 5%, so the wording rule allows "an 80% chance" at both horizons. Three limits: the 5-day
+ranges held slightly less often than they claim (76.7% against 80%); in 2022 the 80% ranges held only 73% of the
+time, probably because volatility rose faster than the EWMA followed; and the to-expiry test has 58 independent cases, so it
+could miss a moderate error. A pass means "not rejected", not "proved".
+
+**Challenger (storage gap).** Out of sample from 2023-01-03:
+
+| Horizon | Origins | MSE, storage model (%²) | MSE, random walk (%²) | Ratio | DM statistic | p |
+|---|---|---|---|---|---|---|
+| 5 trading days | 758 | 98.9 | 85.5 | 1.16 | 1.94 | 0.053 |
+| To expiry | 935 | 339.0 | 140.6 | 2.41 | 3.36 | 0.0008 |
+
+A positive DM statistic means the storage model did worse. **Verdict: not shown.** It lost at both horizons, and to
+expiry the loss is statistically clear. The likely reason: 11 delivery-month dummies are fitted on a handful of
+contracts per month, and to expiry that average daily drift is multiplied by up to 23 days. That is how the frozen
+model was specified, so it stays; a leaner model would be a new question with its own frozen rule. What this does
+not show: that storage has no bearing on price, only that this model did not beat "the price stays where it is".
+
 ## Deviations from the frozen spec (price outlook)
 
-None yet.
+1. **A close on a US holiday that is the contract's last trading day (2026-12-22, after the first results).** The
+   spec moves an expected last trading day that falls on a US holiday to the trading day before. Yahoo has rows on two
+   such holidays (2023-11-23 and 2025-07-04), so a close dated on the rule's own day would have stopped the job as
+   "past expiry". Such a close now counts as the contract's last day. It touches only the live contract on such a day:
+   no backtest, volatility or challenger number uses it, and none changed because of it.

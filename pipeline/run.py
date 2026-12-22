@@ -2,11 +2,13 @@
 
 Usage:
     python -m pipeline.run --job hourly   # outages (Gassco UMM feed) and same-day nominations (Gassco), independently
-    python -m pipeline.run --job daily    # storage (GIE AGSI+), flows (ENTSOG), TTF prices (Yahoo), simulator inputs
+    python -m pipeline.run --job daily    # storage (GIE AGSI+), flows (ENTSOG), TTF prices (Yahoo), simulator inputs,
+                                          # price outlook
     python -m pipeline.run --job topology # network.geojson from Sodir + pipeline/config (by hand only)
     python -m pipeline.run --job event_data  # Phase 3: GIE EU history + events.csv in data/history/ (by hand only)
     python -m pipeline.run --job event_study # Phase 3: the estimates -> data/public/event_study.json (by hand only)
     python -m pipeline.run --job simulator_params  # Phase 4: the shock simulator's inputs (also a daily step)
+    python -m pipeline.run --job price_outlook  # Phase 4.7: the TTF price outlook (also the daily job's last step)
 
 hourly and daily match the two GitHub Actions schedules described in docs/architecture.md. topology is not
 scheduled: the network changes rarely, and its config is checked by hand, so it runs when that config changes.
@@ -191,13 +193,31 @@ def run_simulator_params() -> None:
     publish.publish_simulator_params(content)
 
 
+def run_price_outlook() -> None:
+    """The TTF price outlook -> price_outlook.json (pipeline/analysis/price_outlook.py; docs/analysis.md, frozen spec).
+
+    Reads committed files only (prices.json, storage.json, data/history/gie_eu_daily.csv): no key, no request. The
+    whole file is built and validated by its pydantic contract before anything is written, so a failure (too little
+    history, a contract that should have rolled, a check in the model) raises and leaves the old file as it was. In
+    the daily job it runs last, after prices: the range starts from the close just written.
+    """
+    from pipeline.analysis import price_outlook
+
+    prices_file, history, storage_file = price_outlook.load_inputs()
+    content = price_outlook.build_file(prices_file, history, storage_file, generated_at=utc_now().replace(microsecond=0))
+    logger.info("Price outlook:\n%s", price_outlook.describe(content))
+    publish.publish_price_outlook(content)
+
+
 # The daily job's steps. Each runs even if an earlier one failed: one broken source must not block the others.
-# simulator_params comes last: it reads storage.json as the storage step left it.
+# simulator_params reads storage.json as the storage step left it; price_outlook comes last and reads the prices
+# (and storage) just written.
 DAILY_STEPS: dict[str, Callable[[], None]] = {
     "storage": run_storage,
     "flows": run_flows,
     "prices": run_prices,
     "simulator_params": run_simulator_params,
+    "price_outlook": run_price_outlook,
 }
 
 
@@ -207,8 +227,8 @@ def utc_now() -> datetime:
 
 
 def run_daily() -> None:
-    """Daily job: storage (GIE AGSI+), flows (ENTSOG), prices (Yahoo TTF=F) and the simulator's inputs (from the
-    files just written), each written if it succeeds.
+    """Daily job: storage (GIE AGSI+), flows (ENTSOG), prices (Yahoo TTF=F), the simulator's inputs and the price
+    outlook (both from the files just written), each written if it succeeds.
 
     A step that fails is logged with its traceback and the next step still runs; the job then raises, so
     the process exits 1 and the scheduler shows the run as failed, while the files of the steps that
@@ -287,7 +307,8 @@ def run_event_study() -> None:
 
 
 # One entry per job. hourly and daily are scheduled: adding one of those means adding it to the workflow files
-# too. topology, event_data and event_study are run by hand only.
+# too. topology, event_data and event_study are run by hand only; simulator_params and price_outlook are also daily
+# steps.
 JOBS: dict[str, Callable[[], None]] = {
     "hourly": run_hourly,
     "daily": run_daily,
@@ -295,6 +316,7 @@ JOBS: dict[str, Callable[[], None]] = {
     "event_data": run_event_data,
     "event_study": run_event_study,
     "simulator_params": run_simulator_params,
+    "price_outlook": run_price_outlook,
 }
 
 

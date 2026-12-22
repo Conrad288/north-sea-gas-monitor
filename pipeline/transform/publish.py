@@ -49,6 +49,7 @@ from pipeline.models import (
     NetworkFile,
     NominationsFile,
     OutagesFile,
+    PriceOutlookFile,
     PricesFile,
     SimulatorParamsFile,
     StorageFile,
@@ -142,8 +143,16 @@ SIMULATOR_PARAMS_CREDIT = (
     f"Capacities and nominations: Gassco · Storage: {STORAGE_CREDIT} · Price range: the event study on this site"
 )
 
+PRICE_OUTLOOK_FILENAME = "price_outlook.json"
+PRICE_OUTLOOK_DATASET_ID = "price_outlook"
+PRICE_OUTLOOK_NAME = "TTF price outlook (a range, not a prediction)"
+# The method, the frozen specification and every rule behind the numbers, in the public repository.
+PRICE_OUTLOOK_SOURCE_URL = "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/docs/analysis.md"
+# Built from the unofficial TTF series (said so) and, in the challenger, the storage gap (GIE credit required).
+PRICE_OUTLOOK_CREDIT = f"TTF prices: Yahoo Finance (TTF=F), unofficial · Storage gap: {STORAGE_CREDIT}"
+
 DataFile = (OutagesFile | StorageFile | FlowsFile | NetworkFile | NominationsFile | PricesFile | EventStudyFile
-            | SimulatorParamsFile)
+            | SimulatorParamsFile | PriceOutlookFile)
 
 
 class NetworkTooLargeError(ValueError):
@@ -234,6 +243,18 @@ def publish_simulator_params(params: SimulatorParamsFile, public_dir: Path | Non
     return _publish(public_dir or PUBLIC_DIR, SIMULATOR_PARAMS_FILENAME, params, SIMULATOR_PARAMS_DATASET_ID, entry,
                     summary=f"{len(params.nodes)} nodes, {len(params.edges)} edges, baseline from "
                             f"{params.baseline.start_day}, nominations gas day {params.nominations.gas_day}")
+
+
+def publish_price_outlook(outlook: PriceOutlookFile, public_dir: Path | None = None) -> PublishResult:
+    """Write price_outlook.json and its meta.json entry (with GIE's credit), unless nothing but generated_at changed."""
+    entry = DatasetMeta(name=PRICE_OUTLOOK_NAME, as_of=outlook.as_of, source_url=PRICE_OUTLOOK_SOURCE_URL,
+                        credit=PRICE_OUTLOOK_CREDIT)
+    expiry = outlook.horizons[1]
+    span = (f"to {expiry.target_date}: 80% {expiry.bands[1].low}-{expiry.bands[1].high} EUR/MWh" if expiry.h
+            else "no range (the contract stops trading)")
+    return _publish(public_dir or PUBLIC_DIR, PRICE_OUTLOOK_FILENAME, outlook, PRICE_OUTLOOK_DATASET_ID, entry,
+                    summary=f"{outlook.contract.label} contract, close {outlook.close} on {outlook.close_date}, {span}, "
+                            f"challenger shown: {outlook.challenger.shown}")
 
 
 def network_bytes(network: NetworkFile) -> bytes:

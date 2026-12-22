@@ -403,5 +403,5 @@ def test_job_fails_without_nominations(public: Path) -> None:
 
 
 def test_the_daily_job_runs_it_after_storage() -> None:
-    assert DAILY_STEP_NAMES == ("storage", "flows", "prices", "simulator_params")
+    assert DAILY_STEP_NAMES == ("storage", "flows", "prices", "simulator_params", "price_outlook")
     assert "simulator_params" in run.JOBS
