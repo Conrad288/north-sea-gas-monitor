@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T03:31:18Z",
+  "generated_at": "2026-12-22T22:45:34Z",
   "as_of": "2026-12-21T00:00:00Z",
   "source": "Yahoo Finance TTF=F",
   "label": "TTF front-month, ICE Endex, via Yahoo Finance (TTF=F), end-of-day, unofficial",
@@ -7507,7 +7507,7 @@
     },
     {
       "date": "2026-12-21",
-      "close": 66.4,
+      "close": 68.42,
       "is_roll_day": false
     }
   ]

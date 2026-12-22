@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T13:57:56Z",
+  "generated_at": "2026-12-22T22:45:36Z",
   "as_of": "2026-12-21T00:00:00Z",
   "title": "Price outlook: a range, not a prediction or advice",
   "frozen_on": "2026-12-21",
@@ -21,7 +21,7 @@
     "Not advice. The prices are Yahoo's unofficial end-of-day series of the NYMEX TTF contract."
   ],
   "close_date": "2026-12-21",
-  "close": 66.4,
+  "close": 68.42,
   "contract": {
     "started_on": "2026-11-30",
     "delivery_month": "2027-01",
@@ -31,9 +31,9 @@
   },
   "volatility": {
     "lam": 0.94,
-    "daily_pct": 4.743,
-    "annualized_pct": 75.3,
-    "realized_3m_annualized_pct": 66.0,
+    "daily_pct": 4.503,
+    "annualized_pct": 71.5,
+    "realized_3m_annualized_pct": 64.9,
     "n_standardized": 1409,
     "quantiles": [
       {
@@ -42,7 +42,7 @@
       },
       {
         "p": 0.1,
-        "z": -1.215
+        "z": -1.213
       },
       {
         "p": 0.25,
@@ -71,18 +71,18 @@
       "bands": [
         {
           "level": 50,
-          "low": 62.2,
-          "high": 71.22
+          "low": 64.31,
+          "high": 73.13
         },
         {
           "level": 80,
-          "low": 58.37,
-          "high": 75.65
+          "low": 60.56,
+          "high": 77.43
         },
         {
           "level": 95,
-          "low": 53.87,
-          "high": 81.73
+          "low": 56.1,
+          "high": 83.33
         }
       ],
       "unavailable_reason": null
@@ -95,18 +95,18 @@
       "bands": [
         {
           "level": 50,
-          "low": 61.82,
-          "high": 71.7
+          "low": 63.93,
+          "high": 73.6
         },
         {
           "level": 80,
-          "low": 57.66,
-          "high": 76.59
+          "low": 59.85,
+          "high": 78.35
         },
         {
           "level": 95,
-          "low": 52.8,
-          "high": 83.36
+          "low": 55.04,
+          "high": 84.92
         }
       ],
       "unavailable_reason": null
@@ -119,18 +119,18 @@
       "bands": [
         {
           "level": 50,
-          "low": 64.49,
-          "high": 68.51
+          "low": 66.55,
+          "high": 70.49
         },
         {
           "level": 80,
-          "low": 62.68,
-          "high": 70.39
+          "low": 64.78,
+          "high": 72.31
         },
         {
           "level": 95,
-          "low": 60.47,
-          "high": 72.86
+          "low": 62.61,
+          "high": 74.73
         }
       ]
     },
@@ -140,18 +140,18 @@
       "bands": [
         {
           "level": 50,
-          "low": 63.71,
-          "high": 69.41
+          "low": 65.79,
+          "high": 71.36
         },
         {
           "level": 80,
-          "low": 61.2,
-          "high": 72.11
+          "low": 63.33,
+          "high": 73.99
         },
         {
           "level": 95,
-          "low": 58.17,
-          "high": 75.72
+          "low": 60.34,
+          "high": 77.51
         }
       ]
     },
@@ -161,18 +161,18 @@
       "bands": [
         {
           "level": 50,
-          "low": 63.13,
-          "high": 70.11
+          "low": 65.21,
+          "high": 72.04
         },
         {
           "level": 80,
-          "low": 60.09,
-          "high": 73.46
+          "low": 62.24,
+          "high": 75.3
         },
         {
           "level": 95,
-          "low": 56.47,
-          "high": 77.99
+          "low": 58.67,
+          "high": 79.71
         }
       ]
     },
@@ -182,18 +182,18 @@
       "bands": [
         {
           "level": 50,
-          "low": 62.63,
-          "high": 70.7
+          "low": 64.73,
+          "high": 72.62
         },
         {
           "level": 80,
-          "low": 59.17,
-          "high": 74.61
+          "low": 61.34,
+          "high": 76.43
         },
         {
           "level": 95,
-          "low": 55.07,
-          "high": 79.95
+          "low": 57.29,
+          "high": 81.62
         }
       ]
     },
@@ -203,18 +203,18 @@
       "bands": [
         {
           "level": 50,
-          "low": 62.2,
-          "high": 71.22
+          "low": 64.31,
+          "high": 73.13
         },
         {
           "level": 80,
-          "low": 58.37,
-          "high": 75.65
+          "low": 60.56,
+          "high": 77.43
         },
         {
           "level": 95,
-          "low": 53.87,
-          "high": 81.73
+          "low": 56.1,
+          "high": 83.33
         }
       ]
     },
@@ -224,18 +224,18 @@
       "bands": [
         {
           "level": 50,
-          "low": 61.82,
-          "high": 71.7
+          "low": 63.93,
+          "high": 73.6
         },
         {
           "level": 80,
-          "low": 57.66,
-          "high": 76.59
+          "low": 59.85,
+          "high": 78.35
         },
         {
           "level": 95,
-          "low": 52.8,
-          "high": 83.36
+          "low": 55.04,
+          "high": 84.92
         }
       ]
     }
@@ -496,17 +496,17 @@
         "n": 758,
         "first_origin": "2023-01-03",
         "last_origin": "2026-12-14",
-        "mse_challenger": 98.8528,
-        "mse_random_walk": 85.5148,
-        "ratio": 1.156,
+        "mse_challenger": 98.8231,
+        "mse_random_walk": 85.4804,
+        "ratio": 1.1561,
         "dm_stat": 1.935,
-        "dm_p": 0.053,
+        "dm_p": 0.0529,
         "nw_lag": 4,
         "lower_loss": false,
         "dm_rejects": false,
         "last_fit": {
-          "gap": -0.0205,
-          "gap_change_20d": -0.15417,
+          "gap": -0.02055,
+          "gap_change_20d": -0.15445,
           "n": 1128
         }
       },
