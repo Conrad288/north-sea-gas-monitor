@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-22T22:45:34Z",
-  "as_of": "2026-12-21T00:00:00Z",
+  "generated_at": "2026-12-23T22:44:40Z",
+  "as_of": "2026-12-22T00:00:00Z",
   "source": "Yahoo Finance TTF=F",
   "label": "TTF front-month, ICE Endex, via Yahoo Finance (TTF=F), end-of-day, unofficial",
   "unit": "EUR/MWh",
@@ -7508,6 +7508,11 @@
     {
       "date": "2026-12-21",
       "close": 68.42,
+      "is_roll_day": false
+    },
+    {
+      "date": "2026-12-22",
+      "close": 70.093,
       "is_roll_day": false
     }
   ]

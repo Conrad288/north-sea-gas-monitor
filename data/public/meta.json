@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-23T18:23:45Z",
-  "checked_at": "2026-12-23T02:55:04Z",
+  "generated_at": "2026-12-23T22:44:42Z",
+  "checked_at": "2026-12-23T22:44:44Z",
   "outages_checked_at": "2026-12-23T18:23:46Z",
   "datasets": {
     "outages": {
@@ -11,13 +11,13 @@
     },
     "storage": {
       "name": "EU gas storage",
-      "as_of": "2026-12-22T05:00:00Z",
+      "as_of": "2026-12-23T05:00:00Z",
       "source_url": "https://agsi.gie.eu",
       "credit": "Data: GIE (Gas Infrastructure Europe) AGSI+"
     },
     "flows": {
       "name": "Norwegian pipeline exports",
-      "as_of": "2026-12-22T05:00:00Z",
+      "as_of": "2026-12-23T05:00:00Z",
       "source_url": "https://transparency.entsog.eu"
     },
     "network": {
@@ -33,7 +33,7 @@
     },
     "prices": {
       "name": "TTF front-month gas price",
-      "as_of": "2026-12-21T00:00:00Z",
+      "as_of": "2026-12-22T00:00:00Z",
       "source_url": "https://finance.yahoo.com/quote/TTF%3DF/",
       "credit": "TTF front-month, ICE Endex, via Yahoo Finance (TTF=F), end-of-day, unofficial"
     },
@@ -45,13 +45,13 @@
     },
     "simulator_params": {
       "name": "Shock simulator inputs",
-      "as_of": "2026-12-22T05:00:00Z",
+      "as_of": "2026-12-23T05:00:00Z",
       "source_url": "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/pipeline/config/capacities.csv",
       "credit": "Capacities and nominations: Gassco · Storage: Data: GIE (Gas Infrastructure Europe) AGSI+ · Price range: the event study on this site"
     },
     "price_outlook": {
       "name": "TTF price outlook (a range, not a prediction)",
-      "as_of": "2026-12-21T00:00:00Z",
+      "as_of": "2026-12-22T00:00:00Z",
       "source_url": "https://github.com/Conrad288/north-sea-gas-monitor/blob/main/docs/analysis.md",
       "credit": "TTF prices: Yahoo Finance (TTF=F), unofficial · Storage gap: Data: GIE (Gas Infrastructure Europe) AGSI+"
     }
