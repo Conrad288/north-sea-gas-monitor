@@ -99,7 +99,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15 # normally about 3; installing the system libraries alone once took over 7
     # Two jobs side by side, each with half the tests (Playwright's --shard), to keep each under 5 minutes: the globe
     # is drawn in software on the runner, and one job with every test took 6.8 min.
     strategy:
