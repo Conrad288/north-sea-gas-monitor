@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T04:23:59Z",
+  "generated_at": "2026-12-23T04:23:49Z",
   "as_of": "2026-12-21T14:29:00Z",
   "records": [
     {
@@ -87,34 +87,6 @@
       "incident_id": "2026-318"
     },
     {
-      "id": "2026-23",
-      "asset_id": "kristin",
-      "topology_id": "kristin",
-      "asset_name": "Kristin",
-      "type": "planned",
-      "start": "2026-09-22T04:00:00Z",
-      "end": "2026-09-24T04:00:00Z",
-      "volume_mcmd": 13.8,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2026-08-13T11:33:00Z",
-      "status": "Active",
-      "incident_id": "2026-23"
-    },
-    {
-      "id": "2026-108",
-      "asset_id": "heidrun",
-      "topology_id": "heidrun",
-      "asset_name": "Heidrun",
-      "type": "planned",
-      "start": "2026-09-23T04:00:00Z",
-      "end": "2026-09-24T04:00:00Z",
-      "volume_mcmd": 5.5,
-      "published_at": "2025-11-20T13:01:00Z",
-      "updated_at": "2026-01-19T12:45:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-108"
-    },
-    {
       "id": "2026-117",
       "asset_id": "sleipner",
       "topology_id": "sleipner",
@@ -143,34 +115,6 @@
       "incident_id": "2026-133"
     },
     {
-      "id": "2026-32",
-      "asset_id": "kaarstoe",
-      "topology_id": "kaarstoe",
-      "asset_name": "Kaarstoe",
-      "type": "planned",
-      "start": "2026-09-23T04:00:00Z",
-      "end": "2026-09-24T04:00:00Z",
-      "volume_mcmd": 67.6,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2024-11-01T09:33:00Z",
-      "status": "Active",
-      "incident_id": "2026-32"
-    },
-    {
-      "id": "2026-33",
-      "asset_id": "dornum",
-      "topology_id": "dornum",
-      "asset_name": "Dornum",
-      "type": "planned",
-      "start": "2026-09-23T04:00:00Z",
-      "end": "2026-09-24T04:00:00Z",
-      "volume_mcmd": 48.0,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2024-11-01T09:33:00Z",
-      "status": "Active",
-      "incident_id": "2026-33"
-    },
-    {
       "id": "2026-36",
       "asset_id": "njord",
       "topology_id": "njord",
@@ -183,48 +127,6 @@
       "updated_at": "2026-07-09T11:31:00Z",
       "status": "Active",
       "incident_id": "2026-36"
-    },
-    {
-      "id": "2026-37",
-      "asset_id": "nybro",
-      "topology_id": "nybro",
-      "asset_name": "Nybro",
-      "type": "planned",
-      "start": "2026-09-23T04:00:00Z",
-      "end": "2026-09-24T04:00:00Z",
-      "volume_mcmd": 5.6,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2024-11-01T09:33:00Z",
-      "status": "Active",
-      "incident_id": "2026-37"
-    },
-    {
-      "id": "2026-51",
-      "asset_id": "skarv",
-      "topology_id": "skarv",
-      "asset_name": "Skarv",
-      "type": "planned",
-      "start": "2026-09-23T04:00:00Z",
-      "end": "2026-09-24T04:00:00Z",
-      "volume_mcmd": 22.4,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2026-04-20T12:53:00Z",
-      "status": "Active",
-      "incident_id": "2026-51"
-    },
-    {
-      "id": "2026-8",
-      "asset_id": "dvalin",
-      "topology_id": "dvalin",
-      "asset_name": "Dvalin",
-      "type": "planned",
-      "start": "2026-09-23T04:00:00Z",
-      "end": "2026-09-24T04:00:00Z",
-      "volume_mcmd": 8.4,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2026-02-18T06:51:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-8"
     },
     {
       "id": "2026-84",
