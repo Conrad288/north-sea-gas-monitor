@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-23T04:23:49Z",
-  "as_of": "2026-12-21T14:29:00Z",
+  "generated_at": "2026-12-23T09:23:50Z",
+  "as_of": "2026-12-23T08:24:24.043Z",
   "records": [
     {
       "id": "2026-259",
@@ -1885,10 +1885,10 @@
       "asset_name": "Troll",
       "type": "unplanned",
       "start": "2026-12-20T05:00:00Z",
-      "end": "2026-12-24T05:00:00Z",
+      "end": "2026-12-25T05:00:00Z",
       "volume_mcmd": 12.2,
       "published_at": "2026-12-19T17:21:32.690Z",
-      "updated_at": "2026-12-21T08:02:21.400Z",
+      "updated_at": "2026-12-23T08:24:24.043Z",
       "status": "Active",
       "incident_id": "2026-387"
     },
