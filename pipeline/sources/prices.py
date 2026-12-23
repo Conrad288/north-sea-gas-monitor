@@ -9,8 +9,11 @@ The site credits it as publish.PRICES_CREDIT.
 Rules:
 1. One request for the whole series from HISTORY_START (2021-01-01) to today; the raw frame is cached as CSV in
    data/raw/prices/ (gitignored) before anything is parsed.
-2. Rows dated on or after the run's UTC date are dropped: until the session ends today's row is an intraday quote
-   that Yahoo revises (Phase 0: the 2026-12-07 row read 74.680 at 15:22 UTC, the final close was 74.510).
+2. A row counts as final from FINAL_AFTER_UTC_HOUR (10:00 UTC) on the day after it; earlier rows are dropped. Until
+   the session ends the row is an intraday quote (Phase 0: the 2026-12-07 row read 74.680 at 15:22 UTC, the final
+   close was 74.510), and Yahoo keeps the last trade as the "close" for hours after midnight UTC: the four closes
+   published between 01:40 and 03:31 UTC (2026-12-16, 17, 18 and 21) were all revised later, by 0.1 to 3.0%. The six
+   published at 09:58 UTC or later (2026-12-08 to 15) were not. The exact hour in between is not known.
 3. Closes are rounded to 3 decimals, the precision Yahoo shows; yfinance returns them as float32 values
    (74.510002...).
 4. Roll days. The front month of ICE Endex TTF futures stops trading two business days before its delivery month
@@ -47,6 +50,7 @@ UNIT = "EUR/MWh"
 ROUND_DECIMALS = 3
 EXPIRY_BUSINESS_DAYS = 2  # ICE Endex TTF: trading ceases two business days before the delivery month
 MAX_START_GAP_DAYS = 14  # the first row may come this long after HISTORY_START (2021-01-01 was a Friday holiday)
+FINAL_AFTER_UTC_HOUR = 10  # rule 2: a row is final from this hour (UTC) on the day after it
 MAX_AGE_DAYS = 7  # the newest close may be at most this old (covers a long weekend plus a holiday)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -58,7 +62,7 @@ class PricesCheckError(ValueError):
 
 
 def utc_now() -> datetime:
-    """The run's clock (tests fix it): the intraday cut and the staleness check depend on it."""
+    """The run's clock (tests fix it): the cut for closes that are not final and the staleness check depend on it."""
     return datetime.now(UTC).replace(microsecond=0)
 
 
@@ -79,7 +83,7 @@ def fetch_ttf(today: date, *, raw_dir: Path | None = None, retries: int = 3, bac
     raw_dir = raw_dir or RAW_DIR
     frame = pd.DataFrame()
     for attempt in range(retries + 1):
-        # `end` is exclusive in yfinance: ask for tomorrow so today's row (dropped later, rule 2) is seen.
+        # `end` is exclusive in yfinance: ask for tomorrow so today's row (dropped later, rule 2) is in the cache.
         frame = yf.download(TICKER, start=HISTORY_START.isoformat(), end=(today + timedelta(days=1)).isoformat(),
                             interval="1d", auto_adjust=False, progress=False)
         if frame is not None and not frame.empty:
@@ -144,17 +148,23 @@ def roll_days(days: list[date]) -> set[date]:
     return rolls
 
 
+def first_not_final(now: datetime) -> date:
+    """Rule 2: the first date whose close is not final at `now`: today, or yesterday before FINAL_AFTER_UTC_HOUR."""
+    return (now.astimezone(UTC) - timedelta(hours=FINAL_AFTER_UTC_HOUR)).date()
+
+
 def build_prices_file(closes: pd.Series, now: datetime, start: date | None = None) -> PricesFile:
     """Rules 2-4 and the checks of the module docstring. `start` defaults to HISTORY_START (read at call time)."""
     start = start or HISTORY_START
     today = now.astimezone(UTC).date()
-    dropped = [d for d in closes.index if d >= today]
+    cut = first_not_final(now)
+    dropped = [(d, v) for d, v in closes.items() if d >= cut]
     if dropped:
-        logger.info("Dropped %d row(s) dated %s or later (intraday until the session ends): %s", len(dropped), today,
-                    ", ".join(f"{d} {closes[d]}" for d in dropped))
-    closes = closes[[d < today for d in closes.index]]
+        logger.info("Dropped %d row(s) dated %s or later (not final yet): %s", len(dropped), cut,
+                    ", ".join(f"{d} {v}" for d, v in dropped))
+    closes = closes[[d < cut for d in closes.index]]
     if closes.empty:
-        raise PricesCheckError("no TTF rows before today")
+        raise PricesCheckError(f"no final TTF rows (before {cut})")
     days = list(closes.index)
     repeated = sorted({d for d in days if days.count(d) > 1})
     if repeated:

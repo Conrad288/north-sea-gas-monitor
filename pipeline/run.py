@@ -171,7 +171,7 @@ def run_prices() -> None:
 
     The whole series from 2021-01-01 is downloaded on every run (one request), cached raw in data/raw/prices/,
     then checked and built (pipeline/sources/prices.py) before data/public/ is touched; a failure leaves
-    prices.json as it was. Today's row is dropped: before the session ends it is an intraday quote.
+    prices.json as it was. A close is published only once it is final, from 10:00 UTC the next day (rule 2 there).
     """
     now = prices.utc_now()
     csv_text = prices.fetch_ttf(today=now.date())

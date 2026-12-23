@@ -7,7 +7,7 @@ fetched 2026-12-09 15:09 UTC; its last row is that day's intraday quote).
 from __future__ import annotations
 
 import json
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -46,6 +46,22 @@ def test_todays_intraday_row_is_dropped_and_closes_rounded() -> None:
     assert f.unit == "EUR/MWh" and f.label == prices.LABEL
 
 
+@pytest.mark.parametrize(
+    ("now", "newest"),
+    [
+        (datetime(2026, 12, 8, 22, 41, tzinfo=UTC), date(2026, 12, 7)),  # the daily job on time: the 8th is not final
+        (datetime(2026, 12, 9, 3, 31, tzinfo=UTC), date(2026, 12, 7)),  # started late: still not final (was published)
+        (datetime(2026, 12, 9, 9, 59, 59, tzinfo=UTC), date(2026, 12, 7)),
+        (datetime(2026, 12, 9, 10, 0, tzinfo=UTC), date(2026, 12, 8)),
+        (datetime(2026, 12, 9, 22, 41, tzinfo=UTC), date(2026, 12, 8)),
+        (datetime(2026, 12, 10, 1, 40, tzinfo=UTC), date(2026, 12, 8)),  # a late run never takes a close back
+        (datetime(2026, 12, 9, 11, 30, tzinfo=timezone(timedelta(hours=2))), date(2026, 12, 7)),  # 09:30 UTC
+    ],
+)
+def test_a_close_is_published_only_once_final(now: datetime, newest: date) -> None:
+    assert build(now=now).series[-1].date == newest
+
+
 def test_rows_after_today_are_dropped_too() -> None:
     assert build(now=datetime(2026, 12, 8, 23, 59, tzinfo=UTC)).series[-1].date == date(2026, 12, 7)
 
@@ -78,7 +94,7 @@ def test_a_roll_day_after_a_missing_expiry_row_is_still_found() -> None:
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        (lambda s: s.iloc[0:0], "no TTF rows"),
+        (lambda s: s.iloc[0:0], "no final TTF rows"),
         (lambda s: s.where(s.index != date(2026, 11, 2), -1.0), "finite numbers > 0"),
         (lambda s: s.where(s.index != date(2026, 11, 2), float("nan")), "finite numbers > 0"),
         (lambda s: pd.concat([s, s.iloc[[3]]]).sort_index(), "repeated dates"),
