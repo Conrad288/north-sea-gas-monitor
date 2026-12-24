@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T09:23:50Z",
+  "generated_at": "2026-12-24T04:23:54Z",
   "as_of": "2026-12-23T08:24:24.043Z",
   "records": [
     {
@@ -29,34 +29,6 @@
       "updated_at": "2026-10-03T07:36:27.887Z",
       "status": "Active",
       "incident_id": "2026-6"
-    },
-    {
-      "id": "2026-115",
-      "asset_id": "heidrun",
-      "topology_id": "heidrun",
-      "asset_name": "Heidrun",
-      "type": "planned",
-      "start": "2026-09-04T04:00:00Z",
-      "end": "2026-09-25T04:00:00Z",
-      "volume_mcmd": 5.5,
-      "published_at": "2025-12-16T12:20:00Z",
-      "updated_at": "2026-09-22T10:04:31.273Z",
-      "status": "Active",
-      "incident_id": "2026-115"
-    },
-    {
-      "id": "2026-31",
-      "asset_id": "kaarstoe",
-      "topology_id": "kaarstoe",
-      "asset_name": "Kaarstoe",
-      "type": "planned",
-      "start": "2026-09-10T04:00:00Z",
-      "end": "2026-09-25T04:00:00Z",
-      "volume_mcmd": 12.6,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2026-08-25T07:17:00Z",
-      "status": "Active",
-      "incident_id": "2026-31"
     },
     {
       "id": "2026-126",
@@ -129,62 +101,6 @@
       "incident_id": "2026-36"
     },
     {
-      "id": "2026-84",
-      "asset_id": "dvalin",
-      "topology_id": "dvalin",
-      "asset_name": "Dvalin",
-      "type": "planned",
-      "start": "2026-09-23T04:00:00Z",
-      "end": "2026-09-25T04:00:00Z",
-      "volume_mcmd": 8.4,
-      "published_at": "2025-06-24T07:04:00Z",
-      "updated_at": "2026-04-09T12:57:00Z",
-      "status": "Active",
-      "incident_id": "2026-84"
-    },
-    {
-      "id": "2026-110",
-      "asset_id": "aasgard",
-      "topology_id": "aasgard",
-      "asset_name": "AAsgard",
-      "type": "planned",
-      "start": "2026-09-24T04:00:00Z",
-      "end": "2026-09-25T04:00:00Z",
-      "volume_mcmd": 7.7,
-      "published_at": "2025-11-21T12:48:00Z",
-      "updated_at": "2025-12-22T09:58:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-110"
-    },
-    {
-      "id": "2026-207",
-      "asset_id": "aasgard",
-      "topology_id": "aasgard",
-      "asset_name": "AAsgard",
-      "type": "planned",
-      "start": "2026-09-24T04:00:00Z",
-      "end": "2026-09-25T04:00:00Z",
-      "volume_mcmd": 20.4,
-      "published_at": "2026-05-12T07:22:00Z",
-      "updated_at": "2026-09-24T10:16:21.337Z",
-      "status": "Active",
-      "incident_id": "2026-207"
-    },
-    {
-      "id": "2026-3",
-      "asset_id": "aasta-hansteen",
-      "topology_id": "aasta-hansteen",
-      "asset_name": "Aasta Hansteen",
-      "type": "planned",
-      "start": "2026-09-24T04:00:00Z",
-      "end": "2026-09-25T04:00:00Z",
-      "volume_mcmd": 16.8,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2026-08-24T11:18:00Z",
-      "status": "Active",
-      "incident_id": "2026-3"
-    },
-    {
       "id": "2026-321",
       "asset_id": "skarv",
       "topology_id": "skarv",
@@ -211,20 +127,6 @@
       "updated_at": "2026-10-01T22:31:39.117Z",
       "status": "Active",
       "incident_id": "2026-322"
-    },
-    {
-      "id": "2026-66",
-      "asset_id": "zeebrugge",
-      "topology_id": "zeebrugge",
-      "asset_name": "Zeebrugge",
-      "type": "planned",
-      "start": "2026-09-24T04:00:00Z",
-      "end": "2026-09-25T04:00:00Z",
-      "volume_mcmd": 18.2,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2026-09-17T11:54:00Z",
-      "status": "Active",
-      "incident_id": "2026-66"
     },
     {
       "id": "2026-97",
