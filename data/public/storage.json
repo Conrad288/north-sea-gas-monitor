@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-23T22:41:48Z",
-  "as_of": "2026-12-23T05:00:00Z",
+  "generated_at": "2026-12-24T22:42:08Z",
+  "as_of": "2026-12-24T05:00:00Z",
   "source": "GIE AGSI+",
   "series": [
     {
@@ -6467,8 +6467,8 @@
     },
     {
       "date": "2026-12-20",
-      "eu_twh": 628.9092,
-      "eu_pct": 55.54,
+      "eu_twh": 628.5905,
+      "eu_pct": 55.51,
       "avg5y_pct": 74.23,
       "min5y_pct": 57.17,
       "max5y_pct": 87.5,
@@ -6485,11 +6485,20 @@
     },
     {
       "date": "2026-12-22",
-      "eu_twh": 622.2059,
+      "eu_twh": 622.2052,
       "eu_pct": 54.95,
       "avg5y_pct": 73.56,
       "min5y_pct": 55.62,
       "max5y_pct": 87.08,
+      "status": "E"
+    },
+    {
+      "date": "2026-12-23",
+      "eu_twh": 620.2815,
+      "eu_pct": 54.78,
+      "avg5y_pct": 73.26,
+      "min5y_pct": 55.01,
+      "max5y_pct": 86.96,
       "status": "E"
     }
   ],
@@ -6497,119 +6506,119 @@
     {
       "country": "AT",
       "name": "Austria",
-      "date": "2026-12-22",
-      "twh": 51.7888,
-      "pct": 51.64,
+      "date": "2026-12-23",
+      "twh": 51.8495,
+      "pct": 51.71,
       "status": "C"
     },
     {
       "country": "BE",
       "name": "Belgium",
-      "date": "2026-12-22",
-      "twh": 4.4518,
-      "pct": 58.5,
+      "date": "2026-12-23",
+      "twh": 4.4889,
+      "pct": 58.99,
       "status": "C"
     },
     {
       "country": "BG",
       "name": "Bulgaria",
-      "date": "2026-12-22",
-      "twh": 3.7634,
-      "pct": 53.61,
+      "date": "2026-12-23",
+      "twh": 3.7269,
+      "pct": 53.09,
       "status": "C"
     },
     {
       "country": "CZ",
       "name": "Czech Republic",
-      "date": "2026-12-22",
-      "twh": 23.2501,
-      "pct": 51.32,
+      "date": "2026-12-23",
+      "twh": 23.1325,
+      "pct": 51.06,
       "status": "C"
     },
     {
       "country": "DE",
       "name": "Germany",
-      "date": "2026-12-22",
-      "twh": 109.4688,
-      "pct": 44.26,
-      "status": "C"
+      "date": "2026-12-23",
+      "twh": 109.579,
+      "pct": 44.3,
+      "status": "E"
     },
     {
       "country": "DK",
       "name": "Denmark",
-      "date": "2026-12-22",
-      "twh": 6.0107,
-      "pct": 73.39,
+      "date": "2026-12-23",
+      "twh": 6.0131,
+      "pct": 73.42,
       "status": "C"
     },
     {
       "country": "ES",
       "name": "Spain",
-      "date": "2026-12-22",
-      "twh": 24.7834,
-      "pct": 69.17,
-      "status": "C"
+      "date": "2026-12-23",
+      "twh": 24.6852,
+      "pct": 68.89,
+      "status": "E"
     },
     {
       "country": "FR",
       "name": "France",
-      "date": "2026-12-22",
-      "twh": 63.2705,
-      "pct": 51.07,
+      "date": "2026-12-23",
+      "twh": 62.8115,
+      "pct": 50.7,
       "status": "C"
     },
     {
       "country": "HR",
       "name": "Croatia",
-      "date": "2026-12-22",
-      "twh": 2.3944,
-      "pct": 50.17,
+      "date": "2026-12-23",
+      "twh": 2.3646,
+      "pct": 49.55,
       "status": "C"
     },
     {
       "country": "HU",
       "name": "Hungary",
-      "date": "2026-12-22",
-      "twh": 41.1743,
-      "pct": 60.48,
+      "date": "2026-12-23",
+      "twh": 41.1622,
+      "pct": 60.46,
       "status": "E"
     },
     {
       "country": "IT",
       "name": "Italy",
-      "date": "2026-12-22",
-      "twh": 144.9733,
-      "pct": 71.27,
+      "date": "2026-12-23",
+      "twh": 144.1847,
+      "pct": 70.88,
       "status": "C"
     },
     {
       "country": "LV",
       "name": "Latvia",
-      "date": "2026-12-22",
-      "twh": 11.5977,
+      "date": "2026-12-23",
+      "twh": 11.5978,
       "pct": 47.52,
       "status": "E"
     },
     {
       "country": "NL",
       "name": "Netherlands",
-      "date": "2026-12-22",
-      "twh": 66.7226,
-      "pct": 46.32,
+      "date": "2026-12-23",
+      "twh": 66.3938,
+      "pct": 46.09,
       "status": "E"
     },
     {
       "country": "PL",
       "name": "Poland",
-      "date": "2026-12-22",
-      "twh": 29.9233,
-      "pct": 81.21,
+      "date": "2026-12-23",
+      "twh": 29.9028,
+      "pct": 81.15,
       "status": "C"
     },
     {
       "country": "PT",
       "name": "Portugal",
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "twh": 3.4097,
       "pct": 95.51,
       "status": "E"
@@ -6617,25 +6626,25 @@
     {
       "country": "RO",
       "name": "Romania",
-      "date": "2026-12-22",
-      "twh": 22.3228,
-      "pct": 65.92,
+      "date": "2026-12-23",
+      "twh": 22.1582,
+      "pct": 65.43,
       "status": "C"
     },
     {
       "country": "SE",
       "name": "Sweden",
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "twh": 0.0751,
       "pct": 90.5,
-      "status": "C"
+      "status": "E"
     },
     {
       "country": "SK",
       "name": "Slovakia",
-      "date": "2026-12-22",
-      "twh": 12.8252,
-      "pct": 33.93,
+      "date": "2026-12-23",
+      "twh": 12.7458,
+      "pct": 33.72,
       "status": "C"
     }
   ]

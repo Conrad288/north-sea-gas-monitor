@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-23T22:44:42Z",
-  "as_of": "2026-12-22T00:00:00Z",
+  "generated_at": "2026-12-24T22:44:35Z",
+  "as_of": "2026-12-23T00:00:00Z",
   "title": "Price outlook: a range, not a prediction or advice",
   "frozen_on": "2026-12-21",
   "frozen_spec_commit": "614351132e60791162a9d23503024ac3009f08e8",
@@ -20,21 +20,21 @@
     "Nothing past the current contract's last trading day: without a forward curve there is no price for the next contract.",
     "Not advice. The prices are Yahoo's unofficial end-of-day series of the NYMEX TTF contract."
   ],
-  "close_date": "2026-12-22",
-  "close": 70.093,
+  "close_date": "2026-12-23",
+  "close": 66.506,
   "contract": {
     "started_on": "2026-11-30",
     "delivery_month": "2027-01",
     "label": "January 2027",
     "expected_last_trading_day": "2026-12-30",
-    "trading_days_left": 5
+    "trading_days_left": 4
   },
   "volatility": {
     "lam": 0.94,
-    "daily_pct": 4.406,
-    "annualized_pct": 69.9,
-    "realized_3m_annualized_pct": 64.5,
-    "n_standardized": 1410,
+    "daily_pct": 4.461,
+    "annualized_pct": 70.8,
+    "realized_3m_annualized_pct": 63.3,
+    "n_standardized": 1411,
     "quantiles": [
       {
         "p": 0.025,
@@ -46,7 +46,7 @@
       },
       {
         "p": 0.25,
-        "z": -0.615
+        "z": -0.616
       },
       {
         "p": 0.75,
@@ -66,47 +66,31 @@
     {
       "id": "5d",
       "label": "1 week (5 trading days)",
-      "h": 5,
-      "target_date": "2026-12-30",
-      "bands": [
-        {
-          "level": 50,
-          "low": 65.97,
-          "high": 74.81
-        },
-        {
-          "level": 80,
-          "low": 62.2,
-          "high": 79.11
-        },
-        {
-          "level": 95,
-          "low": 57.72,
-          "high": 85.01
-        }
-      ],
-      "unavailable_reason": null
+      "h": null,
+      "target_date": null,
+      "bands": [],
+      "unavailable_reason": "The January 2027 contract has 4 trading days left, fewer than 5, and the outlook never crosses into the next contract."
     },
     {
       "id": "expiry",
       "label": "To the contract's last trading day",
-      "h": 5,
+      "h": 4,
       "target_date": "2026-12-30",
       "bands": [
         {
           "level": 50,
-          "low": 65.97,
-          "high": 74.81
+          "low": 62.95,
+          "high": 70.55
         },
         {
           "level": 80,
-          "low": 62.2,
-          "high": 79.11
+          "low": 59.69,
+          "high": 74.21
         },
         {
           "level": 95,
-          "low": 57.72,
-          "high": 85.01
+          "low": 55.78,
+          "high": 79.2
         }
       ],
       "unavailable_reason": null
@@ -114,107 +98,86 @@
   ],
   "fan": [
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "h": 1,
       "bands": [
         {
           "level": 50,
-          "low": 68.22,
-          "high": 72.16
+          "low": 64.7,
+          "high": 68.5
         },
         {
           "level": 80,
-          "low": 66.45,
-          "high": 73.99
+          "low": 63.0,
+          "high": 70.25
         },
         {
           "level": 95,
-          "low": 64.26,
-          "high": 76.41
-        }
-      ]
-    },
-    {
-      "date": "2026-12-24",
-      "h": 2,
-      "bands": [
-        {
-          "level": 50,
-          "low": 67.46,
-          "high": 73.04
-        },
-        {
-          "level": 80,
-          "low": 64.99,
-          "high": 75.67
-        },
-        {
-          "level": 95,
-          "low": 61.99,
-          "high": 79.19
+          "low": 60.91,
+          "high": 72.58
         }
       ]
     },
     {
       "date": "2026-12-28",
-      "h": 3,
+      "h": 2,
       "bands": [
         {
           "level": 50,
-          "low": 66.88,
-          "high": 73.72
+          "low": 63.97,
+          "high": 69.34
         },
         {
           "level": 80,
-          "low": 63.9,
-          "high": 76.98
+          "low": 61.61,
+          "high": 71.87
         },
         {
           "level": 95,
-          "low": 60.3,
-          "high": 81.39
+          "low": 58.73,
+          "high": 75.25
         }
       ]
     },
     {
       "date": "2026-12-29",
-      "h": 4,
+      "h": 3,
       "bands": [
         {
           "level": 50,
-          "low": 66.39,
-          "high": 74.3
+          "low": 63.41,
+          "high": 69.99
         },
         {
           "level": 80,
-          "low": 62.99,
-          "high": 78.11
+          "low": 60.56,
+          "high": 73.13
         },
         {
           "level": 95,
-          "low": 58.91,
-          "high": 83.29
+          "low": 57.11,
+          "high": 77.37
         }
       ]
     },
     {
       "date": "2026-12-30",
-      "h": 5,
+      "h": 4,
       "bands": [
         {
           "level": 50,
-          "low": 65.97,
-          "high": 74.81
+          "low": 62.95,
+          "high": 70.55
         },
         {
           "level": 80,
-          "low": 62.2,
-          "high": 79.11
+          "low": 59.69,
+          "high": 74.21
         },
         {
           "level": 95,
-          "low": 57.72,
-          "high": 85.01
+          "low": 55.78,
+          "high": 79.2
         }
       ]
     }
@@ -222,15 +185,15 @@
   "backtest": {
     "start": "2022-01-03",
     "first_origin": "2022-02-16",
-    "last_origin": "2026-12-15",
+    "last_origin": "2026-12-16",
     "n_without_history": 31,
     "rows": [
       {
         "horizon": "5d",
         "level": 50,
-        "n": 924,
-        "hits": 445,
-        "coverage": 0.4816017316017316,
+        "n": 925,
+        "hits": 446,
+        "coverage": 0.4821621621621622,
         "mean_width": 9.79,
         "n_test": 212,
         "hits_test": 97,
@@ -260,17 +223,17 @@
           },
           {
             "year": 2026,
-            "n": 185,
-            "coverage": 0.4811
+            "n": 186,
+            "coverage": 0.4839
           }
         ]
       },
       {
         "horizon": "5d",
         "level": 80,
-        "n": 924,
-        "hits": 709,
-        "coverage": 0.7673160173160173,
+        "n": 925,
+        "hits": 710,
+        "coverage": 0.7675675675675676,
         "mean_width": 19.02,
         "n_test": 212,
         "hits_test": 167,
@@ -300,18 +263,18 @@
           },
           {
             "year": 2026,
-            "n": 185,
-            "coverage": 0.7459
+            "n": 186,
+            "coverage": 0.7473
           }
         ]
       },
       {
         "horizon": "5d",
         "level": 95,
-        "n": 924,
-        "hits": 866,
-        "coverage": 0.9372294372294372,
-        "mean_width": 34.73,
+        "n": 925,
+        "hits": 867,
+        "coverage": 0.9372972972972973,
+        "mean_width": 34.72,
         "n_test": 212,
         "hits_test": 197,
         "kupiec_lr": 1.713,
@@ -340,8 +303,8 @@
           },
           {
             "year": 2026,
-            "n": 185,
-            "coverage": 0.9297
+            "n": 186,
+            "coverage": 0.9301
           }
         ]
       },
@@ -472,11 +435,11 @@
     "rows": [
       {
         "horizon": "5d",
-        "n": 759,
+        "n": 760,
         "first_origin": "2023-01-03",
-        "last_origin": "2026-12-15",
-        "mse_challenger": 98.6947,
-        "mse_random_walk": 85.3744,
+        "last_origin": "2026-12-16",
+        "mse_challenger": 98.5656,
+        "mse_random_walk": 85.2628,
         "ratio": 1.156,
         "dm_stat": 1.935,
         "dm_p": 0.053,
@@ -484,9 +447,9 @@
         "lower_loss": false,
         "dm_rejects": false,
         "last_fit": {
-          "gap": -0.02054,
-          "gap_change_20d": -0.1544,
-          "n": 1129
+          "gap": -0.02056,
+          "gap_change_20d": -0.15444,
+          "n": 1130
         }
       },
       {
