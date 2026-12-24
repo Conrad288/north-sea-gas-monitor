@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T09:23:46Z",
-  "as_of": "2026-12-24T08:51:50.867Z",
+  "generated_at": "2026-12-24T21:23:42Z",
+  "as_of": "2026-12-24T20:50:42.037Z",
   "records": [
     {
       "id": "2026-259",
@@ -1807,6 +1807,20 @@
       "updated_at": "2026-12-24T08:51:50.867Z",
       "status": "Active",
       "incident_id": "2026-387"
+    },
+    {
+      "id": "2026-388",
+      "asset_id": "njord",
+      "topology_id": "njord",
+      "asset_name": "Njord",
+      "type": "unplanned",
+      "start": "2026-12-25T05:00:00Z",
+      "end": "2026-12-26T04:59:00Z",
+      "volume_mcmd": 8.8,
+      "published_at": "2026-12-24T20:47:05.730Z",
+      "updated_at": "2026-12-24T20:50:42.037Z",
+      "status": "Active",
+      "incident_id": "2026-388"
     },
     {
       "id": "2027-59",

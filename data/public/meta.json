@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-24T16:23:54Z",
+  "generated_at": "2026-12-24T21:23:42Z",
   "checked_at": "2026-12-24T02:56:31Z",
-  "outages_checked_at": "2026-12-24T16:23:55Z",
+  "outages_checked_at": "2026-12-24T21:23:43Z",
   "datasets": {
     "outages": {
       "name": "Norwegian gas outages (UMM)",
-      "as_of": "2026-12-24T08:51:50.867Z",
+      "as_of": "2026-12-24T20:50:42.037Z",
       "source_url": "https://umm.gassco.no",
       "history_source_url": "https://remitportal.acer.europa.eu/portal/inside-information-access"
     },
