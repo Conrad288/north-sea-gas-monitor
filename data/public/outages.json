@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T04:23:54Z",
-  "as_of": "2026-12-23T08:24:24.043Z",
+  "generated_at": "2026-12-24T09:23:46Z",
+  "as_of": "2026-12-24T08:51:50.867Z",
   "records": [
     {
       "id": "2026-259",
@@ -1791,6 +1791,20 @@
       "volume_mcmd": 12.2,
       "published_at": "2026-12-19T17:21:32.690Z",
       "updated_at": "2026-12-23T08:24:24.043Z",
+      "status": "Active",
+      "incident_id": "2026-387"
+    },
+    {
+      "id": "2026-387-B",
+      "asset_id": "troll",
+      "topology_id": "troll",
+      "asset_name": "Troll",
+      "type": "unplanned",
+      "start": "2026-12-25T05:00:00Z",
+      "end": "2026-12-26T05:00:00Z",
+      "volume_mcmd": 8.2,
+      "published_at": "2026-12-24T08:51:50.867Z",
+      "updated_at": "2026-12-24T08:51:50.867Z",
       "status": "Active",
       "incident_id": "2026-387"
     },
