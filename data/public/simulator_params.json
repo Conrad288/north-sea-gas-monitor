@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T22:44:35Z",
+  "generated_at": "2026-12-25T02:47:48Z",
   "as_of": "2026-12-24T05:00:00Z",
   "nodes": [
     {
@@ -1126,14 +1126,14 @@
       "name": "Dunkerque",
       "country": "FR",
       "eu": true,
-      "nomination_mcmd": 49.7
+      "nomination_mcmd": 48.9
     },
     {
       "id": "easington",
       "name": "Easington",
       "country": "GB",
       "eu": false,
-      "nomination_mcmd": 58.5
+      "nomination_mcmd": 59.6
     },
     {
       "id": "nybro",
@@ -4091,10 +4091,10 @@
   ],
   "nominations": {
     "gas_day": "2026-12-24",
-    "as_of": "2026-12-24T22:23:10Z",
+    "as_of": "2026-12-25T02:23:10Z",
     "source_url": "https://umm.gassco.no/realTimeAtom.xml",
     "other_mcmd": 0.8,
-    "ncs_total_mcmd": 332.6
+    "ncs_total_mcmd": 333.0
   },
   "baseline": {
     "start_day": "2026-12-23",
