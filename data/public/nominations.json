@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-26T12:23:43Z",
-  "as_of": "2026-12-26T12:23:10Z",
+  "generated_at": "2026-12-26T14:24:01Z",
+  "as_of": "2026-12-26T14:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-26",
-  "updated_at": "2026-12-26T12:23:10Z",
+  "updated_at": "2026-12-26T14:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -62,7 +62,7 @@
       "name": "Easington",
       "gassco_name": "Exit Nomination Easington (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 54.8,
+      "nomination_mcmd": 55.0,
       "in_norway_total": true,
       "note": null
     },
@@ -98,5 +98,5 @@
     }
   ],
   "ncs_total_mcmd": 325.1,
-  "norway_total_mcmd": 305.48
+  "norway_total_mcmd": 305.68
 }
