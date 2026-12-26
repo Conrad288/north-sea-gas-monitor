@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T22:23:47Z",
+  "generated_at": "2026-12-26T04:23:44Z",
   "as_of": "2026-12-25T21:48:47.910Z",
   "records": [
     {
@@ -169,48 +169,6 @@
       "updated_at": "2026-10-08T11:14:00Z",
       "status": "Active",
       "incident_id": "2026-222"
-    },
-    {
-      "id": "2026-330",
-      "asset_id": "aasgard",
-      "topology_id": "aasgard",
-      "asset_name": "AAsgard",
-      "type": "planned",
-      "start": "2026-09-26T04:00:00Z",
-      "end": "2026-09-27T03:59:00Z",
-      "volume_mcmd": 8.1,
-      "published_at": "2026-09-25T21:50:26.043Z",
-      "updated_at": "2026-09-25T22:04:13.490Z",
-      "status": "Active",
-      "incident_id": "2026-330"
-    },
-    {
-      "id": "2026-331",
-      "asset_id": "aasta-hansteen",
-      "topology_id": "aasta-hansteen",
-      "asset_name": "Aasta Hansteen",
-      "type": "unplanned",
-      "start": "2026-09-26T04:00:00Z",
-      "end": "2026-09-27T03:59:00Z",
-      "volume_mcmd": 6.0,
-      "published_at": "2026-09-25T23:14:27.363Z",
-      "updated_at": "2026-09-25T23:14:27.363Z",
-      "status": "Active",
-      "incident_id": "2026-331"
-    },
-    {
-      "id": "2026-332",
-      "asset_id": "sleipner",
-      "topology_id": "sleipner",
-      "asset_name": "Sleipner",
-      "type": "unplanned",
-      "start": "2026-09-26T13:41:00Z",
-      "end": "2026-09-27T03:59:00Z",
-      "volume_mcmd": 9.4,
-      "published_at": "2026-09-26T13:40:38.353Z",
-      "updated_at": "2026-09-26T13:40:38.353Z",
-      "status": "Active",
-      "incident_id": "2026-332"
     },
     {
       "id": "2026-223",
