@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-27T11:24:02Z",
+  "generated_at": "2026-12-27T12:23:58Z",
   "checked_at": "2026-12-27T01:53:57Z",
-  "outages_checked_at": "2026-12-27T11:24:03Z",
+  "outages_checked_at": "2026-12-27T12:23:59Z",
   "datasets": {
     "outages": {
       "name": "Norwegian gas outages (UMM)",
-      "as_of": "2026-12-26T16:14:35.027Z",
+      "as_of": "2026-12-27T11:26:16.760Z",
       "source_url": "https://umm.gassco.no",
       "history_source_url": "https://remitportal.acer.europa.eu/portal/inside-information-access"
     },
@@ -28,7 +28,7 @@
     },
     "nominations": {
       "name": "Norwegian exit nominations, gas day in progress",
-      "as_of": "2026-12-27T11:23:10Z",
+      "as_of": "2026-12-27T12:23:10Z",
       "source_url": "https://umm.gassco.no/realTimeAtom.xml"
     },
     "prices": {
