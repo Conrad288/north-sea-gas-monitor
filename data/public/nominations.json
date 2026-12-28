@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-28T10:23:56Z",
-  "as_of": "2026-12-28T10:23:10Z",
+  "generated_at": "2026-12-28T11:23:52Z",
+  "as_of": "2026-12-28T11:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-28",
-  "updated_at": "2026-12-28T10:23:10Z",
+  "updated_at": "2026-12-28T11:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -32,7 +32,7 @@
       "name": "Nybro (Baltic Pipe)",
       "gassco_name": "Exit Nomination Nybro (MSm3)",
       "country": "DK",
-      "nomination_mcmd": 17.8,
+      "nomination_mcmd": 18.39,
       "in_norway_total": true,
       "note": null
     },
@@ -97,6 +97,6 @@
       "note": "Field injection points and Norwegian exit points (Gassco, Principles for publication on umm.gassco.no). Not exported."
     }
   ],
-  "ncs_total_mcmd": 342.2,
-  "norway_total_mcmd": 322.99
+  "ncs_total_mcmd": 342.8,
+  "norway_total_mcmd": 323.58
 }
