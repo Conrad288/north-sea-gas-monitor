@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T12:23:58Z",
+  "generated_at": "2026-12-28T04:23:46Z",
   "as_of": "2026-12-27T11:26:16.760Z",
   "records": [
     {
@@ -45,20 +45,6 @@
       "incident_id": "2026-126"
     },
     {
-      "id": "2026-318",
-      "asset_id": "troll",
-      "topology_id": "troll",
-      "asset_name": "Troll",
-      "type": "unplanned",
-      "start": "2026-09-18T04:00:00Z",
-      "end": "2026-09-29T04:00:00Z",
-      "volume_mcmd": 46.2,
-      "published_at": "2026-09-17T10:32:05.070Z",
-      "updated_at": "2026-09-27T14:49:35.783Z",
-      "status": "Active",
-      "incident_id": "2026-318"
-    },
-    {
       "id": "2026-117",
       "asset_id": "sleipner",
       "topology_id": "sleipner",
@@ -87,20 +73,6 @@
       "incident_id": "2026-133"
     },
     {
-      "id": "2026-321",
-      "asset_id": "skarv",
-      "topology_id": "skarv",
-      "asset_name": "Skarv",
-      "type": "planned",
-      "start": "2026-09-24T04:00:00Z",
-      "end": "2026-09-29T04:00:00Z",
-      "volume_mcmd": 10.6,
-      "published_at": "2026-09-17T11:54:00Z",
-      "updated_at": "2026-09-25T15:06:46.140Z",
-      "status": "Active",
-      "incident_id": "2026-321"
-    },
-    {
       "id": "2026-322",
       "asset_id": "kristin",
       "topology_id": "kristin",
@@ -113,34 +85,6 @@
       "updated_at": "2026-10-01T22:31:39.117Z",
       "status": "Active",
       "incident_id": "2026-322"
-    },
-    {
-      "id": "2026-97",
-      "asset_id": "kaarstoe",
-      "topology_id": "kaarstoe",
-      "asset_name": "Kaarstoe",
-      "type": "planned",
-      "start": "2026-09-24T04:00:00Z",
-      "end": "2026-09-29T04:00:00Z",
-      "volume_mcmd": 19.6,
-      "published_at": "2025-10-23T07:34:00Z",
-      "updated_at": "2026-08-25T07:17:00Z",
-      "status": "Active",
-      "incident_id": "2026-97"
-    },
-    {
-      "id": "2026-115-A",
-      "asset_id": "heidrun",
-      "topology_id": "heidrun",
-      "asset_name": "Heidrun",
-      "type": "planned",
-      "start": "2026-09-25T04:00:00Z",
-      "end": "2026-09-29T04:00:00Z",
-      "volume_mcmd": 5.5,
-      "published_at": "2026-09-22T10:08:41.963Z",
-      "updated_at": "2026-09-27T15:29:42.180Z",
-      "status": "Active",
-      "incident_id": "2026-115"
     },
     {
       "id": "2026-222",
