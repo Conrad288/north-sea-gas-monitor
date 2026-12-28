@@ -156,9 +156,11 @@ Brief: `data/raw/prompts/phase-4.8-ui-polish.md` (not committed). Report: `data/
       in the light")
 - [x] Smoother flow particles, same claims: comets, no loop seam, 42 km/s, cut and reroute transitions, chevrons under
       reduced motion (Phase 4.8a; docs/design.md "How the particles look")
-- [ ] Motion system and micro-interactions: pill tabs, toggles, press feedback, skeletons, popovers, search expand,
-      copy confirmation, number roll (Phase 4.8b)
-- [ ] CSS clean-up: one spacing scale, one radius scale, icon sizes, contrast (Phase 4.8b)
+- [x] Motion system and micro-interactions: pill tabs, toggles, press feedback, skeletons, popovers, search expand,
+      copy confirmation, number roll (Phase 4.8b; docs/design.md "Motion")
+- [x] CSS clean-up: one spacing scale, one radius scale, icon sizes, contrast (Phase 4.8b)
+
+**Done when:** a first-time visitor sees at once that this is Norway and the North Sea, and nothing moves without a reason.
 
 ## Phase 5: polish and interview pack (week 10)
 

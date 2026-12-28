@@ -2,6 +2,7 @@
 // section; its source and as-of show on hover and keyboard focus and are its accessible description. The values come
 // from keyNumbers.ts (the panels' own helpers).
 import {useId} from 'react';
+import {Rolling} from '../Rolling';
 import type {SectionId} from './route';
 import type {Tile, TileId} from './tiles';
 
@@ -38,11 +39,11 @@ function TileItem({tile, active, highlighted, onOpen}: {tile: Tile; active: bool
         <span className="tile-label">{tile.label}</span>
         <span className={`tile-status status-${tile.status.replace(/\s+/g, '-')}`}>{tile.status}</span>
         <span className="tile-value">
-          <span className="num">{tile.value}</span> <span className="tile-unit">{tile.unit}</span>
+          <span className="num"><Rolling value={tile.value} /></span> <span className="tile-unit">{tile.unit}</span>
           {tile.extra && (
             <>
               {' '}
-              <span className="num tile-extra">{tile.extra}</span>
+              <span className="num tile-extra"><Rolling value={tile.extra} /></span>
             </>
           )}
         </span>

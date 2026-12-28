@@ -1,7 +1,7 @@
 // The asset card (Phase 4.5): what the site knows about one asset, opened from "Find an asset". Its name and kind;
 // today's nomination (landing points only); the simulator's sourced capacity, or "not modelled"; the outages in
 // force on it; and "Simulate this". Only data the site already has (nominations, outages, simulator_params).
-import {useEffect, useId, useRef} from 'react';
+import {useEffect, useId, useLayoutEffect, useRef} from 'react';
 import type {NominationsFile, Outage, SimAsset} from '../../types/contracts';
 import {formatDay, formatMcmd, formatOsloTime} from '../../format';
 import {capacityLine, KIND_SINGULAR, type AssetEntry} from './assets';
@@ -12,19 +12,34 @@ interface AssetCardProps {
   outages: Outage[];
   /** The simulator's asset, undefined while its file loads, null when it has none. */
   simAsset: SimAsset | null | undefined;
+  /** Closed: it is shrinking back into the search and takes no input. */
+  leaving?: boolean;
   onSimulate: (id: string) => void;
   onClose: () => void;
 }
 
-export function AssetCard({entry, nominations, outages, simAsset, onSimulate, onClose}: AssetCardProps) {
+export function AssetCard({entry, nominations, outages, simAsset, leaving = false, onSimulate, onClose}: AssetCardProps) {
   const titleId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   // A new asset: focus moves to its name, so a screen reader reads the card.
   useEffect(() => heading.current?.focus(), [entry.id]);
+  // It grows out of the search that opened it, and closes back into it: the point it scales from (styles.css .asset-card).
+  const card = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const from = document.querySelector('.asset-search')?.getBoundingClientRect();
+    const area = card.current?.offsetParent?.getBoundingClientRect();
+    if (!from || !area || !card.current) return;
+    // offsetLeft and offsetTop, not its own rectangle: that one is already scaled.
+    const x = from.left + from.width / 2 - area.left - card.current.offsetLeft;
+    const y = from.top + from.height / 2 - area.top - card.current.offsetTop;
+    card.current.style.transformOrigin = `${x}px ${y}px`;
+  }, [leaving]);
   const exit = entry.kind === 'landing_point' ? nominations.exits.find((e) => e.id === entry.id) : undefined;
   return (
     <section
-      className="asset-card"
+      ref={card}
+      className={`asset-card${leaving ? ' leaving' : ''}`}
+      inert={leaving}
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}

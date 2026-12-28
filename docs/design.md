@@ -16,7 +16,7 @@ describes 2.2 or 2.3, the 2.5 section is what the site does now.
   amber and bright orange, the storage chart's 5-year average and range in a neutral grey `#737b86`. 2.5 moved the
   outage tints to `#c08a4c` / `#ffa23a` and rechecked every colour: "Palette" below.
 - Monospace for numbers, a clean sans-serif for UI text. 2.5: one type scale (20 / 14 / 12 / 11 px; Simple view one
-  step bigger), system fonts only (nothing is downloaded), tabular numerals, spacing 4 / 8 / 12 / 16 px, panel
+  step bigger), system fonts only (nothing is downloaded), tabular numerals, one spacing scale ("Motion", 4.8), panel
   titles in small caps.
 - No clutter: labels only for landing points, and on hover.
 
@@ -260,7 +260,7 @@ stays ΔE 58 or more under deuteranopia and protanopia (cyan turns lavender-grey
 line against its 5-year average ΔE 28 or more; planned against unplanned ΔE 26.7 to 30.1, but only 1.4 to 1.5:1 in
 luminance, so colour is never the only signal: an unplanned ring is twice as thick (3 px against 1.5) and filled, and
 every list row and tooltip says "Planned" or "Unplanned" in words. The pressed Simple / Trader button has an
-underline bar as well as its tint.
+outline as well as its tint (an underline bar until 4.8).
 
 ## Legend
 Four lines in plain words, top left under the headline (`src/ui/Legend.tsx`):
@@ -542,11 +542,71 @@ snaps to the nearest. The tabs are a bar along the bottom with icons over their 
 sideways, and the legend folds behind "Map key" so the map keeps its space. Picking an outage or an asset lowers the
 sheet to peek so the map shows it. Reduced motion: the sheet changes height at once.
 
+4.8: the search is an icon that opens into the box; the tabs' marker is a sliding pill ("Motion").
+
 **The tour** keeps its four claims; each card now ends with one line naming the tile and tab it is about, and those
 are outlined (amber, dashed) while it shows.
 
 Look: unchanged palette, type scale and Simple/Trader views; hand-written CSS and components, no UI library.
 Screenshots: `data/raw/reports/phase-4.5/after-*.png`.
+
+## Motion (Phase 4.8)
+A trader's tool should feel crisp, not playful. Something moves here only if the movement tells the reader something:
+where a box came from, which tab is open now, that a click landed, that a number is new.
+
+**The system.** Three durations and two curves, as CSS custom properties in `src/styles.css` `:root`; nothing on the
+site writes a duration of its own (`src/ui/motion.test.tsx` checks).
+
+| Token | Value | For |
+|---|---|---|
+| `--motion-fast` | 120 ms | press, hover, tooltips, anything closing |
+| `--motion-base` | 200 ms | the pill, things opening, a number changing |
+| `--motion-slow` | 320 ms | the loading shapes' slow breathing (three times this) |
+| `--ease-out` | `cubic-bezier(0.2, 0, 0, 1)` | everything |
+| `--ease-spring` | `cubic-bezier(0.34, 1.4, 0.64, 1)` | only the switch's knob: a little past the end and back |
+
+Only `transform`, `scale`, `opacity` and colours move, so the browser does not lay the page out again on each frame.
+Two exceptions: the search box's width (the tiles beside it have to make room) and the height of the phone's sheet (its
+content is laid out for the height). No animation library: CSS transitions and keyframes only.
+
+**Reduced motion** (`prefers-reduced-motion: reduce`): the last rule of the stylesheet switches every transition and
+animation off, so each change is instant. React does not wait for exits, and the map has its own rules ("Globe").
+
+**What moves, and why**
+- **The pill** behind the open tab, in the phone's bar and behind Simple / Trader slides to the new item, so the eye
+  follows it there. It has an outline as well as a tint, so the open tab is not marked by colour alone.
+- **Switches** ("EU landing points only", "Show dismissed"): the knob stretches while pressed and settles across. A real
+  checkbox underneath. Simple / Trader is a choice between two named views, not on/off, so it is not a switch.
+- **Press**: buttons, tiles, tabs and presets shrink to 97 % while pressed. Text links and list rows do not. The focus
+  ring is never removed.
+- **Skeletons**: while the data loads the page shows its own layout with grey bars, then the content fades in over it.
+  No spinner, and nothing jumps.
+- **Boxes open from what opened them** and close back into it: the asset card from the search, a term's definition from
+  the term, a tile's source from the tile, the map key and "More detail" from their own line, the simulator's asset list
+  from "Change" (that one closes at once: the result takes its place).
+- **The search** is an icon until it is wanted (a click or `/`), which leaves the key numbers more room. It closes
+  when it is left empty, or on Escape (the first Escape closes the results, the next the box).
+- **"Copy link"** beside the simulated asset (new: a scenario was always a link, but nothing said so) turns into "Link
+  copied ✓" for 1.5 s, and says so to screen readers. Both labels share one cell, so nothing moves.
+- **Numbers that change** (the key-number tiles, the simulator's sentence and price range): the old one slides out as
+  the new one slides in. They never count up: the values in between are not in the data.
+
+**Considered and left out**
+- **Hold to confirm**: the site has no destructive action; every scenario is a URL and can be undone, so holding would
+  only add friction.
+- **Magnetic buttons**: they move targets away from where the eye and the pointer expect them, hurt precision and
+  accessibility, and read as gimmicky in a trading tool.
+- **Button-to-progress**: the simulator computes at once in the browser; a progress animation would fake work that is
+  not happening.
+- **Velocity tilt**: tilting cards draws the eye away from the numbers and can trigger motion sickness.
+- **Liquid heart**: there is nothing to like or save on the site, and favourites are out of scope.
+- **A pop-up for the presets**: the presets are always in view, so there is nothing to open. Folding them away to
+  animate them would cost a click.
+
+**One set of sizes.** The same pass put all spacing on one scale (2 / 4 / 8 / 12 / 16 / 24 / 48 px), corners on two radii
+(4 px for controls, 8 px for panels, cards and dialogs; round things are fully round) and icons on 16 px (20 px in the
+phone's tab bar). A test fails on a value off the scales. Dismissed outages were faded to 60 %, which took their small
+text under 4.5:1; they are now in the tertiary grey instead (6.7:1).
 
 ## Performance
 Smooth on a laptop; a simple fallback on mobile.
@@ -558,7 +618,9 @@ and the page manages about 1 frame a second; that is the price of animating at a
 
 4.8: still 60 frames a second with the spotlight, borders, comets and glow (median 16.7 ms, 95th percentile at most
 16.8 ms, before and after, at 1x, 2x and 3x device pixels on an AMD Radeon laptop GPU). The main thread works 5 to 14 %
-more per second than before (single runs), well inside the frame.
+more per second than before (single runs), well inside the frame. The price is on a first visit: the browser compiles
+two more shader programs before it can draw, so the page is busy for about 4.2 s instead of 3.5 s in total (three runs
+each, an empty shader cache, wide spread). The browser keeps them for the next visit.
 
 ## Reference style
 An "Atlas" globe site Conrad will link (TBD), plus the Bloomberg-terminal look.

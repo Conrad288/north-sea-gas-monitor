@@ -6,6 +6,7 @@
 import {useRef, type KeyboardEvent, type ReactNode} from 'react';
 import {nextTabIndex} from './keys';
 import {SECTION_LABELS, type SectionId} from './route';
+import {Pill} from '../Pill';
 
 export const tabId = (id: SectionId): string => `tab-${id}`;
 export const panelId = (id: SectionId): string => `panel-${id}`;
@@ -46,7 +47,7 @@ export function SectionIcon({id}: {id: SectionId}) {
     ),
   };
   return (
-    <svg className="tab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <svg className="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
       {shapes[id]}
     </svg>
   );
@@ -71,6 +72,7 @@ export function SectionTabs({sections, active, onSelect, highlight = []}: Sectio
   };
   return (
     <div className="tabs" role="tablist" aria-label="Sections">
+      <Pill index={sections.indexOf(active)} count={sections.length} />
       {sections.map((id, index) => (
         <button
           key={id}

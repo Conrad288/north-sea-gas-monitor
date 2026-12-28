@@ -18,7 +18,7 @@ import {EventStudyPanel, NorwayPanel, OutagesPanel, PricePanel, StoragePanel} fr
 import {REDUCED_MOTION, SMALL_SCREEN, useHash, useMediaQuery, useNow} from './ui/hooks';
 import {MethodsPage} from './ui/Methods';
 import {OutlookPanel} from './ui/outlook/OutlookPanel';
-import {useViewMode} from './ui/viewMode';
+import {readViewMode, useViewMode} from './ui/viewMode';
 import {ViewToggle} from './ui/ViewToggle';
 import {browserStorage} from './ui/storage';
 import {Tour} from './ui/tour/Tour';
@@ -31,7 +31,7 @@ import {SimulatorPanel, type SimLoad} from './ui/sim/SimulatorPanel';
 import {hashAssetId, isSimHash, liveNominations, writeHash} from './ui/sim/simState';
 import {availableSections, parseHash, routeHash, SECTION_CAMERA, type SectionId} from './ui/nav/route';
 import {buildAssetIndex, outagesOn, type AssetEntry} from './ui/nav/assets';
-import {AssetSearch, SEARCH_ID} from './ui/nav/AssetSearch';
+import {AssetSearch, type AssetSearchHandle} from './ui/nav/AssetSearch';
 import {AssetCard} from './ui/nav/AssetCard';
 import {mapInsetBottom, nextSheet, PEEK_PX, peekHeight, SHEET_LABELS, sheetPx, snapSheet, type SheetHeight} from './ui/nav/sheet';
 import {keyAction} from './ui/nav/keys';
@@ -39,6 +39,8 @@ import {keyNumbers} from './ui/nav/tiles';
 import {KeyNumbers} from './ui/nav/KeyNumbers';
 import {panelId, SectionTabs, tabId} from './ui/nav/SectionTabs';
 import {AboutSection} from './ui/nav/AboutSection';
+import {SiteSkeleton} from './ui/Skeleton';
+import {MOTION, useLeaving} from './ui/motion';
 
 /** The app is in exactly one of these three states. */
 type AppState =
@@ -75,17 +77,25 @@ export default function App() {
     };
   }, []);
 
-  if (state.status === 'loading') return <p className="loading">Loading the network…</p>;
+  // The page's outline while the files load. It stays a moment longer, fading out over the finished page.
+  const skeleton = useLeaving(state.status === 'loading' ? 'skeleton' : null, MOTION.base);
   if (state.status === 'error') return <ErrorPanel files={state.files} />;
-  if (route.view === 'methods' && state.data.event_study) {
-    return <MethodsPage study={state.data.event_study} outlook={state.data.price_outlook} meta={state.data.meta} />;
-  }
   return (
-    <Site
-      data={state.data}
-      hash={hash}
-      onRenderError={(message) => setState({status: 'error', files: [{file: 'map (WebGL)', problems: [message]}]})}
-    />
+    <>
+      {state.status === 'ready' &&
+        (route.view === 'methods' && state.data.event_study ? (
+          <MethodsPage study={state.data.event_study} outlook={state.data.price_outlook} meta={state.data.meta} />
+        ) : (
+          <Site
+            data={state.data}
+            hash={hash}
+            onRenderError={(message) => setState({status: 'error', files: [{file: 'map (WebGL)', problems: [message]}]})}
+          />
+        ))}
+      {skeleton.shown && (
+        <SiteSkeleton section={route.view === 'site' ? route.section : null} mode={readViewMode(browserStorage())} leaving={skeleton.leaving} />
+      )}
+    </>
   );
 }
 
@@ -255,6 +265,9 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
   // "Find an asset": every asset on the map, plus the simulator's once loaded; the card of the one picked.
   const assetIndex = useMemo(() => buildAssetIndex(data.network, simParams?.assets ?? null), [data.network, simParams]);
   const [card, setCard] = useState<AssetEntry | null>(null);
+  /** The card on screen: `card`, or the one just closed while it shrinks back into the search. */
+  const shownCard = useLeaving(card, MOTION.fast);
+  const search = useRef<AssetSearchHandle>(null);
   const pickAsset = (entry: AssetEntry) => {
     setCard(entry);
     flyTo(entry.id);
@@ -266,7 +279,7 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
   };
   const closeCard = () => {
     setCard(null);
-    document.getElementById(SEARCH_ID)?.focus();
+    search.current?.focus();
   };
 
   // Keys 1-5 open the sections, "/" the asset search: never while typing or with a dialog open (keys.ts).
@@ -288,11 +301,8 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
         event.preventDefault();
         openSection(action.section);
       } else {
-        const search = document.getElementById(SEARCH_ID);
-        if (search) {
-          event.preventDefault();
-          search.focus();
-        }
+        event.preventDefault();
+        search.current?.open();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -480,7 +490,7 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
       <header className="topbar">
         <KeyNumbers tiles={tiles} active={section} onOpen={openSection} highlight={tourPoints.tiles} />
         <div className="toolbar">
-          <AssetSearch entries={assetIndex} onPick={pickAsset} onFirstUse={() => setSearchUsed(true)} />
+          <AssetSearch ref={search} entries={assetIndex} onPick={pickAsset} onFirstUse={() => setSearchUsed(true)} />
           <ViewToggle mode={mode} onChange={setMode} />
           <button type="button" ref={tourButton} className="toolbar-button" onClick={() => showTourStep(0)}>
             {TOUR_TEXT.buttons.start}
@@ -520,12 +530,13 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
             onPick={simulating ? pickOnMap : undefined}
           />
           {!smallScreen && simBanner}
-          {card && (
+          {shownCard.shown && (
             <AssetCard
-              entry={card}
+              entry={shownCard.shown}
+              leaving={shownCard.leaving}
               nominations={data.nominations}
-              outages={outagesOn(card, outages.inForce)}
-              simAsset={simParams ? (simParams.assets.find((a) => a.id === card.id) ?? null) : simLoad?.status === 'error' ? null : undefined}
+              outages={outagesOn(shownCard.shown, outages.inForce)}
+              simAsset={simParams ? (simParams.assets.find((a) => a.id === shownCard.shown?.id) ?? null) : simLoad?.status === 'error' ? null : undefined}
               onSimulate={simulateAsset}
               onClose={closeCard}
             />

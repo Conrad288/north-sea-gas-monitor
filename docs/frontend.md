@@ -74,15 +74,16 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `scripts/build-borders.mjs` | One-off: builds `public/geo/borders-50m-europe.geojson` the same way, keeping only the borders inside the spotlight. |
 | `public/geo/` | The land and border files and `SOURCE.md` (URLs, version, checksums, what was changed and why). |
 | `src/main.tsx` | Mounts `<App/>` into the page. |
-| `src/App.tsx` | Loads the data once; shows "Loading", the error panel, the methods page (`#methods`) or `<Site>`: skip button, top bar (key-numbers strip, "Find an asset", view toggle, tour button), `main` (headline and legend, the map, the asset card, the side panel with the section tabs and the open section). `<Site>` holds the page's state (now, the dismissed toggle, the camera target, the view, the tour card, the asset card, the phone sheet's height) and reads the section from the hash (`ui/nav/route.ts`). |
+| `src/App.tsx` | Loads the data once; shows the skeleton, the error panel, the methods page (`#methods`) or `<Site>`: skip button, top bar (key-numbers strip, "Find an asset", view toggle, tour button), `main` (headline and legend, the map, the asset card, the side panel with the section tabs and the open section). `<Site>` holds the page's state (now, the dismissed toggle, the camera target, the view, the tour card, the asset card, the phone sheet's height) and reads the section from the hash (`ui/nav/route.ts`). |
 | `src/ui/nav/route.ts` | The hash router (Phase 4.5): `parseHash` and `routeHash` for `#today`, `#storage`, `#price`, `#simulate`, `#about`, `#methods` and `#sim=...`; unknown → Today; the sections the site has; `SECTION_CAMERA`, where the map goes for each. Pure. |
 | `src/ui/nav/keys.ts` | The keyboard: the tabs' arrows, Home and End (`nextTabIndex`), the page's 1-5 and "/" (`keyAction`, ignored while typing or with Ctrl, Alt, Cmd), the About "Keyboard" line. Pure. |
 | `src/ui/nav/tiles.ts` | The four key-number tiles from the panels' own helpers (nothing new computed): value, unit, second number, one-word status, source and as-of. Pure. |
 | `src/ui/nav/KeyNumbers.tsx` | The strip: each tile a button that opens its section; source and as-of as a tooltip on hover and focus, and as the tile's `aria-describedby`. |
-| `src/ui/nav/SectionTabs.tsx` | The section tabs (WAI-ARIA tabs pattern) with their icons; the tour outlines the ones its card points at. |
+| `src/ui/nav/SectionTabs.tsx` | The section tabs (WAI-ARIA tabs pattern) with their icons and the pill; the tour outlines the ones its card points at. |
 | `src/ui/nav/AboutSection.tsx` | About: what the site is, the methods link, Sources & credits, Glossary, "Pipeline checked", Keyboard. |
 | `src/ui/nav/assets.ts` | "Find an asset": the index (network.geojson's features, schematic links folded into their pipeline, plus simulator assets the map does not draw), the search, the outages on an asset, the capacity line. Pure. |
-| `src/ui/nav/AssetSearch.tsx` | The search box in the top bar (WAI-ARIA combobox: Up, Down, Enter, Escape). |
+| `src/ui/nav/AssetSearch.tsx` | The search in the top bar: a button that opens into a box (WAI-ARIA combobox: Up, Down, Enter, Escape). |
+| `src/ui/nav/searchState.ts` | When that box opens, closes and lists results, as a reducer. Pure. |
 | `src/ui/nav/AssetCard.tsx` | The asset card: name and kind, today's nomination (landing points), capacity or "not modelled", outages in force, "Simulate this". |
 | `src/ui/nav/sheet.ts` | The phone's bottom sheet: three heights (as styles.css draws them), the tap cycle and the snap after a drag, the peek height that ends on a clean line (`peekHeight`, from the section's measured blocks), and the map's bottom inset (`mapInsetBottom`: the sheet plus the tab bar). Pure. |
 | `src/data/load.ts` | Fetches each file and checks the fields the site reads; lists every problem it finds. Optional datasets (prices, event_study, price_outlook) are fetched only when meta.json lists them, so a missing one is no 404. `loadSimulatorParams()` fetches simulator_params.json (and checks its graph) only when the simulator opens. |
@@ -120,7 +121,13 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/ui/Term.tsx` | `<Term id="gas-day">gas day</Term>`: a Definition whose text comes from the glossary, with its source. |
 | `src/ui/Glossary.tsx` | The "Glossary" button and dialog listing every term (in About since Phase 4.5). |
 | `src/ui/Credits.tsx` | The "Sources & credits" button (in About since Phase 4.5) and dialog: every dataset's name, source link, as-of and credit from meta.json (Sodir's NLOD text, GIE's credit, the Yahoo label), plus Natural Earth. |
-| `src/ui/ViewToggle.tsx` | The "Simple / Trader" buttons (`aria-pressed`). |
+| `src/ui/ViewToggle.tsx` | The "Simple / Trader" buttons (`aria-pressed`) with the pill. |
+| `src/ui/motion.ts` | The motion durations for React, and `useLeaving`: keep showing something while it animates out. |
+| `src/ui/Pill.tsx` | The pill behind the active tab or view: its index and count as CSS variables, nothing measured. |
+| `src/ui/Switch.tsx` | An on/off switch: a checkbox with `role="switch"`, drawn by CSS. |
+| `src/ui/Rolling.tsx` | A number (or a sentence's numbers) that slides over to its new value; plain text at rest. |
+| `src/ui/CopyLink.tsx` | "Copy link" in the simulator, with its confirmation. |
+| `src/ui/Skeleton.tsx` | The page's outline while the data loads, built on the real layout's classes. |
 | `src/ui/viewMode.ts` | `useViewMode()`: the view, read from and saved to localStorage (`nsgm.view-mode`); Simple when there is nothing to read. |
 | `src/ui/storage.ts` | `readKey` / `writeKey`: localStorage with every access in try/catch (private windows and blocked storage throw). |
 | `src/ui/tour/tourSteps.ts` | The tour's cards filled from today's data, its step logic and the "seen" flag. Pure. |
@@ -146,7 +153,7 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/ui/hooks.ts` | `useAnimationClock`, `useMediaQuery` (phone width, reduced motion), `useNow` (the clock, each minute), `useHash` (the URL's hash: the methods page and the simulator). |
 | `src/ui/Tooltip.tsx` | `tooltipContent()` (plain-words text for what is under the mouse) and the floating box. |
 | `src/ui/ErrorPanel.tsx` | Lists which file failed and why, instead of a blank globe. |
-| `src/styles.css` | The one stylesheet: the palette and type scale (`:root`; Simple one step bigger), panel and legend positions, dialogs, the tour card, the phone layout. |
+| `src/styles.css` | The one stylesheet: the palette, the type, spacing, radius and icon scales and the motion tokens (`:root`; Simple's type one step bigger), panel and legend positions, dialogs, the tour card, the phone layout. |
 | `src/test/fixtures.ts` | Small hand-made data for the tests, including one outage per in-force rule. |
 | `src/test/realData.ts` | Reads the real `data/public/` files for the few tests that must hold on today's data. |
 | `src/**/*.test.ts` | The unit tests (below). |
@@ -186,6 +193,26 @@ and tab bar are opaque), fitting and centring every target in that strip. Not by
 desktop's side panel: a strip that short needs a zoomed-out globe, and the shift tilted Europe to the horizon. One effect handles a new target and a new
 inset together, so a section change that also raises the sheet makes one flight; a new inset alone re-centres the
 last target in 400 ms. The map element carries `data-camera` (the last target's kind) for the browser tests (`e2e/camera.spec.ts`).
+
+## Motion (Phase 4.8)
+
+What moves and why is in docs/design.md, "Motion". How:
+
+- **Tokens.** Durations and curves are custom properties in `styles.css`; `ui/motion.ts` repeats the durations for the
+  few places where React has to wait. A test compares the two, and fails on any duration written out elsewhere.
+- **Opening** needs no JavaScript: `@starting-style` gives an element's look in the frame before it appears, and an
+  ordinary transition runs from there. `<details>` animate through `::details-content`. Older browsers ignore both and
+  simply show the thing.
+- **Closing** is harder, because React removes an element at once. `useLeaving(value, ms)` keeps the last value for that
+  long and says it is leaving; the component gets a class (and `inert`), CSS fades it, then it goes.
+- **Origin.** A box scales from `transform-origin`. Where the trigger can be anywhere (the asset card, a definition),
+  a layout effect sets that point from the trigger's place on the page; elsewhere it is a fixed corner in the CSS.
+- **The pill** needs no measuring: the items are equally wide, so its place is `translateX(index × 100 %)` of its own
+  width.
+- **The skeleton** is an overlay over the page, fading out once the content has rendered beneath it. Tests that wait for
+  the site look for `role="tabpanel"`, because the skeleton shares the layout's class names.
+- **Reduced motion** is the last rule in the stylesheet (`transition: none !important` on everything) plus
+  `prefersReducedMotion()` for what React times.
 
 ## Changing the words
 
@@ -425,6 +452,7 @@ the production build: `npm run e2e` builds, Playwright starts `vite preview` on 
 | `phone.spec.ts` | Phone: peek shows the lead and cuts no block in two (Today, Storage, Simulate), screenshots at peek and half; a tap cycles the heights, a drag snaps, a new section raises the sheet and moves the map; the simulation banner clear of the headline, map key, top bar and sheet at three widths; "View as table" clear of the sheet at peek and half, hidden at full. |
 | `camera.spec.ts` | Desktop: `#storage` and `#price` open on Europe and `#today` on the North Sea, with no other camera target on the way (the map's `data-camera`), with and without reduced motion. |
 | `map.spec.ts` | Desktop: "Back to Europe" appears when the globe is turned away, works from the keyboard, and goes once home. |
+| `motion.spec.ts` | With motion on: layout shift under 0.1 on load (both), the pill following the arrow keys, the search opening and closing, "Copy link" (desktop). With reduced motion: nothing animates (both). |
 | `asset-card.spec.ts` | Both: "/" and the search, the card, a schematic link leading to its pipeline, "Simulate this". |
 | `simulator.spec.ts` | Every preset renders a sentence and its link (desktop); Kollsnes 3 days shows "Outside the data" and no number or band, Nyhamna 2 weeks a band, both the closest real outages (both projects); a `#sim=` link round-trips through the inputs and a reload (desktop). |
 | `tour.spec.ts` | Both: four cards on a first visit, each pointing at its tile and tab; Done clears the highlights and returns focus. |
@@ -586,6 +614,10 @@ Development only (not in the built site):
 No UI framework, state library or CSS framework.
 
 ## Bundle size
+
+`npm run build` (Phase 4.8): JavaScript 1,399 kB raw, 402.5 kB gzip (395.98 kB main chunk + 6.55 kB WebGL chunk);
+CSS 37.2 kB (7.8 kB gzip). Before Phase 4.8: 396.9 kB gzip (390.37 + 6.55). The map cost 3.3 kB gzip, the motion
+system and its components 2.3 kB, and the borders file 56 kB raw. The limit is 600 kB gzip.
 
 `npm run build` (Phase 4.7): JavaScript 1,381 kB raw, 396.9 kB gzip (390.34 kB main chunk + 6.55 kB WebGL chunk);
 CSS 29.0 kB (6.5 kB gzip). Before Phase 4.7: 393.4 kB gzip (386.83 + 6.55). The outlook block,

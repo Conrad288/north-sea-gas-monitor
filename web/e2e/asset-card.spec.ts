@@ -5,11 +5,9 @@ import {expect, hashOf, isPhone, open, shot, test} from './fixtures';
 test('search, card and "Simulate this"', async ({page}, testInfo) => {
   await open(page, '#storage');
   const search = page.locator('#asset-search');
-  if (isPhone(testInfo)) await search.focus();
-  else {
-    await page.keyboard.press('/');
-    await expect(search).toBeFocused();
-  }
+  if (isPhone(testInfo)) await page.getByRole('button', {name: /^Find an asset/}).tap();
+  else await page.keyboard.press('/');
+  await expect(search).toBeFocused();
   await page.keyboard.type('dorn');
   const options = page.locator('#asset-results [role=option]');
   await expect(options.first()).toHaveText('Dornum landing point');

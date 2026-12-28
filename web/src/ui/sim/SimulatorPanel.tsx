@@ -17,6 +17,10 @@ import {AssetPicker, KIND_LABELS} from './AssetPicker';
 import {SimStorageChart} from './SimStorageChart';
 import {AssumptionList} from './AssumptionList';
 import {ClosestOutages} from './ClosestOutages';
+import {CopyLink} from '../CopyLink';
+import {Rolling, RollingText} from '../Rolling';
+import {BodySkeleton, SIMULATOR_SHAPE} from '../Skeleton';
+import {Switch} from '../Switch';
 
 export type SimLoad = {status: 'loading'} | {status: 'error'; message: string} | {status: 'ready'; params: SimulatorParamsFile};
 
@@ -104,7 +108,12 @@ export function SimulatorPanel(props: SimulatorPanelProps) {
           ← Back to live
         </button>
       </div>
-      {load.status === 'loading' && <p className="panel-empty">Loading the simulator…</p>}
+      {load.status === 'loading' && (
+        <>
+          <p className="visually-hidden" role="status">Loading the simulator…</p>
+          <BodySkeleton {...SIMULATOR_SHAPE} />
+        </>
+      )}
       {load.status === 'error' && <p className="panel-warning" role="alert">The simulator could not load: {load.message}</p>}
       {load.status === 'ready' && (
         <>
@@ -115,6 +124,7 @@ export function SimulatorPanel(props: SimulatorPanelProps) {
               <span>
                 <strong>{asset.name}</strong> <span className="sim-kind">{KIND_LABELS[asset.kind].replace(/s$/, '').toLowerCase()}</span>
               </span>
+              <CopyLink />
               <button type="button" className="link-button" onClick={() => setPicking(true)}>Change</button>
             </p>
           ) : (
@@ -253,10 +263,7 @@ function Controls({scenario, result, params, today, onChange, trader}: {scenario
           Default 0: Gassco&apos;s nominations are what arrives at the landing points that gas day, so a cut shows there at once.
           The 3–7 days in the methods are how long the market takes to learn of an outage, not how long gas takes to travel.
         </p>
-        <label className="toggle">
-          <input type="checkbox" checked={scenario.euOnly} onChange={(e) => set({euOnly: e.target.checked})} />
-          <span>EU landing points only</span>
-        </label>
+        <Switch checked={scenario.euOnly} onChange={(euOnly) => set({euOnly})}>EU landing points only</Switch>
         <p className="slider-note">Leaves out Easington, St Fergus and SEGAL (UK). Some of their gas reaches the EU through the UK&apos;s interconnectors.</p>
         <label className="slider" htmlFor={ids.base}><span>Storage baseline</span></label>
         <select id={ids.base} className="sim-select" value={scenario.baseline} onChange={(e) => set({baseline: e.target.value === 'ex2022' ? 'ex2022' : 'all'})}>
@@ -276,7 +283,7 @@ function ResultLead({result, trader}: {result: SimResult; trader: boolean}) {
   return (
     <div className="sim-lead">
       <p className="panel-lead sim-sentence" role="status" aria-live="polite">
-        {trader ? result.sentence.trader : result.sentence.simple}
+        <RollingText text={trader ? result.sentence.trader : result.sentence.simple} />
       </p>
       <h3 className="sim-h">EU storage</h3>
       <SimStorageChart storage={result.storage} />
@@ -370,7 +377,7 @@ function Results({result, params, trader, fromSnapshot}: {result: SimResult; par
           <p className="move-caption">The event study&apos;s range for an outage of this size: what happened before, not a forecast</p>
           <p className="sim-price-sentence">{trader ? price.sentence.trader : price.sentence.simple}</p>
           <p className="move-number">
-            <span className="num">{band(price.range.low, price.range.high)}</span>
+            <span className="num"><Rolling value={band(price.range.low, price.range.high)} /></span>
             <span className="move-band">95% band, front-month TTF, day of the news</span>
           </p>
           {trader && (

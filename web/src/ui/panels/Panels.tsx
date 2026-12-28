@@ -30,6 +30,7 @@ import {dayChange, lastDays} from './prices';
 import {ageHours, isCheckOverdue, UPCOMING_DAYS} from '../../map/outages';
 import {Definition} from '../Definition';
 import {Term} from '../Term';
+import {Switch} from '../Switch';
 import type {ViewMode} from '../viewMode';
 import {closestOutages, outsideVolume} from '../../sim/price';
 import {ClosestOutages} from '../sim/ClosestOutages';
@@ -494,12 +495,9 @@ export function OutagesPanel(props: OutagesPanelProps) {
         <p className="panel-empty">None.</p>
       )}
       {trader && (
-        <label className="toggle">
-          <input type="checkbox" checked={showDismissed} onChange={(e) => onShowDismissed(e.target.checked)} />
-          <span>
-            Show dismissed (<span className="num">{dismissed.length}</span>)
-          </span>
-        </label>
+        <Switch checked={showDismissed} onChange={onShowDismissed}>
+          Show dismissed (<span className="num">{dismissed.length}</span>)
+        </Switch>
       )}
       {trader && showDismissed && dismissed.length > 0 && (
         <ul className="outage-list">{dismissed.map((o) => row(o, o.end.slice(0, 10)))}</ul>

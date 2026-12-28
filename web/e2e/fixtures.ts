@@ -54,8 +54,9 @@ export const isPhone = (testInfo: TestInfo): boolean => testInfo.project.name ==
 export async function open(page: Page, hash: string): Promise<void> {
   await page.goto('about:blank');
   await page.goto(`./${hash}`);
-  await expect(page.locator('.side')).toBeVisible({timeout: 60_000});
-  await expect(page.locator('.tabpanel:not([hidden])')).toBeVisible();
+  // role=tabpanel, not .tabpanel: the skeleton that shows while the data loads has the same classes (Skeleton.tsx).
+  await expect(page.locator('[role=tabpanel]:not([hidden])')).toBeVisible({timeout: 60_000});
+  await expect(page.locator('.skeleton')).toHaveCount(0);
 }
 
 /** Move to another hash in the same page (no reload, so the globe is not set up again). */
