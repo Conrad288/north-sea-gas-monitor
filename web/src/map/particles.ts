@@ -13,8 +13,8 @@
 //   the last place where gas can join or leave the trunk: Europipe II carries Dornum's flow only below the tee
 //   where the Baltic Pipe branches off to Nybro; above it, it also carries Nybro's.
 import type {NetworkFeatureProperties, NetworkFile, Position} from '../types/contracts';
-import {cumulativeKm, haversineKm, interpolate, lineParts, pathLengthKm, pointToSegmentKm} from './geometry';
-import {PARTICLES} from './style';
+import {KM_PER_DEGREE, cumulativeKm, haversineKm, interpolate, lineParts, pathLengthKm, pointToSegmentKm} from './geometry';
+import {CHEVRONS, PARTICLES} from './style';
 
 /**
  * Two line ends closer than this are taken to meet; a line end this close to a landing point ends there. The same
@@ -140,6 +140,8 @@ export interface FinalTrunk {
 export interface ParticlePath {
   path: Position[];
   feeder: boolean;
+  /** The pipeline (parent id) it belongs to: the simulator fades out a cut line's particles. */
+  lineId?: string;
 }
 
 /** Which paths get particles: the final trunks (flow-scaled), and every other downstream path (uniform). */
@@ -180,7 +182,7 @@ export function planParticles(network: NetworkFile, valueById: ReadonlyMap<strin
     const [upstream, downstream] = cutKm > 0 ? splitPath(chain, distances, cutKm) : [[], chain];
     for (const p of chainParts) used.add(p);
     const feeder = chainParts.some((p) => p.feeder);
-    if (pathLengthKm(upstream) >= MIN_PATH_KM) uniform.push({path: upstream, feeder});
+    if (pathLengthKm(upstream) >= MIN_PATH_KM) uniform.push({path: upstream, feeder, lineId: parents[0]!});
     trunks.push({
       landingPointId: properties.id,
       landingPointName: properties.name,
@@ -193,14 +195,14 @@ export function planParticles(network: NetworkFile, valueById: ReadonlyMap<strin
   }
   for (const part of parts) {
     if (part.downstream && !used.has(part) && pathLengthKm(part.points) >= MIN_PATH_KM) {
-      uniform.push({path: part.points, feeder: part.feeder});
+      uniform.push({path: part.points, feeder: part.feeder, lineId: part.parent});
     }
   }
   return {trunks, uniform};
 }
 
 // ------------------------------------------------------------------------------------------------------------
-// Trips: the timestamps TripsLayer animates
+// Trips: the timestamps flowLayer.ts (a TripsLayer) animates
 // ------------------------------------------------------------------------------------------------------------
 //
 // TripsLayer draws each path only where its timestamps lie in [currentTime - trailLength, currentTime], fading
@@ -208,16 +210,22 @@ export function planParticles(network: NetworkFile, valueById: ReadonlyMap<strin
 // the head moves 1 km per unit of currentTime, and currentTime = seconds * speed gives the same speed everywhere.
 //
 // For a train of particles S km apart, each path is repeated K + 1 times, copy k shifted by k * S:
-//     timestamp_i(k) = distance_i + (K_max - k) * S
+//     timestamp_i(k) = distance_i + (K_max - k + phase) * S
 //     currentTime    = K_max * S + ((seconds * speed) mod S)
-// so copy k has its head at distance k * S + c (c = the mod term, 0 <= c < S). When c wraps from S back to 0,
-// copy k takes the place copy k + 1 had: the animation loops with no jump. K = ceil((L + trail) / S) copies are
-// enough for the last particle (and its trail) to leave a path of length L.
+// so copy k has its head at distance (k - phase) * S + c (c = the mod term, 0 <= c < S). When c wraps from S back to
+// 0, copy k takes the place copy k + 1 had: the animation loops with no jump. K = ceil((L + trail) / S + phase) copies
+// are enough for the last particle (and its trail) to leave a path of length L.
+//
+// `phase` (0 to 1, fixed per path) shifts a whole train, so lines side by side do not march in step. Within one line
+// the particles stay exactly S apart: on a final trunk that distance is the flow, so it is never jittered.
 
 export interface Trip {
   path: Position[];
   timestamps: number[];
+  /** Opacity at each vertex: 0 at the path's ends, 1 inside, so no particle pops in or out. */
+  fades: number[];
   feeder: boolean;
+  lineId?: string;
 }
 
 /** One TripsLayer: paths sharing one spacing. */
@@ -229,15 +237,37 @@ export interface TripSet {
   trips: Trip[];
 }
 
+/** A path's phase, 0 to 1: a hash (FNV-1a) of where it starts and ends, so it is the same on every visit. */
+export function pathPhase(path: Position[]): number {
+  let hash = 0x811c9dc5;
+  for (const character of [path[0]!, path.at(-1)!].join()) hash = Math.imul(hash ^ character.charCodeAt(0), 0x01000193);
+  return (hash >>> 0) / 2 ** 32;
+}
+
+/** A path with a vertex added where each end's fade is complete, and the opacity at every vertex. */
+export function fadeEnds(path: Position[], fadeKm: number = PARTICLES.fadeKm): {path: Position[]; distances: number[]; fades: number[]} {
+  const length = pathLengthKm(path);
+  const fade = Math.min(fadeKm, length / 3);
+  if (fade <= 0) return {path, distances: cumulativeKm(path), fades: path.map(() => 1)};
+  const [start, rest] = splitPath(path, cumulativeKm(path), fade);
+  const [middle, end] = splitPath(rest, cumulativeKm(rest), pathLengthKm(rest) - fade);
+  const whole = [...start, ...middle.slice(1), ...end.slice(1)];
+  const distances = cumulativeKm(whole);
+  const total = distances.at(-1)!;
+  return {path: whole, distances, fades: distances.map((d) => Math.min(1, d / fade, (total - d) / fade))};
+}
+
 export function tripSet(id: string, paths: ParticlePath[], spacingKm: number, trailKm: number): TripSet {
-  const measured = paths.map((p) => ({...p, distances: cumulativeKm(p.path)}));
-  const copiesOf = (distances: number[]) => Math.ceil((distances.at(-1)! + trailKm) / spacingKm);
-  const slots = Math.max(0, ...measured.map((m) => copiesOf(m.distances)));
+  const measured = paths.map((p) => ({...p, ...fadeEnds(p.path), phase: pathPhase(p.path)}));
+  const copiesOf = (m: {distances: number[]; phase: number}) => Math.ceil((m.distances.at(-1)! + trailKm) / spacingKm + m.phase);
+  const slots = Math.max(0, ...measured.map(copiesOf));
   const trips = measured.flatMap((m) =>
-    Array.from({length: copiesOf(m.distances) + 1}, (_, k) => ({
+    Array.from({length: copiesOf(m) + 1}, (_, k) => ({
       path: m.path,
-      timestamps: m.distances.map((d) => d + (slots - k) * spacingKm),
+      timestamps: m.distances.map((d) => d + (slots - k + m.phase) * spacingKm),
+      fades: m.fades,
       feeder: m.feeder,
+      lineId: m.lineId,
     })),
   );
   return {id, spacingKm, slots, trips};
@@ -266,7 +296,7 @@ export const tripCount = (sets: TripSet[]): number => sets.reduce((sum, set) => 
 export function buildTripSets(plan: ParticlePlan, maxTrips: number = PARTICLES.maxTrips): TripSet[] {
   const build = (stretch: number) => {
     const uniformSpacing = PARTICLES.spacingKm * stretch;
-    const directionOnly = plan.trunks.filter((t) => t.flowMcmd === null).map((t) => ({path: t.path, feeder: t.feeder}));
+    const directionOnly = plan.trunks.filter((t) => t.flowMcmd === null).map((t) => ({path: t.path, feeder: t.feeder, lineId: t.lineId}));
     const paths = [...plan.uniform, ...directionOnly];
     const sets = [tripSet('particles-uniform', paths.filter((p) => !p.feeder), uniformSpacing, PARTICLES.trailKm)];
     const feeders = paths.filter((p) => p.feeder);
@@ -276,7 +306,7 @@ export function buildTripSets(plan: ParticlePlan, maxTrips: number = PARTICLES.m
     for (const trunk of plan.trunks) {
       if (trunk.flowMcmd === null || trunk.flowMcmd <= 0) continue;
       const spacing = trunkSpacingKm(trunk.flowMcmd, uniformSpacing);
-      sets.push(tripSet(`particles-${trunk.landingPointId}`, [{path: trunk.path, feeder: trunk.feeder}], spacing, PARTICLES.trailKm));
+      sets.push(tripSet(`particles-${trunk.landingPointId}`, [{path: trunk.path, feeder: trunk.feeder, lineId: trunk.lineId}], spacing, PARTICLES.trailKm));
     }
     return sets;
   };
@@ -287,4 +317,73 @@ export function buildTripSets(plan: ParticlePlan, maxTrips: number = PARTICLES.m
     sets = build(stretch);
   }
   return sets;
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// The simulator's cut lines, and reduced motion
+// ------------------------------------------------------------------------------------------------------------
+
+/** The trip sets without the cut lines' trips, and those trips apart, on the same timing (so they do not jump). */
+export function splitTripSets(sets: TripSet[], cutLines: readonly string[]): {running: TripSet[]; cut: TripSet[]} {
+  if (!cutLines.length) return {running: sets, cut: []};
+  const isCut = (trip: Trip) => trip.lineId !== undefined && cutLines.includes(trip.lineId);
+  const pick = (wanted: boolean, suffix: string) =>
+    sets.map((set) => ({...set, id: set.id + suffix, trips: set.trips.filter((t) => isCut(t) === wanted)})).filter((set) => set.trips.length);
+  return {running: pick(false, ''), cut: pick(true, '-cut')};
+}
+
+/**
+ * A cut line's particles `elapsed` seconds after the cut: how far their own clock has moved on (it slows evenly to a
+ * stop, starting from full speed) and their opacity. Null once they are gone.
+ */
+export function cutMotion(elapsed: number, duration: number = PARTICLES.cutSeconds): {seconds: number; opacity: number} | null {
+  const u = Math.max(0, elapsed) / duration;
+  return u >= 1 ? null : {seconds: duration * (u - (u * u) / 2), opacity: 1 - u};
+}
+
+/** A still direction mark on a line. */
+export interface Chevron {
+  /** The middle of the mark, on the line. */
+  position: Position;
+  /** Direction of flow, degrees counter-clockwise from east. */
+  angle: number;
+  /** Its two strokes: one arm's end, the tip, the other arm's end. */
+  path: Position[];
+  feeder: boolean;
+  lineId?: string;
+}
+
+/** ">" turned to `angle`: two arms at 40 degrees to the line, the tip ahead of `centre` so the mark sits on it. */
+function chevronPath(centre: Position, angle: number, armKm: number): Position[] {
+  const at = (km: number, degrees: number): Position => {
+    const radians = (degrees * Math.PI) / 180;
+    const latitude = centre[1] + (km * Math.sin(radians)) / KM_PER_DEGREE;
+    return [centre[0] + (km * Math.cos(radians)) / (KM_PER_DEGREE * Math.cos((centre[1] * Math.PI) / 180)), latitude];
+  };
+  const ahead = (armKm * Math.cos((40 * Math.PI) / 180)) / 2;
+  const half = Math.hypot(ahead, armKm * Math.sin((40 * Math.PI) / 180));
+  const turn = (Math.acos(-ahead / half) * 180) / Math.PI;
+  return [at(half, angle + turn), at(ahead, angle), at(half, angle - turn)];
+}
+
+/**
+ * Reduced motion: chevrons on the lines that would have particles. Evenly spaced on every line, trunks into a landing
+ * point included: a still mark says direction only. As with particles, none on a trunk with nothing nominated.
+ */
+export function buildChevrons(plan: ParticlePlan): Chevron[] {
+  const paths: ParticlePath[] = [...plan.uniform, ...plan.trunks.filter((t) => t.flowMcmd === null || t.flowMcmd > 0)];
+  return paths.flatMap(({path, feeder, lineId}) => {
+    const distances = cumulativeKm(path);
+    const length = distances.at(-1)!;
+    const count = Math.max(1, Math.round(length / (feeder ? CHEVRONS.feederSpacingKm : CHEVRONS.spacingKm)));
+    return Array.from({length: count}, (_, n) => {
+      const along = ((n + 0.5) * length) / count;
+      const i = Math.max(1, distances.findIndex((d) => d >= along));
+      const [a, b] = [path[i - 1]!, path[i]!];
+      const position = interpolate(a, b, (along - distances[i - 1]!) / (distances[i]! - distances[i - 1]!));
+      // A degree of longitude is shorter than one of latitude by cos(latitude).
+      const angle = (Math.atan2(b[1] - a[1], (b[0] - a[0]) * Math.cos((position[1] * Math.PI) / 180)) * 180) / Math.PI;
+      return {position, angle, path: chevronPath(position, angle, feeder ? CHEVRONS.feederArmKm : CHEVRONS.armKm), feeder, lineId};
+    });
+  });
 }

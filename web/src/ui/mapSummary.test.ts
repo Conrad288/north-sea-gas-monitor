@@ -4,7 +4,7 @@ import {inForceList} from '../map/outages';
 import {prepareMapData} from '../map/layers';
 import {flows, land, network, nominations, NOW, outages} from '../test/fixtures';
 
-const mapData = prepareMapData({land50m: land, land10mNorthSea: land, network, flows, nominations});
+const mapData = prepareMapData({land50m: land, land10mNorthSea: land, borders: land, network, flows, nominations});
 const inForce = inForceList(outages.records, NOW);
 const summary = mapSummary(mapData.landingPoints, inForce, mapData.names, nominations);
 

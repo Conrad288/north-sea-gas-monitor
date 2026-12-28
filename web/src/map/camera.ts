@@ -3,6 +3,8 @@
 // centred, and fitted, in the part the reader can see instead.
 import {_GlobeViewport as GlobeViewport} from '@deck.gl/core';
 import type {Position} from '../types/contracts';
+import {EARTH_RADIUS_KM, haversineKm} from './geometry';
+import {arcDistanceKm, SPOTLIGHT} from './spotlight';
 import {europeOverview, landingPointsView, northSeaView, type CameraView} from './style';
 
 /** Zoom when flying to one asset from the outage list: about the Norwegian coast from Bergen to Stavanger. */
@@ -80,4 +82,33 @@ export function projectPoint(view: CameraView, width: number, height: number, po
   const viewport = new GlobeViewport({...view, width, height});
   const [x, y] = viewport.project([position[0], position[1]]);
   return [x!, y!];
+}
+
+/** deck.gl's globe: its radius in its own units, and how far above the surface its camera hangs, in view heights. */
+const GLOBE_RADIUS = 256;
+const CAMERA_ALTITUDE = 1.5;
+
+/** The globe on screen: its radius to the visible edge in px, and the angle from the view's centre to that edge. */
+export function globeEdge(view: CameraView, height: number): {radiusPx: number; angle: number} {
+  // The viewport's own scale, because deck.gl zooms the globe by latitude too. Radius in view heights:
+  const radius = (GLOBE_RADIUS * new GlobeViewport({...view, width: height, height}).scale) / height;
+  const toCentre = radius + CAMERA_ALTITUDE;
+  // The line of sight that just touches the sphere.
+  return {radiusPx: (height * CAMERA_ALTITUDE * radius) / Math.sqrt(toCentre ** 2 - radius ** 2), angle: Math.acos(radius / toCentre)};
+}
+
+/** Places spread over the lit part of Europe: while one of them shows, Europe is in view. */
+const EUROPE_PLACES: Position[] = [[5.3, 60.4], [10.4, 63.4], [18.9, 69.6], [-3.2, 55.9], [-0.1, 51.5], [2.3, 48.9], [8, 54], [13.4, 52.5], [18, 59.3], [21, 52.2]];
+
+/** Is any of Europe on screen? False brings up "Back to Europe". Close up, the view's centre says so by itself. */
+export function europeInView(view: CameraView, width: number, height: number, insets: Insets): boolean {
+  if (arcDistanceKm([view.longitude, view.latitude]) <= SPOTLIGHT.darkKm) return true;
+  const strip = Math.max(height - Math.max(insets.bottom, 0), 1);
+  const viewport = new GlobeViewport({...view, width, height: strip});
+  const {angle} = globeEdge(view, strip);
+  return EUROPE_PLACES.some((place) => {
+    if (haversineKm(place, [view.longitude, view.latitude]) / EARTH_RADIUS_KM >= angle) return false; // behind the globe
+    const [x, y] = viewport.project([place[0], place[1]]);
+    return x! >= 0 && x! <= width - insets.right && y! >= 0 && y! <= strip;
+  });
 }

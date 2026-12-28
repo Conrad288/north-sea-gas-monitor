@@ -1,14 +1,14 @@
 // Small React hooks: the animation clock, media queries (small screen, reduced motion), "now" and the URL's hash.
 // A hook is a function whose name starts with "use"; React lets a component call it to keep state or run effects.
 import {useEffect, useRef, useState} from 'react';
+import {createClock} from './clock';
 
 /**
  * Seconds of animation so far, advanced once per screen refresh (requestAnimationFrame) while `running` is true.
  * Each new value re-renders the component that calls it; GlobeMap then rebuilds its layer list, where only the
  * particles' currentTime and the pulse's size and opacity change.
  *
- * Paused while the tab is hidden (the visibilitychange event), and it resumes where it stopped: a frame gap is
- * counted as at most 0.1 s, so particles never jump after a pause.
+ * Paused while the tab is hidden (the visibilitychange event), and it resumes where it stopped (clock.ts).
  */
 export function useAnimationClock(running: boolean): number {
   const [seconds, setSeconds] = useState(0);
@@ -16,30 +16,20 @@ export function useAnimationClock(running: boolean): number {
   const total = useRef(0);
   useEffect(() => {
     if (!running) return;
-    let frame = 0;
-    let last: number | null = null;
-    const tick = (now: number) => {
-      if (last !== null) total.current += Math.min(now - last, 100) / 1000;
-      last = now;
-      setSeconds(total.current);
-      frame = requestAnimationFrame(tick);
-    };
-    const start = () => {
-      if (frame || document.hidden) return;
-      last = null;
-      frame = requestAnimationFrame(tick);
-    };
-    const stop = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    };
-    const onVisibilityChange = () => (document.hidden ? stop() : start());
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    start();
+    const clock = createClock(
+      {requestFrame: (tick) => requestAnimationFrame(tick), cancelFrame: (id) => cancelAnimationFrame(id), hidden: () => document.hidden},
+      (now) => {
+        total.current = now;
+        setSeconds(now);
+      },
+      total.current,
+    );
+    document.addEventListener('visibilitychange', clock.onVisibilityChange);
+    clock.start();
     // Cleanup: runs when `running` turns false or the component goes away.
     return () => {
-      stop();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      clock.stop();
+      document.removeEventListener('visibilitychange', clock.onVisibilityChange);
     };
   }, [running]);
   return seconds;

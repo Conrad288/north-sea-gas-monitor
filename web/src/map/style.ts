@@ -13,6 +13,10 @@ export const COLORS = {
   ocean: [10, 16, 25, 255] as RGBA,
   land: [24, 32, 44, 255] as RGBA,
   coastline: [62, 74, 90, 255] as RGBA,
+  /** Country borders: fainter than the coast. */
+  border: [62, 74, 90, 170] as RGBA,
+  /** Country names: the quietest text on the map (4.7:1 on the land colour). */
+  countryLabel: [126, 138, 154, 255] as RGBA,
 
   fieldFill: gas(30),
   fieldLine: gas(110),
@@ -67,6 +71,7 @@ export const COLORS = {
 /** Line widths in screen pixels, so they stay thin at every zoom. */
 export const WIDTHS = {
   coastline: 0.6,
+  border: 0.7,
   fieldOutline: 0.8,
   /** About twice the feeders: the eye follows the export system first (docs/design.md, "Hierarchy"). */
   pipelineTrunk: 2.4,
@@ -117,23 +122,38 @@ export const RINGS = {
 
 /** Flow particles (src/map/particles.ts). Distances in km along the line, so speed and spacing are the same everywhere. */
 export const PARTICLES = {
-  /** 60 km of pipeline per second: about 11 px/s in the North Sea view. */
-  speedKmPerSecond: 60,
+  /** 42 km of pipeline per second: about 8 px/s in the North Sea view (60 until Phase 4.8). */
+  speedKmPerSecond: 42,
   /** Default distance between particles (direction only). */
   spacingKm: 120,
   /** Length of each particle's fading tail. */
-  trailKm: 40,
+  trailKm: 70,
+  /** Particles fade in over a path's first km and out over its last (at most a third of a short path each). */
+  fadeKm: 45,
+  /** Peak opacity of the glow round a comet, trunks only (flowLayer.ts). */
+  glow: 0.5,
+  /** Drawn width of a trunk's comet with its glow. */
+  glowWidthPx: 11,
+  /** A cut line's particles slow to a stop and fade out over this time; rerouted lines brighten once over the next. */
+  cutSeconds: 0.6,
+  rerouteSeconds: 1.2,
   /** On a final trunk, this flow gives the default spacing; density is proportional to flow (particles.ts). */
   referenceFlowMcmd: 50,
   /** Closest spacing on a trunk, whatever the flow, so a large flow does not become a solid line. */
   minSpacingKm: 30,
   /** Cap on the number of trips (copies of paths) handed to the GPU; spacing stretches to stay under it. */
   maxTrips: 600,
-  widthPx: 2.6,
+  widthPx: 3.4,
   /** Feeders: particles this many times further apart (fewer), thinner and dimmer (COLORS.particleFeeder). */
   feederSpacingFactor: 2.5,
   feederWidthPx: 1.6,
 };
+
+/** Reduced motion: still chevrons in place of particles, evenly spaced everywhere, because they say direction only. */
+export const CHEVRONS = {spacingKm: 120, feederSpacingKm: 300, armKm: 21, feederArmKm: 16, widthPx: 1.5, feederWidthPx: 1.1};
+
+/** The canvas is drawn at most at this many device pixels per CSS pixel: 3x screens cost 2.25x the pixels for no visible gain. */
+export const MAX_PIXEL_RATIO = 2;
 
 /** Monospace for numbers; system fonts only, no font is downloaded (no third-party calls). */
 export const MONO_FONT = 'ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace';
@@ -182,6 +202,18 @@ export const FACILITY_LABELS: FacilityLabel[] = [
   {id: 'sleipner-a', text: 'Sleipner', side: 'left', nudge: -2},
   {id: 'draupner-s', text: 'Draupner', side: 'right', nudge: 4},
   {id: 'hammerfest-lng', text: 'Melkøya (Hammerfest LNG)', side: 'right', nudge: 0},
+];
+
+/** A few country names, so a newcomer sees where they are. Hand-placed clear of the network and its labels. */
+export const COUNTRY_LABELS: {text: string; position: [number, number]}[] = [
+  {text: 'Norway', position: [9.3, 61.3]},
+  {text: 'United Kingdom', position: [-1.9, 52.6]},
+  {text: 'Denmark', position: [9.6, 56.75]},
+  {text: 'Germany', position: [10.4, 51.2]},
+  {text: 'Netherlands', position: [6.1, 52.7]},
+  {text: 'Belgium', position: [4.9, 50.5]},
+  {text: 'France', position: [2.9, 49.55]},
+  {text: 'Poland', position: [18.8, 52.3]},
 ];
 
 // ------------------------------------------------------------------------------------------------------------

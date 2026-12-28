@@ -794,7 +794,8 @@ export interface NetworkFile {
 
 /**
  * A land file (web/scripts/build-geo.mjs): a FeatureCollection of polygons, properties emptied, plus `cuts`, the
- * lines along which the land was cut. Edges along a cut are not coast, so the coastline skips them.
+ * lines along which the land was cut. Edges along a cut are not coast, so the coastline skips them. The borders file
+ * (build-borders.mjs) has the same shape, with lines and no `cuts`.
  */
 export interface BaseGeoFile {
   type: 'FeatureCollection';

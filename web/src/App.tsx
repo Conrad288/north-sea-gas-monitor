@@ -152,10 +152,8 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
       return {scenario, result: null, problem: error instanceof ScenarioError ? error.message : String(error)};
     }
   }, [simulating, simParams, live, hash, data.nominations.gas_day]);
-  const simOverlay = useMemo(
-    () => (sim.result && simParams ? simLayers(simRoles(sim.result, simParams), mapData) : undefined),
-    [sim.result, simParams, mapData],
-  );
+  const roles = useMemo(() => (sim.result && simParams ? simRoles(sim.result, simParams) : undefined), [sim.result, simParams]);
+  const simOverlay = useMemo(() => (roles ? simLayers(roles, mapData) : undefined), [roles, mapData]);
   const changeScenario = (scenario: Scenario) => {
     setPickProblem(null);
     writeHash(encodeScenario(scenario), 'replace');
@@ -514,9 +512,11 @@ function Site({data, hash, onRenderError}: {data: SiteData; hash: string; onRend
             insetRight={smallScreen ? 0 : PANEL_INSET}
             insetBottom={insetBottom}
             openingTarget={openingTarget}
+            homeTarget={SECTION_CAMERA[section] ?? undefined}
             focus={focus}
             onRenderError={onRenderError}
             simOverlay={simulating ? simOverlay : undefined}
+            simRoles={simulating ? roles : undefined}
             onPick={simulating ? pickOnMap : undefined}
           />
           {!smallScreen && simBanner}

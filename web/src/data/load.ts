@@ -282,6 +282,7 @@ export interface SiteData {
   land50m: BaseGeoFile;
   /** The North Sea box at 1:10m. */
   land10mNorthSea: BaseGeoFile;
+  borders: BaseGeoFile;
 }
 
 /** One file that could not be used, and why. */
@@ -309,6 +310,7 @@ const FILES = {
   storage: {path: 'data/storage.json', check: checkStorage},
   land50m: {path: 'geo/land-50m.geojson', check: checkBaseGeo},
   land10mNorthSea: {path: 'geo/land-10m-north-sea.geojson', check: checkBaseGeo},
+  borders: {path: 'geo/borders-50m-europe.geojson', check: checkBaseGeo},
 } as const;
 
 /** Fetch one file and run its check. Resolves to the parsed JSON or to the problems found. */

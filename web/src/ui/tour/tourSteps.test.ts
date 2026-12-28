@@ -17,7 +17,7 @@ import {prepareMapData} from '../../map/layers';
 import {flows, land, network, nominations, NOW, outages, prices, storage} from '../../test/fixtures';
 import type {KeyValueStore} from '../storage';
 
-const mapData = prepareMapData({land50m: land, land10mNorthSea: land, network, flows, nominations});
+const mapData = prepareMapData({land50m: land, land10mNorthSea: land, borders: land, network, flows, nominations});
 const input: TourInput = {
   nominations,
   storage: storage.series.at(-1)!,

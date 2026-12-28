@@ -23,7 +23,10 @@ describes 2.2 or 2.3, the 2.5 section is what the site does now.
 ## Globe
 - Opens as a 3D globe centred on Europe, then eases (fly-to) into the North Sea, where the network is.
 - Smooth drag and zoom; an optional slow idle rotation.
-- Respects `prefers-reduced-motion`: no animation (no fly-to, rotation or particles).
+- 4.8: a spotlight on Europe, country borders and names, and a soft rim ("Europe in the light" below). The globe still
+  turns freely; when Europe leaves the view, "Back to Europe" appears and flies home.
+- Respects `prefers-reduced-motion`: no animation (no fly-to, rotation or particles; since 4.8 still chevrons show the
+  direction instead).
 
 ## Base layer
 - Land and coastlines from a self-hosted static file committed in `web/public` (e.g. Natural Earth, public
@@ -31,6 +34,27 @@ describes 2.2 or 2.3, the 2.5 section is what the site does now.
   30, lat 50 to 72), 1.59 MB together; the coastline is the outline of the land polygons. Source, sizes and why two
   scales: `web/public/geo/SOURCE.md`.
 - No third-party map tiles: the project rule is that the browser never calls third-party APIs (CLAUDE.md).
+
+## Europe in the light (Phase 4.8)
+A first-time visitor should see at once what they are looking at, so northern and western Europe is lit and the rest
+of the world fades to 8 % of its brightness (`src/map/spotlight.ts`).
+
+- **The light is a band, not a circle.** Brightness depends on the great-circle distance to an arc from 57° N 4° E to
+  68.5° N 17° E: full within 750 km, 8 % beyond 2,300 km, a smooth ease between. One circle round the North Sea
+  cannot do the job: from 58° N 4° E, Melkøya (Hammerfest) is 1,745 km away and Riga 1,204 km, so a circle that lights
+  the whole network also lights the Baltic states. From the arc, the furthest point of the network is 672 km
+  (Dunkerque), so all of it is in full light, and Iberia, Italy and the Baltic states are in the soft edge. Tests
+  check both on the real network.
+- **Only the base map is dimmed** (ocean, land, coastline, borders), never the network, so no gas asset looks weaker
+  because of where it is.
+- **Per pixel, in the shader**, with a grain of noise finer than one colour step so the dark gradient shows no bands.
+  The alternative, cutting the land into cells and colouring each, would have shown the cells or cost megabytes.
+- **Borders** (Natural Earth 1:50m) are fainter than the coast and stop where the light does; eight **country names**
+  (Norway, United Kingdom, Denmark, Germany, Netherlands, Belgium, France, Poland) sit under every network label, in
+  the quietest grey on the map (`#7e8a9a`, 4.7:1 on land), from the same zoom as the other labels.
+- **The rim** round the globe is one CSS gradient behind the canvas, moved with a transform: nothing is added to the
+  WebGL frame. It is hidden when the globe's edge is off screen.
+- The canvas is drawn at no more than 2 device pixels per CSS pixel; a 3x screen would cost 2.25 times the pixels.
 
 ## Network (`data/public/network.geojson`)
 - Pipelines as thin lines; brightness and width scaled to flow only where the flow in that line is known (see
@@ -58,7 +82,7 @@ Emden series by German operator, not by pipeline), so a split needs a source tha
 Vesterled, FLAGS and FUKA all end there, and its flow includes UK-sector gas.
 
 **The particles (2.3) follow exactly that.** Particles run only on lines with `direction: "downstream"` (the
-pipeline oriented them from topology.csv; `unknown` lines get none). They move at one speed (60 km/s) and, by
+pipeline oriented them from topology.csv; `unknown` lines get none). They move at one speed (42 km/s; 60 until Phase 4.8) and, by
 default, one density (one per 120 km): that says direction, nothing else. On a final trunk the density is
 proportional to the landing point's flow on the latest gas day (spacing = 120 km × 50 mcm/d ÷ flow), and only on
 the stretch below the last place where gas can join or leave it. The code finds the five trunks from
@@ -69,6 +93,18 @@ crosses Franpipe). Result on today's data: Dornum 262.7 km from the Nybro tee (6
 Zeebrugge 810.2 km (43.5, every 138 km), Dunkerque 848.5 km (45.2, every 133 km), Easington 545.3 km (73.4, every
 82 km), Nybro 109.1 km (22.7, every 264 km). The legend says it in one line: "particle density on final trunks =
 landing-point flow; elsewhere direction only", and a trunk's tooltip names its stretch and flow.
+
+**How the particles look (4.8).** The claims above did not change: one speed, the same spacing rule, the same lines.
+- A particle is a comet: a round head and a 70 km tail that thins and fades. On trunks it has a faint glow (additive);
+  feeders stay thinner and dimmer, without one.
+- No seam: a particle fades in over a line's first 45 km and out over its last, so none pops up or vanishes.
+- Each line starts at its own fixed offset (from its id, so screenshots repeat), and lines no longer march in step.
+  Within one line the spacing stays exact, because on a final trunk the spacing IS the flow: jittering single
+  particles would draw a flow the data does not have.
+- In a simulation, a cut line's particles slow to a stop and fade over 0.6 s, then the rerouted lines brighten once
+  (1.2 s) and settle. The pass says which lines take the gas, not how much.
+- Reduced motion: still chevrons on the same lines, pointing with the gas. They are evenly spaced everywhere, trunks
+  included, because they say direction only.
 
 ## Outages (`data/public/outages.json`)
 - Pulsing rings at the affected asset (joined through `pipeline/config/asset_aliases.csv`), radius scaled to
@@ -321,8 +357,8 @@ operator names it: the gas day (Regulation (EU) 2017/459, Article 3), outage mes
 - The map has a visually hidden summary (`src/ui/mapSummary.ts`: today's nomination at each landing point, the
   outages in force), tied to the map by `aria-describedby`, and a "View as table" button that opens the same data
   as two tables.
-- Colour is never the only signal ("Palette"). Reduced motion: camera moves are cuts, and there are no particles
-  and no pulse.
+- Colour is never the only signal ("Palette"). Reduced motion: camera moves are cuts, still chevrons replace the
+  particles (4.8), and there is no pulse.
 - Lighthouse accessibility (12.8.2, headless): 100 on desktop and on mobile, no failing audit; its ten manual checks
   are listed in the Phase 2.5 report.
 
@@ -519,6 +555,10 @@ Smooth on a laptop; a simple fallback on mobile.
 frame changes only uniforms (particle time, pulse size and opacity), no buffers. The animation stops when the tab
 is hidden and never runs under reduced motion. Without a GPU (software WebGL) every frame redraws the whole globe
 and the page manages about 1 frame a second; that is the price of animating at all, and such machines are rare.
+
+4.8: still 60 frames a second with the spotlight, borders, comets and glow (median 16.7 ms, 95th percentile at most
+16.8 ms, before and after, at 1x, 2x and 3x device pixels on an AMD Radeon laptop GPU). The main thread works 5 to 14 %
+more per second than before (single runs), well inside the frame.
 
 ## Reference style
 An "Atlas" globe site Conrad will link (TBD), plus the Bloomberg-terminal look.

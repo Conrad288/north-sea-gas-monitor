@@ -152,6 +152,7 @@ describe('loadSiteData', () => {
     'data/storage.json': storage,
     'geo/land-50m.geojson': land,
     'geo/land-10m-north-sea.geojson': land,
+    'geo/borders-50m-europe.geojson': land,
   };
 
   it('fetches prices.json only when meta.json lists the dataset (so no 404 in the console)', async () => {

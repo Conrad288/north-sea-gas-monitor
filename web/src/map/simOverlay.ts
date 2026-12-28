@@ -7,7 +7,7 @@ import {PathStyleExtension} from '@deck.gl/extensions';
 import type {Layer, Position} from '@deck.gl/core';
 import type {NetworkFeatureProperties, SimulatorParamsFile} from '../types/contracts';
 import type {SimResult} from '../sim/simulate';
-import type {DrawableFeature, MapData} from './layers';
+import {ADDITIVE, type DrawableFeature, type MapData} from './layers';
 import {parentId} from './particles';
 import {COLORS, LABEL_LEFT, LABEL_NUDGE, MONO_FONT} from './style';
 
@@ -92,11 +92,30 @@ interface Ring {
  */
 export const labelSide = (id: string): {left: boolean; nudge: number} => ({left: !LABEL_LEFT.has(id), nudge: (LABEL_NUDGE[id] ?? 0) * 1.6});
 
+/** The pipeline features (their schematic links too) of these pipelines. */
+export function linesOf(map: MapData, ids: string[]): DrawableFeature[] {
+  const wanted = new Set(ids);
+  return map.network.pipelines.filter((f) => wanted.has(parentId(f.properties)));
+}
+
+/**
+ * A new scenario: the rerouted lines brighten once and settle. Every line brightens the same and at the same moment, so
+ * the pass says "these lines", never how much. `phase` runs 0 -> 1; `features` must be the same array on every frame.
+ */
+export const reroutePass = (features: DrawableFeature[], phase: number): Layer =>
+  new GeoJsonLayer<NetworkFeatureProperties>({
+    id: 'sim-reroute-pass',
+    data: features,
+    stroked: true,
+    getLineColor: SIM_COLORS.gained,
+    lineWidthUnits: 'pixels',
+    getLineWidth: 11,
+    parameters: ADDITIVE,
+    opacity: 0.3 * Math.sin(Math.PI * phase) ** 2,
+    pickable: false,
+  });
+
 export function simLayers(roles: SimRoles, map: MapData): Layer[] {
-  const byParent = (ids: string[]) => {
-    const wanted = new Set(ids);
-    return map.network.pipelines.filter((f) => wanted.has(parentId(f.properties)));
-  };
   const landing = new Map(map.landingPoints.map((lp) => [lp.id, lp.position]));
   const at = (id: string): Position | undefined => landing.get(id) ?? map.anchors.get(id);
   const rings: Ring[] = [];
@@ -118,9 +137,9 @@ export function simLayers(roles: SimRoles, map: MapData): Layer[] {
     });
   }
   return [
-    lines('sim-rerouted', byParent(roles.reroutedLines), SIM_COLORS.gained, 4, [0, 0]),
-    lines('sim-bottleneck', byParent(roles.bottleneckLines), SIM_COLORS.bottleneck, 5, [1, 1.6]),
-    lines('sim-cut', byParent(roles.cutLines), SIM_COLORS.cut, 4.5, [3, 2]),
+    lines('sim-rerouted', linesOf(map, roles.reroutedLines), SIM_COLORS.gained, 4, [0, 0]),
+    lines('sim-bottleneck', linesOf(map, roles.bottleneckLines), SIM_COLORS.bottleneck, 5, [1, 1.6]),
+    lines('sim-cut', linesOf(map, roles.cutLines), SIM_COLORS.cut, 4.5, [3, 2]),
     new ScatterplotLayer<Ring>({
       id: 'sim-rings',
       data: rings,

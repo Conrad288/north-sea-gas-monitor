@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {PathStyleExtension} from '@deck.gl/extensions';
 import {
   buildLayers,
+  chevronLayer,
   coastlinePaths,
   particleLayer,
   pulseLayer,
@@ -28,7 +29,7 @@ import {realNetwork} from '../test/realData';
 
 const ids = (features: {properties: {id: string}}[]) => features.map((f) => f.properties.id);
 const byId = (id: string) => network.features.find((f) => f.properties.id === id)!.properties;
-const mapData = prepareMapData({land50m: land, land10mNorthSea: land, network, flows, nominations});
+const mapData = prepareMapData({land50m: land, land10mNorthSea: land, borders: land, network, flows, nominations});
 
 describe('splitNetwork', () => {
   it('sends each feature type to its own layer group, and draws no group', () => {
@@ -45,7 +46,7 @@ describe('buildLayers', () => {
   it('stacks the layers bottom to top, each with its own features', () => {
     const layers = buildLayers(mapData, true);
     expect(layers.map((l) => l.id)).toEqual([
-      'ocean', 'land-0', 'land-1', 'coastline', 'fields', 'pipelines', 'facilities', 'landing-points', 'facility-labels',
+      'ocean', 'land-0', 'land-1', 'coastline', 'borders', 'country-labels', 'fields', 'pipelines', 'facilities', 'landing-points', 'facility-labels',
       'landing-labels',
     ]);
     // Particles go just above the pipelines, outage rings above the landing-point dots and under their labels.
@@ -56,7 +57,7 @@ describe('buildLayers', () => {
     });
     expect(withOverlays.map((l) => l.id)).toEqual([
       // FLAGS is the only line into St Fergus in the fixture, so St Fergus's nomination sets its particle density.
-      'ocean', 'land-0', 'land-1', 'coastline', 'fields', 'pipelines', 'particles-uniform', 'particles-st-fergus',
+      'ocean', 'land-0', 'land-1', 'coastline', 'borders', 'country-labels', 'fields', 'pipelines', 'particles-uniform', 'particles-st-fergus',
       'facilities', 'landing-points', 'outage-rings', 'outage-pulse', 'facility-labels', 'landing-labels',
     ]);
     const data = (id: string) => layers.find((l) => l.id === id)!.props.data as {properties?: {id: string}; id?: string}[];
@@ -153,6 +154,25 @@ describe('particles in the map data', () => {
     const later = particleLayer(set!, 1);
     expect(later.props.data).toBe(first.props.data);
     expect(later.props.currentTime).not.toBe(first.props.currentTime);
+  });
+
+  it('hands deck.gl its paths ready made, one [time, fade] per vertex (a path it cuts itself loses its times)', () => {
+    const layer = particleLayer(mapData.tripSets[0]!, 0);
+    const props = layer.props as unknown as {_pathType: string; getPath: (t: unknown) => number[]; getTimestamps: (t: unknown) => number[][]};
+    expect(props._pathType).toBe('open');
+    for (const trip of mapData.tripSets[0]!.trips) expect(props.getPath(trip).length / 3).toBe(props.getTimestamps(trip).length);
+  });
+
+  it('gives trunks a glow and feeders none', () => {
+    const {tripSets} = prepareMapData({land50m: land, land10mNorthSea: land, borders: land, network: realNetwork(), flows, nominations});
+    const share = (id: string) => particleLayer(tripSets.find((s) => s.id === id)!, 0).props.coreShare;
+    expect(share('particles-uniform')).toBeLessThan(1);
+    expect(share('particles-feeder')).toBe(1);
+  });
+
+  it('draws still chevrons in place of particles under reduced motion', () => {
+    expect(mapData.chevrons.length).toBeGreaterThan(0);
+    expect(chevronLayer(mapData.chevrons).props.data).toBe(mapData.chevrons);
   });
 
   it('knows no final trunk in the fixture network (its landing points have no line ending at them)', () => {

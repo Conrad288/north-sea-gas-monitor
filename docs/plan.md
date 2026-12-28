@@ -148,6 +148,18 @@ Brief: `data/raw/prompts/phase-4.7-price-outlook.md` (not committed). Report:
 **Done when:** the Price tab says how far the price has typically moved, how often such ranges held, and never which
 way the price goes.
 
+## Phase 4.8: UI polish
+
+Brief: `data/raw/prompts/phase-4.8-ui-polish.md` (not committed). Report: `data/raw/reports/phase-4.8-ui-polish.md`.
+
+- [x] Europe in the light: spotlight, borders, country names, rim, "Back to Europe" (Phase 4.8a; docs/design.md "Europe
+      in the light")
+- [x] Smoother flow particles, same claims: comets, no loop seam, 42 km/s, cut and reroute transitions, chevrons under
+      reduced motion (Phase 4.8a; docs/design.md "How the particles look")
+- [ ] Motion system and micro-interactions: pill tabs, toggles, press feedback, skeletons, popovers, search expand,
+      copy confirmation, number roll (Phase 4.8b)
+- [ ] CSS clean-up: one spacing scale, one radius scale, icon sizes, contrast (Phase 4.8b)
+
 ## Phase 5: polish and interview pack (week 10)
 
 - [ ] README with architecture diagram, data sources, how to run

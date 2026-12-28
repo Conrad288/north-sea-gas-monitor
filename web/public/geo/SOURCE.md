@@ -1,6 +1,6 @@
-# Base layer: Natural Earth land
+# Base layer: Natural Earth land and borders
 
-The globe's land comes from **Natural Earth**, which is in the public domain
+The globe's land and country borders come from **Natural Earth**, which is in the public domain
 (https://www.naturalearthdata.com/about/terms-of-use/). The site credits it as "Land: Natural Earth".
 
 ## Source files
@@ -44,10 +44,26 @@ at 1:10m would be 10 MB, so 1:10m is used only inside the box, which holds every
 **Coastlines** are not a separate file: the map draws the outline of these polygons and skips edges along a cut line
 (`coastlinePaths` in `src/map/layers.ts`), so no straight line is drawn where the data was cut.
 
+## Country borders (Phase 4.8)
+
+Same release, **v5.1.2**, downloaded 2026-12-28 (two downloads byte-identical, 760,189 bytes, not committed):
+
+| Scale | URL | SHA-256 of the downloaded file |
+|-------|-----|--------------------------------|
+| 1:50m admin-0 land boundary lines | https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_boundary_lines_land.geojson | `2faac4f6b34386f3d21b6e018cf151f241f00e5c936d44dd17d7d9bfb147fa48` |
+
+`borders-50m-europe.geojson` (56,035 bytes, 92 lines) is made by `web/scripts/build-borders.mjs`, which:
+- keeps only features whose `FEATURECLA` is "International boundary (verify)" (Natural Earth's ordinary class; disputed
+  and other special lines are left out, so the map takes no position on them);
+- keeps only the stretches inside the map's spotlight (`SPOTLIGHT.darkKm` in `src/map/spotlight.ts`), because beyond it
+  the base map is almost black;
+- rounds coordinates to 3 decimals, like the land, and drops all properties.
+
 ## Rebuild
 
-From `web/`, after downloading the two files above (any folder):
+From `web/`, after downloading the files above (any folder):
 
 ```
 node scripts/build-geo.mjs <path>/ne_50m_land.geojson <path>/ne_10m_land.geojson
+node scripts/build-borders.mjs <path>/ne_50m_admin_0_boundary_lines_land.geojson
 ```

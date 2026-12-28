@@ -6,7 +6,7 @@ import type {NetworkGeometry, Position} from '../types/contracts';
 /** Mean Earth radius, km (IUGG mean radius R1 = 6,371.0088 km). */
 export const EARTH_RADIUS_KM = 6371.0088;
 /** Kilometres per degree of latitude on that sphere (2 * pi * R / 360). */
-const KM_PER_DEGREE = (2 * Math.PI * EARTH_RADIUS_KM) / 360;
+export const KM_PER_DEGREE = (2 * Math.PI * EARTH_RADIUS_KM) / 360;
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 

@@ -40,7 +40,7 @@ data/public/flows.json, meta.json, network.geojson,          committed: the sour
    │ npm run dev | build  →  "predev" / "prebuild"  →  scripts/copy-data.mjs
    ▼
 web/public/data/*.json                                        gitignored build copy
-web/public/geo/land-*.geojson                                 Natural Earth, committed (geo/SOURCE.md)
+web/public/geo/{land-*,borders-*}.geojson                     Natural Earth, committed (geo/SOURCE.md)
    │ served by Vite at <base>data/... and <base>geo/...
    ▼
 src/data/load.ts      fetch every file → check its shape → SiteData
@@ -70,8 +70,9 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `tsconfig.json` | TypeScript settings: `strict`, plus `noUncheckedIndexedAccess` (an array lookup may be `undefined`). |
 | `vite.config.ts` | Vite: the React plugin, `base` from `BASE_PATH`, the chunk-size warning limit. |
 | `scripts/copy-data.mjs` | Copies `data/public/*.json` and `network.geojson` into `web/public/data/`; fails if one of the six files the site needs is missing (flows, meta, network, nominations, outages, storage). `prices.json`, `event_study.json`, `price_outlook.json` and `simulator_params.json` are optional. |
-| `scripts/build-geo.mjs` | One-off: builds `public/geo/` from Natural Earth downloads. Not part of the build. |
-| `public/geo/` | The land files and `SOURCE.md` (URLs, version, checksums, what was changed and why). |
+| `scripts/build-geo.mjs` | One-off: builds the land files in `public/geo/` from Natural Earth downloads. Not part of the build. |
+| `scripts/build-borders.mjs` | One-off: builds `public/geo/borders-50m-europe.geojson` the same way, keeping only the borders inside the spotlight. |
+| `public/geo/` | The land and border files and `SOURCE.md` (URLs, version, checksums, what was changed and why). |
 | `src/main.tsx` | Mounts `<App/>` into the page. |
 | `src/App.tsx` | Loads the data once; shows "Loading", the error panel, the methods page (`#methods`) or `<Site>`: skip button, top bar (key-numbers strip, "Find an asset", view toggle, tour button), `main` (headline and legend, the map, the asset card, the side panel with the section tabs and the open section). `<Site>` holds the page's state (now, the dismissed toggle, the camera target, the view, the tour card, the asset card, the phone sheet's height) and reads the section from the hash (`ui/nav/route.ts`). |
 | `src/ui/nav/route.ts` | The hash router (Phase 4.5): `parseHash` and `routeHash` for `#today`, `#storage`, `#price`, `#simulate`, `#about`, `#methods` and `#sim=...`; unknown → Today; the sections the site has; `SECTION_CAMERA`, where the map goes for each. Pure. |
@@ -92,8 +93,11 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/map/geometry.ts` | Distances in km on the sphere, line parts, point-to-segment distance. Used by anchors and particles. |
 | `src/map/anchors.ts` | Where an outage ring sits for each feature id (point, field centroid, line middle, group mean). |
 | `src/map/outages.ts` | Which outages are in force now, the panel lists, the 48 h staleness check, and the rings (summed per asset). |
-| `src/map/particles.ts` | Which lines get particles, the final-trunk rule, and the TripsLayer timestamps. |
-| `src/map/camera.ts` | Camera targets fitted to and centred in the part of the map the panels leave free: `Insets` (right: the side panel on a wide screen, by shifting the camera, refined in a few steps because the globe is curved; bottom: the sheet and tab bar on a phone, by fitting to the strip above them, where GlobeMap draws the globe); the zoom for "fly to an outage"; `FocusTarget` (a position, the North Sea, the landing points, Europe); `projectPoint` for the tests. |
+| `src/map/particles.ts` | Which lines get particles, the final-trunk rule, and the timestamps; the per-line offset, the fades at a line's ends, the slow-down on a cut line, and the still chevrons for reduced motion. |
+| `src/map/flowLayer.ts` | `FlowLayer`, deck.gl's TripsLayer with a comet for each particle (round head, tapering tail, glow). |
+| `src/map/spotlight.ts` | How bright the base map is at a place: distance to an arc along the network, and the ease from light to dark. Pure. |
+| `src/map/spotlightExtension.ts` | The same formula as a deck.gl `LayerExtension`, for the ocean, land, coastline and border layers. |
+| `src/map/camera.ts` | Camera targets fitted to and centred in the part of the map the panels leave free: `Insets` (right: the side panel on a wide screen, by shifting the camera, refined in a few steps because the globe is curved; bottom: the sheet and tab bar on a phone, by fitting to the strip above them, where GlobeMap draws the globe); the zoom for "fly to an outage"; `FocusTarget` (a position, the North Sea, the landing points, Europe); `projectPoint` for the tests; whether Europe is in view, and the size of the globe on screen (for the rim). |
 | `src/map/GlobeMap.tsx` | The deck.gl component: GlobeView, the two fly-tos, zoom switch, animation clock, hover/tap → tooltip; while simulating, the simulation's layers and click-to-pick. |
 | `src/map/simOverlay.ts` | The map during a simulation: which lines and points are cut, rerouted, a bottleneck, and each landing point's change (`simRoles`, pure), and their deck.gl layers. |
 | `src/sim/flow.ts` | Maximum flow (Edmonds-Karp) with the arcs of a minimum cut: how much gas can go round a cut or out of an uprated field, and what stops more. Pure. |
@@ -138,6 +142,7 @@ src/map/GlobeMap.tsx  buildLayers(mapData, zoomedIn, {particles, rings})   (src/
 | `src/ui/panels/storage.ts` | The storage sentence ("60.1% full, 19.8 pts below the 5-year average."), `pointsVsAverage` (the one rounding the panel, its Simple sentence and the strip share) and the 12-month window. |
 | `src/ui/charts/Charts.tsx` | The SVG charts (sparkline, storage band, the price outlook's fan, the event study's event-time small multiples) with their crosshair. |
 | `src/ui/charts/paths.ts` | Chart maths: scales, line paths with gaps for nulls, the band shape, a y domain that always holds 0. |
+| `src/ui/clock.ts` | `createClock`: seconds that run only while the tab is visible, from the browser's frame timestamps. No React, so it is tested directly. |
 | `src/ui/hooks.ts` | `useAnimationClock`, `useMediaQuery` (phone width, reduced motion), `useNow` (the clock, each minute), `useHash` (the URL's hash: the methods page and the simulator). |
 | `src/ui/Tooltip.tsx` | `tooltipContent()` (plain-words text for what is under the mouse) and the floating box. |
 | `src/ui/ErrorPanel.tsx` | Lists which file failed and why, instead of a blank globe. |
@@ -268,7 +273,7 @@ cleanups; the cleanups make that harmless (the first timer is cancelled, the fir
 ## The animation loop
 
 Two things move: the flow particles and the pulse around each outage ring. Both are driven by one number, `seconds`,
-from `useAnimationClock` (`src/ui/hooks.ts`):
+from `useAnimationClock` (`src/ui/hooks.ts`, on top of `createClock` in `src/ui/clock.ts`):
 
 1. `requestAnimationFrame(tick)` asks the browser to call `tick` before the next screen refresh (60 times a second
    on most screens). `tick` adds the time since the last frame to a running total (`useRef`, so it survives
@@ -286,7 +291,7 @@ When it stops:
 - **Nothing to animate.** The clock runs only if particles are shown (wide screen, zoomed in past 3.2, no reduced
   motion) or at least one in-force ring is pulsing (no reduced motion).
 - **Reduced motion** (`prefers-reduced-motion: reduce`): no clock at all, so no particles and no pulse; the rings
-  are drawn still, and the map opens straight on the North Sea.
+  and the chevrons that replace the particles are drawn still, and the map opens straight on the North Sea.
 
 ## How the outage rings are built
 
@@ -326,12 +331,35 @@ If an outage's `topology_id` has no anchor (it never should: a test checks every
 4. **Trip sets**: the uniform set (all other downstream paths, 120 km apart) and one set per trunk with a flow
    (spacing = 120 km × 50 / flow, so density ∝ flow; at least 30 km). Today: 174 trips in total (cap 600).
 5. **Timestamps**: each path is repeated K + 1 times, copy k shifted by k × spacing; a timestamp is a distance in km.
-   `loopTime` turns `seconds` into `currentTime`, the same 60 km/s on every layer, wrapping every `spacing` km with
+   `loopTime` turns `seconds` into `currentTime`, the same 42 km/s on every layer, wrapping every `spacing` km with
    no jump. The comment above `tripSet` in particles.ts has the formula.
-6. **Drawn** by one deck.gl `TripsLayer` per set (from `@deck.gl/geo-layers`): it draws each path only around
-   `currentTime`, with a 40 km fading tail. On the globe it works like any PathLayer (checked on screenshots).
+   Phase 4.8 shifts each line by its own fixed offset (`pathPhase`, a hash of the line's id); the spacing inside a
+   line is untouched.
+6. **Fades**: `fadeEnds` adds vertices 45 km from each end of a line and gives every vertex an opacity, 0 at the ends.
+   A copy therefore starts and finishes invisible, so the loop has no seam.
+7. **Drawn** by one `FlowLayer` per set (`src/map/flowLayer.ts`), a subclass of deck.gl's `TripsLayer`
+   (`@deck.gl/geo-layers`). The parent draws a path only around `currentTime`; ours changes the shader so the front is
+   round and the 70 km tail tapers and fades, with a wide faint glow on trunks (additive blending).
 
-Particles are off on phones (`< 768 px`) and under reduced motion, and only drawn when zoomed in past 3.2.
+Two things about deck.gl worth knowing here:
+- On the globe, `PathLayer` cuts every path where it crosses a 10° grid line and inserts vertices there. It does not
+  know about our timestamps, so past the cut each vertex got its neighbour's time (this was so until 4.8). Passing
+  flat coordinate arrays with `_pathType: 'open'` turns the cutting off; the paths are short enough to need none.
+- WebGL allows 16 vertex attributes and this layer was at the limit, so time and opacity travel as one pair.
+
+**In a simulation** `splitTripSets` takes the cut lines' trips out of the running sets. They are drawn for 0.6 s more
+with `cutMotion` (slower, then gone); then `reroutePass` (`simOverlay.ts`) brightens the rerouted lines once.
+
+Particles are off on phones (`< 768 px`) and only drawn when zoomed in past 3.2. Under reduced motion the same lines
+get still chevrons (`buildChevrons`, drawn as short paths), 120 km apart on trunks and 300 km on feeders.
+
+## The spotlight (Phase 4.8)
+
+`SpotlightExtension` (`src/map/spotlightExtension.ts`) is a deck.gl `LayerExtension`: a few lines of GLSL added to an
+existing layer's shaders. On the globe deck.gl works with positions on a sphere, so the direction of a pixel from the
+globe's centre is just its position normalised. The vertex shader passes it on, and the fragment shader measures the
+angle to the arc in `spotlight.ts` and multiplies the colour by the brightness. Being per pixel, it is smooth even on
+the ocean's huge polygons. The shader reads its numbers from `SPOTLIGHT`, the same object the tests use.
 
 ## How deck.gl layers work
 
@@ -375,8 +403,9 @@ splits polygons along a 10° grid so they curve with it (the faint seams noted i
 
 ## What is drawn, bottom to top
 
-`buildLayers` in `layers.ts`: ocean sphere → land (1:50m world, 1:10m North Sea) → coastline → fields (faint;
-"Shut down" dimmer) → pipelines (dimmer outside Gassled, dashed where schematic) → flow particles (one TripsLayer
+`buildLayers` in `layers.ts`: ocean sphere → land (1:50m world, 1:10m North Sea) → borders → coastline → country names
+(from zoom 3.2) → fields (faint;
+"Shut down" dimmer) → pipelines (dimmer outside Gassled, dashed where schematic) → flow particles (one FlowLayer
 per trip set) → plants and hubs (small grey dots) → landing points (dot area ∝ flow; grey with "no data" if null) →
 outage rings and their pulse → landing-point labels (from zoom 3.2). Flow numbers are shown only at landing points,
 where ENTSOG measures them; see docs/design.md, "What the flow data can and cannot say".
@@ -395,6 +424,7 @@ the production build: `npm run e2e` builds, Playwright starts `vite preview` on 
 | `nav.spec.ts` | Desktop: tiles, number keys, the tab keys, Back / Forward / reload, typing in a field, the simulator keeping its scenario, `#methods` and `#sim=` links, a dialog keeping the keys, a tile's as-of, the skip link. |
 | `phone.spec.ts` | Phone: peek shows the lead and cuts no block in two (Today, Storage, Simulate), screenshots at peek and half; a tap cycles the heights, a drag snaps, a new section raises the sheet and moves the map; the simulation banner clear of the headline, map key, top bar and sheet at three widths; "View as table" clear of the sheet at peek and half, hidden at full. |
 | `camera.spec.ts` | Desktop: `#storage` and `#price` open on Europe and `#today` on the North Sea, with no other camera target on the way (the map's `data-camera`), with and without reduced motion. |
+| `map.spec.ts` | Desktop: "Back to Europe" appears when the globe is turned away, works from the keyboard, and goes once home. |
 | `asset-card.spec.ts` | Both: "/" and the search, the card, a schematic link leading to its pipeline, "Simulate this". |
 | `simulator.spec.ts` | Every preset renders a sentence and its link (desktop); Kollsnes 3 days shows "Outside the data" and no number or band, Nyhamna 2 weeks a band, both the closest real outages (both projects); a `#sim=` link round-trips through the inputs and a reload (desktop). |
 | `tour.spec.ts` | Both: four cards on a first visit, each pointing at its tile and tab; Done clears the highlights and returns focus. |
@@ -536,7 +566,7 @@ Runtime (shipped to the browser):
 | `@deck.gl/layers` | The layer types used: `GeoJsonLayer`, `PathLayer`, `ScatterplotLayer`, `SolidPolygonLayer`, `TextLayer`. |
 | `@deck.gl/extensions` | `PathStyleExtension`, for the dashed schematic lines. |
 | `@deck.gl/react` | The `<DeckGL>` React component, so deck.gl is driven by props like any component. |
-| `@deck.gl/geo-layers` | `TripsLayer`, for the flow particles. Only that layer is used; the rest of the package is tree-shaken away (+1 kB gzip). |
+| `@deck.gl/geo-layers` | `TripsLayer`, the base of our `FlowLayer` for the particles. Only that layer is used; the rest of the package is tree-shaken away (+1 kB gzip). |
 
 npm also installs what these need, e.g. `@luma.gl/*` (deck.gl's WebGL layer), `@loaders.gl/*`, and
 `@deck.gl/widgets` (a peer of `@deck.gl/react`, unused here), and `@deck.gl/mesh-layers`, `h3-js` and more

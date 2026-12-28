@@ -3,8 +3,8 @@ import type {Position} from '../types/contracts';
 import {realNetwork} from '../test/realData';
 import {mapInsetBottom, PEEK_PX, TABBAR_PX} from '../ui/nav/sheet';
 import {SECTION_CAMERA} from '../ui/nav/route';
-import {centreInFreeArea, focusTargetView, NO_INSETS, projectPoint, type FocusTarget} from './camera';
-import {northSeaView} from './style';
+import {centreInFreeArea, europeInView, focusTargetView, globeEdge, NO_INSETS, projectPoint, type FocusTarget} from './camera';
+import {EUROPE_VIEW, northSeaView} from './style';
 
 const landingPoints: [string, Position][] = realNetwork()
   .features.filter((f) => f.properties.type === 'landing_point' && f.geometry?.type === 'Point')
@@ -73,5 +73,31 @@ describe('camera targets above the phone sheet (Phase 4.6)', () => {
     expect(focusTargetView({kind: 'north-sea'}, width, height, {right: 0, bottom}).zoom).toBe(northSeaView(width, height - bottom).zoom);
     expect(focusTargetView({kind: 'north-sea'}, width, height, NO_INSETS)).toEqual(northSeaView(width, height));
     expect(mapInsetBottom('full', height)).toBeNull();
+  });
+});
+
+describe('"Back to Europe" and the globe\'s edge (Phase 4.8)', () => {
+  const none = {right: 0, bottom: 0};
+
+  it('finds the edge of the globe where deck.gl draws it', () => {
+    const view = {longitude: 0, latitude: 0, zoom: 1};
+    const {radiusPx, angle} = globeEdge(view, 800);
+    const [x] = projectPoint(view, 1000, 800, [(angle * 180) / Math.PI, 0]);
+    expect(x - 500).toBeCloseTo(radiusPx, 0);
+  });
+
+  it('is not offered while any of Europe shows', () => {
+    expect(europeInView(EUROPE_VIEW, 1366, 768, none)).toBe(true);
+    for (const kind of ['north-sea', 'landing-points', 'europe'] as const) {
+      expect(europeInView(focusTargetView({kind}, 1366, 768, {right: 432, bottom: 0}), 1366, 768, {right: 432, bottom: 0})).toBe(true);
+      expect(europeInView(focusTargetView({kind}, 390, 700, {right: 0, bottom: 240}), 390, 700, {right: 0, bottom: 240})).toBe(true);
+    }
+    // Close up on one plant, none of the sample places may show, but the view is in Europe.
+    expect(europeInView({longitude: 5, latitude: 60.5, zoom: 7}, 1366, 768, none)).toBe(true);
+  });
+
+  it('is offered on the far side of the globe, and when the reader has panned away close up', () => {
+    expect(europeInView({longitude: -170, latitude: -40, zoom: 1.4}, 1366, 768, none)).toBe(false);
+    expect(europeInView({longitude: -60, latitude: 30, zoom: 4}, 1366, 768, none)).toBe(false);
   });
 });

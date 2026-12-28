@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
-import {buildTripSets, isParticleLine, loopTime, planParticles, tripCount, tripSet, trunkSpacingKm} from './particles';
+import {buildChevrons, buildTripSets, cutMotion, fadeEnds, isParticleLine, loopTime, pathPhase, planParticles, splitTripSets, tripCount, tripSet, trunkSpacingKm} from './particles';
 import {haversineKm, pathLengthKm} from './geometry';
-import {PARTICLES} from './style';
+import {CHEVRONS, PARTICLES} from './style';
 import type {NetworkFeature, NetworkFeatureProperties, NetworkFile, Position} from '../types/contracts';
 import {nominationValues} from './layers';
 import {realNetwork, realNominations} from '../test/realData';
@@ -155,7 +155,7 @@ describe('trip timing', () => {
       .map((d) => Math.round(d * 1000) / 1000)
       .sort((a, b) => a - b);
 
-  it('moves every particle at the same speed: each head advances 60 km per second', () => {
+  it('moves every particle at the same speed: each head advances at PARTICLES.speedKmPerSecond', () => {
     const before = allHeads(0.2);
     allHeads(0.7).forEach((d, i) => expect(d - before[i]!).toBeCloseTo(0.5 * PARTICLES.speedKmPerSecond, 6));
   });
@@ -169,6 +169,107 @@ describe('trip timing', () => {
 
   it('has enough copies that the last particle and its trail have left the path when the loop wraps', () => {
     for (const seconds of [0, 0.4, 0.8, 1.2, 1.6]) expect(Math.max(...allHeads(seconds))).toBeGreaterThanOrEqual(length + 40);
+  });
+});
+
+describe('no visible loop (Phase 4.8)', () => {
+  const path: Position[] = [[0, 60], [0, 61], [0, 62]];
+
+  it('fades every path in from its start and out to its end', () => {
+    const {path: whole, distances, fades} = fadeEnds(path, 45);
+    const length = pathLengthKm(path);
+    expect([fades[0], fades.at(-1)]).toEqual([0, 0]);
+    expect(whole).toHaveLength(5); // the three vertices, plus one where each fade is complete
+    expect(distances.at(-1)).toBeCloseTo(length, 6);
+    expect(distances[1]).toBeCloseTo(45, 1);
+    expect(distances[3]).toBeCloseTo(length - 45, 1);
+    for (const i of [1, 2, 3]) expect(fades[i]).toBeCloseTo(1, 3);
+  });
+
+  it('keeps an unfaded middle third on a path too short for two whole fades', () => {
+    const {distances, fades} = fadeEnds([[0, 60], [0, 60.1]], 45);
+    expect(distances[1]).toBeCloseTo(distances.at(-1)! / 3, 3);
+    expect(Math.max(...fades)).toBeCloseTo(1, 3);
+  });
+
+  it('shows the same picture on both sides of a wrap', () => {
+    const set = tripSet('t', [{path, feeder: false}], 100, 70);
+    const period = 100 / PARTICLES.speedKmPerSecond;
+    const visible = (seconds: number) =>
+      set.trips.map((t) => loopTime(set, seconds) - t.timestamps[0]!).filter((d) => d >= 0 && d <= pathLengthKm(path) + 70).sort((a, b) => a - b);
+    const [before, after] = [visible(period - 1e-6), visible(period + 1e-6)];
+    expect(after.length).toBe(before.length);
+    after.forEach((d, i) => expect(d).toBeCloseTo(before[i]!, 2));
+  });
+});
+
+describe('phase offsets (Phase 4.8)', () => {
+  it('are fixed per path, between 0 and 1, and differ between paths', () => {
+    const other: Position[] = [[1, 60], [1, 62]];
+    expect(pathPhase([[0, 60], [0, 62]])).toBe(pathPhase([[0, 60], [0, 62]]));
+    const phases = [...plan.uniform.map((p) => pathPhase(p.path)), pathPhase(other)];
+    for (const phase of phases) expect(phase >= 0 && phase < 1).toBe(true);
+    expect(new Set(phases).size).toBe(phases.length);
+  });
+
+  it('shift a whole line: the spacing within it stays exact', () => {
+    const set = tripSet('t', [{path: [[0, 60], [0, 62]], feeder: false}, {path: [[3, 60], [3, 62]], feeder: false}], 100, 70);
+    for (const lon of [0, 3]) {
+      const starts = set.trips.filter((t) => t.path[0]![0] === lon).map((t) => t.timestamps[0]!);
+      starts.slice(1).forEach((s, i) => expect(starts[i]! - s).toBeCloseTo(100, 6));
+    }
+  });
+});
+
+describe('cut lines in the simulator (Phase 4.8)', () => {
+  it('takes the cut line out of the running trips, on the same timing', () => {
+    const sets = buildTripSets(plan);
+    const {running, cut} = splitTripSets(sets, ['trunk']);
+    expect(tripCount(running) + tripCount(cut)).toBe(tripCount(sets));
+    expect(cut.flatMap((s) => s.trips).every((t) => t.lineId === 'trunk')).toBe(true);
+    expect(running.flatMap((s) => s.trips).some((t) => t.lineId === 'trunk')).toBe(false);
+    const a = cut.find((s) => s.id === 'particles-a-cut')!;
+    expect(loopTime(a, 1.3)).toBe(loopTime(sets.find((s) => s.id === 'particles-a')!, 1.3));
+    expect(splitTripSets(sets, []).running).toBe(sets); // nothing cut: the same arrays, nothing uploaded again
+  });
+
+  it('slows from full speed to a stop while fading out, then is gone', () => {
+    expect(cutMotion(0, 0.6)).toEqual({seconds: 0, opacity: 1});
+    const speed = (t: number) => (cutMotion(t + 1e-4, 0.6)!.seconds - cutMotion(t, 0.6)!.seconds) / 1e-4;
+    expect(speed(0)).toBeCloseTo(1, 2);
+    expect(speed(0.3)).toBeCloseTo(0.5, 2);
+    expect(speed(0.59)).toBeLessThan(0.03);
+    expect(cutMotion(0.3, 0.6)!.opacity).toBeCloseTo(0.5, 6);
+    expect(cutMotion(0.6, 0.6)).toBeNull();
+  });
+});
+
+describe('chevrons (reduced motion, Phase 4.8)', () => {
+  const chevrons = buildChevrons(plan);
+
+  it('mark only lines that have particles, pointing with the flow', () => {
+    expect(chevrons.some((c) => c.lineId === 'mystery')).toBe(false);
+    const south = chevrons.filter((c) => c.lineId === 'trunk');
+    expect(south.length).toBeGreaterThan(0);
+    for (const c of south) expect(c.angle).toBeCloseTo(-90, 6);
+    expect(chevrons.find((c) => c.lineId === 'branch')!.angle).toBeCloseTo(0, 6);
+  });
+
+  it('are drawn with the tip ahead and the arms behind, level with the line', () => {
+    const c = chevrons.find((x) => x.lineId === 'trunk')!; // due south
+    const [left, tip, right] = c.path as [Position, Position, Position];
+    expect(tip[1]).toBeLessThan(c.position[1]);
+    expect(tip[0]).toBeCloseTo(c.position[0], 6);
+    expect(left[1]).toBeGreaterThan(c.position[1]);
+    expect(left[1]).toBeCloseTo(right[1], 6);
+    expect(haversineKm(left, tip)).toBeCloseTo(CHEVRONS.armKm, 0);
+  });
+
+  it('say direction only: their number does not follow the flow, except that none is drawn at zero', () => {
+    const at = (a: number | null) => buildChevrons(planParticles(testNetwork, new Map([['a', a], ['b', null]]))).length;
+    expect(at(10)).toBe(at(200));
+    expect(at(null)).toBe(at(200));
+    expect(at(0)).toBeLessThan(at(200));
   });
 });
 
@@ -191,6 +292,11 @@ describe('on the real network.geojson', () => {
     const baltic = realNetwork().features.find((f) => f.properties.id === 'baltic-pipe')!;
     const tee = (baltic.geometry as {coordinates: Position[]}).coordinates[0]!;
     expect(haversineKm(byPoint.get('dornum')!.path[0]!, tee)).toBeLessThan(1);
+  });
+
+  it('fits under the trip cap without stretching the spacing rules', () => {
+    const [uniform] = buildTripSets(real);
+    expect(uniform!.spacingKm).toBe(PARTICLES.spacingKm);
   });
 
   it('stays under the trip cap', () => {

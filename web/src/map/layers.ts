@@ -12,7 +12,6 @@
 // costs nothing on the GPU.
 import {GeoJsonLayer, PathLayer, ScatterplotLayer, SolidPolygonLayer, TextLayer} from '@deck.gl/layers';
 import {PathStyleExtension} from '@deck.gl/extensions';
-import {TripsLayer} from '@deck.gl/geo-layers';
 import type {Layer} from '@deck.gl/core';
 import type {
   BaseGeoFile,
@@ -28,10 +27,15 @@ import type {
 } from '../types/contracts';
 import {formatMcmd} from '../format';
 import {anchorsById} from './anchors';
+import {lineParts} from './geometry';
 import {ringRadius, type Ring} from './outages';
-import {buildTripSets, loopTime, parentId, planParticles, type FinalTrunk, type Trip, type TripSet} from './particles';
+import {FlowLayer, flatPath, flowValues} from './flowLayer';
+import {buildChevrons, buildTripSets, loopTime, parentId, planParticles, type Chevron, type FinalTrunk, type TripSet} from './particles';
+import {SpotlightExtension} from './spotlightExtension';
 import {
+  CHEVRONS,
   COLORS,
+  COUNTRY_LABELS,
   FACILITY_LABELS,
   GLOBE_DOT_SCALE,
   LABEL_LEFT,
@@ -200,6 +204,8 @@ export interface MapData {
   /** The world at 1:50m with the North Sea box cut out, and the box at 1:10m (web/public/geo/SOURCE.md). */
   land: BaseGeoFile[];
   coastline: Position[][];
+  /** Country borders at 1:50m, inside the lit area only. */
+  borders: Position[][];
   network: NetworkParts;
   landingPoints: LandingPointView[];
   facilityLabels: FacilityLabelView[];
@@ -209,6 +215,8 @@ export interface MapData {
   names: Map<string, string>;
   /** The particle trips, one set per spacing (particles.ts). */
   tripSets: TripSet[];
+  /** Reduced motion: still direction marks in place of the trips. */
+  chevrons: Chevron[];
   /** The final trunks, by pipeline id, for the pipeline tooltip ("particle density = Dornum's flow"). */
   trunkByLine: Map<string, FinalTrunk>;
 }
@@ -216,24 +224,27 @@ export interface MapData {
 export interface MapInput {
   land50m: BaseGeoFile;
   land10mNorthSea: BaseGeoFile;
+  borders: BaseGeoFile;
   network: NetworkFile;
   flows: FlowsFile;
   nominations: NominationsFile;
 }
 
-export function prepareMapData({land50m, land10mNorthSea, network, flows, nominations}: MapInput): MapData {
+export function prepareMapData({land50m, land10mNorthSea, borders, network, flows, nominations}: MapInput): MapData {
   const parts = splitNetwork(network);
   const land = [land50m, land10mNorthSea];
   const particles = planParticles(network, nominationValues(nominations));
   return {
     land,
     coastline: land.flatMap(coastlinePaths),
+    borders: borders.features.flatMap((f) => lineParts(f.geometry)),
     network: parts,
     landingPoints: joinLandingPoints(parts.landingPoints, nominations, flows),
     facilityLabels: facilityLabels(parts.facilities),
     anchors: anchorsById(network),
     names: new Map(network.features.map((f) => [f.properties.id, f.properties.name])),
     tripSets: buildTripSets(particles),
+    chevrons: buildChevrons(particles),
     trunkByLine: new Map(particles.trunks.map((t) => [t.lineId, t])),
   };
 }
@@ -280,6 +291,9 @@ export const landingPointLabel = (lp: LandingPointView): string =>
 // Step 2: the layers, bottom to top
 // ------------------------------------------------------------------------------------------------------------
 
+/** Darkens the base map away from the network (spotlight.ts). One object, so deck.gl compiles its shader once. */
+const SPOTLIT = [new SpotlightExtension()];
+
 /** One polygon covering the whole world, drawn first: on the globe it becomes the ocean sphere. */
 const WORLD: Position[][] = [[[-180, 90], [0, 90], [180, 90], [180, -90], [0, -90], [-180, -90]]];
 
@@ -289,10 +303,11 @@ export const oceanLayer = () =>
     data: WORLD,
     getPolygon: (polygon) => polygon,
     getFillColor: COLORS.ocean,
+    extensions: SPOTLIT,
   });
 
 export const landLayer = (land: BaseGeoFile, index: number) =>
-  new GeoJsonLayer({id: `land-${index}`, data: land, filled: true, stroked: false, getFillColor: COLORS.land});
+  new GeoJsonLayer({id: `land-${index}`, data: land, filled: true, stroked: false, getFillColor: COLORS.land, extensions: SPOTLIT});
 
 export const coastlineLayer = (paths: Position[][]) =>
   new PathLayer<Position[]>({
@@ -302,6 +317,32 @@ export const coastlineLayer = (paths: Position[][]) =>
     getColor: COLORS.coastline,
     widthUnits: 'pixels',
     getWidth: WIDTHS.coastline,
+    extensions: SPOTLIT,
+  });
+
+export const borderLayer = (paths: Position[][]) =>
+  new PathLayer<Position[]>({
+    id: 'borders',
+    data: paths,
+    getPath: (path) => path,
+    getColor: COLORS.border,
+    widthUnits: 'pixels',
+    getWidth: WIDTHS.border,
+    extensions: SPOTLIT,
+  });
+
+/** Country names: under the whole network, no background, so gas and its labels always draw over them. */
+export const countryLabelLayer = (visible: boolean) =>
+  new TextLayer<(typeof COUNTRY_LABELS)[number]>({
+    id: 'country-labels',
+    data: COUNTRY_LABELS,
+    visible,
+    getPosition: (label) => label.position,
+    getText: (label) => label.text,
+    getSize: 11,
+    getColor: COLORS.countryLabel,
+    fontFamily: SANS_FONT,
+    characterSet: 'auto',
   });
 
 export const fieldLayer = (fields: DrawableFeature[]) =>
@@ -466,25 +507,53 @@ export const pulseLayer = (rings: Ring[], phase: number) =>
     getLineColor: ringLineColor,
   });
 
-/** One TripsLayer per trip set: the same paths each frame, only `currentTime` moves (particles.ts explains it). */
-export const particleLayer = (set: TripSet, seconds: number) =>
-  new TripsLayer<Trip>({
+/** Light adds up: a comet brightens the line it runs on instead of painting over it. */
+export const ADDITIVE = {
+  blendColorSrcFactor: 'src-alpha',
+  blendColorDstFactor: 'one',
+  blendAlphaSrcFactor: 'zero',
+  blendAlphaDstFactor: 'one',
+} as const;
+
+/**
+ * One layer per trip set: the same paths each frame, only `currentTime` moves (particles.ts explains it). A set is all
+ * trunks or all feeders; only trunks get the glow. `opacity` is below 1 only while a cut line's particles fade out.
+ */
+export const particleLayer = (set: TripSet, seconds: number, opacity = 1) => {
+  const feeder = set.trips[0]?.feeder ?? false;
+  return new FlowLayer({
     id: set.id,
     data: set.trips,
-    getPath: (trip) => trip.path,
-    getTimestamps: (trip) => trip.timestamps,
-    getColor: (trip) => (trip.feeder ? COLORS.particleFeeder : COLORS.particle),
+    // Flat paths, used as they are (flowLayer.ts flatPath says why).
+    _pathType: 'open',
+    getPath: flatPath as never,
+    getTimestamps: flowValues as never,
+    getColor: feeder ? COLORS.particleFeeder : COLORS.particle,
     widthUnits: 'pixels',
-    getWidth: (trip) => (trip.feeder ? PARTICLES.feederWidthPx : PARTICLES.widthPx),
-    capRounded: true,
-    jointRounded: true,
-    fadeTrail: true,
+    getWidth: feeder ? PARTICLES.feederWidthPx : PARTICLES.glowWidthPx,
+    coreShare: feeder ? 1 : PARTICLES.widthPx / PARTICLES.glowWidthPx,
     trailLength: PARTICLES.trailKm,
     currentTime: loopTime(set, seconds),
+    opacity,
+    parameters: ADDITIVE,
+  });
+};
+
+/** Reduced motion: still chevrons pointing the way the gas moves, drawn on the globe like the lines they mark. */
+export const chevronLayer = (chevrons: Chevron[]) =>
+  new PathLayer<Chevron>({
+    id: 'chevrons',
+    data: chevrons,
+    getPath: (c) => c.path,
+    getColor: (c) => (c.feeder ? COLORS.particleFeeder : COLORS.particle),
+    widthUnits: 'pixels',
+    getWidth: (c) => (c.feeder ? CHEVRONS.feederWidthPx : CHEVRONS.widthPx),
+    capRounded: true,
+    jointRounded: true,
   });
 
 /**
- * Layers that are only there sometimes: particles (above the pipelines), outage rings (above the dots) and a
+ * Layers that are only there sometimes: particles or, under reduced motion, chevrons (above the pipelines), outage rings (above the dots) and a
  * simulation (simOverlay.ts: above the rings, under the labels).
  */
 export interface Overlays {
@@ -502,6 +571,8 @@ export function buildLayers(map: MapData, zoomedIn: boolean, overlays: Overlays 
     oceanLayer(),
     ...map.land.map(landLayer),
     coastlineLayer(map.coastline),
+    borderLayer(map.borders),
+    countryLabelLayer(zoomedIn),
     fieldLayer(map.network.fields),
     pipelineLayer(map.network.pipelines),
     ...overlays.particles,
