@@ -570,12 +570,17 @@ def gas_years_without(years: list[int], calendar_year: int) -> list[int]:
 
 
 def baseline_variant(variant: str, twh: Mapping[date, float], pct: Mapping[date, float], start_day: date,
-                     end_day: date, capacity_twh: float) -> BaselineVariant:
+                     end_day: date, capacity_twh: float,
+                     start_band: tuple[float, float, float] | None = None) -> BaselineVariant:
     """One variant: today's level plus the mean net change per calendar day; the spread from each year's own path.
 
     "all": the last 5 complete gas years; its band is storage.json's (the 5 calendar years before each day), which on
     every day of the path covers the same 5 gas years as the profile. "ex2022": the complete gas years with no day in
     2022, for the profile, the spread and the band alike.
+
+    start_band: storage.json's published (min, avg, max) for start_day, used by "all" on that day. Recomputing it from
+    gie_eu_daily.csv can miss by 0.01: GIE revises past days slightly, and that file is a snapshot (storage_series)
+    while storage.json is fetched daily. The site shows both, so the same day must carry the same number.
     """
     complete = complete_gas_years(start_day)
     years = complete if variant == "all" else gas_years_without(complete, EXCLUDED_YEAR)
@@ -589,6 +594,8 @@ def baseline_variant(variant: str, twh: Mapping[date, float], pct: Mapping[date,
         for year in years:
             per_year[year].append(per_year[year][-1] + net[_same_day(year, day.month, day.day)])
     band = bands(pct, days) if variant == "all" else gas_year_bands(pct, days, years)
+    if variant == "all" and start_band is not None:
+        band[start_day] = start_band
     out_days = []
     for i, day in enumerate(days):
         to_pct = lambda value: round(value / capacity_twh * 100, 2)  # noqa: E731
@@ -619,7 +626,10 @@ def build_baseline(history: pd.DataFrame, storage_file: StorageFile) -> StorageB
     capacity_day = capacity_rows["gas_day"].iloc[-1]
     dates = key_dates(latest.date)
     end_day = max(k.date for k in dates)
-    variants = [baseline_variant(v, twh, pct, latest.date, end_day, capacity_twh) for v in ("all", "ex2022")]
+    start_band = None
+    if latest.min5y_pct is not None and latest.avg5y_pct is not None and latest.max5y_pct is not None:
+        start_band = (latest.min5y_pct, latest.avg5y_pct, latest.max5y_pct)
+    variants = [baseline_variant(v, twh, pct, latest.date, end_day, capacity_twh, start_band) for v in ("all", "ex2022")]
     return StorageBaseline(start_day=latest.date, start_twh=round(twh[latest.date], 2), start_pct=latest.eu_pct,
                            capacity_twh=capacity_twh, capacity_day=capacity_day, key_dates=dates, variants=variants,
                            source_url=publish.STORAGE_SOURCE_URL, credit=publish.STORAGE_CREDIT)

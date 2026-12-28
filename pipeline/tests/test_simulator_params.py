@@ -267,6 +267,22 @@ def test_baseline_bands_are_the_same_day_in_the_years_before() -> None:
     assert ex[date(2026, 12, 31)].avg5y_pct == round(sum(dec) / 3, 2)
 
 
+def test_the_first_day_has_the_band_storage_json_published() -> None:
+    """GIE revises past days by 0.01, so the band recomputed from the committed history can differ from storage.json's
+    (26 Dec 2026: 72.64 against 72.63). The first day takes the published one; later days and ex2022 are unchanged."""
+    history = synthetic_history()
+    level = float(history["gas_in_storage_twh"].iloc[-1])
+    storage = synthetic_storage(level)
+    before = sp.build_baseline(history, storage)
+    first = before.variants[0].days[0]
+    band = {"min5y_pct": first.min5y_pct, "avg5y_pct": round(first.avg5y_pct - 0.01, 2), "max5y_pct": first.max5y_pct}
+    revised = storage.model_copy(update={"series": [storage.series[-1].model_copy(update=band)]})
+    after = sp.build_baseline(history, revised)
+    assert after.variants[0].days[0] == first.model_copy(update=band)
+    assert after.variants[0].days[1:] == before.variants[0].days[1:]
+    assert after.variants[1] == before.variants[1]
+
+
 def _gap_steps(variant) -> dict[date, float]:
     """Day-on-day change of the gap (baseline % minus its 5-year average), points."""
     days = [d for d in variant.days if d.avg5y_pct is not None]
