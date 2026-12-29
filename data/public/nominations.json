@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-29T13:42:05Z",
-  "as_of": "2026-12-29T13:38:10Z",
+  "generated_at": "2026-12-29T14:24:03Z",
+  "as_of": "2026-12-29T14:23:10Z",
   "source": "Gassco",
   "unit": "mcm/d",
   "gas_day": "2026-12-29",
-  "updated_at": "2026-12-29T13:38:10Z",
+  "updated_at": "2026-12-29T14:23:10Z",
   "exits": [
     {
       "id": "dornum",
@@ -62,7 +62,7 @@
       "name": "Easington",
       "gassco_name": "Exit Nomination Easington (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 65.8,
+      "nomination_mcmd": 65.5,
       "in_norway_total": true,
       "note": null
     },
@@ -72,7 +72,7 @@
       "name": "St. Fergus",
       "gassco_name": "Exit Nomination St.Fergus (MSm3)",
       "country": "GB",
-      "nomination_mcmd": 0.6,
+      "nomination_mcmd": 0.9,
       "in_norway_total": false,
       "note": "Gassco's St Fergus exit is Vesterled only (Norwegian gas); ENTSOG's St. Fergus entry also takes UK-sector gas, so the two are not comparable."
     },
@@ -98,5 +98,5 @@
     }
   ],
   "ncs_total_mcmd": 336.3,
-  "norway_total_mcmd": 317.59
+  "norway_total_mcmd": 317.29
 }
