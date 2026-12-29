@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T04:23:46Z",
+  "generated_at": "2026-12-29T04:23:54Z",
   "as_of": "2026-12-27T11:26:16.760Z",
   "records": [
     {
@@ -115,20 +115,6 @@
       "incident_id": "2026-223"
     },
     {
-      "id": "2026-36-A",
-      "asset_id": "njord",
-      "topology_id": "njord",
-      "asset_name": "Njord",
-      "type": "planned",
-      "start": "2026-09-28T04:00:00Z",
-      "end": "2026-09-30T04:00:00Z",
-      "volume_mcmd": 5.3,
-      "published_at": "2026-09-27T13:27:44.467Z",
-      "updated_at": "2026-09-27T13:27:44.467Z",
-      "status": "Active",
-      "incident_id": "2026-36"
-    },
-    {
       "id": "2026-93",
       "asset_id": "nyhamna",
       "topology_id": "nyhamna",
@@ -155,62 +141,6 @@
       "updated_at": "2026-10-03T07:34:30.407Z",
       "status": "Active",
       "incident_id": "2026-115"
-    },
-    {
-      "id": "2026-318-A",
-      "asset_id": "troll",
-      "topology_id": "troll",
-      "asset_name": "Troll",
-      "type": "planned",
-      "start": "2026-09-29T04:00:00Z",
-      "end": "2026-09-30T04:00:00Z",
-      "volume_mcmd": 35.0,
-      "published_at": "2026-09-25T12:43:29.620Z",
-      "updated_at": "2026-09-29T07:25:40.383Z",
-      "status": "Active",
-      "incident_id": "2026-318"
-    },
-    {
-      "id": "2026-327",
-      "asset_id": "skarv",
-      "topology_id": "skarv",
-      "asset_name": "Skarv",
-      "type": "planned",
-      "start": "2026-09-29T04:00:00Z",
-      "end": "2026-09-30T04:00:00Z",
-      "volume_mcmd": 8.9,
-      "published_at": "2026-09-24T11:30:00Z",
-      "updated_at": "2026-09-28T18:36:36.643Z",
-      "status": "Dismissed",
-      "incident_id": "2026-327"
-    },
-    {
-      "id": "2026-333",
-      "asset_id": "kaarstoe",
-      "topology_id": "kaarstoe",
-      "asset_name": "Kaarstoe",
-      "type": "planned",
-      "start": "2026-09-29T04:00:00Z",
-      "end": "2026-09-30T04:00:00Z",
-      "volume_mcmd": 7.6,
-      "published_at": "2026-09-28T11:27:00Z",
-      "updated_at": "2026-09-28T11:27:00Z",
-      "status": "Active",
-      "incident_id": "2026-333"
-    },
-    {
-      "id": "2026-6-A",
-      "asset_id": "dvalin",
-      "topology_id": "dvalin",
-      "asset_name": "Dvalin",
-      "type": "planned",
-      "start": "2026-09-29T04:00:00Z",
-      "end": "2026-09-30T04:00:00Z",
-      "volume_mcmd": 3.4,
-      "published_at": "2026-09-22T11:19:56.937Z",
-      "updated_at": "2026-09-28T07:08:04.657Z",
-      "status": "Dismissed",
-      "incident_id": "2026-6"
     },
     {
       "id": "2026-318-B",
