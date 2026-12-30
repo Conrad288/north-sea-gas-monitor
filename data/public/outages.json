@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T04:23:54Z",
+  "generated_at": "2026-12-30T04:23:52Z",
   "as_of": "2026-12-27T11:26:16.760Z",
   "records": [
     {
@@ -31,48 +31,6 @@
       "incident_id": "2026-6"
     },
     {
-      "id": "2026-126",
-      "asset_id": "norne",
-      "topology_id": "norne",
-      "asset_name": "Norne",
-      "type": "planned",
-      "start": "2026-09-16T04:00:00Z",
-      "end": "2026-10-01T04:00:00Z",
-      "volume_mcmd": 5.2,
-      "published_at": "2026-01-20T13:37:00Z",
-      "updated_at": "2026-09-10T11:20:00Z",
-      "status": "Active",
-      "incident_id": "2026-126"
-    },
-    {
-      "id": "2026-117",
-      "asset_id": "sleipner",
-      "topology_id": "sleipner",
-      "asset_name": "Sleipner",
-      "type": "planned",
-      "start": "2026-09-23T04:00:00Z",
-      "end": "2026-10-01T04:00:00Z",
-      "volume_mcmd": 5.8,
-      "published_at": "2025-12-19T13:23:00Z",
-      "updated_at": "2026-01-08T12:26:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-117"
-    },
-    {
-      "id": "2026-133",
-      "asset_id": "sleipner",
-      "topology_id": "sleipner",
-      "asset_name": "Sleipner",
-      "type": "planned",
-      "start": "2026-09-23T04:00:00Z",
-      "end": "2026-10-01T04:00:00Z",
-      "volume_mcmd": 3.5,
-      "published_at": "2026-01-23T13:19:00Z",
-      "updated_at": "2026-06-02T11:33:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-133"
-    },
-    {
       "id": "2026-322",
       "asset_id": "kristin",
       "topology_id": "kristin",
@@ -101,20 +59,6 @@
       "incident_id": "2026-222"
     },
     {
-      "id": "2026-223",
-      "asset_id": "aasgard",
-      "topology_id": "aasgard",
-      "asset_name": "AAsgard",
-      "type": "planned",
-      "start": "2026-09-28T04:00:00Z",
-      "end": "2026-10-01T04:00:00Z",
-      "volume_mcmd": 7.8,
-      "published_at": "2026-05-22T11:42:00Z",
-      "updated_at": "2026-08-21T08:30:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-223"
-    },
-    {
       "id": "2026-93",
       "asset_id": "nyhamna",
       "topology_id": "nyhamna",
@@ -141,48 +85,6 @@
       "updated_at": "2026-10-03T07:34:30.407Z",
       "status": "Active",
       "incident_id": "2026-115"
-    },
-    {
-      "id": "2026-318-B",
-      "asset_id": "troll",
-      "topology_id": "troll",
-      "asset_name": "Troll",
-      "type": "planned",
-      "start": "2026-09-30T04:00:00Z",
-      "end": "2026-10-01T04:00:00Z",
-      "volume_mcmd": 7.0,
-      "published_at": "2026-09-29T19:56:46.360Z",
-      "updated_at": "2026-09-29T19:56:46.360Z",
-      "status": "Active",
-      "incident_id": "2026-318"
-    },
-    {
-      "id": "2026-334",
-      "asset_id": "troll",
-      "topology_id": "troll",
-      "asset_name": "Troll",
-      "type": "unplanned",
-      "start": "2026-09-30T07:13:00Z",
-      "end": "2026-10-01T04:00:00Z",
-      "volume_mcmd": 5.0,
-      "published_at": "2026-09-30T07:14:20.457Z",
-      "updated_at": "2026-09-30T07:14:20.457Z",
-      "status": "Active",
-      "incident_id": "2026-334"
-    },
-    {
-      "id": "2026-335",
-      "asset_id": "njord",
-      "topology_id": "njord",
-      "asset_name": "Njord",
-      "type": "unplanned",
-      "start": "2026-09-30T11:03:00Z",
-      "end": "2026-10-01T03:59:00Z",
-      "volume_mcmd": 6.1,
-      "published_at": "2026-09-30T11:02:57.863Z",
-      "updated_at": "2026-09-30T11:03:19.550Z",
-      "status": "Active",
-      "incident_id": "2026-335"
     },
     {
       "id": "2026-2",
