@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T22:43:56Z",
+  "generated_at": "2026-12-30T03:02:15Z",
   "as_of": "2026-12-29T05:00:00Z",
   "nodes": [
     {
@@ -1112,7 +1112,7 @@
       "name": "Emden",
       "country": "DE",
       "eu": true,
-      "nomination_mcmd": 72.09
+      "nomination_mcmd": 75.3
     },
     {
       "id": "zeebrugge",
@@ -4091,10 +4091,10 @@
   ],
   "nominations": {
     "gas_day": "2026-12-29",
-    "as_of": "2026-12-29T21:18:10Z",
+    "as_of": "2026-12-30T01:23:10Z",
     "source_url": "https://umm.gassco.no/realTimeAtom.xml",
     "other_mcmd": 1.4,
-    "ncs_total_mcmd": 336.2
+    "ncs_total_mcmd": 339.4
   },
   "baseline": {
     "start_day": "2026-12-28",
