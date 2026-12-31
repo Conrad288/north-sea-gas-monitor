@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T04:23:52Z",
+  "generated_at": "2026-12-31T04:23:52Z",
   "as_of": "2026-12-27T11:26:16.760Z",
   "records": [
     {
@@ -85,34 +85,6 @@
       "updated_at": "2026-10-03T07:34:30.407Z",
       "status": "Active",
       "incident_id": "2026-115"
-    },
-    {
-      "id": "2026-2",
-      "asset_id": "aasta-hansteen",
-      "topology_id": "aasta-hansteen",
-      "asset_name": "Aasta Hansteen",
-      "type": "planned",
-      "start": "2026-10-01T04:00:00Z",
-      "end": "2026-10-02T04:00:00Z",
-      "volume_mcmd": 20.6,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2025-07-17T11:33:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-2"
-    },
-    {
-      "id": "2026-43",
-      "asset_id": "nyhamna",
-      "topology_id": "nyhamna",
-      "asset_name": "Nyhamna",
-      "type": "planned",
-      "start": "2026-10-01T04:00:00Z",
-      "end": "2026-10-02T04:00:00Z",
-      "volume_mcmd": 51.8,
-      "published_at": "2024-11-01T09:33:00Z",
-      "updated_at": "2025-09-03T09:04:00Z",
-      "status": "Dismissed",
-      "incident_id": "2026-43"
     },
     {
       "id": "2026-336",
