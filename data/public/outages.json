@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T04:23:52Z",
+  "generated_at": "2027-01-01T04:23:48Z",
   "as_of": "2026-12-27T11:26:16.760Z",
   "records": [
     {
@@ -29,20 +29,6 @@
       "updated_at": "2026-10-03T07:36:27.887Z",
       "status": "Active",
       "incident_id": "2026-6"
-    },
-    {
-      "id": "2026-322",
-      "asset_id": "kristin",
-      "topology_id": "kristin",
-      "asset_name": "Kristin",
-      "type": "planned",
-      "start": "2026-09-24T04:00:00Z",
-      "end": "2026-10-03T04:00:00Z",
-      "volume_mcmd": 6.2,
-      "published_at": "2026-09-17T11:54:00Z",
-      "updated_at": "2026-10-01T22:31:39.117Z",
-      "status": "Active",
-      "incident_id": "2026-322"
     },
     {
       "id": "2026-222",
@@ -85,20 +71,6 @@
       "updated_at": "2026-10-03T07:34:30.407Z",
       "status": "Active",
       "incident_id": "2026-115"
-    },
-    {
-      "id": "2026-336",
-      "asset_id": "kaarstoe",
-      "topology_id": "kaarstoe",
-      "asset_name": "Kaarstoe",
-      "type": "unplanned",
-      "start": "2026-10-02T04:00:00Z",
-      "end": "2026-10-03T03:59:00Z",
-      "volume_mcmd": 10.1,
-      "published_at": "2026-10-02T10:29:53.943Z",
-      "updated_at": "2026-10-02T10:29:53.943Z",
-      "status": "Active",
-      "incident_id": "2026-336"
     },
     {
       "id": "2026-337",
