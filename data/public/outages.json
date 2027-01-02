@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T04:23:48Z",
+  "generated_at": "2027-01-02T04:23:35Z",
   "as_of": "2026-12-27T11:26:16.760Z",
   "records": [
     {
@@ -71,20 +71,6 @@
       "updated_at": "2026-10-03T07:34:30.407Z",
       "status": "Active",
       "incident_id": "2026-115"
-    },
-    {
-      "id": "2026-337",
-      "asset_id": "kaarstoe",
-      "topology_id": "kaarstoe",
-      "asset_name": "Kaarstoe",
-      "type": "planned",
-      "start": "2026-10-03T04:00:00Z",
-      "end": "2026-10-04T03:59:00Z",
-      "volume_mcmd": 9.6,
-      "published_at": "2026-10-02T10:31:15.350Z",
-      "updated_at": "2026-10-02T10:31:15.350Z",
-      "status": "Active",
-      "incident_id": "2026-337"
     },
     {
       "id": "2026-6-B",
